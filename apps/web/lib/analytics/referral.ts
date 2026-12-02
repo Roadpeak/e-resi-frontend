@@ -13,6 +13,9 @@
  */
 
 const KEY = 'e-resi-ref';
+/** Whose link was followed to each property, oldest first. */
+const PAGES_KEY = 'e-resi-ref-pages';
+const MAX_PAGES = 30;
 
 /** How long a referral stays credited to the agent who introduced the visit. */
 const TTL_DAYS = 30;
@@ -31,8 +34,30 @@ function looksLikeId(v: string): boolean {
   return /^[a-z0-9]{20,32}$/i.test(v);
 }
 
+/** The property or rental this page belongs to: `/slug/units/…` is still `/slug`. */
+function pageKey(): string {
+  const [first = '', second = ''] = window.location.pathname.split('/').filter(Boolean);
+  return first === 'rent' ? `rent/${second}` : first;
+}
+
+const fresh = (r: StoredRef | undefined): r is StoredRef =>
+  !!r?.agentId && looksLikeId(r.agentId) && Date.now() - r.at <= TTL_DAYS * 24 * 60 * 60 * 1000;
+
+function pageRefs(): Record<string, StoredRef> {
+  try {
+    const all = JSON.parse(localStorage.getItem(PAGES_KEY) ?? '{}') as Record<string, StoredRef>;
+    return Object.fromEntries(Object.entries(all ?? {}).filter(([, r]) => fresh(r)));
+  } catch {
+    return {};
+  }
+}
+
 /**
  * Read `?ref=` from the current URL and remember it.
+ *
+ * Remembered twice: for this property, and as the visitor's first referral.
+ * The first alone would shut out an agent who handles this property because
+ * some other agent's link was opened weeks ago.
  *
  * Deliberately does NOT overwrite an existing referral: if two agents share
  * the same development, the one who actually introduced the visitor is the
@@ -44,8 +69,14 @@ export function captureReferral(): void {
   try {
     const ref = new URLSearchParams(window.location.search).get('ref');
     if (!ref || !looksLikeId(ref)) return;
-    if (getReferral()) return;
     const value: StoredRef = { agentId: ref, at: Date.now() };
+    const pages = pageRefs();
+    const key = pageKey();
+    if (!pages[key]) {
+      const entries = [...Object.entries(pages), [key, value] as const].slice(-MAX_PAGES);
+      localStorage.setItem(PAGES_KEY, JSON.stringify(Object.fromEntries(entries)));
+    }
+    if (firstReferral()) return;
     localStorage.setItem(KEY, JSON.stringify(value));
   } catch {
     // Private browsing can throw on localStorage. A referral that cannot be
@@ -53,9 +84,18 @@ export function captureReferral(): void {
   }
 }
 
-/** The agent id to credit, or null. Expired referrals are cleared. */
+/**
+ * The agent to credit on this page, or null: whoever's link led to this
+ * property, else the visitor's first referral. It is a claim, not a fact. The
+ * API credits it only where that agent handles the property.
+ */
 export function getReferral(): string | null {
   if (typeof window === 'undefined') return null;
+  return pageRefs()[pageKey()]?.agentId ?? firstReferral();
+}
+
+/** Expired referrals are cleared. */
+function firstReferral(): string | null {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;

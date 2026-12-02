@@ -298,7 +298,7 @@ export default async function PropertyPage({ params }: Props) {
         <JsonLd data={breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Properties for sale', path: '/properties' }, { name: property.name, path: `/${slug}` }])} />
         <TrackPageView propertyId={property.id} />
         <GoogleOneTap propertyId={property.id} />
-        <AgentReferralBar />
+        <AgentReferralBar propertySlug={property.slug} />
         <FloatingChat propertySlug={property.slug} />
       <BackToBrowse />
         <PhotoAltProvider name={property.name}>
@@ -348,7 +348,7 @@ export default async function PropertyPage({ params }: Props) {
       <JsonLd data={breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Properties for sale', path: '/properties' }, { name: property.name, path: `/${slug}` }])} />
       <TrackPageView propertyId={property.id} />
         <GoogleOneTap propertyId={property.id} />
-        <AgentReferralBar />
+        <AgentReferralBar propertySlug={property.slug} />
         <FloatingChat propertySlug={property.slug} />
       <BackToBrowse />
       <PropertyTopbar

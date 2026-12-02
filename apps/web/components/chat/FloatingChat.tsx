@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChatWithDeveloper } from './ChatWithDeveloper';
-import { getReferral } from '../../lib/analytics/referral';
+import { usePropertyAgent } from '../../lib/api/use-property-agent';
 
 /**
  * Chat button that follows the visitor down every property page, whatever
@@ -12,11 +12,10 @@ import { getReferral } from '../../lib/analytics/referral';
  */
 export function FloatingChat({ propertySlug, always = false }: { propertySlug: string; always?: boolean }) {
   const [show, setShow] = useState(always);
-  const [lifted, setLifted] = useState(false);
+  // The agent referral bar sits bottom-centre and spans a phone's width.
+  const lifted = !!usePropertyAgent(propertySlug);
 
   useEffect(() => {
-    // The agent referral bar sits bottom-centre and spans a phone's width.
-    setLifted(!!getReferral());
     if (always) return;
     const onScroll = () => setShow(window.scrollY > window.innerHeight * 0.6);
     onScroll();

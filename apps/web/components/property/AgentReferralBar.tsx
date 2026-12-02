@@ -1,11 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
-import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { agentsApi } from '../../lib/api/agents';
-import { getReferral } from '../../lib/analytics/referral';
+import { usePropertyAgent } from '../../lib/api/use-property-agent';
 import { cdnImage } from '../../lib/media/cdn';
 
 /**
@@ -18,27 +16,13 @@ import { cdnImage } from '../../lib/media/cdn';
  * from it. One floating bar, template-agnostic, so every mini-site design
  * gets the behaviour without eight templates each growing a variant.
  *
- * Renders nothing unless a referral is stored AND it resolves to a listed,
- * verified agent — an expired link or a delisted agent degrades to the
+ * Renders nothing unless a referral is stored AND that agent handles this
+ * property AND is listed and verified — anything else degrades to the
  * ordinary page, never to an error.
  */
-export function AgentReferralBar() {
-  const [agentId, setAgentId] = useState<string | null>(null);
+export function AgentReferralBar({ propertySlug }: { propertySlug: string }) {
+  const agent = usePropertyAgent(propertySlug);
   const [dismissed, setDismissed] = useState(false);
-
-  // Read after mount: the referral lives in localStorage, which the server
-  // render cannot see, and a hydration mismatch here would flash the bar.
-  useEffect(() => {
-    setAgentId(getReferral());
-  }, []);
-
-  const { data: agent } = useQuery({
-    queryKey: ['referral-agent', agentId],
-    queryFn: () => agentsApi.get(agentId as string),
-    enabled: !!agentId,
-    retry: false,
-    staleTime: 10 * 60 * 1000,
-  });
 
   if (!agent || dismissed) return null;
   const avatar = agent.photoUrl ?? agent.logoUrl;

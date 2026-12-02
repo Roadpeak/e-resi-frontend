@@ -64,6 +64,10 @@ export const propertiesApi = {
 
   get: (slug: string) => apiClient.get<Property>(`/properties/${slug}`),
 
+  /** Whether an agent listed this property or has been assigned to it. */
+  handledBy: (slug: string, agentId: string) =>
+    apiClient.get<{ handles: boolean }>(`/properties/${slug}/handled-by/${agentId}`),
+
   /** Roughly where this visitor is, from their connection. No permission needed. */
   visitorArea: () => apiClient.get<{
     city: string | null; country: string | null; latitude: number | null; longitude: number | null;
