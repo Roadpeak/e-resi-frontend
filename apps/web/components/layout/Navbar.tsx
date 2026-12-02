@@ -23,6 +23,9 @@ const links = [
   { href: '/3d-demo', label: '360-3D Demo' },
 ];
 
+/** Full-width buttons in the phone menu. */
+const menuButton = 'flex min-h-12 items-center justify-center rounded-xl px-5 text-[16px] font-bold transition-colors';
+
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   // True while the homepage hero's blue step fills the screen: the bar goes clear so the blue runs to the top.
@@ -148,8 +151,9 @@ export function Navbar() {
           {/* Mobile hamburger */}
           <button
             onClick={() => setMenuOpen((v) => !v)}
-            className="lg:hidden flex flex-col gap-1.5 p-1 cursor-pointer"
-            aria-label="Menu"
+            className="-mr-2 flex h-11 w-11 cursor-pointer flex-col items-center justify-center gap-1.5 lg:hidden"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
           >
             <span className={cn('block w-6 h-px bg-chalk transition-all duration-300', menuOpen && 'rotate-45 translate-y-[5px]')} />
             <span className={cn('block w-4 h-px bg-chalk/50 transition-all duration-300', menuOpen && 'opacity-0')} />
@@ -158,35 +162,49 @@ export function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile menu */}
+      {/* Mobile menu. Plus Jakarta Sans: the rounded, friendly look of social apps, without Instagram's own licensed face. */}
       <div
         ref={menuRef}
-        className="fixed inset-x-0 top-16 z-40 bg-ink/95 backdrop-blur-xl border-b border-white/[0.06] flex-col px-6 py-8 gap-6 hidden"
+        className="fixed inset-x-0 top-16 z-40 hidden max-h-[calc(100dvh-4rem)] flex-col overflow-y-auto overscroll-contain border-b border-white/[0.08] bg-ink/95 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 font-[family-name:var(--font-jakarta)] backdrop-blur-xl lg:hidden"
       >
         {links.map((l) => (
           <Link
             key={l.href}
             href={l.href}
             onClick={() => setMenuOpen(false)}
-            className="font-display font-light text-2xl text-chalk/80 hover:text-chalk transition-colors"
+            aria-current={pathname === l.href ? 'page' : undefined}
+            className="flex min-h-12 items-center text-[20px] font-semibold tracking-[-0.01em] text-white transition-colors active:text-white/60"
           >
             {l.label}
           </Link>
         ))}
-        <div className="h-px bg-white/8 my-2" />
-        {/* Same sign-in awareness as the desktop bar: the phone menu used to say "Sign In" to everyone. */}
-        {isAuthenticated && user ? (
-          <>
-            <p className="text-xs tracking-[0.15em] uppercase text-chalk/50">Signed in as {user.firstName}</p>
-            <Link href={homePathFor(user.role)} onClick={() => setMenuOpen(false)} className="border border-chalk/40 text-chalk text-xs tracking-[0.12em] uppercase px-5 py-3 text-center">{homeLabelFor(user.role)}</Link>
-            <button type="button" onClick={() => { setMenuOpen(false); void handleLogout(); }} className="text-left text-xs tracking-[0.15em] uppercase text-chalk/80 cursor-pointer">Sign Out</button>
-          </>
-        ) : (
-          <>
-            <Link href="/login" onClick={() => setMenuOpen(false)} className="text-xs tracking-[0.15em] uppercase text-chalk/80">Sign In</Link>
-            <Link href="/list-development" onClick={() => setMenuOpen(false)} className="border border-chalk/40 text-chalk text-xs tracking-[0.12em] uppercase px-5 py-3 text-center">List Property</Link>
-          </>
-        )}
+
+        <div className="mt-4 flex flex-col gap-3 border-t border-white/[0.12] pt-5">
+          {/* Same sign-in awareness as the desktop bar: the phone menu used to say "Sign In" to everyone. */}
+          {isAuthenticated && user ? (
+            <>
+              <p className="text-[14px] font-medium text-white/65">Signed in as {user.firstName}</p>
+              <Link href={homePathFor(user.role)} onClick={() => setMenuOpen(false)} className={cn(menuButton, 'bg-[#3457E0] text-white active:bg-[#2a48c4]')}>
+                {homeLabelFor(user.role)}
+              </Link>
+              <button type="button" onClick={() => { setMenuOpen(false); void handleLogout(); }} className={cn(menuButton, 'cursor-pointer border border-white/45 text-white active:bg-white/10')}>
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/register" onClick={() => setMenuOpen(false)} className={cn(menuButton, 'bg-[#3457E0] text-white active:bg-[#2a48c4]')}>
+                Sign up
+              </Link>
+              <Link href="/login" onClick={() => setMenuOpen(false)} className={cn(menuButton, 'bg-white text-[#14120a] active:bg-white/85')}>
+                Log in
+              </Link>
+              <Link href="/list-development" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center justify-center text-[15px] font-semibold text-white/85 active:text-white/60">
+                List your property
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     </>
   );
