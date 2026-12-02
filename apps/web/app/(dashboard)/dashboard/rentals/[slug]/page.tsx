@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useParams, usePathname } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft, BedDouble, Eye, EyeOff, ImagePlus, Loader2, Pencil, Trash2, Check, X,
@@ -11,6 +11,8 @@ import { rentListingsApi } from '../../../../../lib/api/rent-listings';
 import { ApiError } from '../../../../../lib/api/client';
 import { formatPrice, cn } from '../../../../../lib/utils';
 import { AreaSearchInput } from '../../../../../components/dashboard/AreaSearchInput';
+import { useRentalPaths } from '../../../../../components/dashboard/PropertyBase';
+import { ManagedListingBar } from '../../../../../components/admin/ManagedListingBar';
 import { RentalStats } from '../../../../../components/dashboard/RentalStats';
 
 const inputCls =
@@ -31,7 +33,7 @@ const FURNISHINGS = ['FURNISHED', 'SEMI_FURNISHED', 'UNFURNISHED'];
 const toDateInput = (v?: string | null) => (v ? v.slice(0, 10) : '');
 
 export default function EditRentalPage() {
-  const base = usePathname().startsWith('/agent') ? '/agent' : '/dashboard';
+  const { base, developments, admin } = useRentalPaths();
   const { slug } = useParams<{ slug: string }>();
   const queryClient = useQueryClient();
 
@@ -242,6 +244,8 @@ export default function EditRentalPage() {
 
       {toast && <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{toast}</p>}
       {error && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</p>}
+
+      {admin && <ManagedListingBar kind="rental" slug={listing.slug} />}
 
       <RentalStats id={listing.id} />
 
@@ -549,7 +553,7 @@ export default function EditRentalPage() {
               <>
                 <p className="text-[14px] text-[#202124]">{listing.property.name}</p>
                 <Link
-                  href={base === '/agent' ? `/agent/listings/${listing.property.slug}` : `/dashboard/properties/${listing.property.slug}`}
+                  href={`${developments}/${listing.property.slug}`}
                   className="mt-2 inline-block text-[13px] font-medium text-[#1a73e8] hover:underline"
                 >
                   Manage the development

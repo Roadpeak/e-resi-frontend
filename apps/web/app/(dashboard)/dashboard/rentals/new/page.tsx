@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { partnershipsApi } from '../../../../../lib/api/partnerships';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -12,6 +11,8 @@ import { useQuery } from '@tanstack/react-query';
 import { cn, formatPrice } from '../../../../../lib/utils';
 import { apiClient, ApiError } from '../../../../../lib/api/client';
 import { useMyProperties } from '../../../../../lib/api/queries';
+import { useRentalPaths } from '../../../../../components/dashboard/PropertyBase';
+import { managedListingsApi } from '../../../../../lib/api/managed-listings';
 import { StandaloneRentalForm } from '../../../../../components/dashboard/StandaloneRentalForm';
 
 interface PropertyUnit {
@@ -63,7 +64,7 @@ const inputCls =
 const labelCls = 'mb-1.5 block text-[13px] font-medium text-[#5f6368]';
 
 export default function NewRentListingPage() {
-  const base = usePathname().startsWith('/agent') ? '/agent' : '/dashboard';
+  const { base, developments, newDevelopment, admin } = useRentalPaths();
   const { data: propertiesData, isLoading } = useMyProperties({ limit: 50 });
   // Agents can also let developments a developer assigned to them for letting.
   const { data: assigned } = useQuery({
@@ -165,7 +166,7 @@ export default function NewRentListingPage() {
     setSubmitting(true);
     try {
       const rents = chosen.map((u) => Number.parseFloat(selections[u.id].rent));
-      const listing = await apiClient.post<{ id: string; slug: string }>('/rent-listings', {
+      const listing = await apiClient.post<{ id: string; slug: string; managed?: { id: string } }>('/rent-listings', {
         propertySlug: selectedProperty.slug,
         name: listingName.trim() || `${selectedProperty.name} Rentals`,
         tagline: `Rental units at ${selectedProperty.name}`,
@@ -199,6 +200,8 @@ export default function NewRentListingPage() {
           furnishing: sel.furnishing,
         });
       }
+      // Emails the developer. If it fails the API retries it by itself.
+      if (listing.managed) await managedListingsApi.publish(listing.managed.id).catch(() => undefined);
       setCreatedCount(chosen.length);
       setCreatedSlug(listing.slug);
     } catch (err) {
@@ -245,7 +248,7 @@ export default function NewRentListingPage() {
     },
     {
       key: 'development' as const, icon: Building2, title: 'Units in a development',
-      body: 'Offer unit types from one of your developments, with its tours and gallery.',
+      body: admin ? 'Offer unit types from a development we run, with its tours and gallery.' : 'Offer unit types from one of your developments, with its tours and gallery.',
     },
   ];
 
@@ -257,7 +260,9 @@ export default function NewRentListingPage() {
       <h1 className="mt-3 text-[26px] sm:text-[28px] font-normal text-[#202124]">List a rental</h1>
       <p className="mt-1 text-base text-[#5f6368]">
         {mode === 'development'
-          ? 'Pick one of your developments, choose which units to offer, set the monthly rent — done.'
+          ? admin ? 'Pick a development we run, choose which units to offer and set the monthly rent. It uses the developer contact already on it.'
+          : 'Pick one of your developments, choose which units to offer, set the monthly rent — done.'
+          : admin ? 'One home for a landlord looking for a tenant, or units in a development we run.'
           : 'List one home on its own, or offer units from a development.'}
       </p>
 
@@ -282,7 +287,7 @@ export default function NewRentListingPage() {
         })}
       </div>
 
-      {mode === 'standalone' && <StandaloneRentalForm base={base as '/agent' | '/dashboard'} />}
+      {mode === 'standalone' && <StandaloneRentalForm base={base} admin={admin} />}
 
       {mode === 'development' && (<>
 
@@ -295,8 +300,8 @@ export default function NewRentListingPage() {
           </div>
         ) : properties.length === 0 ? (
           <div className="mt-3 rounded-3xl border border-dashed border-[#dadce0] p-8 text-center">
-            <p className="text-base text-[#5f6368]">You have no developments yet.</p>
-            <Link href={base === '/agent' ? '/agent/listings/new' : '/dashboard/developments/new'} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc] transition-colors">
+            <p className="text-base text-[#5f6368]">{admin ? 'No developments are run by us yet.' : 'You have no developments yet.'}</p>
+            <Link href={newDevelopment} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc] transition-colors">
               Add a development <ArrowRight size={14} />
             </Link>
           </div>
@@ -364,7 +369,7 @@ export default function NewRentListingPage() {
                   {selectedProperty?.name} has no units yet — add them first, then list them for rent.
                 </p>
                 <Link
-                  href={base === '/agent' ? `/agent/listings/${selectedSlug}/units` : `/dashboard/properties/${selectedSlug}/units`}
+                  href={`${developments}/${selectedSlug}/units`}
                   className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc] transition-colors"
                 >
                   Add units <ArrowRight size={14} />

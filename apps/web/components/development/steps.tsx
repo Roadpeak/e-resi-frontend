@@ -552,7 +552,8 @@ function WizardUploader({
   );
 }
 
-export function StepServices() {
+/** `mediaOnly`: no production services, for listings the e-resi team runs. */
+export function StepServices({ mediaOnly = false }: { mediaOnly?: boolean }) {
   const { development: dev, media, patchMedia, toggleService, patchService } = useDevelopmentStore();
   const categories = Object.keys(SERVICE_CATEGORIES) as ServiceCategory[];
   const devType = findDevelopmentType(dev.type);
@@ -595,7 +596,7 @@ export function StepServices() {
         </AnimatePresence>
       </SectionCard>
 
-      <SectionCard
+      {!mediaOnly && <SectionCard
         title="Production services"
         subtitle={
           devType
@@ -675,7 +676,7 @@ export function StepServices() {
             </div>
           ))}
         </div>
-      </SectionCard>
+      </SectionCard>}
     </div>
   );
 }

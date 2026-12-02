@@ -23,6 +23,7 @@ const SECTIONS: { label: string; href: string; icon: string; soon?: boolean }[] 
   { label: 'Agents', href: '/admin/agents', icon: 'support_agent' },
   { label: 'Invites', href: '/admin/invites', icon: 'mail' },
   { label: 'Properties', href: '/admin/properties', icon: 'domain' },
+  { label: 'Listings', href: '/admin/listings', icon: 'add_home_work' },
   { label: 'Neighbourhoods', href: '/admin/neighbourhoods', icon: 'map' },
   { label: 'Homepage 3D', href: '/admin/homepage', icon: 'view_in_ar' },
   { label: 'Operations', href: '/admin/rentals', icon: 'key' },

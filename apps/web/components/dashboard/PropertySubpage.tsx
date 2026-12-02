@@ -9,7 +9,7 @@ import { ArrowLeft, ExternalLink, Loader2 } from 'lucide-react';
 import { apiClient } from '../../lib/api/client';
 import { cn } from '../../lib/utils';
 import { PropertyActionsMenu } from './PropertyActionsMenu';
-import { PROPERTY_SECTIONS, isPublicStatus, sectionHref } from './propertySections';
+import { isPublicStatus, sectionHref, sectionsFor } from './propertySections';
 
 /** The fields every section page needs; each page reads what it uses. */
 export interface SubpageProperty {
@@ -34,7 +34,7 @@ export function PropertySectionNav({ slug }: { slug: string }) {
   return (
     <nav className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label="Development sections">
       <div className="flex min-w-max gap-1 border-b border-[#e8eaed]">
-        {PROPERTY_SECTIONS.map((s) => {
+        {sectionsFor(base).map((s) => {
           const href = sectionHref(slug, s, base);
           const active = pathname === href;
           return (

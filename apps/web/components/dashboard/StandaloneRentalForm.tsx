@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ArrowRight, CheckCircle2, EyeOff, ImagePlus, Loader2, X } from 'lucide-react';
 import { apiClient, ApiError } from '../../lib/api/client';
 import { uploadFile } from '../../lib/api/media';
+import { managedListingsApi } from '../../lib/api/managed-listings';
+import { EMPTY_OWNER, OwnerContactFields, ownerPayload, ownerProblem } from '../admin/OwnerContactFields';
 import { AreaSearchInput } from './AreaSearchInput';
 import { cn } from '../../lib/utils';
 
@@ -39,7 +41,9 @@ const FEATURES = [
   'Balcony', 'DSQ', 'Garden', 'Pet friendly', 'Fibre internet', 'Solar water heating', 'Kids play area',
 ];
 
-export function StandaloneRentalForm({ base }: { base: '/agent' | '/dashboard' }) {
+/** `admin`: the e-resi team is letting it for a landlord, whose details it asks for. */
+export function StandaloneRentalForm({ base, admin = false }: { base: string; admin?: boolean }) {
+  const [owner, setOwner] = useState(EMPTY_OWNER);
   const [form, setForm] = useState({
     name: '', category: 'APARTMENT', bedrooms: '2', bathrooms: '1', sqm: '',
     furnishing: 'UNFURNISHED', rent: '', neighborhood: '', city: '', county: '',
@@ -71,13 +75,16 @@ export function StandaloneRentalForm({ base }: { base: '/agent' | '/dashboard' }
     if (!form.city.trim()) return setError('Which city or town is the home in?');
     if (!Number.isFinite(rent) || rent <= 0) return setError('Set the monthly rent.');
     if (files.length === 0) return setError('Add at least one photo — listings without photos get no enquiries.');
+    const problem = admin ? ownerProblem(owner, true) : null;
+    if (problem) return setError(problem);
     const unitsAvailable = Number.parseInt(form.units, 10);
     if (!Number.isFinite(unitsAvailable) || unitsAvailable < 1) return setError('How many units are available? At least 1.');
 
     setSubmitting(true);
     try {
       setProgress('Creating listing…');
-      const listing = await apiClient.post<{ id: string; slug: string }>('/rent-listings', {
+      const listing = await apiClient.post<{ id: string; slug: string; managed?: { id: string } }>('/rent-listings', {
+        ...(admin && { managedContact: ownerPayload(owner) }),
         name: form.name.trim(),
         description: form.description.trim() || undefined,
         category: form.category,
@@ -116,6 +123,8 @@ export function StandaloneRentalForm({ base }: { base: '/agent' | '/dashboard' }
         });
         if (i === 0) await apiClient.patch(`/rent-listings/${listing.id}`, { heroImageUrl: uploaded.url });
       }
+      // Emails the landlord. If it fails the API retries it by itself.
+      if (listing.managed) await managedListingsApi.publish(listing.managed.id).catch(() => undefined);
       setCreatedSlug(listing.slug);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not publish the listing.');
@@ -131,8 +140,9 @@ export function StandaloneRentalForm({ base }: { base: '/agent' | '/dashboard' }
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#e6f4ea]">
           <CheckCircle2 size={32} className="text-[#188038]" />
         </div>
-        <h1 className="text-[26px] font-normal text-[#202124] sm:text-[28px]">Your rental is live</h1>
+        <h1 className="text-[26px] font-normal text-[#202124] sm:text-[28px]">{admin ? 'The rental is live' : 'Your rental is live'}</h1>
         <p className="mx-auto mt-3 max-w-md text-base text-[#5f6368]">
+          {admin && owner.email.trim() && owner.emailsEnabled && `We are emailing ${owner.email.trim()} to say it is listed. `}
           Tenants can now enquire, message you on WhatsApp and book viewings.
           {hideLocation && ' The exact location stays private until you share it.'}
         </p>
@@ -150,6 +160,13 @@ export function StandaloneRentalForm({ base }: { base: '/agent' | '/dashboard' }
 
   return (
     <div className="mt-6 space-y-5">
+      {admin && (
+        <section className={cardCls}>
+          <h2 className="text-[16px] font-medium text-[#202124]">Landlord</h2>
+          <p className="mb-4 mt-1 text-[13px] text-[#5f6368]">Who the home belongs to. They can take the listing over from the link we email them.</p>
+          <OwnerContactFields value={owner} onChange={setOwner} rental />
+        </section>
+      )}
       <section className={cardCls}>
         <h2 className="mb-4 text-[16px] font-medium text-[#202124]">The home</h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -253,7 +270,7 @@ export function StandaloneRentalForm({ base }: { base: '/agent' | '/dashboard' }
           <span>
             <span className="flex items-center gap-1.5 text-[14px] font-medium text-[#202124]"><EyeOff size={14} /> Keep the exact location private</span>
             <span className="mt-0.5 block text-[13px] text-[#5f6368]">
-              Only the area shows on the listing. Tenants contact you to find out exactly where the home is.
+              Only the area shows on the listing. Tenants get in touch to find out exactly where the home is.
             </span>
           </span>
         </button>

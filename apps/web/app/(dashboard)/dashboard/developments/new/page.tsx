@@ -16,6 +16,8 @@ import { toCategory } from '../../../../../lib/onboarding/development-types';
 import { propertiesApi } from '../../../../../lib/api/properties';
 import { uploadFile } from '../../../../../lib/api/media';
 import { usePropertyPaths } from '../../../../../components/dashboard/PropertyBase';
+import { EMPTY_OWNER, OwnerContactFields, ownerPayload, ownerProblem } from '../../../../../components/admin/OwnerContactFields';
+import { managedListingsApi } from '../../../../../lib/api/managed-listings';
 import { unitTypesApi } from '../../../../../lib/api/unit-types';
 import type { UnitLayoutDraft } from '../../../../../lib/stores/development.store';
 
@@ -25,6 +27,7 @@ function layoutPriceFrom(layouts?: UnitLayoutDraft[]): number | undefined {
   return prices.length ? Math.min(...prices) : undefined;
 }
 
+const ADMIN_STEPS = ['Development details', 'Media', 'Review'];
 const STEPS = ['Development details', 'Media & services', 'Review & costs'];
 
 function parsePrice(v: string): number | undefined {
@@ -54,9 +57,14 @@ export default function NewDevelopmentPage() {
   const queryClient = useQueryClient();
   // The same wizard serves agents listing a development themselves; they add
   // who the developer is and confirm they may market it.
-  const { base, agent } = usePropertyPaths();
+  const { base, agent, admin } = usePropertyPaths();
   const quote = useListingQuote(agent);
   const [agentInfo, setAgentInfo] = useState({ developerName: '', authority: false, mandateUrl: '', mandateName: '' });
+
+  // The team lists for a developer: whose it is, kept apart from the saved draft.
+  const [owner, setOwner] = useState(EMPTY_OWNER);
+  const [ownerTold, setOwnerTold] = useState('');
+  const [live, setLive] = useState(false);
 
   const billing = computeBilling(Object.keys(media.services));
   const isReview = step === 2;
@@ -81,13 +89,20 @@ export default function NewDevelopmentPage() {
       setError('Confirm you are authorised to market this development.');
       return;
     }
+    if (admin) {
+      const problem = ownerProblem(owner, false);
+      if (problem) {
+        setError(step === 0 ? problem : `${problem} Go back to Development details to add it.`);
+        return;
+      }
+    }
     if (!isReview) {
       next();
       return;
     }
     setSubmitting(true);
     try {
-      const res = await apiClient.post<{ slug: string }>('/properties', {
+      const res = await apiClient.post<{ slug: string; managed?: { id: string } }>('/properties', {
         name: development.name.trim(),
         heroImageUrl: development.heroImageUrl || undefined,
         tagline: development.shortDescription || undefined,
@@ -119,8 +134,9 @@ export default function NewDevelopmentPage() {
           marketingAuthorityConfirmed: agentInfo.authority,
           mandateDocUrl: agentInfo.mandateUrl || undefined,
         }),
+        ...(admin && { managedContact: ownerPayload(owner) }),
         // full wizard payload for the review & production teams
-        submissionData: {
+        submissionData: admin ? { development, media: { ...media, services: {} } } : {
           development,
           media,
           listingFee: { amount: quote.amount, oneTime: quote.oneTime, free: quote.free },
@@ -204,6 +220,19 @@ export default function NewDevelopmentPage() {
         }
       }
 
+      // Last, so the email the developer gets opens a finished page.
+      if (res.managed) {
+        setOwnerTold(owner.emailsEnabled ? owner.email.trim() : '');
+        try {
+          await managedListingsApi.publish(res.managed.id);
+          setLive(true);
+        } catch {
+          setLive(false);
+          setError('The development was saved as a draft, but it could not be published. Open it and press Publish.');
+        }
+        setOwner(EMPTY_OWNER);
+      }
+
       setCreatedSlug(slug);
       reset();
       // The properties list and dashboard counters are cached for a minute, so
@@ -218,6 +247,26 @@ export default function NewDevelopmentPage() {
   }
 
   // ── Success state ──
+  if (createdSlug !== null && admin) {
+    return (
+      <div className="mx-auto max-w-2xl py-10 text-center">
+        <h1 className="text-[26px] font-normal text-[#202124] sm:text-[28px]">{live ? 'The development is live' : 'Saved as a draft'}</h1>
+        {live && (
+          <p className="mx-auto mt-3 max-w-md text-base text-[#5f6368]">
+            {ownerTold
+              ? `We are emailing ${ownerTold} to say it is listed, with a link to sign up and take it over.`
+              : 'No email goes out for this one. Open Contact and transfer on the listing to share their link yourself.'}
+          </p>
+        )}
+        {error && <p className="mx-auto mt-4 max-w-md rounded-2xl bg-[#fef7e0] px-4 py-3 text-[14px] leading-relaxed text-[#b06000]">{error}</p>}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link href={`${base}/${createdSlug}`} className="rounded-full bg-[#1a73e8] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc]">Open the listing</Link>
+          <Link href="/admin/listings" className="rounded-full border border-[#dadce0] bg-white px-5 py-2.5 text-[15px] font-medium text-[#1a73e8] hover:bg-[#f8fbff]">All listings</Link>
+          <button type="button" onClick={() => { setError(''); setCreatedSlug(null); }} className="rounded-full border border-[#dadce0] bg-white px-5 py-2.5 text-[15px] font-medium text-[#1a73e8] hover:bg-[#f8fbff]">List another</button>
+        </div>
+      </div>
+    );
+  }
   if (createdSlug !== null) {
     const nextSteps = [
       {
@@ -302,9 +351,11 @@ export default function NewDevelopmentPage() {
     <div className="mx-auto max-w-4xl">
       {/* Heading + stepper */}
       <div className="mb-8">
-        <h1 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">Add a development</h1>
+        <h1 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">{admin ? 'List a development' : 'Add a development'}</h1>
         <p className="mt-1 text-base text-[#5f6368]">
-          Each development gets its own branded page — {quote.free ? 'listing is free' : <>listing costs {quote.short}, paid after approval</>}.
+          {admin
+            ? 'For a developer who is not managing it yet. It is free while we run it.'
+            : <>Each development gets its own branded page — {quote.free ? 'listing is free' : <>listing costs {quote.short}, paid after approval</>}.</>}
         </p>
         <ol className="mt-6 flex items-center gap-2">
           {STEPS.map((label, i) => {
@@ -334,7 +385,7 @@ export default function NewDevelopmentPage() {
                   >
                     {done ? <Check size={11} strokeWidth={3} /> : i + 1}
                   </span>
-                  {label}
+                  {admin ? ADMIN_STEPS[i] : label}
                 </button>
               </li>
             );
@@ -351,8 +402,15 @@ export default function NewDevelopmentPage() {
           transition={{ duration: 0.25 }}
         >
           {step === 0 && agent && <AgentListingFields value={agentInfo} onChange={setAgentInfo} />}
+          {step === 0 && admin && (
+            <div className="mb-6 rounded-3xl border border-[#dadce0] bg-white p-6">
+              <h2 className="text-[17px] font-medium text-[#202124]">Developer</h2>
+              <p className="mb-5 mt-1 text-[13.5px] text-[#5f6368]">Shown on the listing as its developer. They can take it over from the link we email them.</p>
+              <OwnerContactFields value={owner} onChange={setOwner} rental={false} />
+            </div>
+          )}
           {step === 0 && <StepDevelopment />}
-          {step === 1 && <StepServices />}
+          {step === 1 && <StepServices mediaOnly={admin} />}
           {step === 2 && <ReviewAndCosts />}
         </motion.div>
       </AnimatePresence>
@@ -365,7 +423,7 @@ export default function NewDevelopmentPage() {
           </p>
         )}
         <div className="flex items-center justify-between">
-          <Link href="/dashboard" className="text-[15px] font-medium text-[#1a73e8] hover:text-[#1765cc] transition-colors">
+          <Link href={admin ? '/admin/listings' : '/dashboard'} className="text-[15px] font-medium text-[#1a73e8] hover:text-[#1765cc] transition-colors">
             Cancel
           </Link>
           <div className="flex items-center gap-3">
@@ -388,7 +446,7 @@ export default function NewDevelopmentPage() {
               {submitting ? (
                 <>Submitting <Loader2 size={15} className="animate-spin" /></>
               ) : (
-                <>{isReview ? 'Submit development' : 'Continue'} <ArrowRight size={15} /></>
+                <>{isReview ? (admin ? 'Publish development' : 'Submit development') : 'Continue'} <ArrowRight size={15} /></>
               )}
             </button>
           </div>
@@ -402,7 +460,8 @@ export default function NewDevelopmentPage() {
 
 function ReviewAndCosts() {
   const { development: dev, media, setStep, toggleService } = useDevelopmentStore();
-  const quote = useListingQuote(usePropertyPaths().agent);
+  const { agent, admin } = usePropertyPaths();
+  const quote = useListingQuote(agent);
   const billing = computeBilling(Object.keys(media.services));
   const uploadCount = Object.values(media.uploads).reduce((n, files) => n + files.length, 0);
 
@@ -486,7 +545,7 @@ function ReviewAndCosts() {
       />
 
       {/* Costs */}
-      <div className="rounded-3xl border border-[#dadce0] bg-white p-6">
+      {!admin && <div className="rounded-3xl border border-[#dadce0] bg-white p-6">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-[18px] font-normal text-[#202124]">Costs for this development</h3>
           <button
@@ -543,7 +602,7 @@ function ReviewAndCosts() {
               : 'The first month is invoiced once our team approves it; pay it and the development goes live. It then renews monthly.'}{' '}
           All prices exclude VAT.
         </p>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -16,7 +16,8 @@ import { DetectLocationButton } from '../../../../../components/dashboard/Detect
 import { AreaSearchInput } from '../../../../../components/dashboard/AreaSearchInput';
 import { PropertyActionsMenu } from '../../../../../components/dashboard/PropertyActionsMenu';
 import { PropertySectionNav } from '../../../../../components/dashboard/PropertySubpage';
-import { PROPERTY_SECTIONS, isPublicStatus, sectionHref } from '../../../../../components/dashboard/propertySections';
+import { isPublicStatus, sectionHref, sectionsFor } from '../../../../../components/dashboard/propertySections';
+import { ManagedListingBar } from '../../../../../components/admin/ManagedListingBar';
 import { ListingFeeBanner } from '../../../../../components/dashboard/ListingFeeBanner';
 import { REVIEW_CHIP, ReviewStatusBanner, reviewStateOf } from '../../../../../components/dashboard/ReviewStatus';
 
@@ -31,6 +32,8 @@ interface DashProperty {
   category: string;
   status: 'DRAFT' | 'ACTIVE' | 'OFF_PLAN' | 'SOLD_OUT' | 'ARCHIVED' | 'PENDING_PAYMENT' | 'PAUSED';
   listingInvoiceId?: string | null;
+  /** Live, but its fee is unpaid: it pauses at this moment. */
+  listingGraceEndsAt?: string | null;
   /** Set when an admin has reviewed it; a DRAFT with this set was sent back. */
   reviewedAt?: string | null;
   reviewNotes?: string | null;
@@ -92,7 +95,7 @@ function parseCoordinates(raw?: string): { latitude?: number; longitude?: number
 }
 
 export default function DashboardPropertyPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { base, agent } = usePropertyPaths();
+  const { base, agent, admin } = usePropertyPaths();
   const { slug } = use(params);
   const router = useRouter();
   // Live listing fee from the admin catalogue (the built-in fallback is not what admin charges).
@@ -295,8 +298,8 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
     );
   }
 
-  const review = reviewStateOf(property);
-  const chip = review ? REVIEW_CHIP[review] : STATUS_CHIPS[property.status] ?? STATUS_CHIPS.DRAFT;
+  const review = admin ? null : reviewStateOf(property);
+  const chip = admin && property.status === 'DRAFT' ? { label: 'Draft', cls: 'bg-[#fef7e0] text-[#b06000]' } : review ? REVIEW_CHIP[review] : STATUS_CHIPS[property.status] ?? STATUS_CHIPS.DRAFT;
   const dev = property.submissionData?.development as Record<string, unknown> | undefined;
 
   return (
@@ -350,14 +353,22 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
       <PropertySectionNav slug={property.slug} />
       {error && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{error}</p>}
 
-      <ListingFeeBanner status={property.status} invoiceId={property.listingInvoiceId} agent={agent} />
-
-      <ReviewStatusBanner
-        status={property.status}
-        createdAt={property.createdAt}
-        reviewedAt={property.reviewedAt}
-        reviewNotes={property.reviewNotes}
-      />
+      {admin ? <ManagedListingBar kind="property" slug={property.slug} /> : (
+        <>
+          <ListingFeeBanner
+            status={property.status}
+            invoiceId={property.listingInvoiceId}
+            graceEndsAt={property.listingGraceEndsAt}
+            agent={agent}
+          />
+          <ReviewStatusBanner
+            status={property.status}
+            createdAt={property.createdAt}
+            reviewedAt={property.reviewedAt}
+            reviewNotes={property.reviewNotes}
+          />
+        </>
+      )}
 
       {/* ── Quick stats ── */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -367,7 +378,7 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
           { icon: <Bookmark size={15} />, label: 'Saves', value: property._count?.savedBy ?? 0 },
           {
             icon: <Building2 size={15} />, label: 'Listing fee',
-            value: property.status === 'ACTIVE' ? `${catalog.fmt(catalog.listingFeeMonthly)}/mo` : '—',
+            value: admin ? 'Free' : property.status === 'ACTIVE' ? `${catalog.fmt(catalog.listingFeeMonthly)}/mo` : '—',
           },
         ].map((s) => (
           <div key={s.label} className="rounded-3xl border border-[#dadce0] bg-white p-5">
@@ -382,7 +393,7 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
 
       {/* ── Manage: every other part of the development has its own page ── */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {PROPERTY_SECTIONS.filter((x) => x.key !== 'overview').map((x) => {
+        {sectionsFor(base).filter((x) => x.key !== 'overview').map((x) => {
           const detail =
             x.key === 'units' ? `${property.units.length} unit${property.units.length === 1 ? '' : 's'}`
             : x.key === 'nearby' ? `${property.amenities?.length ?? 0} place${property.amenities?.length === 1 ? '' : 's'}`

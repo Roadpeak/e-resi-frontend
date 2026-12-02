@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { apiClient, ApiError } from '../../lib/api/client';
 import { useBillingHref } from '../../lib/hooks/useBillingHref';
-import { PROPERTY_SECTIONS, isPublicStatus, sectionHref } from './propertySections';
+import { isPublicStatus, sectionHref, sectionsFor } from './propertySections';
 
 interface MenuProperty {
   slug: string;
@@ -37,7 +37,7 @@ export function PropertyActionsMenu({
   variant?: 'icon' | 'button';
   onError?: (message: string) => void;
 }) {
-  const { base } = usePropertyPaths();
+  const { base, admin } = usePropertyPaths();
   const router = useRouter();
   const billingHref = useBillingHref();
   const queryClient = useQueryClient();
@@ -92,7 +92,7 @@ export function PropertyActionsMenu({
 
   async function setStatus(status: 'ARCHIVED' | 'DRAFT') {
     if (status === 'ARCHIVED' && !window.confirm(
-      `Archive "${property.name}"?\n\nIt is hidden from buyers and stops its listing fee. You can restore it later.`,
+      `Archive "${property.name}"?\n\nIt is hidden from buyers${admin ? '' : ' and stops its listing fee'}. You can restore it later.`,
     )) return;
     setOpen(false);
     setBusy(true);
@@ -164,7 +164,7 @@ export function PropertyActionsMenu({
           className="fixed z-[1000] max-h-[calc(100vh-16px)] overflow-y-auto rounded-2xl border border-[#dadce0] bg-white py-1.5 shadow-[0_8px_28px_rgba(32,33,36,0.18)]"
         >
           <p className="truncate px-4 pb-1.5 pt-1 text-[12px] font-medium text-[#80868b]">{property.name}</p>
-          {PROPERTY_SECTIONS.map((s) => (
+          {sectionsFor(base).map((s) => (
             <Link key={s.key} href={sectionHref(property.slug, s, base)} onClick={() => setOpen(false)} className={itemCls} role="menuitem">
               <s.icon size={16} className="shrink-0 text-[#5f6368]" /> {s.label}
             </Link>
@@ -180,13 +180,15 @@ export function PropertyActionsMenu({
               <ExternalLink size={16} className="shrink-0 text-[#5f6368]" /> Preview property
             </Link>
           )}
-          <Link href={billingHref} onClick={() => setOpen(false)} className={itemCls} role="menuitem">
-            <Receipt size={16} className="shrink-0 text-[#5f6368]" /> Billing
-          </Link>
+          {!admin && (
+            <Link href={billingHref} onClick={() => setOpen(false)} className={itemCls} role="menuitem">
+              <Receipt size={16} className="shrink-0 text-[#5f6368]" /> Billing
+            </Link>
+          )}
           <div className="my-1.5 border-t border-[#e8eaed]" />
           {archived ? (
             <button type="button" onClick={() => setStatus('DRAFT')} className={itemCls} role="menuitem">
-              <RotateCcw size={16} className="shrink-0 text-[#5f6368]" /> Restore to review
+              <RotateCcw size={16} className="shrink-0 text-[#5f6368]" /> {admin ? 'Restore as draft' : 'Restore to review'}
             </button>
           ) : (
             <button type="button" onClick={() => setStatus('ARCHIVED')} className={`${itemCls} !text-[#c5221f] hover:!bg-[#fef7f6]`} role="menuitem">

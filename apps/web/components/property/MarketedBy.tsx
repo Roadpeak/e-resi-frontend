@@ -1,4 +1,5 @@
 import { PropertyMonogram } from './PropertyMonogram';
+import { OwnerContactLinks } from './OwnerContactLinks';
 import type { Property } from '../../lib/types';
 
 /**
@@ -7,7 +8,8 @@ import type { Property } from '../../lib/types';
  */
 export function MarketedBy({ property, onDark = false, className = '' }: { property: Property; onDark?: boolean; className?: string }) {
   const a = property.listedByAgent;
-  if (!a) return null;
+  // Run by e-resi for the developer: how to reach them directly, if shown.
+  if (!a) return <OwnerContactLinks property={property} onDark={onDark} className={className} />;
   return (
     <div className={className}>
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: onDark ? 'rgba(255,255,255,0.45)' : 'rgba(24,25,26,0.55)' }}>Marketed by</p>

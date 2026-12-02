@@ -27,6 +27,14 @@ export const PROPERTY_SECTIONS: PropertySection[] = [
   { key: 'insights', label: 'Insights', path: '/insights', icon: BarChart3, blurb: 'Visits, leads and shared links' },
 ];
 
+/**
+ * Sections for the current portal. Domains and production are bought by the
+ * owner, so they wait until a listing the team runs is handed over.
+ */
+export const sectionsFor = (base: string) => (base.startsWith('/admin')
+  ? PROPERTY_SECTIONS.filter((s) => s.key !== 'domain' && s.key !== 'services')
+  : PROPERTY_SECTIONS);
+
 /** Link to a section; `base` is the portal's management root (see PropertyBase). */
 export const sectionHref = (slug: string, s: PropertySection, base = '/dashboard/properties') => `${base}/${slug}${s.path}`;
 

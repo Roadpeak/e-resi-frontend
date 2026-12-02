@@ -1,5 +1,6 @@
 'use client';
 
+import { OwnerContactLinks } from '../../OwnerContactLinks';
 import Image from 'next/image';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -783,6 +784,7 @@ export function FooterColumns({
             {property.developer.description && (
               <p className="mt-4 max-w-xs text-[13px] leading-relaxed" style={{ color: muted }}>{property.developer.description}</p>
             )}
+            <OwnerContactLinks property={property} onDark={onDark} className="mt-4" />
             {/* Agent-owned listing: who is selling it. */}
             {property.listedByAgent && (
               <div className="mt-5">

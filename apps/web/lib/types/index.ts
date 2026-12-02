@@ -215,7 +215,7 @@ export interface Property {
   description: string;
   category: PropertyCategory;
   status: PropertyStatus;
-  developer: Developer;
+  developer: Developer & { phone?: string | null; whatsapp?: string | null };
   /** Set when an agent lists and owns this development (public details only). */
   listedByAgent?: {
     id: string; kind: string; displayName: string; logoUrl?: string | null; photoUrl?: string | null;

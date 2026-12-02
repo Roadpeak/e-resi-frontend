@@ -11,12 +11,14 @@ import { ApiError } from '../../lib/api/client';
  * paused because a monthly renewal went unpaid. Paying puts it live at once.
  */
 export function ListingFeeBanner({
-  status, invoiceId, agent,
-}: { status: string; invoiceId?: string | null; agent: boolean }) {
+  status, invoiceId, graceEndsAt, agent,
+}: { status: string; invoiceId?: string | null; graceEndsAt?: string | null; agent: boolean }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
-  if (status !== 'PENDING_PAYMENT' && status !== 'PAUSED') return null;
+  // Live with its fee unpaid: say by when, before it goes offline.
+  const due = status !== 'PENDING_PAYMENT' && status !== 'PAUSED';
+  if (due && !(invoiceId && graceEndsAt)) return null;
   const paused = status === 'PAUSED';
   const billingHref = agent ? '/agent/billing' : '/dashboard/billing';
 
@@ -41,11 +43,13 @@ export function ListingFeeBanner({
   return (
     <div className={`rounded-3xl border p-5 ${paused ? 'border-[#f5c6c4] bg-[#fce8e6]' : 'border-[#fde293] bg-[#fef7e0]'}`}>
       <p className={`text-[16px] font-medium ${paused ? 'text-[#c5221f]' : 'text-[#b06000]'}`}>
-        {paused ? 'Paused: listing fee unpaid' : 'Approved: pay to publish'}
+        {paused ? 'Paused: listing fee unpaid' : due ? 'Listing fee due' : 'Approved: pay to publish'}
       </p>
       <p className="mt-1 text-[14px] text-[#3c4043]">
         {paused
           ? 'Buyers can’t see this development right now. Pay the open listing-fee invoice and it goes straight back live.'
+          : due
+            ? `Pay it by ${new Date(graceEndsAt!).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} to keep this development live. After that it goes offline until it is paid.`
           : 'Our team approved this development. Pay its listing fee and it goes live straight away.'}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
