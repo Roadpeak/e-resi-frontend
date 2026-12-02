@@ -30,6 +30,8 @@ const PropertiesMapView = dynamic(
 import { cn } from '../../lib/utils';
 import { NeedAgentHelp } from '../agents/NeedAgentHelp';
 import { BrowseBreadcrumbs } from './BrowseBreadcrumbs';
+import { NearYouBar } from './NearYouBar';
+import { useVisitorLocation } from '../../lib/stores/visitor-location.store';
 import { NeighbourhoodsRail } from './NeighbourhoodsRail';
 import { ReelsStrip, WatchReelsButton } from '../reels/ReelsStrip';
 import type { Property, PropertyCategory, PropertyStatus } from '../../lib/types';
@@ -125,7 +127,16 @@ export function PropertiesPage({
   };
 
   // Paginated server-side: only the current page is fetched.
-  const { data, isLoading, isError } = useProperties({ ...query, page, limit: PAGE_SIZE });
+  // Homes near the visitor lead, until they pick an order of their own.
+  const { position, start: findVisitor } = useVisitorLocation();
+  useEffect(() => { findVisitor(); }, [findVisitor]);
+  const sorted = Boolean(filters.sortBy && filters.sortBy !== 'featured');
+  const place = position && !sorted
+    ? { near: `${position.lat},${position.lng}`, ...(position.exact ? {} : { nearApprox: true }) }
+    : {};
+
+  const { data, isLoading, isError } = useProperties({ ...query, ...place, page, limit: PAGE_SIZE });
+  const near = data?.near ?? null;
   const results: Property[] = (data?.items as unknown as Property[]) ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -137,11 +148,19 @@ export function PropertiesPage({
    * result set per request would let a listing appear on two pages, or on
    * none, as a visitor pages through. Within a page the set is fixed, so only
    * the order moves.
+   *
+   * A list ordered by the visitor's real distance, or by a sort they picked,
+   * is left exactly as it came. With only a rough position the shuffle stays
+   * within each ring, so a nearer city still leads a farther one.
    */
   const seed = useMemo(() => browseSeed(), []);
   const ordered = useMemo(
-    () => weightedShuffle(results, seed + page),
-    [results, seed, page],
+    () => {
+      if (sorted || near?.exact) return results;
+      const mixed = weightedShuffle(results, seed + page);
+      return near ? mixed.sort((a, b) => (a.distanceRing ?? 999) - (b.distanceRing ?? 999)) : mixed;
+    },
+    [results, seed, page, sorted, near],
   );
 
   // The map plots every match, not just the visible page.
@@ -275,7 +294,7 @@ export function PropertiesPage({
                 {/* Same gold kicker as the neighbourhood rail — the two
                     columns open with the same warm note. */}
                 <span className="mb-2 block h-1 w-9 rounded-full bg-gold-400" />
-                <h2 className="text-xl font-bold text-gray-900">{heading ?? 'Best options'}</h2>
+                <h2 className="text-xl font-bold text-gray-900">{heading ?? (near?.exact ? 'Homes near you' : 'Best options')}</h2>
                 <p className="mt-0.5 text-sm text-gray-500">
                   {isLoading ? 'Searching…' : `${total} properties found`}
                 </p>
@@ -294,8 +313,11 @@ export function PropertiesPage({
                     Clear filters
                   </button>
                 )}
-                <SortSelect />
+                <SortSelect nearest={Boolean(position?.exact)} />
               </div>
+            </div>
+            <div className="mb-5">
+              <NearYouBar near={near} sorted={sorted} onShowNearest={() => setFilter('sortBy', 'featured')} />
             </div>
 
             {isLoading ? (
@@ -809,7 +831,7 @@ function BarSelect({
 
 /* ── Sort ────────────────────────────────────────────────── */
 
-function SortSelect() {
+function SortSelect({ nearest }: { nearest: boolean }) {
   const { filters, setFilter } = useFiltersStore();
   return (
     <div className="relative">
@@ -818,7 +840,7 @@ function SortSelect() {
         onChange={(e) => setFilter('sortBy', e.target.value as never)}
         className="cursor-pointer appearance-none rounded-full border border-gray-200 bg-white py-1.5 pl-3.5 pr-8 text-xs font-medium text-gray-600 focus:border-brand-300 focus:outline-none"
       >
-        <option value="featured">Featured</option>
+        <option value="featured">{nearest ? 'Nearest' : 'Featured'}</option>
         <option value="newest">Newest</option>
         <option value="price_asc">Price: low to high</option>
         <option value="price_desc">Price: high to low</option>

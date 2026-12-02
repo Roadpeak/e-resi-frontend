@@ -93,6 +93,13 @@ export default function PrivacyPage() {
             data is never sold or used for advertising.
           </p>
           <p>
+            <Term>Your location, if you allow it.</Term> On the property pages your browser may
+            ask to share your location so we can show the nearest homes first. If you agree, we
+            round it to about 100 metres and use it only to order the list. It is kept in your
+            browser for up to a day and is not added to your account. You can stop at any time
+            with the link above the list, or in your browser settings.
+          </p>
+          <p>
             <Term>Payment data.</Term> Card payments are handled by Paystack and M-Pesa
             payments by Safaricom. Card numbers are never stored on our systems; we keep only a
             token, the last four digits and the card type, plus invoices and M-Pesa

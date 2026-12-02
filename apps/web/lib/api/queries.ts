@@ -67,9 +67,19 @@ export function useProperties(query: PropertiesQuery = {}) {
     queryKey: ['properties', query],
     queryFn: async () => {
       const res = await propertiesApi.list(query);
-      return { items: (res.data ?? []).map(toProperty), total: res.meta?.total ?? 0 };
+      return { items: (res.data ?? []).map(toProperty), total: res.meta?.total ?? 0, near: res.meta?.near ?? null };
+    },
+    // Learning where the visitor is only reorders the list, so keep showing it meanwhile.
+    placeholderData: (previous, previousQuery) => {
+      const before = previousQuery?.queryKey[1] as PropertiesQuery | undefined;
+      return before && sameButForPlace(before, query) ? previous : undefined;
     },
   });
+}
+
+function sameButForPlace(a: PropertiesQuery, b: PropertiesQuery) {
+  const key = (q: PropertiesQuery) => JSON.stringify({ ...q, near: undefined, nearApprox: undefined });
+  return key(a) === key(b);
 }
 
 /** Properties in an area guide — the same set its property count describes. */

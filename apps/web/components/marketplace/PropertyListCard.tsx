@@ -61,7 +61,13 @@ const isNew = (property: Property) => {
   return !Number.isNaN(created) && Date.now() - created < 60 * 24 * 60 * 60 * 1000;
 };
 
-/** "Listed 5 days ago" — recency is what a buyer scans for first. */
+/** "1.2 km away". Positions are rounded, so nothing finer than 100 metres. */
+function away(km: number | null | undefined): string | null {
+  if (km == null) return null;
+  return `${km < 10 ? Math.max(0.1, km).toFixed(1) : Math.round(km)} km away`;
+}
+
+/** "Listed 5 days ago — recency is what a buyer scans for first. */
 function listedAgo(createdAt: string): string | null {
   const then = new Date(createdAt).getTime();
   if (Number.isNaN(then)) return null;
@@ -304,7 +310,7 @@ export function PropertyListCard({
         </div>
 
         <p className="mt-2 flex items-center gap-1.5 truncate text-[13.5px] font-semibold text-gray-700">
-          <MapPin size={13} className="shrink-0" /> {location}
+          <MapPin size={13} className="shrink-0" /> {[location, away(property.distanceKm)].filter(Boolean).join(' · ')}
         </p>
 
         {/* ── Bottom row ──

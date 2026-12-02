@@ -245,6 +245,10 @@ export interface Property {
   features: string[];
   /** What a home comes with, as opposed to what the development has. */
   unitFeatures?: string[];
+  /** From the visitor, when a list was ordered by their exact position. */
+  distanceKm?: number | null;
+  /** Which ring around their city it is in, when only that is known. */
+  distanceRing?: number | null;
   /** Null means not stated — distinct from "no pets". */
   petsAllowed?: boolean | null;
   petPolicy?: string | null;

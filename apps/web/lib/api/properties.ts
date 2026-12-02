@@ -16,11 +16,18 @@ export interface PropertiesQuery {
   has3DTour?: boolean;
   hasVRTour?: boolean;
   sortBy?: string;
+  /** Visitor position as "lat,lng": nearest first, in the default order only. */
+  near?: string;
+  /** The position is only good to a city. */
+  nearApprox?: boolean;
 }
+
+/** How a list was ordered by position; null when it was not. */
+export interface NearMeta { exact: boolean; area: string | null }
 
 export interface PaginatedProperties {
   data: Property[];
-  meta: { total: number; page: number; limit: number; totalPages: number };
+  meta: { total: number; page: number; limit: number; totalPages: number; near?: NearMeta | null };
 }
 
 function toQueryString(params: Record<string, unknown>): string {
@@ -56,6 +63,11 @@ export const propertiesApi = {
   },
 
   get: (slug: string) => apiClient.get<Property>(`/properties/${slug}`),
+
+  /** Roughly where this visitor is, from their connection. No permission needed. */
+  visitorArea: () => apiClient.get<{
+    city: string | null; country: string | null; latitude: number | null; longitude: number | null;
+  }>('/properties/visitor-area'),
 
   /**
    * Mini-site branding. Separate from the listing update because these are
