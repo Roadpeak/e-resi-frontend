@@ -122,10 +122,12 @@ export function compactCount(n: number): string {
 }
 
 /** A poster frame for a Cloudinary video when the reel has no thumbnail. */
-export function reelPoster(r: Pick<Reel, 'thumbnailUrl' | 'videoUrl'>): string | null {
-  if (r.thumbnailUrl) return r.thumbnailUrl;
-  if (r.videoUrl.includes('res.cloudinary.com') && r.videoUrl.includes('/video/upload/')) {
-    return r.videoUrl.replace('/video/upload/', '/video/upload/so_1,c_limit,w_720,h_720/').replace(/\.[a-z0-9]+(\?.*)?$/i, '.jpg');
-  }
-  return null;
+/**
+ * A still from the reel. Reels on Cloudinary get one made from the video
+ * itself: stills captured in the uploader's browser can come out black.
+ */
+export function reelPoster(r: Pick<Reel, 'thumbnailUrl' | 'videoUrl'> & { trimStartSec?: number | null }): string | null {
+  const m = r.videoUrl.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/)(?:.*\/)?(v\d+\/.+)\.[a-z0-9]+(?:\?.*)?$/i);
+  if (m) return `${m[1]}so_${Math.round((r.trimStartSec ?? 0) + 1)},c_limit,w_720,h_1280,q_auto/${m[2]}.jpg`;
+  return r.thumbnailUrl;
 }

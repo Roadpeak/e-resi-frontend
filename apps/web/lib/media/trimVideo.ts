@@ -107,24 +107,37 @@ export async function captureFrame(src: string, atSec: number): Promise<Blob | n
     v.playsInline = true;
     v.preload = 'auto';
     v.src = src;
-    const done = (b: Blob | null) => { v.removeAttribute('src'); v.load(); resolve(b); };
+    const done = (b: Blob | null) => { window.clearTimeout(timer); v.removeAttribute('src'); v.load(); resolve(b); };
     const timer = window.setTimeout(() => done(null), 15_000);
-    v.onloadedmetadata = () => { v.currentTime = Math.min(Math.max(0, atSec), Math.max(0, v.duration - 0.1)); };
-    v.onseeked = () => {
+    // "Seeked" can fire before the frame is drawn, and a reel may fade in from
+    // black, so look at what was captured and try again a little later.
+    const tries = [0, 0, 1, 3, 6];
+    let n = 0;
+    const seek = () => { v.currentTime = Math.min(Math.max(0, atSec + tries[n]) + n * 0.05, Math.max(0, v.duration - 0.1)); };
+    const grab = () => {
       try {
-        const w = v.videoWidth;
-        const h = v.videoHeight;
-        const scale = Math.min(1, 720 / Math.max(w, h));
+        const scale = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
         const c = document.createElement('canvas');
-        c.width = Math.round(w * scale);
-        c.height = Math.round(h * scale);
-        c.getContext('2d')!.drawImage(v, 0, 0, c.width, c.height);
-        c.toBlob((b) => { window.clearTimeout(timer); done(b); }, 'image/jpeg', 0.82);
+        c.width = Math.round(v.videoWidth * scale);
+        c.height = Math.round(v.videoHeight * scale);
+        const ctx = c.getContext('2d')!;
+        ctx.drawImage(v, 0, 0, c.width, c.height);
+        const px = ctx.getImageData(0, 0, c.width, c.height).data;
+        let light = 0;
+        let count = 0;
+        for (let i = 0; i < px.length; i += 4 * 97) { light += px[i] + px[i + 1] + px[i + 2]; count += 3; }
+        if (light / count < 10) {
+          n += 1;
+          if (n < tries.length) seek(); else done(null);
+          return;
+        }
+        c.toBlob((b) => done(b), 'image/jpeg', 0.82);
       } catch {
-        window.clearTimeout(timer);
         done(null);
       }
     };
-    v.onerror = () => { window.clearTimeout(timer); done(null); };
+    v.onloadedmetadata = seek;
+    v.onseeked = () => { window.setTimeout(grab, 120); };
+    v.onerror = () => done(null);
   });
 }

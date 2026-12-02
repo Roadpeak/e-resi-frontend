@@ -66,10 +66,15 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   const startedAt = useRef<{ idx: number; at: number } | null>(null);
-  // Adaptive streaming: hls.js where the browser has no native HLS (Chrome,
-  // Android, Firefox); Safari and iOS play the stream natively. One instance
-  // per nearby reel, destroyed as it scrolls away.
-  type HlsLike = { loadSource(u: string): void; attachMedia(v: HTMLVideoElement): void; destroy(): void };
+  // Adaptive streaming: Safari and iOS play the stream natively, everything
+  // else goes through hls.js. Recent Chrome says it can play HLS itself but
+  // fails on these streams, so only Apple's player is trusted. One instance
+  // per nearby reel, destroyed as it scrolls away. If a stream fails, the
+  // plain MP4 plays instead.
+  type HlsLike = {
+    loadSource(u: string): void; attachMedia(v: HTMLVideoElement): void; destroy(): void;
+    on(event: string, cb: (event: string, data: { fatal?: boolean }) => void): void;
+  };
   type HlsCtor = { new (cfg: Record<string, unknown>): HlsLike; isSupported(): boolean };
   const HlsRef = useRef<HlsCtor | null>(null);
   const hlsByIdx = useRef<Map<number, HlsLike>>(new Map());
@@ -159,15 +164,22 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
       const r = reels[idx];
       if (!r?.hlsUrl) return;
       const near = idx === active || idx === active + 1;
-      const native = v.canPlayType('application/vnd.apple.mpegurl') !== '';
+      const native = navigator.vendor.startsWith('Apple') && v.canPlayType('application/vnd.apple.mpegurl') !== '';
       const existing = hlsByIdx.current.get(idx);
       if (native) {
         if (near && !v.getAttribute('src')) { v.src = r.hlsUrl; if (idx === active) playActive(v, r.trimStartSec ?? 0); }
         return;
       }
-      if (near && !existing) {
+      if (near && !existing && !v.getAttribute('src')?.endsWith('.mp4')) {
         if (Hls?.isSupported()) {
           const h = new Hls({ capLevelToPlayerSize: true, startLevel: -1, maxBufferLength: idx === active ? 30 : 8 });
+          h.on('hlsError', (_e, data) => {
+            if (!data.fatal || hlsByIdx.current.get(idx) !== h) return;
+            h.destroy();
+            hlsByIdx.current.delete(idx);
+            v.src = r.videoUrl;
+            if (idx === activeRef.current) playActive(v, r.trimStartSec ?? 0);
+          });
           h.loadSource(r.hlsUrl);
           h.attachMedia(v);
           hlsByIdx.current.set(idx, h);
