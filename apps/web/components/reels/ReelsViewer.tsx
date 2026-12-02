@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import {
   ArrowLeft, ArrowUpRight, ChevronDown, ChevronUp, Heart, Loader2, MapPin, MessageCircle, Share2, Volume2, VolumeX, Clapperboard,
 } from 'lucide-react';
@@ -11,6 +11,8 @@ import { compactCount, reelPoster, reelsApi, type FeedParams, type Reel } from '
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn, formatPrice } from '../../lib/utils';
 import { ReelComments } from './ReelComments';
+import { ReelPlayerBar } from './ReelPlayerBar';
+import { ReelsSideMenu } from './ReelsSideMenu';
 import { cdnImage } from '../../lib/media/cdn';
 
 /**
@@ -18,12 +20,15 @@ import { cdnImage } from '../../lib/media/cdn';
  * scroll to the next, like Instagram Reels. The visible reel plays, the
  * rest pause; watch time is reported when a reel leaves the screen, which
  * is what the feed's recommender learns from.
+ *
+ * On a computer it becomes a page: a side menu, a wide stage with the video at
+ * full height and the words beside it, playback controls, and comments in a
+ * panel that stays open and follows the reel on screen.
  */
 export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit<FeedParams, 'offset' | 'limit'>; backHref?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const qc = useQueryClient();
   // Sound on by default. Browsers only allow that after the visitor has
   // interacted with the site (tapping a reel to get here counts); on a cold
   // open we fall back to muted and show a tap-for-sound prompt.
@@ -31,7 +36,10 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
   const [soundBlocked, setSoundBlocked] = useState(false);
   const [landscape, setLandscape] = useState<Record<string, boolean>>({});
   const [active, setActive] = useState(0);
-  const [commentsFor, setCommentsFor] = useState<string | null>(null);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const desktop = useDesktop();
+  /** The reel on screen, for the desktop player bar. */
+  const [activeVideo, setActiveVideo] = useState<HTMLVideoElement | null>(null);
   const [toast, setToast] = useState('');
   const [overrides, setOverrides] = useState<Record<string, Partial<Reel>>>({});
   const videos = useRef<Map<number, HTMLVideoElement>>(new Map());
@@ -44,6 +52,14 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'j') { e.preventDefault(); goTo(activeRef.current + 1); }
+      if (e.key === 'Escape') setCommentsOpen(false);
+      // A focused button or link keeps its own space bar.
+      if (e.key === ' ' && !t?.closest('button, a, [role="dialog"]')) {
+        e.preventDefault();
+        const v = videos.current.get(activeRef.current);
+        if (v?.paused) void v.play().catch(() => undefined); else v?.pause();
+      }
+      if (e.key === 'm' && !e.metaKey && !e.ctrlKey) { setSoundBlocked(false); setMuted((m) => !m); }
       if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'k') { e.preventDefault(); goTo(activeRef.current - 1); }
     };
     window.addEventListener('keydown', onKey);
@@ -122,6 +138,7 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
   // Play the active one, pause the rest; start its watch clock.
   useEffect(() => {
     report();
+    setActiveVideo(videos.current.get(active) ?? null);
     videos.current.forEach((v, idx) => {
       if (idx === active) {
         v.currentTime = reels[idx]?.trimStartSec ?? 0;
@@ -195,10 +212,19 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
     } catch { /* dismissed */ }
   }
 
+  const activeReel = reels[active];
+  const onCommentCount = (d: number) => {
+    if (activeReel) setOverrides((o) => ({ ...o, [activeReel.id]: { ...o[activeReel.id], commentCount: Math.max(0, activeReel.commentCount + d) } }));
+  };
+  const sideComments = desktop && commentsOpen && !!activeReel;
+  const feed = params.agentId ? 'other' as const : params.only ?? params.deal ?? 'all' as const;
+
   return (
-    <div className="fixed inset-0 z-[70] bg-black font-google text-white">
-      {/* Top bar */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent px-3 pb-6 pt-[max(env(safe-area-inset-top),12px)] sm:px-6">
+    <div className="fixed inset-0 z-[70] bg-black font-google text-white lg:flex">
+      <ReelsSideMenu feed={feed} tight={sideComments} />
+      <div className="relative h-full w-full min-w-0 overflow-hidden lg:my-3 lg:mr-3 lg:h-[calc(100dvh-24px)] lg:w-auto lg:flex-1 lg:rounded-2xl lg:bg-[#161616]">
+      {/* Top bar. The side menu and player controls replace it on a computer. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center lg:hidden justify-between bg-gradient-to-b from-black/60 to-transparent px-3 pb-6 pt-[max(env(safe-area-inset-top),12px)] sm:px-6">
         <button type="button" onClick={() => (history.length > 1 ? router.back() : router.push(backHref))} aria-label="Back"
           className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20">
           <ArrowLeft size={19} />
@@ -225,14 +251,21 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
         <div data-lenis-prevent className="h-full snap-y snap-mandatory overflow-y-scroll overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {reels.map((r, idx) => (
             <section key={r.id} data-idx={idx} ref={(el) => { if (el) slides.current.set(idx, el); else slides.current.delete(idx); }}
-              className="relative flex h-[100dvh] w-full snap-start snap-always items-center justify-center">
-              <div className="relative h-full w-full sm:h-[calc(100dvh-32px)] sm:w-auto sm:aspect-[9/16] sm:overflow-hidden sm:rounded-2xl">
+              className="relative isolate flex h-[100dvh] w-full snap-start snap-always items-center justify-center overflow-hidden lg:h-full">
+              {/* The stage takes its colour from the video, so the space beside it is not a black hole. */}
+              {reelPoster(r) && Math.abs(idx - active) <= 1 && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={cdnImage(reelPoster(r), 40, 70)} alt="" aria-hidden className="absolute inset-0 -z-10 hidden h-full w-full scale-125 object-cover opacity-30 blur-3xl lg:block" />
+              )}
+              {/* Static on a computer, so the words and buttons below place themselves on the stage, not the video. */}
+              <div className={cn('relative h-full w-full sm:h-[calc(100dvh-32px)] sm:w-auto sm:aspect-[9/16] sm:overflow-hidden sm:rounded-2xl lg:static lg:h-full lg:rounded-none',
+                landscape[r.id] && 'lg:aspect-auto lg:w-full')}>
                 <video
                   ref={(el) => { if (el) videos.current.set(idx, el); else videos.current.delete(idx); }}
                   // Streams are attached in an effect; plain MP4s load for nearby reels.
                   src={!r.hlsUrl && Math.abs(idx - active) <= 2 ? r.videoUrl : undefined}
                   poster={reelPoster(r) ?? undefined}
-                  className={cn('h-full w-full bg-black', landscape[r.id] ? 'object-contain' : 'object-cover')}
+                  className={cn('h-full w-full bg-black', landscape[r.id] && 'lg:bg-transparent', landscape[r.id] ? 'object-contain' : 'object-cover')}
                   // Never more than 45 seconds: an untrimmed upload plays its chosen window, then loops it.
                   onTimeUpdate={(e) => {
                     const v = e.currentTarget;
@@ -250,14 +283,14 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
                 {/* Right rail */}
-                <div className="absolute bottom-28 right-3 flex flex-col items-center gap-5 sm:bottom-24">
+                <div className="absolute bottom-28 right-3 flex flex-col items-center gap-5 sm:bottom-24 lg:bottom-[76px] lg:right-5 lg:gap-4">
                   <button type="button" onClick={() => toggleLike(r)} aria-pressed={r.likedByMe} aria-label="Like" className="flex flex-col items-center gap-1">
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/25 backdrop-blur-sm">
                       <Heart size={24} className={cn(r.likedByMe ? 'fill-[#ff3040] text-[#ff3040]' : 'text-white')} />
                     </span>
                     <span className="text-[12.5px] font-medium">{compactCount(r.likeCount)}</span>
                   </button>
-                  <button type="button" onClick={() => setCommentsFor(r.id)} aria-label="Comments" className="flex flex-col items-center gap-1">
+                  <button type="button" onClick={() => setCommentsOpen((o) => !o)} aria-label="Comments" aria-expanded={commentsOpen} className="flex flex-col items-center gap-1">
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/25 backdrop-blur-sm"><MessageCircle size={23} /></span>
                     <span className="text-[12.5px] font-medium">{compactCount(r.commentCount)}</span>
                   </button>
@@ -268,7 +301,7 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
                 </div>
 
                 {/* Bottom: who, what, where, and the way to the listing */}
-                <div className="absolute inset-x-0 bottom-0 px-4 pb-[max(env(safe-area-inset-bottom),18px)] pr-20">
+                <div className="absolute inset-x-0 bottom-0 px-4 pb-[max(env(safe-area-inset-bottom),18px)] pr-20 lg:bottom-[68px] lg:right-auto lg:w-[340px] lg:pb-0 lg:pl-6 lg:pr-0">
                   {r.owner && (
                     <Link href={r.owner.href} className="mb-2 inline-flex items-center gap-2">
                       <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white text-[13px] font-medium text-black">
@@ -311,7 +344,7 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
 
       {/* Desktop: previous / next buttons beside the reel (keyboard arrows do the same). */}
       {reels.length > 1 && (
-        <div className="absolute right-6 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-3 md:flex">
+        <div className="absolute right-6 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-3 md:flex lg:right-5 lg:top-[34%]">
           <button type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Previous reel"
             className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 backdrop-blur-sm transition hover:bg-white/20 disabled:opacity-30">
             <ChevronUp size={22} />
@@ -338,17 +371,31 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
         </div>
       )}
 
-      {commentsFor && (
-        <ReelComments
-          reelId={commentsFor}
-          onClose={() => setCommentsFor(null)}
-          onCountChange={(d) => {
-            const r = reels.find((x) => x.id === commentsFor);
-            if (r) setOverrides((o) => ({ ...o, [r.id]: { ...o[r.id], commentCount: Math.max(0, r.commentCount + d) } }));
-            void qc;
-          }}
-        />
+      {activeReel && (
+        <ReelPlayerBar video={activeVideo} start={activeReel.trimStartSec ?? 0} muted={muted}
+          onToggleMute={() => { setSoundBlocked(false); setMuted((m) => !m); }} />
+      )}
+      </div>
+
+      {sideComments && (
+        <ReelComments key={activeReel.id} reelId={activeReel.id} side onClose={() => setCommentsOpen(false)} onCountChange={onCommentCount} />
+      )}
+      {!desktop && commentsOpen && activeReel && (
+        <ReelComments reelId={activeReel.id} onClose={() => setCommentsOpen(false)} onCountChange={onCommentCount} />
       )}
     </div>
   );
+}
+
+/** Tailwind's `lg`: wide enough for the menu and a comments panel. */
+function useDesktop() {
+  const [is, setIs] = useState(false);
+  useEffect(() => {
+    const q = window.matchMedia('(min-width: 1024px)');
+    const on = () => setIs(q.matches);
+    on();
+    q.addEventListener('change', on);
+    return () => q.removeEventListener('change', on);
+  }, []);
+  return is;
 }

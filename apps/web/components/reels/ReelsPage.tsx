@@ -4,15 +4,25 @@ import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ReelsViewer } from './ReelsViewer';
 
+const dealOf = (v: string | null) => (v === 'RENT' || v === 'SALE' ? v : undefined);
+
 function Inner() {
   const sp = useSearchParams();
-  const deal = sp.get('deal');
   const params = {
-    deal: deal === 'RENT' || deal === 'SALE' ? deal : undefined,
+    deal: dealOf(sp.get('deal')),
+    only: dealOf(sp.get('only')),
     start: sp.get('start') ?? undefined,
     agentId: sp.get('agent') ?? undefined,
   } as const;
-  return <ReelsViewer params={params} backHref={params.deal === 'RENT' ? '/rent' : params.agentId ? `/agents/${params.agentId}` : '/properties'} />;
+  const rent = (params.only ?? params.deal) === 'RENT';
+  return (
+    <ReelsViewer
+      // Switching feeds in the side menu starts again from the first reel.
+      key={`${params.only}|${params.deal}|${params.agentId}|${params.start}`}
+      params={params}
+      backHref={rent ? '/rent' : params.agentId ? `/agents/${params.agentId}` : '/properties'}
+    />
+  );
 }
 
 export function ReelsPage() {

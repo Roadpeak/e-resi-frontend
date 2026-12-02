@@ -73,7 +73,8 @@ export function reelVisitorId(): string {
   }
 }
 
-export type FeedParams = { deal?: 'SALE' | 'RENT'; agentId?: string; developerId?: string; start?: string; offset?: number; limit?: number };
+/** `deal` prefers a kind of listing; `only` shows nothing else. */
+export type FeedParams = { deal?: 'SALE' | 'RENT'; only?: 'SALE' | 'RENT'; agentId?: string; developerId?: string; start?: string; offset?: number; limit?: number };
 
 export const reelsApi = {
   feed: (p: FeedParams = {}) => {
