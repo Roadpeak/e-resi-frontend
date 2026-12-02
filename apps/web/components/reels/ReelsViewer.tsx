@@ -7,7 +7,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import {
   ArrowLeft, ArrowUpRight, ChevronDown, ChevronUp, Heart, Loader2, MapPin, MessageCircle, Share2, Volume2, VolumeX, Clapperboard,
 } from 'lucide-react';
-import { compactCount, reelPoster, reelsApi, type FeedParams, type Reel } from '../../lib/api/reels';
+import { compactCount, reelBackdrop, reelPoster, reelsApi, type FeedParams, type Reel } from '../../lib/api/reels';
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn, formatPrice } from '../../lib/utils';
 import { ReelComments } from './ReelComments';
@@ -253,9 +253,16 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
       ) : reels.length === 0 ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
           <Clapperboard size={34} className="text-white/40" />
-          <p className="text-[17px] font-medium">No reels yet</p>
+          <p className="text-[17px] font-medium">
+            {params.only === 'SALE' ? 'No reels of homes for sale yet' : params.only === 'RENT' ? 'No reels of homes to rent yet' : 'No reels yet'}
+          </p>
           <p className="max-w-xs text-[14px] text-white/60">Agents and developers are filming their homes. Check back soon.</p>
-          <Link href={backHref} className="mt-2 rounded-full bg-white px-5 py-2.5 text-[14px] font-medium text-black">Browse properties</Link>
+          <div className="mt-2 flex flex-wrap justify-center gap-2.5">
+            {params.only && <Link href="/reels" className="rounded-full bg-white px-5 py-2.5 text-[14px] font-medium text-black">Watch all reels</Link>}
+            <Link href={backHref} className={cn('rounded-full px-5 py-2.5 text-[14px] font-medium', params.only ? 'bg-white/15 text-white' : 'bg-white text-black')}>
+              {params.only === 'RENT' ? 'Browse rentals' : 'Browse properties'}
+            </Link>
+          </div>
         </div>
       ) : (
         // data-lenis-prevent: the site-wide smooth scroller swallows wheel and trackpad
@@ -265,9 +272,9 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
             <section key={r.id} data-idx={idx} ref={(el) => { if (el) slides.current.set(idx, el); else slides.current.delete(idx); }}
               className="relative isolate flex h-[100dvh] w-full snap-start snap-always items-center justify-center overflow-hidden lg:h-full">
               {/* The stage takes its colour from the video, so the space beside it is not a black hole. */}
-              {reelPoster(r) && Math.abs(idx - active) <= 1 && (
+              {reelBackdrop(r) && Math.abs(idx - active) <= 1 && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={cdnImage(reelPoster(r), 40, 70)} alt="" aria-hidden className="absolute inset-0 -z-10 hidden h-full w-full scale-125 object-cover opacity-30 blur-3xl lg:block" />
+                <img src={reelBackdrop(r) ?? undefined} alt="" aria-hidden className="absolute inset-0 -z-10 hidden h-full w-full object-cover opacity-30 lg:block" />
               )}
               {/* Static on a computer, so the words and buttons below place themselves on the stage, not the video. */}
               <div className={cn('relative h-full w-full sm:h-[calc(100dvh-32px)] sm:w-auto sm:aspect-[9/16] sm:overflow-hidden sm:rounded-2xl lg:static lg:h-full lg:rounded-none',

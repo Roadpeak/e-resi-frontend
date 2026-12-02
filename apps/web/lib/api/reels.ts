@@ -123,6 +123,15 @@ export function compactCount(n: number): string {
 
 /** A poster frame for a Cloudinary video when the reel has no thumbnail. */
 /**
+ * A few pixels of the reel, blurred by the image service, to stretch behind
+ * it. Blurring in the browser costs a computer without a good GPU dearly.
+ */
+export function reelBackdrop(r: Parameters<typeof reelPoster>[0]): string | null {
+  const poster = reelPoster(r);
+  return poster?.includes('/video/upload/') ? poster.replace('c_limit,w_720,h_1280,q_auto', 'c_fill,w_32,h_56/e_blur:800,q_80') : null;
+}
+
+/**
  * A still from the reel. Reels on Cloudinary get one made from the video
  * itself: stills captured in the uploader's browser can come out black.
  */
