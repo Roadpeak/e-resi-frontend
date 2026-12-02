@@ -9,6 +9,7 @@ import { SiteTracker } from '../components/analytics/SiteTracker';
 import { SupportWidget } from '../components/support/SupportWidget';
 import { PageTransitions } from '../components/transitions/PageTransitions';
 import { Suspense } from 'react';
+import { LanguageScope } from '../lib/i18n/PortalLanguage';
 
 function AuthHydrator() {
   useEffect(() => {
@@ -33,7 +34,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <SiteTracker />
       <SmoothScroll>
         <PageTransition>
-          {children}
+          <LanguageScope>{children}</LanguageScope>
         </PageTransition>
       </SmoothScroll>
       {/* After the page in the tree, so its effects see the new route rendered. */}

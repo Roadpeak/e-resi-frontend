@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatPrice, cn } from '../../../../lib/utils';
 import { ArrowRight, BedDouble, Bath, Maximize2, CheckCircle2, Clock, XCircle, Loader2 } from 'lucide-react';
 import { unitsApi, type PortfolioUnit, type UnitStatus } from '../../../../lib/api/units';
+import { tr } from '../../../../lib/i18n';
 
 /**
  * The allocation board.
@@ -31,10 +32,10 @@ function HolderCell({ unit }: { unit: PortfolioUnit }) {
       <Link
         href={`/dashboard/deals/${unit.activeDeal.id}`}
         className="block max-w-[220px] truncate text-[13px] text-[#1a73e8] hover:underline"
-        title="Open the deal"
+        title={tr('Open the deal')}
       >
         {unit.activeDeal.clientName}
-        <span className="text-[#5f6368]"> via {unit.activeDeal.agent.displayName}</span>
+        <span className="text-[#5f6368]"> {tr('via {displayName}', { displayName: unit.activeDeal.agent.displayName })}</span>
       </Link>
     );
   }
@@ -42,7 +43,7 @@ function HolderCell({ unit }: { unit: PortfolioUnit }) {
     return (
       <span className="block max-w-[220px] truncate text-[13px] text-[#5f6368]">
         {unit.activeReservation.user.firstName} {unit.activeReservation.user.lastName}
-        <span className="text-[#80868b]"> · reserved on-platform</span>
+        <span className="text-[#80868b]"> {tr('· reserved on-platform')}</span>
       </span>
     );
   }
@@ -68,11 +69,11 @@ function StatusCell({ unit }: { unit: PortfolioUnit }) {
         className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium', config.chip)}
         title={
           unit.activeDeal
-            ? 'Managed by its deal — move the deal to change it'
-            : 'Managed by its reservation — advance or cancel it from Reservations'
+            ? tr('Managed by its deal — move the deal to change it')
+            : tr('Managed by its reservation — advance or cancel it from Reservations')
         }
       >
-        <Icon size={12} /> {config.label}
+        <Icon size={12} /> {tr(config.label)}
       </span>
     );
   }
@@ -87,9 +88,9 @@ function StatusCell({ unit }: { unit: PortfolioUnit }) {
         (statusConfig[unit.status] ?? statusConfig.AVAILABLE).chip,
       )}
     >
-      <option value="AVAILABLE">Available</option>
-      <option value="RESERVED">Reserved</option>
-      <option value="SOLD">Sold</option>
+      <option value="AVAILABLE">{tr('Available')}</option>
+      <option value="RESERVED">{tr('Reserved')}</option>
+      <option value="SOLD">{tr('Sold')}</option>
     </select>
   );
 }
@@ -126,10 +127,9 @@ export default function DashboardUnits() {
   return (
     <div className="space-y-6 max-w-7xl">
       <div>
-        <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">Units</h2>
+        <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">{tr('Units')}</h2>
         <p className="text-base text-[#5f6368] mt-0.5">
-          Your whole inventory, with who holds what — statuses follow the deals
-          that move them.
+          {tr('Your whole inventory, with who holds what — statuses follow the deals that move them.')}
         </p>
       </div>
 
@@ -152,7 +152,7 @@ export default function DashboardUnits() {
             )}
           >
             <p className={cn('text-[32px] font-normal leading-tight', color)}>{count(s)}</p>
-            <p className="text-[15px] text-[#5f6368] mt-1">{statusConfig[s].label}</p>
+            <p className="text-[15px] text-[#5f6368] mt-1">{tr(statusConfig[s].label)}</p>
           </button>
         ))}
       </div>
@@ -163,7 +163,7 @@ export default function DashboardUnits() {
           onChange={(e) => setPropertyFilter(e.target.value)}
           className="h-10 rounded-xl border border-[#dadce0] bg-white px-3 text-[14px] text-[#202124] outline-none focus:border-[#1a73e8]"
         >
-          <option value="">All properties</option>
+          <option value="">{tr('All properties')}</option>
           {properties.map((p) => (
             <option key={p.id} value={p.id}>{p.name}</option>
           ))}
@@ -173,8 +173,8 @@ export default function DashboardUnits() {
       {filtered.length === 0 ? (
         <div className="rounded-3xl border border-[#dadce0] bg-white px-6 py-16 text-center text-base text-[#5f6368]">
           {all.length === 0
-            ? 'No units found. Add properties with units to see them here.'
-            : 'Nothing matches the current filter.'}
+            ? tr('No units found. Add properties with units to see them here.')
+            : tr('Nothing matches the current filter.')}
         </div>
       ) : (
         <div className="overflow-hidden rounded-3xl border border-[#dadce0] bg-white">
@@ -182,12 +182,12 @@ export default function DashboardUnits() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-[#dadce0]">
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">Unit</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">Property</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">Details</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">Price</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">Held by</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">Status</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">{tr('Unit')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">{tr('Property')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">{tr('Details')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">{tr('Price')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">{tr('Held by')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">{tr('Status')}</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -200,14 +200,14 @@ export default function DashboardUnits() {
                       <Link href={`/dashboard/units/${u.id}`} className="text-[15px] font-medium text-[#1a73e8] hover:underline">
                         {u.name}
                       </Link>
-                      {u.floor != null && <p className="text-[13px] text-[#80868b]">Floor {u.floor}</p>}
+                      {u.floor != null && <p className="text-[13px] text-[#80868b]">{tr('Floor {floor}', { floor: u.floor })}</p>}
                     </td>
                     <td className="px-4 py-4 text-[15px] text-[#5f6368]">{u.property.name}</td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3 text-[13px] text-[#5f6368]">
-                        <span className="flex items-center gap-1"><BedDouble size={13} />{u.bedrooms === 0 ? 'Studio' : `${u.bedrooms}BR`}</span>
+                        <span className="flex items-center gap-1"><BedDouble size={13} />{u.bedrooms === 0 ? tr('Studio') : tr('{bedrooms}BR', { bedrooms: u.bedrooms })}</span>
                         <span className="flex items-center gap-1"><Bath size={13} />{u.bathrooms}</span>
-                        {u.sqm && <span className="flex items-center gap-1"><Maximize2 size={13} />{u.sqm}sqm</span>}
+                        {u.sqm && <span className="flex items-center gap-1"><Maximize2 size={13} />{tr('{sqm}sqm', { sqm: u.sqm })}</span>}
                       </div>
                     </td>
                     <td className="px-4 py-4 text-[15px] font-medium text-[#202124]">{formatPrice(u.price, u.currency)}</td>
@@ -218,7 +218,7 @@ export default function DashboardUnits() {
                         href={`/dashboard/units/${u.id}`}
                         className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#dadce0] px-4 py-1.5 text-[13px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff]"
                       >
-                        View <ArrowRight size={13} />
+                        {tr('View')} <ArrowRight size={13} />
                       </Link>
                     </td>
                   </tr>

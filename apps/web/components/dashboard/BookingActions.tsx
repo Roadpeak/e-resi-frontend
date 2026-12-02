@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Check, Copy, ExternalLink, Loader2, Mail, Phone, Video, CalendarPlus } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { tr } from '../../lib/i18n';
 
 interface Booking {
   id: string;
@@ -57,7 +58,7 @@ export function BookingActions({ booking, onSetMeeting, onComplete, busy }: Prop
     const start = new Date(`${booking.date.slice(0, 10)}T${booking.time}:00`);
     const end = new Date(start.getTime() + 45 * 60 * 1000);
     const stamp = (d: Date) => `${d.toISOString().replace(/[-:]/g, '').split('.')[0]}Z`;
-    const title = `Viewing — ${booking.property?.name ?? 'Property'}`;
+    const title = tr('Viewing — {name}', { name: booking.property?.name ?? tr('Property') });
     const body = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
@@ -91,7 +92,7 @@ export function BookingActions({ booking, onSetMeeting, onComplete, busy }: Prop
       {isVirtual && (
         <div className="mb-3">
           <p className="mb-2 flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-wide text-[#5f6368]">
-            <Video size={13} /> Virtual viewing
+            <Video size={13} /> {tr('Virtual viewing')}
           </p>
 
           {booking.meetingUrl && !editing ? (
@@ -102,7 +103,7 @@ export function BookingActions({ booking, onSetMeeting, onComplete, busy }: Prop
                 rel="noreferrer noopener"
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#1765cc]"
               >
-                <ExternalLink size={13} /> Join the tour
+                <ExternalLink size={13} /> {tr('Join the tour')}
               </a>
               <button
                 type="button"
@@ -110,14 +111,14 @@ export function BookingActions({ booking, onSetMeeting, onComplete, busy }: Prop
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-3.5 py-2 text-[13px] font-medium text-[#202124] transition-colors hover:bg-[#f1f3f4] cursor-pointer"
               >
                 {copied ? <Check size={13} /> : <Copy size={13} />}
-                {copied ? 'Copied' : 'Copy link'}
+                {copied ? tr('Copied') : tr('Copy link')}
               </button>
               <button
                 type="button"
                 onClick={() => setEditing(true)}
                 className="text-[13px] font-medium text-[#1a73e8] hover:underline cursor-pointer"
               >
-                Change
+                {tr('Change')}
               </button>
               <p className="w-full truncate text-[12px] text-[#5f6368]" title={booking.meetingUrl}>
                 {booking.meetingUrl}
@@ -128,7 +129,7 @@ export function BookingActions({ booking, onSetMeeting, onComplete, busy }: Prop
               <input
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="Paste your Zoom, Meet or Teams link"
+                placeholder={tr('Paste your Zoom, Meet or Teams link')}
                 className="h-10 min-w-0 flex-1 rounded-xl border border-[#dadce0] bg-white px-3 text-[14px] text-[#202124] outline-none focus:border-[#1a73e8]"
               />
               <button
@@ -142,7 +143,7 @@ export function BookingActions({ booking, onSetMeeting, onComplete, busy }: Prop
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-40 cursor-pointer"
               >
                 {busy && <Loader2 size={13} className="animate-spin" />}
-                Save link
+                {tr('Save link')}
               </button>
               {booking.meetingUrl && (
                 <button
@@ -150,12 +151,11 @@ export function BookingActions({ booking, onSetMeeting, onComplete, busy }: Prop
                   onClick={() => { setUrl(booking.meetingUrl ?? ''); setEditing(false); }}
                   className="text-[13px] text-[#5f6368] hover:text-[#202124] cursor-pointer"
                 >
-                  Cancel
+                  {tr('Cancel')}
                 </button>
               )}
               <p className="w-full text-[12px] text-[#5f6368]">
-                Both of you join at the time above. The link is sent to {booking.name} as soon
-                as you save it.
+                {tr('Both of you join at the time above. The link is sent to {booking} as soon as you save it.', { booking: booking.name })}
               </p>
             </div>
           )}
@@ -170,7 +170,7 @@ export function BookingActions({ booking, onSetMeeting, onComplete, busy }: Prop
           )}`}
           className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-3.5 py-2 text-[13px] font-medium text-[#202124] transition-colors hover:bg-[#f1f3f4]"
         >
-          <Mail size={13} /> Email
+          <Mail size={13} /> {tr('Email')}
         </a>
         {booking.phone && (
           <>
@@ -178,7 +178,7 @@ export function BookingActions({ booking, onSetMeeting, onComplete, busy }: Prop
               href={`tel:${booking.phone}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-3.5 py-2 text-[13px] font-medium text-[#202124] transition-colors hover:bg-[#f1f3f4]"
             >
-              <Phone size={13} /> Call
+              <Phone size={13} /> {tr('Call')}
             </a>
             <a
               href={`https://wa.me/${booking.phone.replace(/[^0-9]/g, '')}`}
@@ -186,7 +186,7 @@ export function BookingActions({ booking, onSetMeeting, onComplete, busy }: Prop
               rel="noreferrer noopener"
               className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-3.5 py-2 text-[13px] font-medium text-[#202124] transition-colors hover:bg-[#f1f3f4]"
             >
-              WhatsApp
+              {tr('WhatsApp')}
             </a>
           </>
         )}
@@ -195,7 +195,7 @@ export function BookingActions({ booking, onSetMeeting, onComplete, busy }: Prop
           onClick={downloadIcs}
           className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-3.5 py-2 text-[13px] font-medium text-[#202124] transition-colors hover:bg-[#f1f3f4] cursor-pointer"
         >
-          <CalendarPlus size={13} /> Add to calendar
+          <CalendarPlus size={13} /> {tr('Add to calendar')}
         </button>
 
         <button
@@ -206,7 +206,7 @@ export function BookingActions({ booking, onSetMeeting, onComplete, busy }: Prop
             'ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-3.5 py-2 text-[13px] font-medium text-[#188038] transition-colors hover:bg-[#e6f4ea] cursor-pointer disabled:opacity-40',
           )}
         >
-          <Check size={13} /> Mark as done
+          <Check size={13} /> {tr('Mark as done')}
         </button>
       </div>
     </div>

@@ -11,6 +11,7 @@ import {
 } from '../../lib/api/billing';
 import { ApiError } from '../../lib/api/client';
 import { cn } from '../../lib/utils';
+import { tr } from '../../lib/i18n';
 
 
 
@@ -46,11 +47,11 @@ export function PaymentMethodsCard() {
     billingApi
       .paystackConfirm(reference)
       .then((m) => {
-        setNotice(`Card ending ${m.last4 ?? '••••'} linked. The verification charge has been refunded.`);
+        setNotice(tr('Card ending {last4} linked. The verification charge has been refunded.', { last4: m.last4 ?? '••••' }));
         refresh();
       })
       .catch((err) =>
-        setError(err instanceof ApiError ? err.message : 'That card could not be verified.'),
+        setError(err instanceof ApiError ? tr(err.message) : tr('That card could not be verified.')),
       )
       .finally(() => {
         setBusy(false);
@@ -68,18 +69,18 @@ export function PaymentMethodsCard() {
       billingApi
         .paypalConfirm(token)
         .then(() => {
-          setNotice('PayPal linked — automatic monthly billing is enabled.');
+          setNotice(tr('PayPal linked — automatic monthly billing is enabled.'));
           refresh();
         })
         .catch((err) =>
-          setError(err instanceof ApiError ? err.message : 'PayPal confirmation failed.'),
+          setError(err instanceof ApiError ? tr(err.message) : tr('PayPal confirmation failed.')),
         )
         .finally(() => {
           setBusy(false);
           router.replace(pathname);
         });
     } else if (state === 'cancelled') {
-      setError('PayPal linking was cancelled.');
+      setError(tr('PayPal linking was cancelled.'));
       router.replace(pathname);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -93,7 +94,7 @@ export function PaymentMethodsCard() {
       const { approvalUrl } = await billingApi.paypalStart();
       window.location.href = approvalUrl;
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not start PayPal linking.');
+      setError(err instanceof ApiError ? tr(err.message) : tr('Could not start PayPal linking.'));
       setBusy(false);
     }
   }
@@ -102,9 +103,9 @@ export function PaymentMethodsCard() {
     <div className="rounded-3xl border border-[#dadce0] bg-white p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-[18px] font-normal text-[#202124]">Payment methods</h3>
+          <h3 className="text-[18px] font-normal text-[#202124]">{tr('Payment methods')}</h3>
           <p className="text-sm text-[#5f6368]">
-            Cards and PayPal are charged automatically for monthly invoices. You can also pay any pending bill instantly with M-Pesa below.
+            {tr('Cards and PayPal are charged automatically for monthly invoices. You can also pay any pending bill instantly with M-Pesa below.')}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -123,17 +124,17 @@ export function PaymentMethodsCard() {
               disabled={busy && key === 'paypal'}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-4 py-2 text-[14px] font-medium text-[#1a73e8] hover:bg-[#f8fbff] transition-colors cursor-pointer disabled:opacity-50"
             >
-              {busy && key === 'paypal' ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} {label}
+              {busy && key === 'paypal' ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} {tr(label)}
             </button>
           ))}
         </div>
       </div>
 
       {notice && (
-        <p className="mt-4 rounded-xl bg-[#e6f4ea] px-4 py-2.5 text-sm text-[#188038]">{notice}</p>
+        <p className="mt-4 rounded-xl bg-[#e6f4ea] px-4 py-2.5 text-sm text-[#188038]">{tr(notice)}</p>
       )}
       {error && (
-        <p className="mt-4 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{error}</p>
+        <p className="mt-4 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{tr(error)}</p>
       )}
 
       {adding === 'card' && (
@@ -142,8 +143,8 @@ export function PaymentMethodsCard() {
             setAdding(null);
             setNotice(
               sandbox
-                ? 'Card linked and verified (sandbox — processor keys not configured yet).'
-                : 'Card verified — the $1.00 authorization has been reversed.',
+                ? tr('Card linked and verified (sandbox — processor keys not configured yet).')
+                : tr('Card verified — the $1.00 authorization has been reversed.'),
             );
             refresh();
           }}
@@ -160,7 +161,7 @@ export function PaymentMethodsCard() {
           <div className="flex items-center gap-3 rounded-2xl bg-[#f8f9fa] px-4 py-4">
             <CreditCard size={18} className="text-[#80868b]" />
             <p className="text-[15px] text-[#5f6368]">
-              No payment methods yet — add a card, PayPal or M-Pesa above so invoices can be charged automatically.
+              {tr('No payment methods yet — add a card, PayPal or M-Pesa above so invoices can be charged automatically.')}
             </p>
           </div>
         ) : (
@@ -197,7 +198,7 @@ function CardForm({
       const { authorizationUrl } = await billingApi.paystackStart();
       window.location.href = authorizationUrl;
     } catch (err) {
-      onError(err instanceof ApiError ? err.message : 'Could not start card linking.');
+      onError(err instanceof ApiError ? tr(err.message) : tr('Could not start card linking.'));
       setBusy(false);
     }
   }
@@ -208,12 +209,10 @@ function CardForm({
         <Lock size={18} className="mt-0.5 shrink-0 text-[#188038]" />
         <div className="min-w-0">
           <p className="text-[15px] font-medium text-[#202124]">
-            You&apos;ll add your card on Paystack
+            {tr('You\'ll add your card on Paystack')}
           </p>
           <p className="mt-1 text-[14px] leading-relaxed text-[#5f6368]">
-            We never see or store your card number. Paystack verifies the card with a
-            small charge that is refunded straight away, and sends us back only the
-            card type and last four digits.
+            {tr('We never see or store your card number. Paystack verifies the card with a small charge that is refunded straight away, and sends us back only the card type and last four digits.')}
           </p>
         </div>
       </div>
@@ -225,7 +224,7 @@ function CardForm({
           disabled={busy}
           className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-6 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] cursor-pointer disabled:opacity-50"
         >
-          {busy ? 'Opening Paystack…' : 'Continue to Paystack'}
+          {busy ? tr('Opening Paystack…') : tr('Continue to Paystack')}
           {!busy && <ArrowRight size={15} />}
         </button>
         <button
@@ -234,7 +233,7 @@ function CardForm({
           disabled={busy}
           className="rounded-full px-5 py-2.5 text-[14px] font-medium text-[#5f6368] transition-colors hover:bg-[#f1f3f4] cursor-pointer"
         >
-          Cancel
+          {tr('Cancel')}
         </button>
       </div>
     </div>
@@ -247,10 +246,10 @@ function MethodRow({ method, onChanged }: { method: LinkedMethod; onChanged: () 
   const [busy, setBusy] = useState(false);
 
   const tile = method.type === 'PAYPAL'
-    ? { text: 'PayPal', cls: 'bg-[#e8f0fe] text-[#1967d2]' }
+    ? { text: tr('PayPal'), cls: 'bg-[#e8f0fe] text-[#1967d2]' }
     : method.type === 'MPESA'
-      ? { text: 'M-PESA', cls: 'bg-[#e6f4ea] text-[#188038]' }
-      : { text: method.brand ?? 'Card', cls: 'bg-[#202124] text-white' };
+      ? { text: tr('M-PESA'), cls: 'bg-[#e6f4ea] text-[#188038]' }
+      : { text: method.brand ?? tr('Card'), cls: 'bg-[#202124] text-white' };
 
   const title = method.type === 'PAYPAL'
     ? method.paypalEmail
@@ -259,43 +258,43 @@ function MethodRow({ method, onChanged }: { method: LinkedMethod; onChanged: () 
       : `${method.brand} •••• ${method.last4}`;
 
   const subtitle = method.type === 'PAYPAL'
-    ? 'Automatic monthly billing enabled'
+    ? tr('Automatic monthly billing enabled')
     : method.type === 'MPESA'
-      ? 'M-Pesa'
-      : `${method.cardholderName ?? ''} · expires ${String(method.expMonth).padStart(2, '0')}/${String(method.expYear).slice(-2)}`;
+      ? tr('M-Pesa')
+      : tr('{cardholderName} · expires {x}/{expYear}', { cardholderName: method.cardholderName ?? '', x: String(method.expMonth).padStart(2, '0'), expYear: String(method.expYear).slice(-2) });
 
   return (
     <li className="flex items-center gap-4 py-3.5">
       <span className={cn('flex h-10 w-14 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold', tile.cls)}>
-        {method.type === 'MPESA' ? <Smartphone size={16} /> : tile.text}
+        {method.type === 'MPESA' ? <Smartphone size={16} /> : tr(tile.text)}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-medium text-[#202124]">{title}</p>
-        <p className="truncate text-[13px] text-[#5f6368]">{subtitle}</p>
+        <p className="truncate text-[15px] font-medium text-[#202124]">{tr(title)}</p>
+        <p className="truncate text-[13px] text-[#5f6368]">{tr(subtitle)}</p>
       </div>
 
       {method.verification === 'VERIFIED' ? (
         <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#e6f4ea] px-3 py-1 text-[13px] font-medium text-[#188038]">
-          <ShieldCheck size={12} /> Verified
+          <ShieldCheck size={12} /> {tr('Verified')}
         </span>
       ) : method.verification === 'PENDING' ? (
         <span className="hidden sm:inline-flex rounded-full bg-[#fef7e0] px-3 py-1 text-[13px] font-medium text-[#b06000]">
-          Awaiting confirmation
+          {tr('Awaiting confirmation')}
         </span>
       ) : (
         // Set when a stored authorization is rejected — most often a card
         // linked before the platform moved to live keys, which can never be
         // charged again. Says so, rather than leaving a bare "Failed".
         <span
-          title="This card can no longer be charged. Remove it and link it again."
+          title={tr('This card can no longer be charged. Remove it and link it again.')}
           className="hidden sm:inline-flex rounded-full bg-[#fce8e6] px-3 py-1 text-[13px] font-medium text-[#c5221f]"
         >
-          Re-link needed
+          {tr('Re-link needed')}
         </span>
       )}
 
       {method.isDefault ? (
-        <span className="rounded-full bg-[#e8f0fe] px-3 py-1 text-[13px] font-medium text-[#1967d2]">Default</span>
+        <span className="rounded-full bg-[#e8f0fe] px-3 py-1 text-[13px] font-medium text-[#1967d2]">{tr('Default')}</span>
       ) : (
         <button
           disabled={busy}
@@ -307,7 +306,7 @@ function MethodRow({ method, onChanged }: { method: LinkedMethod; onChanged: () 
           }}
           className="text-[14px] font-medium text-[#1a73e8] hover:text-[#1765cc] transition-colors cursor-pointer disabled:opacity-50"
         >
-          Set default
+          {tr('Set default')}
         </button>
       )}
       <button
@@ -318,7 +317,7 @@ function MethodRow({ method, onChanged }: { method: LinkedMethod; onChanged: () 
           onChanged();
           setBusy(false);
         }}
-        aria-label="Remove payment method"
+        aria-label={tr('Remove payment method')}
         className="flex h-8 w-8 items-center justify-center rounded-full text-[#80868b] hover:bg-[#fce8e6] hover:text-[#c5221f] transition-colors cursor-pointer disabled:opacity-50"
       >
         <Trash2 size={15} />

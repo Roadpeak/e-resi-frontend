@@ -15,6 +15,7 @@ import {
 } from '../../lib/api/deals';
 import { partnershipsApi } from '../../lib/api/partnerships';
 import { propertiesApi } from '../../lib/api/properties';
+import { tr } from '../../lib/i18n';
 
 /**
  * The deal pipeline, from either chair.
@@ -54,7 +55,7 @@ export function money(amount: number | null | undefined, currency = 'KES'): stri
 export function StageChip({ stage }: { stage: DealStage }) {
   return (
     <span className={cn('rounded-full px-2.5 py-0.5 text-[12px] font-medium', STAGE_TONES[stage])}>
-      {DEAL_STAGE_LABELS[stage]}
+      {tr(DEAL_STAGE_LABELS[stage])}
     </span>
   );
 }
@@ -62,7 +63,7 @@ export function StageChip({ stage }: { stage: DealStage }) {
 export function CommissionChip({ status }: { status: CommissionStatus }) {
   return (
     <span className={cn('rounded-full px-2.5 py-0.5 text-[12px] font-medium', COMMISSION_TONES[status])}>
-      {COMMISSION_LABELS[status]}
+      {tr(COMMISSION_LABELS[status])}
     </span>
   );
 }
@@ -72,22 +73,22 @@ function SummaryCards({ side }: { side: 'agent' | 'developer' }) {
   const { data } = useQuery({ queryKey: ['deal-summary'], queryFn: dealsApi.summary });
   const t = data?.commissionTotals ?? {};
   const cards = [
-    { label: 'Open deals', value: String(data?.openDeals ?? 0), sub: 'in the pipeline' },
+    { label: tr('Open deals'), value: String(data?.openDeals ?? 0), sub: tr('in the pipeline') },
     {
-      label: side === 'agent' ? 'Owed to you' : 'You owe',
+      label: side === 'agent' ? tr('Owed to you') : tr('You owe'),
       value: money((t.DUE?.amount ?? 0) + (t.DISPUTED?.amount ?? 0)),
-      sub: `${(t.DUE?.count ?? 0) + (t.DISPUTED?.count ?? 0)} commission${(t.DUE?.count ?? 0) + (t.DISPUTED?.count ?? 0) === 1 ? '' : 's'} due`,
+      sub: tr('{count} commission{s} due', { count: (t.DUE?.count ?? 0) + (t.DISPUTED?.count ?? 0), s: (t.DUE?.count ?? 0) + (t.DISPUTED?.count ?? 0) === 1 ? '' : 's' }),
     },
-    { label: 'Accrued', value: money(t.ACCRUED?.amount ?? 0), sub: 'not yet payable' },
-    { label: 'Settled', value: money(t.PAID?.amount ?? 0), sub: `${t.PAID?.count ?? 0} paid out` },
+    { label: tr('Accrued'), value: money(t.ACCRUED?.amount ?? 0), sub: tr('not yet payable') },
+    { label: tr('Settled'), value: money(t.PAID?.amount ?? 0), sub: tr('{count} paid out', { count: t.PAID?.count ?? 0 }) },
   ];
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((c) => (
         <div key={c.label} className={cn(card, 'p-4')}>
-          <p className="text-[12px] font-medium uppercase tracking-wide text-[#5f6368]">{c.label}</p>
+          <p className="text-[12px] font-medium uppercase tracking-wide text-[#5f6368]">{tr(c.label)}</p>
           <p className="mt-1 text-[22px] font-normal text-[#202124]">{c.value}</p>
-          <p className="text-[12.5px] text-[#80868b]">{c.sub}</p>
+          <p className="text-[12.5px] text-[#80868b]">{tr(c.sub)}</p>
         </div>
       ))}
     </div>
@@ -135,7 +136,7 @@ function NewDealForm({ side, onDone }: { side: 'agent' | 'developer'; onDone: ()
       : (partnerships.data?.data ?? []).flatMap((p) =>
           (myProperties.data?.data ?? []).map((prop) => ({
             key: `${p.id}:${prop.id}`,
-            label: `${prop.name} — via ${p.agent.displayName}`,
+            label: tr('{prop} — via {displayName}', { prop: prop.name, displayName: p.agent.displayName }),
             partnershipId: p.id,
             propertyId: prop.id,
           })),
@@ -144,7 +145,7 @@ function NewDealForm({ side, onDone }: { side: 'agent' | 'developer'; onDone: ()
   const create = useMutation({
     mutationFn: () => {
       const opt = options.find((o) => o.key === form.key);
-      if (!opt) throw new Error('Pick a property');
+      if (!opt) throw new Error(tr('Pick a property'));
       return dealsApi.create({
         partnershipId: opt.partnershipId,
         propertyId: opt.propertyId,
@@ -163,11 +164,9 @@ function NewDealForm({ side, onDone }: { side: 'agent' | 'developer'; onDone: ()
 
   return (
     <div className={cn(card, 'p-5')}>
-      <h2 className="text-[16px] font-medium text-[#202124]">New deal</h2>
+      <h2 className="text-[16px] font-medium text-[#202124]">{tr('New deal')}</h2>
       <p className="mt-0.5 text-[13px] text-[#5f6368]">
-        A client you are actively working toward a purchase. Everything that
-        happens next — stages, commission, payment — is recorded on it for
-        both sides.
+        {tr('A client you are actively working toward a purchase. Everything that happens next — stages, commission, payment — is recorded on it for both sides.')}
       </p>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         <select
@@ -176,23 +175,23 @@ function NewDealForm({ side, onDone }: { side: 'agent' | 'developer'; onDone: ()
           className={cn(field, 'sm:col-span-2')}
         >
           <option value="">
-            {options.length ? 'Property & partnership…' : 'No active partnerships with properties yet'}
+            {options.length ? tr('Property & partnership…') : tr('No active partnerships with properties yet')}
           </option>
           {options.map((o) => (
-            <option key={o.key} value={o.key}>{o.label}</option>
+            <option key={o.key} value={o.key}>{tr(o.label)}</option>
           ))}
         </select>
         <input value={form.clientName} onChange={(e) => setForm({ ...form, clientName: e.target.value })}
-          placeholder="Client name" maxLength={120} className={field} />
+          placeholder={tr('Client name')} maxLength={120} className={field} />
         <input value={form.clientPhone} onChange={(e) => setForm({ ...form, clientPhone: e.target.value })}
-          placeholder="Client phone (optional)" maxLength={40} className={field} />
+          placeholder={tr('Client phone (optional)')} maxLength={40} className={field} />
         <input value={form.clientEmail} onChange={(e) => setForm({ ...form, clientEmail: e.target.value })}
-          placeholder="Client email (optional)" maxLength={160} className={field} />
+          placeholder={tr('Client email (optional)')} maxLength={160} className={field} />
         <input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })}
-          placeholder="Notes (optional)" maxLength={2000} className={field} />
+          placeholder={tr('Notes (optional)')} maxLength={2000} className={field} />
       </div>
       {create.isError && (
-        <p className="mt-2 text-[13px] text-[#c5221f]">{(create.error as Error).message}</p>
+        <p className="mt-2 text-[13px] text-[#c5221f]">{tr((create.error as Error).message)}</p>
       )}
       <div className="mt-3 flex gap-2">
         <button
@@ -200,10 +199,10 @@ function NewDealForm({ side, onDone }: { side: 'agent' | 'developer'; onDone: ()
           disabled={create.isPending || !form.key || !form.clientName.trim()}
           className="h-10 cursor-pointer rounded-xl bg-[#1a73e8] px-4 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-40"
         >
-          {create.isPending ? 'Opening…' : 'Open deal'}
+          {create.isPending ? tr('Opening…') : tr('Open deal')}
         </button>
         <button onClick={onDone} className="h-10 cursor-pointer rounded-xl border border-[#dadce0] px-4 text-[14px] text-[#202124] hover:bg-[#f8f9fa]">
-          Cancel
+          {tr('Cancel')}
         </button>
       </div>
     </div>
@@ -238,7 +237,7 @@ export function DealsPanel({ side }: { side: 'agent' | 'developer' }) {
                   : 'border border-[#dadce0] text-[#3c4043] hover:bg-[#f1f3f4]',
               )}
             >
-              {s ? DEAL_STAGE_LABELS[s] : 'All'}
+              {s ? tr(DEAL_STAGE_LABELS[s]) : tr('All')}
             </button>
           ))}
         </div>
@@ -247,7 +246,7 @@ export function DealsPanel({ side }: { side: 'agent' | 'developer' }) {
             onClick={() => setCreating(true)}
             className="cursor-pointer rounded-full bg-[#1a73e8] px-4 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc]"
           >
-            New deal
+            {tr('New deal')}
           </button>
         )}
       </div>
@@ -255,15 +254,15 @@ export function DealsPanel({ side }: { side: 'agent' | 'developer' }) {
       {creating && <NewDealForm side={side} onDone={() => setCreating(false)} />}
 
       {isLoading ? (
-        <div className={cn(card, 'p-8 text-center text-[14px] text-[#5f6368]')}>Loading…</div>
+        <div className={cn(card, 'p-8 text-center text-[14px] text-[#5f6368]')}>{tr('Loading…')}</div>
       ) : deals.length === 0 ? (
         <div className={cn(card, 'p-8 text-center')}>
           <MaterialIcon name="handshake" size={32} className="text-[#dadce0]" />
-          <p className="mt-2 text-[15px] text-[#202124]">No deals yet</p>
+          <p className="mt-2 text-[15px] text-[#202124]">{tr('No deals yet')}</p>
           <p className="mx-auto mt-1 max-w-md text-[13.5px] text-[#5f6368]">
             {side === 'agent'
-              ? 'When you are working a client toward a purchase, open a deal — it is the record both you and the developer settle the commission against.'
-              : 'Deals opened by you or your partner agents appear here, with each commission tracked to settlement.'}
+              ? tr('When you are working a client toward a purchase, open a deal — it is the record both you and the developer settle the commission against.')
+              : tr('Deals opened by you or your partner agents appear here, with each commission tracked to settlement.')}
           </p>
         </div>
       ) : (
@@ -292,7 +291,7 @@ export function DealsPanel({ side }: { side: 'agent' | 'developer' }) {
                     {money(d.commissionAmount, d.currency)}
                   </span>
                   <span className="block text-[12px] text-[#80868b]">
-                    {d.commissionPercent != null ? `${d.commissionPercent}% commission` : 'terms unset'}
+                    {d.commissionPercent != null ? tr('{commissionPercent}% commission', { commissionPercent: d.commissionPercent }) : tr('terms unset')}
                   </span>
                 </span>
               </Link>

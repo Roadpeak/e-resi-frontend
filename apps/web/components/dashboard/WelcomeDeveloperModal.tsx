@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ShieldCheck, X } from 'lucide-react';
 import { PICKER_TEMPLATES } from '../../lib/branding/templates';
 import { TemplatePreviewCard } from './TemplatePreviewCard';
+import { tr } from '../../lib/i18n';
 
 /**
  * First-visit prompt for an invited developer: verified on arrival, so the
@@ -34,11 +35,11 @@ export function WelcomeDeveloperModal() {
             className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl bg-white font-google sm:rounded-3xl">
             <div className="flex items-start justify-between gap-4 border-b border-[#f1f3f4] px-6 py-5">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-[12.5px] font-medium uppercase tracking-wider text-[#188038]"><ShieldCheck size={14} /> Verified developer</p>
-                <h2 id="welcome-dev-title" className="mt-1 text-[22px] font-normal text-[#202124]">Your workspace is ready. Pick a look for your development websites.</h2>
-                <p className="mt-1 text-[14px] text-[#5f6368]">Every development you add gets its own website on a free e-resi address. Choose a template now; you can change it per development later.</p>
+                <p className="inline-flex items-center gap-1.5 text-[12.5px] font-medium uppercase tracking-wider text-[#188038]"><ShieldCheck size={14} /> {tr('Verified developer')}</p>
+                <h2 id="welcome-dev-title" className="mt-1 text-[22px] font-normal text-[#202124]">{tr('Your workspace is ready. Pick a look for your development websites.')}</h2>
+                <p className="mt-1 text-[14px] text-[#5f6368]">{tr('Every development you add gets its own website on a free e-resi address. Choose a template now; you can change it per development later.')}</p>
               </div>
-              <button type="button" onClick={() => close()} className="rounded-full p-2 text-[#5f6368] hover:bg-[#f1f3f4]" aria-label="Close"><X size={18} /></button>
+              <button type="button" onClick={() => close()} className="rounded-full p-2 text-[#5f6368] hover:bg-[#f1f3f4]" aria-label={tr('Close')}><X size={18} /></button>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
@@ -49,8 +50,8 @@ export function WelcomeDeveloperModal() {
                       className="group w-full rounded-2xl border border-[#e8eaed] p-2.5 text-left transition-colors hover:border-[#1a73e8]">
                       <TemplatePreviewCard template={t} brandColor="#4A80F5" />
                       <div className="mt-2.5 px-0.5">
-                        <p className="text-[14px] font-medium text-[#202124]">{t.label}{t.isNew && <span className="ml-2 rounded-full bg-[#e8f0fe] px-2 py-0.5 text-[11px] font-medium text-[#1967d2]">New</span>}</p>
-                        <p className="text-[12.5px] text-[#80868b]">{t.note}</p>
+                        <p className="text-[14px] font-medium text-[#202124]">{tr(t.label)}{t.isNew && <span className="ml-2 rounded-full bg-[#e8f0fe] px-2 py-0.5 text-[11px] font-medium text-[#1967d2]">{tr('New')}</span>}</p>
+                        <p className="text-[12.5px] text-[#80868b]">{tr(t.note)}</p>
                       </div>
                     </button>
                   </li>
@@ -59,10 +60,10 @@ export function WelcomeDeveloperModal() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f1f3f4] px-6 py-4">
-              <p className="text-[13px] text-[#5f6368]">Add your first development to launch its website, tours and lead capture.</p>
+              <p className="text-[13px] text-[#5f6368]">{tr('Add your first development to launch its website, tours and lead capture.')}</p>
               <div className="flex gap-2">
-                <button type="button" onClick={() => close()} className="rounded-full px-4 py-2 text-[14px] font-medium text-[#5f6368] hover:bg-[#f1f3f4]">Maybe later</button>
-                <button type="button" onClick={() => close('/dashboard/developments/new')} className="rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white hover:bg-[#1765cc]">Create my first development</button>
+                <button type="button" onClick={() => close()} className="rounded-full px-4 py-2 text-[14px] font-medium text-[#5f6368] hover:bg-[#f1f3f4]">{tr('Maybe later')}</button>
+                <button type="button" onClick={() => close('/dashboard/developments/new')} className="rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white hover:bg-[#1765cc]">{tr('Create my first development')}</button>
               </div>
             </div>
           </motion.div>

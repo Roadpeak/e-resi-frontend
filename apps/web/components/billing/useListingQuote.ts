@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { billingApi } from '../../lib/api/billing';
 import { agentsApi } from '../../lib/api/agents';
 import { LISTING_FEE_MONTHLY, fmtUsd } from '../../lib/onboarding/catalog';
+import { tr } from '../../lib/i18n';
 
 /**
  * What one development's listing costs this owner, from the admin settings:
@@ -37,7 +38,7 @@ export function useListingQuote(agent: boolean) {
     free,
     oneTime,
     amount: free ? 0 : amount,
-    price: free ? 'Free' : oneTime ? `${fmtUsd(amount)} one-time` : `${fmtUsd(amount)} / month`,
-    short: free ? 'free' : oneTime ? `${fmtUsd(amount)} once` : `${fmtUsd(amount)}/month`,
+    price: free ? tr('Free') : oneTime ? tr('{amount} one-time', { amount: fmtUsd(amount) }) : tr('{amount} / month', { amount: fmtUsd(amount) }),
+    short: free ? tr('free') : oneTime ? tr('{amount} once', { amount: fmtUsd(amount) }) : tr('{amount}/month', { amount: fmtUsd(amount) }),
   };
 }

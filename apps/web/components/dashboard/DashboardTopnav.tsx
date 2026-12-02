@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Clock3, Globe, HelpCircle, LogOut, Plus, Search, Settings, ShieldCheck, UserRound,
+  Clock3, Globe, HelpCircle, Languages, LogOut, Plus, Search, Settings, ShieldCheck, UserRound,
 } from 'lucide-react';
 import { Logo } from '../brand/Logo';
 import { cn } from '../../lib/utils';
@@ -16,6 +16,8 @@ import { CommandPalette } from './CommandPalette';
 import { NotificationBell } from '../notifications/NotificationBell';
 import { DashboardThemeToggle } from './DashboardTheme';
 import { TeamAvatars } from './TeamAvatars';
+import { LanguageToggle, usePortalLanguage } from '../../lib/i18n/PortalLanguage';
+import { tr } from '../../lib/i18n';
 
 export function DashboardTopnav() {
   const pathname = usePathname();
@@ -24,6 +26,7 @@ export function DashboardTopnav() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const { language, choose } = usePortalLanguage();
   const menuRef = useRef<HTMLDivElement>(null);
 
   // The same bar serves the developer dashboard and the agent portal; every
@@ -65,7 +68,7 @@ export function DashboardTopnav() {
 
 
 
-  const section = pathname === base ? 'Overview' : pathname.split('/')[2]?.replace('-', ' ');
+  const section = pathname === base ? tr('Overview') : pathname.split('/')[2]?.replace('-', ' ');
   const initials = user ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase() : '';
   const kyb = profile?.kybStatus;
 
@@ -73,11 +76,11 @@ export function DashboardTopnav() {
     <header className="flex h-16 shrink-0 items-center justify-between gap-3 px-4 sm:px-6">
       {/* Logo + section + verification chip */}
       <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-        <Link href={base} aria-label="Dashboard home" className="shrink-0">
+        <Link href={base} aria-label={tr('Dashboard home')} className="shrink-0">
           <Logo markSize={26} textClassName="hidden sm:inline-flex text-gray-900 text-[1.15rem]" />
         </Link>
         <span className="h-5 w-px shrink-0 bg-gray-200" />
-        <span className="truncate text-sm font-medium capitalize text-gray-500">{section}</span>
+        <span className="truncate text-sm font-medium capitalize text-gray-500">{tr(section)}</span>
         {kyb && (
           <Link
             href={`${base}/profile`}
@@ -90,7 +93,7 @@ export function DashboardTopnav() {
             )}
           >
             {kyb === 'APPROVED' ? <ShieldCheck size={11} /> : <Clock3 size={11} />}
-            {kyb === 'APPROVED' ? 'Verified' : kyb === 'PENDING' ? 'In review' : kyb === 'REJECTED' ? 'Action needed' : 'Not verified'}
+            {kyb === 'APPROVED' ? tr('Verified') : kyb === 'PENDING' ? tr('In review') : kyb === 'REJECTED' ? tr('Action needed') : tr('Not verified')}
           </Link>
         )}
         {/* The team: the developer account first, then invited members. */}
@@ -109,17 +112,17 @@ export function DashboardTopnav() {
         <button
           onClick={() => setPaletteOpen(true)}
           className="hidden md:flex h-10 w-full max-w-md items-center gap-3 rounded-full bg-[#f1f3f4] px-4 text-left text-[#5f6368] hover:bg-[#e8eaed] transition-colors cursor-pointer"
-          aria-label="Search (Cmd+K)"
+          aria-label={tr('Search (Cmd+K)')}
         >
           <Search size={16} className="shrink-0" />
-          <span className="flex-1 truncate text-[15px]">Search pages and properties</span>
+          <span className="flex-1 truncate text-[15px]">{tr('Search pages and properties')}</span>
           <kbd className="hidden lg:inline rounded-md border border-[#dadce0] bg-white px-1.5 py-0.5 text-[11px] font-medium text-[#80868b]">⌘K</kbd>
         </button>
         {/* compact icon on small screens */}
         <button
           onClick={() => setPaletteOpen(true)}
           className="flex md:hidden h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
-          aria-label="Search"
+          aria-label={tr('Search')}
         >
           <Search size={15} />
         </button>
@@ -128,17 +131,20 @@ export function DashboardTopnav() {
           href={isAgent ? '/agent/listings/new' : '/dashboard/developments/new'}
           className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gray-900 px-4 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-gray-700 transition-colors"
         >
-          <Plus size={14} /> {isAgent ? 'Add listing' : 'Add Development'}
+          <Plus size={14} /> {isAgent ? tr('Add listing') : tr('Add Development')}
         </Link>
 
         {/* Help */}
         <a
           href="mailto:info@e-resi.com"
           className="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 hover:text-gray-900 transition-colors"
-          aria-label="Contact support"
+          aria-label={tr('Contact support')}
         >
           <HelpCircle size={15} />
         </a>
+
+        {/* Chinese covers the developer dashboard; phones switch from the account menu. */}
+        {!isAgent && <LanguageToggle className="hidden sm:flex" />}
 
         {/* Light / dark */}
         <DashboardThemeToggle />
@@ -154,7 +160,7 @@ export function DashboardTopnav() {
               'flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-xs font-semibold hover:ring-2 hover:ring-brand-200 transition-all cursor-pointer',
               profile?.logoUrl ? 'border border-gray-200 bg-white' : 'bg-brand-100 text-brand-700',
             )}
-            aria-label="Account menu"
+            aria-label={tr('Account menu')}
           >
             {user?.isStaff && user.avatarUrl ? (
               // A team member's own face, not the company logo.
@@ -174,16 +180,16 @@ export function DashboardTopnav() {
                 <p className="text-xs text-gray-400 truncate">{user?.email}</p>
               </div>
               {[
-                { label: 'My profile', href: `${base}/my-profile`, icon: UserRound },
+                { label: tr('My profile'), href: `${base}/my-profile`, icon: UserRound },
                 // Company-level pages are the owner's; a team member can't open them.
                 ...(user?.isStaff ? [] : [
                   {
-                    label: isAgent ? (profile?.kind === 'INDIVIDUAL' ? 'Agent profile' : 'Agency profile') : 'Company Profile',
+                    label: isAgent ? (profile?.kind === 'INDIVIDUAL' ? tr('Agent profile') : tr('Agency profile')) : tr('Company Profile'),
                     href: `${base}/profile`, icon: ShieldCheck,
                   },
-                  { label: 'Settings', href: `${base}/settings`, icon: Settings },
+                  { label: tr('Settings'), href: `${base}/settings`, icon: Settings },
                 ]),
-                { label: 'Visit Site', href: '/', icon: Globe },
+                { label: tr('Visit Site'), href: '/', icon: Globe },
               ].map(({ label, href, icon: Icon }) => (
                 <Link
                   key={href}
@@ -191,9 +197,19 @@ export function DashboardTopnav() {
                   onClick={() => setMenuOpen(false)}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
                 >
-                  <Icon size={15} /> {label}
+                  <Icon size={15} /> {tr(label)}
                 </Link>
               ))}
+              {!isAgent && (
+                <button
+                  type="button"
+                  lang={language === 'zh' ? 'en' : 'zh-CN'}
+                  onClick={() => choose(language === 'zh' ? 'en' : 'zh')}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer"
+                >
+                  <Languages size={15} /> {language === 'zh' ? 'English' : '中文'}
+                </button>
+              )}
               <button
                 onClick={async () => {
                   await useAuthStore.getState().logout();
@@ -201,7 +217,7 @@ export function DashboardTopnav() {
                 }}
                 className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
               >
-                <LogOut size={15} /> Sign out
+                <LogOut size={15} /> {tr('Sign out')}
               </button>
             </div>
           )}

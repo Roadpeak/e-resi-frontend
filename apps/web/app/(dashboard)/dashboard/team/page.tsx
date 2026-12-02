@@ -10,6 +10,7 @@ import {
   staffApi, type StaffMember, type StaffStatus,
 } from '../../../../lib/api/staff';
 import { cn } from '../../../../lib/utils';
+import { dateLocale, tr } from '../../../../lib/i18n';
 
 const STATUS_STYLES: Record<StaffStatus, string> = {
   ACTIVE: 'bg-[#e6f4ea] text-[#188038]',
@@ -61,21 +62,21 @@ export default function TeamPage() {
     <div className="max-w-7xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[26px] font-normal text-[#202124] sm:text-[28px]">Team</h2>
+          <h2 className="text-[26px] font-normal text-[#202124] sm:text-[28px]">{tr('Team')}</h2>
           <p className="mt-0.5 text-base text-[#5f6368]">
-            Invite staff to operate this {isAgent ? 'portal' : 'dashboard'} — they see only the pages you tick.
+            {tr('Invite staff to operate this {x} — they see only the pages you tick.', { x: isAgent ? tr('portal') : tr('dashboard') })}
           </p>
         </div>
         <button
           onClick={() => setInviting((v) => !v)}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc]"
         >
-          <Plus size={15} /> Invite staff
+          <Plus size={15} /> {tr('Invite staff')}
         </button>
       </div>
 
       {notice && (
-        <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{notice}</p>
+        <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{tr(notice)}</p>
       )}
 
       {inviting && (
@@ -83,7 +84,7 @@ export default function TeamPage() {
           allPages={allPages}
           onDone={(email) => {
             setInviting(false);
-            setNotice(`Invitation sent to ${email} — they set their password from the email link.`);
+            setNotice(tr('Invitation sent to {email} — they set their password from the email link.', { email }));
             refresh();
           }}
           onCancel={() => setInviting(false)}
@@ -97,10 +98,9 @@ export default function TeamPage() {
       ) : (staff ?? []).length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[#dadce0] bg-white px-6 py-16 text-center">
           <UserRound size={28} className="mx-auto mb-3 text-[#dadce0]" />
-          <p className="text-[15px] font-medium text-[#202124]">No team members yet</p>
+          <p className="text-[15px] font-medium text-[#202124]">{tr('No team members yet')}</p>
           <p className="mt-1 text-[13px] text-[#5f6368]">
-            Invite your first staff member — sales, lettings, marketing — with exactly
-            the access they need.
+            {tr('Invite your first staff member — sales, lettings, marketing — with exactly the access they need.')}
           </p>
         </div>
       ) : (
@@ -139,7 +139,7 @@ function PageChecks({
               onChange(e.target.checked ? [...value, p] : value.filter((v) => v !== p))}
             className="accent-[#1a73e8]"
           />
-          {PAGE_LABELS[p] ?? p}
+          {tr(PAGE_LABELS[p]) ?? tr(p)}
         </label>
       ))}
     </div>
@@ -159,38 +159,38 @@ function InviteForm({
   const invite = useMutation({
     mutationFn: () => staffApi.invite({ email: email.trim(), name: name.trim() || undefined, pages }),
     onSuccess: () => onDone(email.trim()),
-    onError: (e: Error) => setError(e.message),
+    onError: (e: Error) => setError(tr(e.message)),
   });
 
   return (
     <div className="rounded-3xl border border-[#dadce0] bg-white p-6">
-      <h3 className="text-[17px] font-medium text-[#202124]">Invite a staff member</h3>
+      <h3 className="text-[17px] font-medium text-[#202124]">{tr('Invite a staff member')}</h3>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-[13px] font-medium text-[#5f6368]">Email</label>
+          <label className="mb-1 block text-[13px] font-medium text-[#5f6368]">{tr('Email')}</label>
           <input
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             type="email"
-            placeholder="staff@company.com"
+            placeholder={tr('staff@company.com')}
             className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-[14px] outline-none focus:border-[#1a73e8]"
           />
         </div>
         <div>
-          <label className="mb-1 block text-[13px] font-medium text-[#5f6368]">Name (optional)</label>
+          <label className="mb-1 block text-[13px] font-medium text-[#5f6368]">{tr('Name (optional)')}</label>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Grace Wanjiru"
+            placeholder={tr('Grace Wanjiru')}
             className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-[14px] outline-none focus:border-[#1a73e8]"
           />
         </div>
       </div>
 
-      <p className="mb-2 mt-5 text-[13px] font-medium text-[#5f6368]">Pages they can open</p>
+      <p className="mb-2 mt-5 text-[13px] font-medium text-[#5f6368]">{tr('Pages they can open')}</p>
       <PageChecks allPages={allPages} value={pages} onChange={setPages} />
 
-      {error && <p className="mt-3 text-[13px] text-[#d93025]">{error}</p>}
+      {error && <p className="mt-3 text-[13px] text-[#d93025]">{tr(error)}</p>}
 
       <div className="mt-5 flex items-center gap-2 border-t border-[#f1f3f4] pt-4">
         <button
@@ -199,10 +199,10 @@ function InviteForm({
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1a73e8] px-6 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-60"
         >
           {invite.isPending ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
-          Send invitation
+          {tr('Send invitation')}
         </button>
         <button onClick={onCancel} className="cursor-pointer rounded-full px-5 py-2.5 text-[14px] font-medium text-[#5f6368] hover:bg-[#f1f3f4]">
-          Cancel
+          {tr('Cancel')}
         </button>
       </div>
     </div>
@@ -228,12 +228,12 @@ function StaffRow({
   const save = useMutation({
     mutationFn: () => staffApi.update(member.id, { pages }),
     onSuccess: onChanged,
-    onError: (e: Error) => setError(e.message),
+    onError: (e: Error) => setError(tr(e.message)),
   });
   const revoke = useMutation({
     mutationFn: () => staffApi.revoke(member.id),
     onSuccess: onChanged,
-    onError: (e: Error) => setError(e.message),
+    onError: (e: Error) => setError(tr(e.message)),
   });
 
   const { data: report, isLoading: reportLoading } = useQuery({
@@ -253,17 +253,17 @@ function StaffRow({
         <div className="min-w-0 flex-1">
           <p className="text-[15.5px] font-medium text-[#202124]">{displayName}</p>
           <p className="text-[13.5px] text-[#5f6368]">
-            {member.email} · {member.pages.length} page{member.pages.length !== 1 ? 's' : ''}
+            {tr('{email} · {pagesCount} page{s}', { email: member.email, pagesCount: member.pages.length, s: member.pages.length !== 1 ? 's' : '' })}
           </p>
         </div>
         <span className={cn('rounded-full px-3 py-1 text-[13px] font-medium', STATUS_STYLES[member.status])}>
-          {member.status === 'INVITED' ? 'Invite sent' : member.status === 'ACTIVE' ? 'Active' : 'Revoked'}
+          {member.status === 'INVITED' ? tr('Invite sent') : member.status === 'ACTIVE' ? tr('Active') : tr('Revoked')}
         </span>
         <button
           onClick={onToggle}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dadce0] px-4 py-2 text-[13.5px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff]"
         >
-          <Activity size={14} /> {expanded ? 'Close' : 'Activity & access'}
+          <Activity size={14} /> {expanded ? tr('Close') : tr('Activity & access')}
         </button>
       </div>
 
@@ -286,17 +286,16 @@ function StaffRow({
                     {report.stats.rating}
                   </span>
                   <div>
-                    <p className="text-[14px] font-medium text-[#202124]">Productivity — last 30 days</p>
+                    <p className="text-[14px] font-medium text-[#202124]">{tr('Productivity — last 30 days')}</p>
                     <p className="text-[13px] text-[#5f6368]">
-                      {report.stats.totalOps30d} operation{report.stats.totalOps30d !== 1 ? 's' : ''} ·{' '}
-                      {report.stats.activeDays30d} active day{report.stats.activeDays30d !== 1 ? 's' : ''}
+                      {tr('{totalOps30d} operation{s} · {activeDays30d} active day{s2}', { totalOps30d: report.stats.totalOps30d, s: report.stats.totalOps30d !== 1 ? 's' : '', activeDays30d: report.stats.activeDays30d, s2: report.stats.activeDays30d !== 1 ? 's' : '' })}
                     </p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(report.stats.byArea).map(([area, count]) => (
                     <span key={area} className="rounded-full bg-[#f1f3f4] px-3 py-1 text-[12.5px] text-[#3c4043]">
-                      {PAGE_LABELS[area] ?? area} · {count}
+                      {tr(PAGE_LABELS[area]) ?? tr(area)} · {count}
                     </span>
                   ))}
                 </div>
@@ -308,11 +307,11 @@ function StaffRow({
                     {report.logs.map((l) => (
                       <li key={l.id} className="flex flex-wrap gap-x-3 text-[12.5px] text-[#5f6368]">
                         <span className="w-32 shrink-0 text-[#80868b]">
-                          {new Date(l.createdAt).toLocaleString('en-KE', {
+                          {new Date(l.createdAt).toLocaleString(dateLocale('en-KE'), {
                             day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
                           })}
                         </span>
-                        <span className="w-14 shrink-0 font-semibold text-[#202124]">{l.method}</span>
+                        <span className="w-14 shrink-0 font-semibold text-[#202124]">{tr(l.method)}</span>
                         <span className="min-w-0 break-all">{l.path}</span>
                       </li>
                     ))}
@@ -325,9 +324,9 @@ function StaffRow({
           {/* ── Access ── */}
           {member.status !== 'REVOKED' && (
             <div>
-              <p className="mb-2 text-[13px] font-medium text-[#5f6368]">Page access</p>
+              <p className="mb-2 text-[13px] font-medium text-[#5f6368]">{tr('Page access')}</p>
               <PageChecks allPages={allPages} value={pages} onChange={setPages} />
-              {error && <p className="mt-2 text-[13px] text-[#d93025]">{error}</p>}
+              {error && <p className="mt-2 text-[13px] text-[#d93025]">{tr(error)}</p>}
               <div className="mt-4 flex items-center gap-2">
                 {dirty && (
                   <button
@@ -335,19 +334,19 @@ function StaffRow({
                     disabled={save.isPending || pages.length === 0}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2 text-[13.5px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-60"
                   >
-                    {save.isPending && <Loader2 size={13} className="animate-spin" />} Save access
+                    {save.isPending && <Loader2 size={13} className="animate-spin" />} {tr('Save access')}
                   </button>
                 )}
                 <button
                   onClick={() => {
-                    if (confirm(`Revoke ${displayName}'s access? They will be signed out immediately.`)) {
+                    if (confirm(tr('Revoke {displayName}\'s access? They will be signed out immediately.', { displayName }))) {
                       revoke.mutate();
                     }
                   }}
                   disabled={revoke.isPending}
                   className="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-[#d93025] hover:underline disabled:opacity-50"
                 >
-                  <ShieldOff size={13} /> Revoke access
+                  <ShieldOff size={13} /> {tr('Revoke access')}
                 </button>
               </div>
             </div>

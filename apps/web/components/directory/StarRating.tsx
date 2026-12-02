@@ -1,4 +1,5 @@
 import { Star } from 'lucide-react';
+import { tr } from '../../lib/i18n';
 
 /**
  * Read-only star display. Renders halves by clipping a filled row over an
@@ -24,7 +25,7 @@ export function StarRating({
   const pct = Math.max(0, Math.min(100, (value / 5) * 100));
 
   return (
-    <span className="inline-flex items-center gap-1.5" aria-label={`Rated ${value.toFixed(1)} out of 5`}>
+    <span className="inline-flex items-center gap-1.5" aria-label={tr('Rated {value} out of 5', { value: value.toFixed(1) })}>
       <span className="relative inline-flex">
         <span className="flex">
           {Array.from({ length: 5 }).map((_, i) => (
@@ -49,7 +50,7 @@ export function StarRating({
           {count !== undefined && ` (${count})`}
         </span>
       ) : (
-        <span className="text-[13px] text-[#8a8a90]">No reviews yet</span>
+        <span className="text-[13px] text-[#8a8a90]">{tr('No reviews yet')}</span>
       )}
     </span>
   );

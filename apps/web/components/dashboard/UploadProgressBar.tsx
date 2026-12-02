@@ -2,6 +2,7 @@
 
 import { Loader2, X } from 'lucide-react';
 import type { UploadProgress } from '../../lib/api/media';
+import { tr } from '../../lib/i18n';
 
 /** "734 MB", "2.1 GB" — sized so long uploads read sensibly. */
 export function formatBytes(bytes: number): string {
@@ -25,7 +26,7 @@ export function UploadProgressBar({
   progress,
   fileName,
   onCancel,
-  label = 'Uploading',
+  label = tr('Uploading'),
 }: {
   progress: UploadProgress | null;
   fileName?: string;
@@ -45,20 +46,20 @@ export function UploadProgressBar({
           <p className="truncate text-[14px] font-medium text-[#202124]">
             {/* Once the bytes are all sent the server is still writing the
                 file, so saying "uploading" would be misleading. */}
-            {done ? 'Processing…' : label}
+            {done ? tr('Processing…') : tr(label)}
             {fileName ? ` · ${fileName}` : ''}
           </p>
           <p className="text-[12px] text-[#5f6368]">
             {known
-              ? `${formatBytes(progress.loaded)} of ${formatBytes(progress.total)}${done ? '' : ` · ${progress.percent}%`}`
-              : `${formatBytes(progress.loaded)} sent`}
+              ? tr('{loaded} of {progress}{x}', { loaded: formatBytes(progress.loaded), progress: formatBytes(progress.total), x: done ? '' : ` · ${progress.percent}%` })
+              : tr('{loaded} sent', { loaded: formatBytes(progress.loaded) })}
           </p>
         </div>
         {onCancel && !done && (
           <button
             type="button"
             onClick={onCancel}
-            aria-label="Cancel upload"
+            aria-label={tr('Cancel upload')}
             className="shrink-0 rounded-full p-1 text-[#5f6368] transition-colors hover:bg-[#e8eaed] hover:text-[#202124] cursor-pointer"
           >
             <X size={15} />
@@ -72,7 +73,7 @@ export function UploadProgressBar({
         aria-valuenow={known ? progress.percent : undefined}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={label}
+        aria-label={tr(label)}
       >
         {known ? (
           <div

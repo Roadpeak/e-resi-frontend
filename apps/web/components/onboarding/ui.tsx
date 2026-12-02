@@ -8,6 +8,7 @@
 import { useRef } from 'react';
 import { Check, Upload, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { tr } from '../../lib/i18n';
 
 export function SectionCard({
   title,
@@ -20,8 +21,8 @@ export function SectionCard({
 }) {
   return (
     <section className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8">
-      <h3 className="text-base font-semibold text-gray-900">{title}</h3>
-      {subtitle && <p className="text-sm text-gray-500 mt-1">{subtitle}</p>}
+      <h3 className="text-base font-semibold text-gray-900">{tr(title)}</h3>
+      {subtitle && <p className="text-sm text-gray-500 mt-1">{tr(subtitle)}</p>}
       <div className="mt-5 grid gap-5">{children}</div>
     </section>
   );
@@ -52,11 +53,11 @@ export function Field({
   return (
     <label className="block">
       <span className="block text-[13px] font-medium text-gray-700 mb-1.5">
-        {label}
+        {tr(label)}
         {required && <span className="text-[#F0594C] ml-0.5">*</span>}
       </span>
       {children}
-      {hint && <span className="block text-xs text-gray-400 mt-1">{hint}</span>}
+      {hint && <span className="block text-xs text-gray-400 mt-1">{tr(hint)}</span>}
     </label>
   );
 }
@@ -77,11 +78,11 @@ export function Select({
   return (
     <select {...props} className={cn(inputBase, 'appearance-none', !props.value && 'text-gray-400', props.className)}>
       <option value="" disabled>
-        {placeholder ?? 'Select…'}
+        {tr(placeholder) ?? tr('Select…')}
       </option>
       {options.map((o) => (
         <option key={o} value={o} className="text-gray-900">
-          {o}
+          {tr(o)}
         </option>
       ))}
     </select>
@@ -114,7 +115,7 @@ export function ChipGroup({
                 : 'border-gray-300 bg-white text-gray-600 hover:border-gray-400',
             )}
           >
-            {o}
+            {tr(o)}
           </button>
         );
       })}
@@ -148,8 +149,8 @@ export function Checkbox({
         {checked && <Check size={13} strokeWidth={3} className="text-white" />}
       </span>
       <span>
-        <span className="block text-sm font-medium text-gray-800">{label}</span>
-        {sublabel && <span className="block text-xs text-gray-500 mt-0.5">{sublabel}</span>}
+        <span className="block text-sm font-medium text-gray-800">{tr(label)}</span>
+        {sublabel && <span className="block text-xs text-gray-500 mt-0.5">{tr(sublabel)}</span>}
       </span>
     </button>
   );
@@ -195,7 +196,7 @@ export function FilePicker({
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50 px-3.5 py-3 text-sm text-gray-500 hover:border-[#4A80F5] hover:text-[#4A80F5] transition-colors"
         >
           <Upload size={15} />
-          Choose file{multiple ? 's' : ''}
+          {tr('Choose file{s}', { s: multiple ? 's' : '' })}
         </button>
       )}
     </div>

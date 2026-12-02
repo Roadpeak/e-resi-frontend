@@ -19,6 +19,7 @@ import {
   useDeveloperInquiries, useDeveloperBookings,
 } from '../../../lib/api/queries';
 import { ReelsPerformance } from '../../../components/agent/ReelsPerformance';
+import { dateLocale, tr } from '../../../lib/i18n';
 
 interface DeveloperProfileLite {
   companyName: string;
@@ -134,8 +135,8 @@ export default function DashboardOverview() {
   const can = (page: string) => !isStaff || (user?.staffPages ?? []).includes(page);
 
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-  const today = new Date().toLocaleDateString('en-KE', { weekday: 'long', month: 'long', day: 'numeric' });
+  const greeting = hour < 12 ? tr('Good morning') : hour < 17 ? tr('Good afternoon') : tr('Good evening');
+  const today = new Date().toLocaleDateString(dateLocale('en-KE'), { weekday: 'long', month: 'long', day: 'numeric' });
 
   const properties = propertiesData?.items ?? [];
   const totalProps = stats?.properties.total ?? 0;
@@ -178,11 +179,11 @@ export default function DashboardOverview() {
 
   // getting-started checklist
   const checklist = [
-    { label: 'Create your developer account', done: true, href: '/dashboard/profile' },
-    { label: 'Submit verification documents', done: !!profile?.onboardingSubmittedAt || (profile?.kybStatus ?? 'NOT_SUBMITTED') !== 'NOT_SUBMITTED', href: '/onboarding' },
-    { label: 'Get verified', done: profile?.kybStatus === 'APPROVED', href: '/dashboard/profile' },
-    { label: 'Add your first development', done: totalProps > 0, href: '/dashboard/developments/new' },
-    { label: 'First listing goes live', done: liveProps > 0, href: '/dashboard/properties' },
+    { label: tr('Create your developer account'), done: true, href: '/dashboard/profile' },
+    { label: tr('Submit verification documents'), done: !!profile?.onboardingSubmittedAt || (profile?.kybStatus ?? 'NOT_SUBMITTED') !== 'NOT_SUBMITTED', href: '/onboarding' },
+    { label: tr('Get verified'), done: profile?.kybStatus === 'APPROVED', href: '/dashboard/profile' },
+    { label: tr('Add your first development'), done: totalProps > 0, href: '/dashboard/developments/new' },
+    { label: tr('First listing goes live'), done: liveProps > 0, href: '/dashboard/properties' },
   ];
   const checklistDone = checklist.filter((c) => c.done).length;
   const showChecklist = profile && checklistDone < checklist.length;
@@ -204,14 +205,14 @@ export default function DashboardOverview() {
               animate={{ opacity: 1, y: 0 }}
               className="text-4xl font-medium leading-tight text-[#202124] sm:text-[2.75rem]"
             >
-              {greeting},<br />
-              {isStaff ? user?.firstName : profile?.companyName ?? user?.firstName ?? 'there'}!
+              {tr(greeting)},<br />
+              {isStaff ? user?.firstName : profile?.companyName ?? user?.firstName ?? tr('there')}!
             </motion.h1>
             <p className="mt-4 text-base text-[#3c4043]">
               {isStaff ? (
-                <>Signed in as staff at <span className="font-medium">{profile?.companyName}</span> · {today}</>
+                <>{tr('Signed in as staff at {companyName} · {today}', { companyName: <span className="font-medium">{profile?.companyName}</span>, today })}</>
               ) : (
-                <>Everything you need lives in the cards below. <span className="font-medium">{today}</span></>
+                <>{tr('Everything you need lives in the cards below.')} <span className="font-medium">{today}</span></>
               )}
             </p>
           </div>
@@ -225,11 +226,11 @@ export default function DashboardOverview() {
         {/* Getting started — shown until every step is complete */}
         {!isStaff && showChecklist && (
           <Card className="border-transparent bg-[#e8f0fe]" delay={0}>
-            <CardLabel icon={<ListChecks size={12} />}>Getting started</CardLabel>
-            <CardTitle>Set up your developer account</CardTitle>
+            <CardLabel icon={<ListChecks size={12} />}>{tr('Getting started')}</CardLabel>
+            <CardTitle>{tr('Set up your developer account')}</CardTitle>
             <div className="mt-3">
               <MicroStat tone={checklistDone >= 3 ? 'good' : 'warn'}>
-                {checklistDone} of {checklist.length} complete
+                {tr('{checklistDone} of {checklistCount} complete', { checklistDone, checklistCount: checklist.length })}
               </MicroStat>
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white">
@@ -243,11 +244,11 @@ export default function DashboardOverview() {
                 <li key={step.label}>
                   {step.done ? (
                     <span className="flex items-center gap-2.5 text-[15px] text-[#80868b] line-through decoration-[#dadce0]">
-                      <CheckCircle2 size={17} className="shrink-0 text-[#34a853]" /> {step.label}
+                      <CheckCircle2 size={17} className="shrink-0 text-[#34a853]" /> {tr(step.label)}
                     </span>
                   ) : (
                     <Link href={step.href} className="group flex items-center gap-2.5 text-[15px] font-medium text-[#202124] hover:text-[#1a73e8]">
-                      <Circle size={17} className="shrink-0 text-[#dadce0] group-hover:text-[#1a73e8]" /> {step.label}
+                      <Circle size={17} className="shrink-0 text-[#dadce0] group-hover:text-[#1a73e8]" /> {tr(step.label)}
                       <ArrowRight size={12} className="opacity-0 transition-opacity group-hover:opacity-100" />
                     </Link>
                   )}
@@ -263,30 +264,30 @@ export default function DashboardOverview() {
           <div className="relative h-44 bg-[#202124]">
             {coverImage ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={coverImage} alt="Latest development" className="h-full w-full object-cover" />
+              <img src={coverImage} alt={tr('Latest development')} className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full items-center justify-center text-[#5f6368]">
                 <Building2 size={32} strokeWidth={1.5} />
               </div>
             )}
             <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-gray-800 backdrop-blur">
-              {totalProps} development{totalProps === 1 ? '' : 's'}
+              {tr('{totalProps} development{s}', { totalProps, s: totalProps === 1 ? '' : 's' })}
             </span>
           </div>
           <div className="p-6">
-            <CardLabel dark icon={<Building2 size={12} />}>Properties</CardLabel>
-            <CardTitle dark>Your developments, each with its own branded page</CardTitle>
+            <CardLabel dark icon={<Building2 size={12} />}>{tr('Properties')}</CardLabel>
+            <CardTitle dark>{tr('Your developments, each with its own branded page')}</CardTitle>
             <div className="mt-3 flex items-center gap-3">
               <MicroStat tone={liveProps > 0 ? 'good' : 'muted'}>
-                <span className={liveProps > 0 ? 'text-[#81c995]' : 'text-[#9aa0a6]'}>{liveProps} live</span>
+                <span className={liveProps > 0 ? 'text-[#81c995]' : 'text-[#9aa0a6]'}>{tr('{liveProps} live', { liveProps })}</span>
               </MicroStat>
-              {draftProps > 0 && <MicroStat tone="warn"><span className="text-[#fdd663]">{draftProps} in review</span></MicroStat>}
+              {draftProps > 0 && <MicroStat tone="warn"><span className="text-[#fdd663]">{tr('{draftProps} in review', { draftProps })}</span></MicroStat>}
             </div>
             <Link
               href="/dashboard/properties"
               className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-[15px] font-medium text-[#202124] hover:bg-[#e8eaed] transition-colors"
             >
-              Manage properties <ArrowRight size={14} />
+              {tr('Manage properties')} <ArrowRight size={14} />
             </Link>
           </div>
         </Card>
@@ -295,20 +296,20 @@ export default function DashboardOverview() {
         {/* Analytics — sparkline card */}
         {can('analytics') && (
         <Card className="border-transparent bg-[#131314]" delay={0.05}>
-          <CardLabel dark icon={<BarChart3 size={12} />}>Analytics</CardLabel>
-          <CardTitle dark>How buyers found you this week</CardTitle>
+          <CardLabel dark icon={<BarChart3 size={12} />}>{tr('Analytics')}</CardLabel>
+          <CardTitle dark>{tr('How buyers found you this week')}</CardTitle>
           <div className="mt-4 flex items-end justify-between gap-4">
             <div>
               <p className="text-[15px] text-[#9aa0a6]">
-                <span className="font-medium text-white">{interactions7d}</span> interactions · 7 days
+                {tr('{interactions7d} interactions · 7 days', { interactions7d: <span className="font-medium text-white">{interactions7d}</span> })}
               </p>
               <div className="mt-1.5">
                 {interactions7d === 0 ? (
-                  <span className="text-[13px] font-medium text-[#9aa0a6]">no activity yet</span>
+                  <span className="text-[13px] font-medium text-[#9aa0a6]">{tr('no activity yet')}</span>
                 ) : trendPct >= 0 ? (
-                  <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#81c995]"><TrendingUp size={12} /> {trendPct}% vs earlier this week</span>
+                  <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#81c995]"><TrendingUp size={12} /> {tr('{trendPct}% vs earlier this week', { trendPct })}</span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#f28b82]"><TrendingDown size={12} /> {trendPct}% vs earlier this week</span>
+                  <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#f28b82]"><TrendingDown size={12} /> {tr('{trendPct}% vs earlier this week', { trendPct })}</span>
                 )}
               </div>
             </div>
@@ -328,7 +329,7 @@ export default function DashboardOverview() {
             href="/dashboard/analytics"
             className="mt-5 inline-flex items-center gap-1 text-[15px] font-medium text-[#8ab4f8] hover:text-white transition-colors"
           >
-            Open analytics <ArrowUpRight size={14} />
+            {tr('Open analytics')} <ArrowUpRight size={14} />
           </Link>
         </Card>
         )}
@@ -336,13 +337,13 @@ export default function DashboardOverview() {
         {/* Inquiries — inbox card */}
         {can('inquiries') && (
         <Card className="border-[#dadce0] bg-white" delay={0.1}>
-          <CardLabel icon={<MessageSquare size={12} />}>Inquiries</CardLabel>
-          <CardTitle>Buyer questions, answered from one inbox</CardTitle>
+          <CardLabel icon={<MessageSquare size={12} />}>{tr('Inquiries')}</CardLabel>
+          <CardTitle>{tr('Buyer questions, answered from one inbox')}</CardTitle>
           <div className="mt-3 flex items-center gap-3">
             <MicroStat tone={newInquiries > 0 ? 'warn' : 'good'}>
-              {newInquiries > 0 ? `${newInquiries} awaiting reply` : 'inbox clear'}
+              {newInquiries > 0 ? tr('{newInquiries} awaiting reply', { newInquiries }) : tr('inbox clear')}
             </MicroStat>
-            <MicroStat tone="muted">{stats?.inquiries.last30Days ?? 0} this month</MicroStat>
+            <MicroStat tone="muted">{tr('{last30Days} this month', { last30Days: stats?.inquiries.last30Days ?? 0 })}</MicroStat>
           </div>
           {latestInquiry ? (
             <blockquote className="mt-4 rounded-2xl bg-[#f8f9fa] p-4">
@@ -353,14 +354,14 @@ export default function DashboardOverview() {
             </blockquote>
           ) : (
             <p className="mt-3 text-base leading-relaxed text-[#5f6368]">
-              Buyer questions land here the moment your listings go live.
+              {tr('Buyer questions land here the moment your listings go live.')}
             </p>
           )}
           <Link
             href="/dashboard/inquiries"
             className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc] transition-colors"
           >
-            {newInquiries > 0 ? 'Reply now' : 'Open inbox'} <ArrowRight size={14} />
+            {newInquiries > 0 ? tr('Reply now') : tr('Open inbox')} <ArrowRight size={14} />
           </Link>
         </Card>
         )}
@@ -371,23 +372,23 @@ export default function DashboardOverview() {
       {(() => {
         const views7d = daily.reduce((n, d) => n + d.views, 0);
         const tiles = [
-          can('properties') && { label: 'Live developments', value: `${liveProps}`, sub: totalProps ? `of ${totalProps} listed` : 'none yet', Icon: Building2, href: '/dashboard/properties' },
-          can('analytics') && { label: 'Views · 7 days', value: views7d.toLocaleString(), sub: trendPct ? `${trendPct > 0 ? '+' : ''}${trendPct}% lately` : 'steady', Icon: BarChart3, href: '/dashboard/analytics' },
-          can('inquiries') && { label: 'Inquiries · 30 days', value: `${stats?.inquiries.last30Days ?? 0}`, sub: newInquiries ? `${newInquiries} new` : 'all answered', Icon: MessageSquare, href: '/dashboard/inquiries' },
-          can('bookings') && { label: 'Viewings to confirm', value: `${pendingBookings}`, sub: pendingBookings ? 'waiting on you' : 'nothing pending', Icon: CalendarDays, href: '/dashboard/bookings' },
-          can('reservations') && { label: 'Active reservations', value: `${activeReservations.length}`, sub: pipelineValue ? `${fmtUsd(pipelineValue)} in play` : completedSales ? `${completedSales} sold` : 'none yet', Icon: Landmark, href: '/dashboard/reservations' },
-          can('units') && { label: 'Units available', value: `${unitTotals.available}`, sub: unitTotals.total ? `of ${unitTotals.total} · ${unitsTaken} taken` : 'add units', Icon: DoorOpen, href: '/dashboard/units' },
+          can('properties') && { label: tr('Live developments'), value: `${liveProps}`, sub: totalProps ? tr('of {totalProps} listed', { totalProps }) : tr('none yet'), Icon: Building2, href: '/dashboard/properties' },
+          can('analytics') && { label: tr('Views · 7 days'), value: views7d.toLocaleString(), sub: trendPct ? tr('{x}{trendPct}% lately', { x: trendPct > 0 ? '+' : '', trendPct }) : tr('steady'), Icon: BarChart3, href: '/dashboard/analytics' },
+          can('inquiries') && { label: tr('Inquiries · 30 days'), value: `${stats?.inquiries.last30Days ?? 0}`, sub: newInquiries ? tr('{newInquiries} new', { newInquiries }) : tr('all answered'), Icon: MessageSquare, href: '/dashboard/inquiries' },
+          can('bookings') && { label: tr('Viewings to confirm'), value: `${pendingBookings}`, sub: pendingBookings ? tr('waiting on you') : tr('nothing pending'), Icon: CalendarDays, href: '/dashboard/bookings' },
+          can('reservations') && { label: tr('Active reservations'), value: `${activeReservations.length}`, sub: pipelineValue ? tr('{pipelineValue} in play', { pipelineValue: fmtUsd(pipelineValue) }) : completedSales ? tr('{completedSales} sold', { completedSales }) : tr('none yet'), Icon: Landmark, href: '/dashboard/reservations' },
+          can('units') && { label: tr('Units available'), value: `${unitTotals.available}`, sub: unitTotals.total ? tr('of {unitTotals} · {unitsTaken} taken', { unitTotals: unitTotals.total, unitsTaken }) : tr('add units'), Icon: DoorOpen, href: '/dashboard/units' },
         ].filter(Boolean) as { label: string; value: string; sub: string; Icon: typeof Building2; href: string }[];
         if (!tiles.length) return null;
         return (
-          <section aria-label="At a glance" className="mb-6 mt-2">
-            <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.1em] text-[#5f6368]">At a glance</h2>
+          <section aria-label={tr('At a glance')} className="mb-6 mt-2">
+            <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.1em] text-[#5f6368]">{tr('At a glance')}</h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
               {tiles.map(({ label, value, sub, Icon, href }) => (
                 <Link key={label} href={href} className="group rounded-2xl border border-[#dadce0] bg-white px-4 py-4 transition-colors hover:border-[#c6dafc] hover:bg-[#f8fbff]">
-                  <span className="flex items-center gap-1.5 text-[12.5px] text-[#5f6368]"><Icon size={14} /> {label}</span>
+                  <span className="flex items-center gap-1.5 text-[12.5px] text-[#5f6368]"><Icon size={14} /> {tr(label)}</span>
                   <span className="mt-2 block text-[26px] font-normal leading-none tabular-nums text-[#202124]">{value}</span>
-                  <span className="mt-1.5 block truncate text-[12px] text-[#5f6368]">{sub}</span>
+                  <span className="mt-1.5 block truncate text-[12px] text-[#5f6368]">{tr(sub)}</span>
                 </Link>
               ))}
             </div>
@@ -403,37 +404,37 @@ export default function DashboardOverview() {
         {/* Sales pipeline — reservations */}
         {can('reservations') && (
         <Card className="border-[#dadce0] bg-white" delay={0.12}>
-          <CardLabel icon={<Landmark size={12} />}>Sales pipeline</CardLabel>
-          <CardTitle>Reservations on their way to sales</CardTitle>
+          <CardLabel icon={<Landmark size={12} />}>{tr('Sales pipeline')}</CardLabel>
+          <CardTitle>{tr('Reservations on their way to sales')}</CardTitle>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <MicroStat tone={activeReservations.length > 0 ? 'good' : 'muted'}>
-              {activeReservations.length} active reservation{activeReservations.length === 1 ? '' : 's'}
+              {tr('{activeReservationsCount} active reservation{s}', { activeReservationsCount: activeReservations.length, s: activeReservations.length === 1 ? '' : 's' })}
             </MicroStat>
-            {completedSales > 0 && <MicroStat tone="up">{completedSales} completed sale{completedSales === 1 ? '' : 's'}</MicroStat>}
+            {completedSales > 0 && <MicroStat tone="up">{tr('{completedSales} completed sale{s}', { completedSales, s: completedSales === 1 ? '' : 's' })}</MicroStat>}
           </div>
           {activeReservations.length > 0 ? (
             <>
               <p className="mt-2 text-base text-[#5f6368]">
-                <span className="font-medium text-[#202124]">{fmtUsd(pipelineValue)}</span> in play
+                {tr('{pipelineValue} in play', { pipelineValue: <span className="font-medium text-[#202124]">{fmtUsd(pipelineValue)}</span> })}
               </p>
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
                 {Object.entries(stageCounts).map(([stage, count]) => (
                   <MicroStat key={stage} tone={stage === 'FINAL_PAYMENT' ? 'up' : 'muted'}>
-                    {count} {STAGE_LABELS[stage] ?? stage.toLowerCase()}
+                    {count} {tr(STAGE_LABELS[stage]) ?? tr(stage.toLowerCase())}
                   </MicroStat>
                 ))}
               </div>
             </>
           ) : (
             <p className="mt-2 text-base leading-relaxed text-[#5f6368]">
-              Unit reservations and their progress to sale show up here.
+              {tr('Unit reservations and their progress to sale show up here.')}
             </p>
           )}
           <Link
             href="/dashboard/units"
             className="mt-5 inline-flex items-center gap-1 text-[15px] font-medium text-[#1a73e8] hover:text-[#1765cc] transition-colors"
           >
-            Track inventory <ArrowRight size={14} />
+            {tr('Track inventory')} <ArrowRight size={14} />
           </Link>
         </Card>
         )}
@@ -441,11 +442,11 @@ export default function DashboardOverview() {
         {/* Bookings — schedule card */}
         {can('bookings') && (
         <Card className="border-transparent bg-[#f8f9fa]" delay={0.15}>
-          <CardLabel icon={<CalendarDays size={12} />}>Bookings</CardLabel>
-          <CardTitle>Viewings, confirmed without the back-and-forth</CardTitle>
+          <CardLabel icon={<CalendarDays size={12} />}>{tr('Bookings')}</CardLabel>
+          <CardTitle>{tr('Viewings, confirmed without the back-and-forth')}</CardTitle>
           <div className="mt-3">
             <MicroStat tone={pendingBookings > 0 ? 'warn' : 'good'}>
-              {pendingBookings > 0 ? `${pendingBookings} viewing${pendingBookings === 1 ? '' : 's'} to confirm` : 'nothing pending'}
+              {pendingBookings > 0 ? tr('{pendingBookings} viewing{s} to confirm', { pendingBookings, s: pendingBookings === 1 ? '' : 's' }) : tr('nothing pending')}
             </MicroStat>
           </div>
           {nextBooking ? (
@@ -455,23 +456,23 @@ export default function DashboardOverview() {
               </div>
               <div className="min-w-0">
                 <p className="truncate text-[15px] font-medium text-[#202124]">
-                  {nextBooking.name} · {nextBooking.type === 'VIRTUAL' ? 'Virtual' : 'In person'}
+                  {nextBooking.name} · {nextBooking.type === 'VIRTUAL' ? tr('Virtual') : tr('In person')}
                 </p>
                 <p className="text-[13px] text-[#5f6368]">
-                  {new Date(nextBooking.date).toLocaleDateString('en-KE', { weekday: 'short', month: 'short', day: 'numeric' })} at {nextBooking.time}
+                  {tr('{x} at {time}', { x: new Date(nextBooking.date).toLocaleDateString(dateLocale('en-KE'), { weekday: 'short', month: 'short', day: 'numeric' }), time: nextBooking.time })}
                 </p>
               </div>
             </div>
           ) : (
             <p className="mt-3 text-base leading-relaxed text-[#5f6368]">
-              Viewing requests appear here for you to confirm or reschedule.
+              {tr('Viewing requests appear here for you to confirm or reschedule.')}
             </p>
           )}
           <Link
             href="/dashboard/bookings"
             className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-5 py-2.5 text-[15px] font-medium text-[#1a73e8] hover:bg-[#f8fbff] transition-colors"
           >
-            Review bookings <ArrowRight size={14} />
+            {tr('Review bookings')} <ArrowRight size={14} />
           </Link>
         </Card>
         )}
@@ -479,23 +480,23 @@ export default function DashboardOverview() {
         {/* Units — inventory card */}
         {can('units') && (
         <Card className="border-[#dadce0] bg-white" delay={0.2}>
-          <CardLabel icon={<DoorOpen size={12} />}>Units</CardLabel>
-          <CardTitle>Inventory at a glance</CardTitle>
+          <CardLabel icon={<DoorOpen size={12} />}>{tr('Units')}</CardLabel>
+          <CardTitle>{tr('Inventory at a glance')}</CardTitle>
           <div className="mt-3 flex items-center gap-3">
-            <MicroStat tone={unitTotals.available > 0 ? 'good' : 'muted'}>{unitTotals.available} available</MicroStat>
-            {unitsTaken > 0 && <MicroStat tone="bad">{unitsTaken} taken</MicroStat>}
+            <MicroStat tone={unitTotals.available > 0 ? 'good' : 'muted'}>{tr('{available} available', { available: unitTotals.available })}</MicroStat>
+            {unitsTaken > 0 && <MicroStat tone="bad">{tr('{unitsTaken} taken', { unitsTaken })}</MicroStat>}
           </div>
           <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#f1f3f4]">
             <div className="h-full rounded-full bg-[#34a853] transition-all" style={{ width: `${availablePct}%` }} />
           </div>
           <p className="mt-2 text-[13px] text-[#5f6368]">
-            {unitTotals.total === 0 ? 'No units yet — add them per development' : `${availablePct}% of ${unitTotals.total} units still available`}
+            {unitTotals.total === 0 ? tr('No units yet — add them per development') : tr('{availablePct}% of {unitTotals} units still available', { availablePct, unitTotals: unitTotals.total })}
           </p>
           <Link
             href="/dashboard/units"
             className="mt-5 inline-flex items-center gap-1 text-[15px] font-medium text-[#1a73e8] hover:text-[#1765cc] transition-colors"
           >
-            View inventory <ArrowRight size={14} />
+            {tr('View inventory')} <ArrowRight size={14} />
           </Link>
         </Card>
         )}
@@ -503,28 +504,28 @@ export default function DashboardOverview() {
         {/* Profile — verification card */}
         {can('profile') && (
         <Card className="border-transparent bg-[#f8f9fa]" delay={0.25}>
-          <CardLabel icon={<BadgeCheck size={12} />}>Company profile</CardLabel>
+          <CardLabel icon={<BadgeCheck size={12} />}>{tr('Company profile')}</CardLabel>
           <CardTitle>{profile?.companyName ?? '—'}</CardTitle>
           <div className="mt-2">
-            {profile?.kybStatus === 'APPROVED' && <MicroStat tone="good">verified developer</MicroStat>}
-            {profile?.kybStatus === 'PENDING' && <MicroStat tone="warn">verification in review</MicroStat>}
-            {profile?.kybStatus === 'REJECTED' && <MicroStat tone="bad">verification rejected</MicroStat>}
-            {profile?.kybStatus === 'NOT_SUBMITTED' && <MicroStat tone="muted">not verified yet</MicroStat>}
+            {profile?.kybStatus === 'APPROVED' && <MicroStat tone="good">{tr('verified developer')}</MicroStat>}
+            {profile?.kybStatus === 'PENDING' && <MicroStat tone="warn">{tr('verification in review')}</MicroStat>}
+            {profile?.kybStatus === 'REJECTED' && <MicroStat tone="bad">{tr('verification rejected')}</MicroStat>}
+            {profile?.kybStatus === 'NOT_SUBMITTED' && <MicroStat tone="muted">{tr('not verified yet')}</MicroStat>}
           </div>
           <p className="mt-2 text-base leading-relaxed text-[#5f6368]">
-            What buyers see on your public developer page.
+            {tr('What buyers see on your public developer page.')}
           </p>
           {profile?.kybStatus === 'NOT_SUBMITTED' ? (
             <Link href="/onboarding" className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc] transition-colors">
-              Get verified <ArrowRight size={14} />
+              {tr('Get verified')} <ArrowRight size={14} />
             </Link>
           ) : profile?.kybStatus === 'REJECTED' ? (
             <Link href="/dashboard/profile" className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#fce8e6] px-5 py-2.5 text-[15px] font-medium text-[#c5221f] hover:bg-[#fad2cf] transition-colors">
-              Fix verification <ArrowRight size={14} />
+              {tr('Fix verification')} <ArrowRight size={14} />
             </Link>
           ) : (
             <Link href="/dashboard/profile" className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-5 py-2.5 text-[15px] font-medium text-[#1a73e8] hover:bg-[#f8fbff] transition-colors">
-              View profile <ArrowRight size={14} />
+              {tr('View profile')} <ArrowRight size={14} />
             </Link>
           )}
         </Card>
@@ -533,22 +534,22 @@ export default function DashboardOverview() {
         {/* Billing snapshot */}
         {can('billing') && (
         <Card className="border-[#dadce0] bg-white" delay={0.28}>
-          <CardLabel icon={<Receipt size={12} />}>Billing</CardLabel>
-          <CardTitle>{fmtUsd(monthlyFees)} <span className="text-[15px] text-[#5f6368]">/month</span></CardTitle>
+          <CardLabel icon={<Receipt size={12} />}>{tr('Billing')}</CardLabel>
+          <CardTitle>{fmtUsd(monthlyFees)} <span className="text-[15px] text-[#5f6368]">{tr('/month')}</span></CardTitle>
           <div className="mt-1.5 flex flex-wrap items-center gap-3">
             <MicroStat tone={liveProps > 0 ? 'good' : 'muted'}>
-              {liveProps} live listing{liveProps === 1 ? '' : 's'} × {fmtUsd(LISTING_FEE_MONTHLY)}
+              {tr('{liveProps} live listing{s} × {LISTINGFEEMONTHLY}', { liveProps, s: liveProps === 1 ? '' : 's', LISTINGFEEMONTHLY: fmtUsd(LISTING_FEE_MONTHLY) })}
             </MicroStat>
-            {pendingServices > 0 && <MicroStat tone="warn">{fmtUsd(pendingServices)} production pending</MicroStat>}
+            {pendingServices > 0 && <MicroStat tone="warn">{tr('{pendingServices} production pending', { pendingServices: fmtUsd(pendingServices) })}</MicroStat>}
           </div>
           <p className="mt-2 text-base leading-relaxed text-[#5f6368]">
-            Listing fees start only when a development goes live. Production services are one-time, per development.
+            {tr('Listing fees start only when a development goes live. Production services are one-time, per development.')}
           </p>
           <Link
             href="/dashboard/billing"
             className="mt-5 inline-flex items-center gap-1 text-[15px] font-medium text-[#1a73e8] hover:text-[#1765cc] transition-colors"
           >
-            View billing <ArrowRight size={14} />
+            {tr('View billing')} <ArrowRight size={14} />
           </Link>
         </Card>
         )}
@@ -558,17 +559,17 @@ export default function DashboardOverview() {
         <Card className="border-[#dadce0] bg-white" delay={0.3}>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <CardLabel icon={<Home size={12} />}>Rentals</CardLabel>
+              <CardLabel icon={<Home size={12} />}>{tr('Rentals')}</CardLabel>
               <div className="mt-3">
                 <MicroStat tone={(rentalsData?.total ?? 0) > 0 ? 'good' : 'muted'}>
-                  {rentalsData?.total ?? 0} active listing{(rentalsData?.total ?? 0) === 1 ? '' : 's'}
+                  {tr('{rentalsData} active listing{s}', { rentalsData: rentalsData?.total ?? 0, s: (rentalsData?.total ?? 0) === 1 ? '' : 's' })}
                 </MicroStat>
               </div>
-              <p className="mt-2 text-sm text-gray-600">Rental units and tenant applications.</p>
+              <p className="mt-2 text-sm text-gray-600">{tr('Rental units and tenant applications.')}</p>
             </div>
             <Link
               href="/dashboard/rentals"
-              aria-label="Manage rentals"
+              aria-label={tr('Manage rentals')}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 hover:bg-gray-900 hover:text-white hover:border-gray-900 transition-all"
             >
               <ArrowRight size={15} />
@@ -582,14 +583,14 @@ export default function DashboardOverview() {
         <Card className="border-gray-100 bg-gray-50" delay={0.35}>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <CardLabel icon={<FileText size={12} />}>Documents</CardLabel>
+              <CardLabel icon={<FileText size={12} />}>{tr('Documents')}</CardLabel>
               <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                Title deeds, brochures and approvals — reviewed and stored in one place.
+                {tr('Title deeds, brochures and approvals — reviewed and stored in one place.')}
               </p>
             </div>
             <Link
               href="/dashboard/documents"
-              aria-label="Open documents"
+              aria-label={tr('Open documents')}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 hover:bg-gray-900 hover:text-white hover:border-gray-900 transition-all"
             >
               <ArrowRight size={15} />
@@ -615,27 +616,27 @@ function StatusCard({ profile }: { profile?: DeveloperProfileLite }) {
   const state = {
     NOT_SUBMITTED: {
       icon: <Clock3 size={22} className="text-amber-500" />,
-      title: 'Finish setting up your account',
-      body: 'Complete onboarding to submit your verification documents and unlock the verified badge.',
-      cta: { label: 'Continue onboarding', href: '/onboarding' },
+      title: tr('Finish setting up your account'),
+      body: tr('Complete onboarding to submit your verification documents and unlock the verified badge.'),
+      cta: { label: tr('Continue onboarding'), href: '/onboarding' },
     },
     PENDING: {
       icon: <Loader2 size={22} className="animate-spin text-brand-600" />,
-      title: 'Reviewing your documents',
-      body: 'Our compliance team is verifying your company — we’ll email you the moment it’s done (1–2 business days).',
-      cta: { label: 'View profile', href: '/dashboard/profile' },
+      title: tr('Reviewing your documents'),
+      body: tr('Our compliance team is verifying your company — we’ll email you the moment it’s done (1–2 business days).'),
+      cta: { label: tr('View profile'), href: '/dashboard/profile' },
     },
     APPROVED: {
       icon: <ShieldCheck size={22} className="text-emerald-500" />,
-      title: 'You’re a verified developer',
-      body: 'Your listings carry the verified badge. Add your next development whenever you’re ready.',
-      cta: { label: 'Add development', href: '/dashboard/developments/new' },
+      title: tr('You’re a verified developer'),
+      body: tr('Your listings carry the verified badge. Add your next development whenever you’re ready.'),
+      cta: { label: tr('Add development'), href: '/dashboard/developments/new' },
     },
     REJECTED: {
       icon: <Clock3 size={22} className="text-red-500" />,
-      title: 'Verification needs attention',
-      body: 'Some documents were rejected — review the feedback and resubmit from your profile.',
-      cta: { label: 'Review profile', href: '/dashboard/profile' },
+      title: tr('Verification needs attention'),
+      body: tr('Some documents were rejected — review the feedback and resubmit from your profile.'),
+      cta: { label: tr('Review profile'), href: '/dashboard/profile' },
     },
   }[profile.kybStatus];
 
@@ -647,13 +648,13 @@ function StatusCard({ profile }: { profile?: DeveloperProfileLite }) {
       className="rounded-2xl bg-white p-6 shadow-sm"
     >
       {state.icon}
-      <h3 className="mt-3 text-sm font-semibold text-gray-900">{state.title}</h3>
-      <p className="mt-1 text-sm leading-relaxed text-gray-600">{state.body}</p>
+      <h3 className="mt-3 text-sm font-semibold text-gray-900">{tr(state.title)}</h3>
+      <p className="mt-1 text-sm leading-relaxed text-gray-600">{tr(state.body)}</p>
       <Link
         href={state.cta.href}
         className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 transition-colors"
       >
-        {state.cta.label} <ArrowUpRight size={13} />
+        {tr(state.cta.label)} <ArrowUpRight size={13} />
       </Link>
     </motion.div>
   );

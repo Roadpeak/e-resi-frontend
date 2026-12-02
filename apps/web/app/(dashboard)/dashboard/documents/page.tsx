@@ -7,6 +7,7 @@ import { cn, formatDate } from '../../../../lib/utils';
 import { documentsApi } from '../../../../lib/api/documents';
 import { uploadFile } from '../../../../lib/api/media';
 import { useMyProperties } from '../../../../lib/api/queries';
+import { tr } from '../../../../lib/i18n';
 
 /**
  * The developer's document library, one shelf per property.
@@ -58,7 +59,7 @@ export default function DashboardDocuments() {
       });
       qc.invalidateQueries({ queryKey: ['documents', 'property', propertyId] });
     } catch (e) {
-      setError((e as Error).message);
+      setError(tr((e as Error).message));
     } finally {
       setBusy(false);
     }
@@ -67,7 +68,7 @@ export default function DashboardDocuments() {
   const remove = useMutation({
     mutationFn: (id: string) => documentsApi.remove(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['documents', 'property', propertyId] }),
-    onError: (e: Error) => setError(e.message),
+    onError: (e: Error) => setError(tr(e.message)),
   });
 
   if (propsLoading) {
@@ -83,16 +84,15 @@ export default function DashboardDocuments() {
   return (
     <div className="max-w-7xl space-y-6">
       <div>
-        <h2 className="text-[26px] font-normal text-[#202124] sm:text-[28px]">Documents</h2>
+        <h2 className="text-[26px] font-normal text-[#202124] sm:text-[28px]">{tr('Documents')}</h2>
         <p className="mt-0.5 text-base text-[#5f6368]">
-          Each property&apos;s own library — approvals, deeds, brochures — downloadable any time.
-          Buyer paperwork lives on its reservation.
+          {tr('Each property\'s own library — approvals, deeds, brochures — downloadable any time. Buyer paperwork lives on its reservation.')}
         </p>
       </div>
 
       {properties.length === 0 ? (
         <div className="rounded-3xl border border-[#dadce0] bg-white px-6 py-16 text-center text-base text-[#5f6368]">
-          Add a property first — its document library appears here.
+          {tr('Add a property first — its document library appears here.')}
         </div>
       ) : (
         <>
@@ -118,7 +118,7 @@ export default function DashboardDocuments() {
               className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-60"
             >
               {busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-              Upload document
+              {tr('Upload document')}
             </button>
             <input
               ref={fileRef}
@@ -133,7 +133,7 @@ export default function DashboardDocuments() {
             />
           </div>
 
-          {error && <p className="text-[13px] text-[#d93025]">{error}</p>}
+          {error && <p className="text-[13px] text-[#d93025]">{tr(error)}</p>}
 
           {docsLoading ? (
             <div className="flex items-center justify-center py-20">
@@ -142,9 +142,9 @@ export default function DashboardDocuments() {
           ) : docs.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-[#dadce0] bg-white px-6 py-16 text-center">
               <FileText size={28} className="mx-auto mb-3 text-[#dadce0]" />
-              <p className="text-[15px] font-medium text-[#202124]">Nothing here yet</p>
+              <p className="text-[15px] font-medium text-[#202124]">{tr('Nothing here yet')}</p>
               <p className="mt-1 text-[13px] text-[#5f6368]">
-                PDF, DOC, XLS, JPG or PNG — everything this property needs on file.
+                {tr('PDF, DOC, XLS, JPG or PNG — everything this property needs on file.')}
               </p>
             </div>
           ) : (
@@ -167,12 +167,12 @@ export default function DashboardDocuments() {
                         download
                         className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#1a73e8] hover:underline"
                       >
-                        <Download size={14} /> Download
+                        <Download size={14} /> {tr('Download')}
                       </a>
                       <button
                         onClick={() => remove.mutate(d.id)}
                         disabled={remove.isPending}
-                        aria-label="Delete document"
+                        aria-label={tr('Delete document')}
                         className="cursor-pointer text-[#80868b] transition-colors hover:text-[#d93025] disabled:opacity-50"
                       >
                         <X size={15} />

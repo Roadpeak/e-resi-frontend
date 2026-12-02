@@ -14,6 +14,7 @@ import {
 import { CommissionChip, StageChip, money } from './DealsPanel';
 import { parseHumanNumber } from '../../lib/parse-number';
 import { unitsApi } from '../../lib/api/units';
+import { dateLocale, tr } from '../../lib/i18n';
 
 /**
  * One deal, in full — the page both sides settle against.
@@ -53,7 +54,7 @@ function Stepper({
             key={s}
             onClick={() => onMove(s)}
             disabled={busy || s === stage}
-            title={s === stage ? 'Current stage' : `Move to ${DEAL_STAGE_LABELS[s]}`}
+            title={s === stage ? tr('Current stage') : tr('Move to {DEALSTAGELABELS}', { DEALSTAGELABELS: tr(DEAL_STAGE_LABELS[s]) })}
             className={cn(
               'flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] transition-colors disabled:cursor-default',
               done
@@ -62,7 +63,7 @@ function Stepper({
             )}
           >
             {done && <MaterialIcon name="check" size={14} />}
-            {DEAL_STAGE_LABELS[s]}
+            {tr(DEAL_STAGE_LABELS[s])}
           </button>
         );
       })}
@@ -128,7 +129,7 @@ export function DealDetail({ id, side }: { id: string; side: 'agent' | 'develope
   });
 
   if (isLoading || !deal) {
-    return <div className={cn(card, 'p-8 text-center text-[14px] text-[#5f6368]')}>Loading…</div>;
+    return <div className={cn(card, 'p-8 text-center text-[14px] text-[#5f6368]')}>{tr('Loading…')}</div>;
   }
 
   const isDeveloper = side === 'developer';
@@ -162,28 +163,28 @@ export function DealDetail({ id, side }: { id: string; side: 'agent' | 'develope
           href={`/${deal.property.slug}`}
           className="rounded-full border border-[#dadce0] px-3.5 py-1.5 text-[13px] text-[#202124] hover:bg-[#f8f9fa]"
         >
-          View property
+          {tr('View property')}
         </Link>
       </div>
 
-      {err && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-[13.5px] text-[#c5221f]">{err.message}</p>}
+      {err && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-[13.5px] text-[#c5221f]">{tr(err.message)}</p>}
 
       {/* ── Stage ── */}
       <div className={cn(card, 'p-5')}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[15px] font-medium text-[#202124]">Pipeline</h2>
+          <h2 className="text-[15px] font-medium text-[#202124]">{tr('Pipeline')}</h2>
           {deal.stage !== 'LOST' && deal.stage !== 'COMPLETED' && (
             showLost ? (
               <span className="flex items-center gap-2">
                 <input value={lostReason} onChange={(e) => setLostReason(e.target.value)}
-                  placeholder="Why was it lost?" maxLength={500}
+                  placeholder={tr('Why was it lost?')} maxLength={500}
                   className="h-9 w-56 rounded-xl border border-[#dadce0] px-3 text-[13px] outline-none focus:border-[#1a73e8]" />
                 <button onClick={() => stageMut.mutate({ stage: 'LOST', reason: lostReason.trim() || undefined })}
-                  disabled={stageMut.isPending} className={btnDanger}>Confirm lost</button>
-                <button onClick={() => setShowLost(false)} className={btnQuiet}>Cancel</button>
+                  disabled={stageMut.isPending} className={btnDanger}>{tr('Confirm lost')}</button>
+                <button onClick={() => setShowLost(false)} className={btnQuiet}>{tr('Cancel')}</button>
               </span>
             ) : (
-              <button onClick={() => setShowLost(true)} className={btnDanger}>Mark lost</button>
+              <button onClick={() => setShowLost(true)} className={btnDanger}>{tr('Mark lost')}</button>
             )
           )}
         </div>
@@ -194,27 +195,27 @@ export function DealDetail({ id, side }: { id: string; side: 'agent' | 'develope
         {/* The unit this deal is about. Reserving without one still works,
             but pinning it is what protects it from being sold twice. */}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-[13px] text-[#5f6368]">Unit:</span>
+          <span className="text-[13px] text-[#5f6368]">{tr('Unit:')}</span>
           <select
             value={deal.unit?.id ?? ''}
             disabled={unitMut.isPending || (deal.stage === 'COMPLETED' && cs === 'PAID')}
             onChange={(e) => unitMut.mutate(e.target.value || null)}
             className="h-9 rounded-xl border border-[#dadce0] bg-white px-3 text-[13.5px] text-[#202124] outline-none focus:border-[#1a73e8]"
           >
-            <option value="">Not chosen yet</option>
+            <option value="">{tr('Not chosen yet')}</option>
             {(unitsQuery.data ?? []).map((u) => (
               <option key={u.id} value={u.id} disabled={u.status !== 'AVAILABLE' && u.id !== deal.unit?.id}>
-                {u.name} — {u.status === 'AVAILABLE' || u.id === deal.unit?.id ? `${u.currency} ${Math.round(u.price).toLocaleString()}` : u.status.toLowerCase()}
+                {u.name} — {u.status === 'AVAILABLE' || u.id === deal.unit?.id ? `${u.currency} ${Math.round(u.price).toLocaleString()}` : tr(u.status.toLowerCase())}
               </option>
             ))}
           </select>
           {unitMut.isError && (
-            <span className="text-[13px] text-[#c5221f]">{(unitMut.error as Error).message}</span>
+            <span className="text-[13px] text-[#c5221f]">{tr((unitMut.error as Error).message)}</span>
           )}
         </div>
         {deal.stage === 'LOST' && (
           <p className="mt-2 text-[13.5px] text-[#5f6368]">
-            Lost{deal.lostReason ? `: ${deal.lostReason}` : ''}. Move it to any stage to reopen.
+            {tr('Lost{x}. Move it to any stage to reopen.', { x: deal.lostReason ? `: ${deal.lostReason}` : '' })}
           </p>
         )}
       </div>
@@ -222,25 +223,25 @@ export function DealDetail({ id, side }: { id: string; side: 'agent' | 'develope
       <div className="grid gap-4 lg:grid-cols-2">
         {/* ── Commission ledger ── */}
         <div className={cn(card, 'p-5')}>
-          <h2 className="text-[15px] font-medium text-[#202124]">Commission</h2>
+          <h2 className="text-[15px] font-medium text-[#202124]">{tr('Commission')}</h2>
           <dl className="mt-3 space-y-1.5 text-[14px]">
-            <div className="flex justify-between"><dt className="text-[#5f6368]">Sale value</dt><dd className="text-[#202124]">{money(deal.saleValue, deal.currency)}</dd></div>
-            <div className="flex justify-between"><dt className="text-[#5f6368]">Rate</dt><dd className="text-[#202124]">{deal.commissionPercent != null ? `${deal.commissionPercent}%` : '—'}</dd></div>
+            <div className="flex justify-between"><dt className="text-[#5f6368]">{tr('Sale value')}</dt><dd className="text-[#202124]">{money(deal.saleValue, deal.currency)}</dd></div>
+            <div className="flex justify-between"><dt className="text-[#5f6368]">{tr('Rate')}</dt><dd className="text-[#202124]">{deal.commissionPercent != null ? `${deal.commissionPercent}%` : '—'}</dd></div>
             <div className="flex justify-between border-t border-[#e8eaed] pt-1.5">
-              <dt className="font-medium text-[#202124]">Commission</dt>
+              <dt className="font-medium text-[#202124]">{tr('Commission')}</dt>
               <dd className="font-medium text-[#202124]">{money(deal.commissionAmount, deal.currency)}</dd>
             </div>
             {deal.commissionDueAt && (
-              <div className="flex justify-between"><dt className="text-[#5f6368]">Marked due</dt><dd className="text-[#202124]">{new Date(deal.commissionDueAt).toLocaleDateString()}</dd></div>
+              <div className="flex justify-between"><dt className="text-[#5f6368]">{tr('Marked due')}</dt><dd className="text-[#202124]">{new Date(deal.commissionDueAt).toLocaleDateString(dateLocale())}</dd></div>
             )}
             {deal.commissionPaidAt && (
-              <div className="flex justify-between"><dt className="text-[#5f6368]">Paid</dt><dd className="text-[#137333]">{new Date(deal.commissionPaidAt).toLocaleDateString()}</dd></div>
+              <div className="flex justify-between"><dt className="text-[#5f6368]">{tr('Paid')}</dt><dd className="text-[#137333]">{new Date(deal.commissionPaidAt).toLocaleDateString(dateLocale())}</dd></div>
             )}
           </dl>
 
           {cs === 'DISPUTED' && deal.disputeReason && (
             <p className="mt-3 rounded-xl bg-[#fce8e6] px-3 py-2 text-[13px] text-[#c5221f]">
-              Disputed: {deal.disputeReason}
+              {tr('Disputed: {disputeReason}', { disputeReason: deal.disputeReason })}
             </p>
           )}
 
@@ -249,14 +250,14 @@ export function DealDetail({ id, side }: { id: string; side: 'agent' | 'develope
             <div className="mt-4 rounded-2xl bg-[#f8f9fa] p-3">
               <div className="grid grid-cols-2 gap-2">
                 <input value={saleValue} onChange={(e) => setSaleValue(e.target.value)}
-                  placeholder={`Sale value (${deal.currency})`} inputMode="numeric" className={field} />
+                  placeholder={tr('Sale value ({currency})', { currency: deal.currency })} inputMode="numeric" className={field} />
                 <input value={percent} onChange={(e) => setPercent(e.target.value)}
-                  placeholder="Commission %" inputMode="decimal" className={field} />
+                  placeholder={tr('Commission %')} inputMode="decimal" className={field} />
               </div>
               <button onClick={() => commissionMut.mutate()}
                 disabled={commissionMut.isPending || (!saleValue && !percent)}
                 className={cn(btnPrimary, 'mt-2 w-full')}>
-                {commissionMut.isPending ? 'Saving…' : 'Set commission'}
+                {commissionMut.isPending ? tr('Saving…') : tr('Set commission')}
               </button>
             </div>
           )}
@@ -265,22 +266,22 @@ export function DealDetail({ id, side }: { id: string; side: 'agent' | 'develope
           <div className="mt-4 flex flex-wrap gap-2">
             {isDeveloper && cs === 'ACCRUED' && (
               <button onClick={() => statusMut.mutate({ status: 'DUE' })} disabled={statusMut.isPending} className={btnPrimary}>
-                Mark due
+                {tr('Mark due')}
               </button>
             )}
             {isDeveloper && (cs === 'ACCRUED' || cs === 'DUE' || cs === 'DISPUTED') && (
               <button onClick={() => statusMut.mutate({ status: 'PAID' })} disabled={statusMut.isPending} className={btnPrimary}>
-                Mark paid
+                {tr('Mark paid')}
               </button>
             )}
             {isDeveloper && cs === 'DISPUTED' && (
               <button onClick={() => statusMut.mutate({ status: 'DUE' })} disabled={statusMut.isPending} className={btnQuiet}>
-                Back to due
+                {tr('Back to due')}
               </button>
             )}
             {!isDeveloper && cs === 'DISPUTED' && (
               <button onClick={() => statusMut.mutate({ status: 'DUE' })} disabled={statusMut.isPending} className={btnQuiet}>
-                Withdraw dispute
+                {tr('Withdraw dispute')}
               </button>
             )}
           </div>
@@ -290,12 +291,12 @@ export function DealDetail({ id, side }: { id: string; side: 'agent' | 'develope
           {!isDeveloper && (cs === 'ACCRUED' || cs === 'DUE' || cs === 'PAID') && (
             <div className="mt-3 rounded-2xl bg-[#f8f9fa] p-3">
               <input value={disputeReason} onChange={(e) => setDisputeReason(e.target.value)}
-                placeholder="Dispute reason — what was agreed?" maxLength={1000} className={field} />
+                placeholder={tr('Dispute reason — what was agreed?')} maxLength={1000} className={field} />
               <button
                 onClick={() => statusMut.mutate({ status: 'DISPUTED', reason: disputeReason.trim() })}
                 disabled={statusMut.isPending || !disputeReason.trim()}
                 className={cn(btnDanger, 'mt-2 w-full')}>
-                Raise dispute
+                {tr('Raise dispute')}
               </button>
             </div>
           )}
@@ -303,20 +304,21 @@ export function DealDetail({ id, side }: { id: string; side: 'agent' | 'develope
 
         {/* ── History ── */}
         <div className={cn(card, 'p-5')}>
-          <h2 className="text-[15px] font-medium text-[#202124]">History</h2>
+          <h2 className="text-[15px] font-medium text-[#202124]">{tr('History')}</h2>
           <div className="mt-3 flex gap-2">
             <input value={note} onChange={(e) => setNote(e.target.value)}
-              placeholder="Add a note both sides can see…" maxLength={2000} className={field} />
+              placeholder={tr('Add a note both sides can see…')} maxLength={2000} className={field} />
             <button onClick={() => noteMut.mutate()} disabled={noteMut.isPending || !note.trim()} className={btnQuiet}>
-              Add
+              {tr('Add')}
             </button>
           </div>
           <ul className="mt-3 max-h-[380px] space-y-2 overflow-y-auto">
             {(deal.events ?? []).map((e) => (
               <li key={e.id} className="rounded-xl border border-[#e8eaed] px-3 py-2">
-                <p className="text-[13.5px] text-[#202124]">{e.summary}</p>
+                <p className="text-[13.5px] text-[#202124]">{/* Stage changes are stored as codes: "LEAD → VIEWING". */}
+                  {e.summary.split(' → ').map((part) => tr(part)).join(' → ')}</p>
                 <p className="mt-0.5 text-[12px] text-[#80868b]">
-                  {e.actor.firstName} {e.actor.lastName} · {new Date(e.createdAt).toLocaleString()}
+                  {e.actor.firstName} {e.actor.lastName} · {new Date(e.createdAt).toLocaleString(dateLocale())}
                 </p>
               </li>
             ))}

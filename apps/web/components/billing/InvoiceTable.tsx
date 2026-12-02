@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { MaterialIcon } from '../dashboard/MaterialIcon';
 import type { Invoice } from '../../lib/api/billing';
 import { cn } from '../../lib/utils';
+import { dateLocale, tr } from '../../lib/i18n';
 
 /** Mirrors the API's own limit (InvoicesService.MPESA_MAX_KES) so the button
  *  never offers a channel the server will just reject. */
@@ -22,7 +23,7 @@ export const INVOICE_STATUS_STYLES: Record<Invoice['status'], string> = {
 };
 
 /** How a status reads: a waived invoice is cleared, not paid. */
-export const invoiceStatusLabel = (s: Invoice['status']) => (s === 'WAIVED' ? 'cleared · waived' : s.toLowerCase());
+export const invoiceStatusLabel = (s: Invoice['status']) => (s === 'WAIVED' ? tr('cleared · waived') : tr(s.toLowerCase()));
 
 /** Only an unpaid monthly listing fee (developer or agent) can be waived. */
 export const isWaivable = (inv: Invoice) =>
@@ -33,7 +34,7 @@ export const money = (n: number, c: string) =>
   `${c} ${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export const shortDate = (v?: string | null) =>
-  v ? new Date(v).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  v ? new Date(v).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 
 /**
  * Invoice list shared by the developer dashboard and the admin console. The
@@ -76,7 +77,7 @@ export function InvoiceTable({
   const submitMpesa = (inv: Invoice) => {
     const normalized = phone.replace(/\D/g, '').replace(/^0/, '254');
     if (!/^254(7|1)\d{8}$/.test(normalized)) {
-      setPhoneError('Enter a valid Safaricom number, e.g. 0712 345 678.');
+      setPhoneError(tr('Enter a valid Safaricom number, e.g. 0712 345 678.'));
       return;
     }
     setPhoneError('');
@@ -90,7 +91,7 @@ export function InvoiceTable({
     return (
       <div className="py-12 text-center">
         <MaterialIcon name="receipt_long" className="text-[32px] text-[#dadce0]" />
-        <p className="mt-2 text-[14px] text-[#5f6368]">No invoices yet.</p>
+        <p className="mt-2 text-[14px] text-[#5f6368]">{tr('No invoices yet.')}</p>
       </div>
     );
   }
@@ -100,13 +101,13 @@ export function InvoiceTable({
       <table className="w-full min-w-[760px] text-left text-[14px]">
         <thead>
           <tr className="border-b border-[#f1f3f4] text-[12px] uppercase tracking-wide text-[#5f6368]">
-            <th className="py-2 pr-4 font-medium">Invoice</th>
-            {showCustomer && <th className="py-2 pr-4 font-medium">Customer</th>}
-            <th className="py-2 pr-4 font-medium">For</th>
-            <th className="py-2 pr-4 font-medium">Due</th>
-            <th className="py-2 pr-4 font-medium">Amount</th>
-            <th className="py-2 pr-4 font-medium">Status</th>
-            <th className="py-2 font-medium">{onRemind ? 'Action' : 'Receipt / pay'}</th>
+            <th className="py-2 pr-4 font-medium">{tr('Invoice')}</th>
+            {showCustomer && <th className="py-2 pr-4 font-medium">{tr('Customer')}</th>}
+            <th className="py-2 pr-4 font-medium">{tr('For')}</th>
+            <th className="py-2 pr-4 font-medium">{tr('Due')}</th>
+            <th className="py-2 pr-4 font-medium">{tr('Amount')}</th>
+            <th className="py-2 pr-4 font-medium">{tr('Status')}</th>
+            <th className="py-2 font-medium">{onRemind ? tr('Action') : tr('Receipt / pay')}</th>
           </tr>
         </thead>
         <tbody>
@@ -120,13 +121,13 @@ export function InvoiceTable({
                 </td>
               )}
               <td className="py-3 pr-4 text-[#5f6368]">
-                {inv.lineItems?.[0]?.description ?? (inv.kind === 'SUBSCRIPTION' || inv.kind === 'LISTING' ? 'Listing fee' : inv.kind === 'DOMAIN' ? 'Domain' : inv.kind === 'AGENT_SITE' ? 'Agent website' : inv.kind === 'AGENT_TEMPLATE' ? 'Website template' : 'Production')}
+                {tr(inv.lineItems?.[0]?.description) ?? (inv.kind === 'SUBSCRIPTION' || inv.kind === 'LISTING' ? tr('Listing fee') : inv.kind === 'DOMAIN' ? tr('Domain') : inv.kind === 'AGENT_SITE' ? tr('Agent website') : inv.kind === 'AGENT_TEMPLATE' ? tr('Website template') : tr('Production'))}
               </td>
               <td className="py-3 pr-4 text-[#5f6368]">
                 {shortDate(inv.dueAt)}
                 {inv.terminatesAt && inv.status !== 'PAID' && inv.status !== 'WAIVED' && (
                   <div className="text-[12px] text-[#c5221f]">
-                    Ends {shortDate(inv.terminatesAt)}
+                    {tr('Ends {terminatesAt}', { terminatesAt: shortDate(inv.terminatesAt) })}
                   </div>
                 )}
               </td>
@@ -144,7 +145,7 @@ export function InvoiceTable({
                 )}
                 {inv.remindersSent > 0 && inv.status !== 'PAID' && inv.status !== 'WAIVED' && (
                   <div className="mt-1 text-[11px] text-[#5f6368]">
-                    {inv.remindersSent} reminder{inv.remindersSent === 1 ? '' : 's'}
+                    {tr('{remindersSent} reminder{s}', { remindersSent: inv.remindersSent, s: inv.remindersSent === 1 ? '' : 's' })}
                   </div>
                 )}
               </td>
@@ -155,7 +156,7 @@ export function InvoiceTable({
                       <span className="text-[#5f6368]">—</span>
                     ) : inv.status === 'DRAFT' ? (
                       // Nothing to chase: the customer has not been sent this yet.
-                      <span className="text-[#5f6368]" title="Not issued yet">Not issued</span>
+                      <span className="text-[#5f6368]" title={tr('Not issued yet')}>{tr('Not issued')}</span>
                     ) : (
                       <button
                         type="button"
@@ -163,7 +164,7 @@ export function InvoiceTable({
                         disabled={remindingId === inv.id}
                         className="rounded-full border border-[#dadce0] px-3 py-1.5 text-[13px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f0f4f9] disabled:opacity-50"
                       >
-                        {remindingId === inv.id ? 'Sending…' : 'Send reminder'}
+                        {remindingId === inv.id ? tr('Sending…') : tr('Send reminder')}
                       </button>
                     )}
                     {onWaive && isWaivable(inv) && (
@@ -172,12 +173,12 @@ export function InvoiceTable({
                         onClick={() => onWaive(inv)}
                         className="rounded-full border border-[#dadce0] px-3 py-1.5 text-[13px] font-medium text-[#8430ce] transition-colors hover:bg-[#f3e8fd]"
                       >
-                        Waive
+                        {tr('Waive')}
                       </button>
                     )}
                   </div>
                 ) : inv.status === 'WAIVED' ? (
-                  <span className="text-[#8430ce]">Waived — nothing to pay</span>
+                  <span className="text-[#8430ce]">{tr('Waived — nothing to pay')}</span>
                 ) : inv.receipt ? (
                   <span className="text-[#188038]">{inv.receipt.number}</span>
                 ) : onPay && (inv.status === 'ISSUED' || inv.status === 'OVERDUE') ? (
@@ -188,7 +189,7 @@ export function InvoiceTable({
                       disabled={payingId === inv.id}
                       className="rounded-full bg-[#1a73e8] px-4 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-50"
                     >
-                      {payingId === inv.id ? 'Opening…' : `Pay ${money(inv.total, inv.currency)}`}
+                      {payingId === inv.id ? tr('Opening…') : tr('Pay {inv}', { inv: money(inv.total, inv.currency) })}
                     </button>
                     {onPayMpesa && isMpesaEligible(inv) && (
                       <button
@@ -202,7 +203,7 @@ export function InvoiceTable({
                         className="inline-flex items-center gap-1.5 rounded-full border border-[#188038] px-3 py-1.5 text-[13px] font-medium text-[#188038] transition-colors hover:bg-[#e6f4ea] disabled:opacity-50"
                       >
                         <MaterialIcon name="smartphone" className="text-[15px]" />
-                        {mpesaPayingId === inv.id ? 'Sending…' : 'M-Pesa'}
+                        {mpesaPayingId === inv.id ? tr('Sending…') : tr('M-Pesa')}
                       </button>
                     )}
                   </div>
@@ -220,7 +221,7 @@ export function InvoiceTable({
                 <td colSpan={showCustomer ? 7 : 6} className="px-4 py-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[13px] text-[#5f6368]">
-                      Send an STK push for {money(inv.total, inv.currency)} to
+                      {tr('Send an STK push for {inv} to', { inv: money(inv.total, inv.currency) })}
                     </span>
                     <input
                       value={phone}
@@ -234,18 +235,18 @@ export function InvoiceTable({
                       onClick={() => submitMpesa(inv)}
                       className="rounded-full bg-[#188038] px-4 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-[#0d652d]"
                     >
-                      Send prompt
+                      {tr('Send prompt')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setMpesaRowId(null)}
                       className="text-[13px] text-[#5f6368] hover:text-[#202124]"
                     >
-                      Cancel
+                      {tr('Cancel')}
                     </button>
                   </div>
                   {phoneError && (
-                    <p className="mt-1.5 text-[12px] text-[#c5221f]">{phoneError}</p>
+                    <p className="mt-1.5 text-[12px] text-[#c5221f]">{tr(phoneError)}</p>
                   )}
                 </td>
               </tr>

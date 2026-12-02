@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Crosshair, Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { tr } from '../../lib/i18n';
 
 export interface DetectedLocation {
   latitude: number;
@@ -47,7 +48,7 @@ async function reverseGeocode(lat: number, lng: number): Promise<Partial<Detecte
 export function DetectLocationButton({
   onDetected,
   className,
-  label = 'Use my current location',
+  label = tr('Use my current location'),
 }: {
   onDetected: (location: DetectedLocation) => void;
   className?: string;
@@ -60,7 +61,7 @@ export function DetectLocationButton({
     setError('');
 
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setError('This browser cannot detect your location.');
+      setError(tr('This browser cannot detect your location.'));
       return;
     }
 
@@ -69,7 +70,7 @@ export function DetectLocationButton({
     // PERMISSION_DENIED, which reads as "you denied it" even when you allowed it.
     if (!window.isSecureContext) {
       setError(
-        'Location needs a secure connection (https, or localhost). Open the dashboard on localhost or over https, or type the address manually.',
+        tr('Location needs a secure connection (https, or localhost). Open the dashboard on localhost or over https, or type the address manually.'),
       );
       return;
     }
@@ -79,7 +80,7 @@ export function DetectLocationButton({
       featurePolicy?: { allowsFeature(f: string): boolean };
     }).featurePolicy;
     if (policy && typeof policy.allowsFeature === 'function' && !policy.allowsFeature('geolocation')) {
-      setError('Location is blocked for this page by a browser permissions policy.');
+      setError(tr('Location is blocked for this page by a browser permissions policy.'));
       return;
     }
 
@@ -95,10 +96,10 @@ export function DetectLocationButton({
         setBusy(false);
         setError(
           err.code === err.PERMISSION_DENIED
-            ? 'Location was blocked. Check the padlock/location icon in the address bar and allow it for this site, then try again.'
+            ? tr('Location was blocked. Check the padlock/location icon in the address bar and allow it for this site, then try again.')
             : err.code === err.TIMEOUT
-              ? 'Timed out finding your location. Try again.'
-              : 'Could not determine your location.',
+              ? tr('Timed out finding your location. Try again.')
+              : tr('Could not determine your location.'),
         );
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
@@ -118,9 +119,9 @@ export function DetectLocationButton({
         )}
       >
         {busy ? <Loader2 size={14} className="animate-spin" /> : <Crosshair size={14} />}
-        {busy ? 'Detecting…' : label}
+        {busy ? tr('Detecting…') : tr(label)}
       </button>
-      {error && <p className="mt-2 text-[13px] text-[#c5221f]">{error}</p>}
+      {error && <p className="mt-2 text-[13px] text-[#c5221f]">{tr(error)}</p>}
     </div>
   );
 }

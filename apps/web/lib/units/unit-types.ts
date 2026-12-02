@@ -1,5 +1,6 @@
 import type { Unit } from '../types';
 import { formatPrice, formatPriceRange } from '../utils';
+import { tr } from '../i18n';
 
 /**
  * Unit types: the typology a buyer actually shops for.
@@ -114,8 +115,8 @@ function namedLayout(unit: Unit) {
 }
 
 function labelFor(bedrooms: number): string {
-  if (bedrooms <= 0) return 'Studio';
-  return `${bedrooms} Bedroom`;
+  if (bedrooms <= 0) return tr('Studio');
+  return tr('{bedrooms} Bedroom', { bedrooms });
 }
 
 /**
@@ -198,7 +199,7 @@ export function typePriceLabel(type: UnitType, display: PriceDisplay): string | 
 
   // 'exact' shows per-unit figures in the expanded list; the header still
   // needs a summary, and the entry price is the honest one.
-  return `From ${formatPrice(type.minPrice, type.currency)}`;
+  return tr('From {minPrice}', { minPrice: formatPrice(type.minPrice, type.currency) });
 }
 
 /** "145 – 155 m²", or "55 m²" when the type is one size. */

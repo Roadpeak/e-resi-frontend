@@ -7,6 +7,7 @@ import { StatCard } from '../../../../components/dashboard/StatCard';
 import { useDeveloperStats, useMyProperties, useDeveloperInquiries, useDeveloperEngagement } from '../../../../lib/api/queries';
 import { ReferralTrafficPanel } from '../../../../components/analytics/ReferralTrafficPanel';
 import { InterestedVisitorsPanel } from '../../../../components/analytics/InterestedVisitorsPanel';
+import { dateLocale, tr } from '../../../../lib/i18n';
 
 function BarChart({ data }: { data: { date: string; views: number }[] }) {
   const max = Math.max(...data.map((d) => d.views), 1);
@@ -37,7 +38,7 @@ const SOURCE_COLORS = [
 ];
 
 const weekday = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString('en-KE', { weekday: 'short' });
+  new Date(`${iso}T00:00:00`).toLocaleDateString(dateLocale('en-KE'), { weekday: 'short' });
 
 export default function DashboardAnalytics() {
   // Also serves /agent/analytics, scoped by the API to the agent's own listings.
@@ -61,16 +62,16 @@ export default function DashboardAnalytics() {
   return (
     <div className="space-y-8 max-w-7xl">
       <div>
-        <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">Analytics</h2>
-        <p className="text-base text-[#5f6368] mt-1">Performance overview for all your properties</p>
+        <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">{tr('Analytics')}</h2>
+        <p className="text-base text-[#5f6368] mt-1">{tr('Performance overview for all your properties')}</p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Total Properties" value={stats?.properties.total ?? '—'} icon={Eye} change="" positive />
-        <StatCard label="Active Listings" value={stats?.properties.active ?? '—'} icon={Users} iconColor="text-emerald-600" iconBg="bg-emerald-50 border-emerald-200" change="" positive />
-        <StatCard label="Inquiries (30d)" value={stats?.inquiries.last30Days ?? '—'} icon={MessageSquare} iconColor="text-gold-600" iconBg="bg-gold-50 border-gold-200" change="" positive />
-        <StatCard label="Pending Bookings" value={stats?.bookings.pending ?? '—'} icon={TrendingUp} iconColor="text-violet-600" iconBg="bg-violet-50 border-violet-200" change="" positive />
+        <StatCard label={tr('Total Properties')} value={stats?.properties.total ?? '—'} icon={Eye} change="" positive />
+        <StatCard label={tr('Active Listings')} value={stats?.properties.active ?? '—'} icon={Users} iconColor="text-emerald-600" iconBg="bg-emerald-50 border-emerald-200" change="" positive />
+        <StatCard label={tr('Inquiries (30d)')} value={stats?.inquiries.last30Days ?? '—'} icon={MessageSquare} iconColor="text-gold-600" iconBg="bg-gold-50 border-gold-200" change="" positive />
+        <StatCard label={tr('Pending Bookings')} value={stats?.bookings.pending ?? '—'} icon={TrendingUp} iconColor="text-violet-600" iconBg="bg-violet-50 border-violet-200" change="" positive />
       </div>
 
       {/* Charts row */}
@@ -79,16 +80,16 @@ export default function DashboardAnalytics() {
         <div className="lg:col-span-2 rounded-3xl border border-transparent bg-[#131314] p-6">
           <div className="mb-6 flex items-center justify-between">
             <div>
-              <h3 className="text-[18px] font-normal text-white">Activity Trend</h3>
-              <p className="text-[13px] text-[#9aa0a6] mt-0.5">Views, inquiries & bookings — last 7 days</p>
+              <h3 className="text-[18px] font-normal text-white">{tr('Activity Trend')}</h3>
+              <p className="text-[13px] text-[#9aa0a6] mt-0.5">{tr('Views, inquiries & bookings — last 7 days')}</p>
             </div>
             <span className="text-[13px] font-medium text-[#81c995]">
-              {totalInteractions} total interactions
+              {tr('{totalInteractions} total interactions', { totalInteractions })}
             </span>
           </div>
           {totalInteractions === 0 ? (
             <div className="flex h-40 items-center justify-center text-[15px] text-[#9aa0a6]">
-              No activity yet — data appears as buyers view and inquire about your properties.
+              {tr('No activity yet — data appears as buyers view and inquire about your properties.')}
             </div>
           ) : (
             <BarChart data={chartData} />
@@ -97,10 +98,10 @@ export default function DashboardAnalytics() {
 
         {/* Traffic sources */}
         <div className="rounded-3xl border border-[#dadce0] bg-white p-6">
-          <h3 className="mb-5 text-[18px] font-normal text-[#202124]">Traffic Sources</h3>
+          <h3 className="mb-5 text-[18px] font-normal text-[#202124]">{tr('Traffic Sources')}</h3>
           {sources.length === 0 ? (
             <p className="text-[15px] text-[#80868b]">
-              No traffic recorded yet — sources appear once visitors reach your property pages.
+              {tr('No traffic recorded yet — sources appear once visitors reach your property pages.')}
             </p>
           ) : (
             <div className="space-y-4">
@@ -109,7 +110,7 @@ export default function DashboardAnalytics() {
                 return (
                   <div key={source}>
                     <div className="mb-1.5 flex justify-between text-[15px]">
-                      <span className="text-[#5f6368]">{source}</span>
+                      <span className="text-[#5f6368]">{tr(source)}</span>
                       <span className="font-medium text-[#202124]">{pct}%</span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-[#f1f3f4]">
@@ -132,19 +133,19 @@ export default function DashboardAnalytics() {
       <div className="rounded-3xl border border-[#dadce0] bg-white overflow-hidden">
         <div className="border-b border-[#dadce0] px-6 py-4 flex items-center gap-2">
           <BarChart3 size={16} className="text-[#1a73e8]" />
-          <h3 className="text-[18px] font-normal text-[#202124]">Property Performance</h3>
+          <h3 className="text-[18px] font-normal text-[#202124]">{tr('Property Performance')}</h3>
         </div>
         {properties.length === 0 ? (
-          <div className="px-6 py-10 text-center text-[15px] text-[#5f6368]">No properties yet</div>
+          <div className="px-6 py-10 text-center text-[15px] text-[#5f6368]">{tr('No properties yet')}</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-[#dadce0]">
-                  <th className="px-6 py-3 text-left text-[13px] font-medium uppercase tracking-wider text-[#5f6368]">Property</th>
-                  <th className="px-6 py-3 text-right text-[13px] font-medium uppercase tracking-wider text-[#5f6368]">Units Available</th>
-                  <th className="px-6 py-3 text-right text-[13px] font-medium uppercase tracking-wider text-[#5f6368]">Total Units</th>
-                  <th className="px-6 py-3 text-right text-[13px] font-medium uppercase tracking-wider text-[#5f6368]">Inquiries (30d)</th>
+                  <th className="px-6 py-3 text-left text-[13px] font-medium uppercase tracking-wider text-[#5f6368]">{tr('Property')}</th>
+                  <th className="px-6 py-3 text-right text-[13px] font-medium uppercase tracking-wider text-[#5f6368]">{tr('Units Available')}</th>
+                  <th className="px-6 py-3 text-right text-[13px] font-medium uppercase tracking-wider text-[#5f6368]">{tr('Total Units')}</th>
+                  <th className="px-6 py-3 text-right text-[13px] font-medium uppercase tracking-wider text-[#5f6368]">{tr('Inquiries (30d)')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#dadce0]">

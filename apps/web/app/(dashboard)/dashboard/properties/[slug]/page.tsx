@@ -20,6 +20,7 @@ import { isPublicStatus, sectionHref, sectionsFor } from '../../../../../compone
 import { ManagedListingBar } from '../../../../../components/admin/ManagedListingBar';
 import { ListingFeeBanner } from '../../../../../components/dashboard/ListingFeeBanner';
 import { REVIEW_CHIP, ReviewStatusBanner, reviewStateOf } from '../../../../../components/dashboard/ReviewStatus';
+import { tr } from '../../../../../lib/i18n';
 
 interface DashProperty {
   id: string;
@@ -188,7 +189,7 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
       await queryClient.invalidateQueries({ queryKey: ['my-properties'] });
       setSaved(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to save changes.');
+      setError(err instanceof ApiError ? tr(err.message) : tr('Failed to save changes.'));
     } finally {
       setSaving(false);
     }
@@ -204,9 +205,7 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
    */
   async function deleteProperty(name: string) {
     const ok = window.confirm(
-      `Permanently delete "${name}"?\n\n`
-      + 'This removes the listing, its media, units and floor plans for good. '
-      + 'It cannot be undone.',
+      tr('Permanently delete "{name}"?\n\nThis removes the listing, its media, units and floor plans for good. It cannot be undone.', { name }),
     );
     if (!ok) return;
 
@@ -217,7 +216,7 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
       await queryClient.invalidateQueries({ queryKey: ['my-properties'] });
       router.push(base);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not delete this development.');
+      setError(err instanceof ApiError ? tr(err.message) : tr('Could not delete this development.'));
     } finally {
       setStatusBusy(false);
     }
@@ -233,7 +232,7 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
       await queryClient.invalidateQueries({ queryKey: ['my-properties'] });
       if (status === 'ARCHIVED') router.push(base);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not change status.');
+      setError(err instanceof ApiError ? tr(err.message) : tr('Could not change status.'));
     } finally {
       setStatusBusy(false);
     }
@@ -261,28 +260,28 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
           <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#f1f3f4] text-[#5f6368]">
             <Archive size={22} />
           </div>
-          <h2 className="text-[26px] font-normal text-[#202124]">{archivedRow.name} is archived</h2>
+          <h2 className="text-[26px] font-normal text-[#202124]">{tr('{archivedRow} is archived', { archivedRow: archivedRow.name })}</h2>
           <p className="mt-2 text-base text-[#5f6368]">
-            Archived developments are hidden from buyers and stop accruing listing fees.
+            {tr('Archived developments are hidden from buyers and stop accruing listing fees.')}
           </p>
-          {error && <p className="mx-auto mt-4 max-w-sm rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{error}</p>}
+          {error && <p className="mx-auto mt-4 max-w-sm rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{tr(error)}</p>}
           <div className="mt-6 flex items-center justify-center gap-3">
             <button
               onClick={() => setStatus('DRAFT')}
               disabled={statusBusy}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc] transition-colors cursor-pointer disabled:opacity-50"
             >
-              {statusBusy ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />} Restore to review
+              {statusBusy ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />} {tr('Restore to review')}
             </button>
             <button
               onClick={() => deleteProperty(archivedRow.name)}
               disabled={statusBusy}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#f5c6c4] bg-white px-5 py-2.5 text-[15px] font-medium text-[#c5221f] hover:bg-[#fce8e6] transition-colors cursor-pointer disabled:opacity-50"
             >
-              <Trash2 size={15} /> Delete permanently
+              <Trash2 size={15} /> {tr('Delete permanently')}
             </button>
             <Link href={base} className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-5 py-2.5 text-[15px] font-medium text-[#1a73e8] hover:bg-[#f8fbff] transition-colors">
-              <ArrowLeft size={15} /> Back to properties
+              <ArrowLeft size={15} /> {tr('Back to properties')}
             </Link>
           </div>
         </div>
@@ -290,16 +289,16 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
     }
     return (
       <div className="mx-auto max-w-2xl py-16 text-center">
-        <p className="text-base text-[#5f6368]">This development could not be loaded.</p>
+        <p className="text-base text-[#5f6368]">{tr('This development could not be loaded.')}</p>
         <Link href={base} className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#1a73e8] hover:text-[#1765cc]">
-          <ArrowLeft size={15} /> Back to properties
+          <ArrowLeft size={15} /> {tr('Back to properties')}
         </Link>
       </div>
     );
   }
 
   const review = admin ? null : reviewStateOf(property);
-  const chip = admin && property.status === 'DRAFT' ? { label: 'Draft', cls: 'bg-[#fef7e0] text-[#b06000]' } : review ? REVIEW_CHIP[review] : STATUS_CHIPS[property.status] ?? STATUS_CHIPS.DRAFT;
+  const chip = admin && property.status === 'DRAFT' ? { label: tr('Draft'), cls: 'bg-[#fef7e0] text-[#b06000]' } : review ? REVIEW_CHIP[review] : STATUS_CHIPS[property.status] ?? STATUS_CHIPS.DRAFT;
   const dev = property.submissionData?.development as Record<string, unknown> | undefined;
 
   return (
@@ -307,7 +306,7 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
       {/* ── Header ── */}
       <div>
         <Link href={base} className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#1a73e8] hover:text-[#1765cc]">
-          <ArrowLeft size={14} /> Properties
+          <ArrowLeft size={14} /> {tr('Properties')}
         </Link>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -324,11 +323,11 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
             <div>
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">{property.name}</h2>
-                <span className={`rounded-full px-3 py-1 text-[13px] font-medium ${chip.cls}`}>{chip.label}</span>
+                <span className={`rounded-full px-3 py-1 text-[13px] font-medium ${chip.cls}`}>{tr(chip.label)}</span>
               </div>
               <p className="text-base text-[#5f6368]">
-                {[property.neighborhood, property.city, property.county].filter(Boolean).join(', ') || 'Location not set'}
-                {' · '}{property.category.toLowerCase()}
+                {[property.neighborhood, property.city, property.county].filter(Boolean).join(', ') || tr('Location not set')}
+                {' · '}{tr(property.category.toLowerCase())}
               </p>
             </div>
           </div>
@@ -340,7 +339,7 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-5 py-2.5 text-[15px] font-medium text-[#1a73e8] hover:bg-[#f8fbff] transition-colors"
               >
-                <ExternalLink size={15} /> View live page
+                <ExternalLink size={15} /> {tr('View live page')}
               </a>
             )}
             {/* Everything else — sections, archive, delete — lives in one
@@ -351,7 +350,7 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
       </div>
 
       <PropertySectionNav slug={property.slug} />
-      {error && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{error}</p>}
+      {error && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{tr(error)}</p>}
 
       {admin ? <ManagedListingBar kind="property" slug={property.slug} /> : (
         <>
@@ -373,18 +372,18 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
       {/* ── Quick stats ── */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
-          { icon: <DoorOpen size={15} />, label: 'Units', value: property.units.length },
-          { icon: <MessageSquare size={15} />, label: 'Inquiries', value: property._count?.inquiries ?? 0 },
-          { icon: <Bookmark size={15} />, label: 'Saves', value: property._count?.savedBy ?? 0 },
+          { icon: <DoorOpen size={15} />, label: tr('Units'), value: property.units.length },
+          { icon: <MessageSquare size={15} />, label: tr('Inquiries'), value: property._count?.inquiries ?? 0 },
+          { icon: <Bookmark size={15} />, label: tr('Saves'), value: property._count?.savedBy ?? 0 },
           {
-            icon: <Building2 size={15} />, label: 'Listing fee',
-            value: admin ? 'Free' : property.status === 'ACTIVE' ? `${catalog.fmt(catalog.listingFeeMonthly)}/mo` : '—',
+            icon: <Building2 size={15} />, label: tr('Listing fee'),
+            value: admin ? tr('Free') : property.status === 'ACTIVE' ? tr('{fee}/mo', { fee: catalog.fmt(catalog.listingFeeMonthly) }) : '—',
           },
         ].map((s) => (
           <div key={s.label} className="rounded-3xl border border-[#dadce0] bg-white p-5">
             <div className="flex items-center gap-2 text-[#5f6368]">
               {s.icon}
-              <span className="text-xs font-medium uppercase tracking-[0.1em]">{s.label}</span>
+              <span className="text-xs font-medium uppercase tracking-[0.1em]">{tr(s.label)}</span>
             </div>
             <p className="mt-2 text-[24px] font-normal text-[#202124]">{s.value}</p>
           </div>
@@ -410,9 +409,9 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between gap-2 text-[15px] font-medium text-[#202124]">
-                  {x.label} <ChevronRight size={16} className="shrink-0 text-[#80868b]" />
+                  {tr(x.label)} <ChevronRight size={16} className="shrink-0 text-[#80868b]" />
                 </span>
-                <span className="mt-0.5 block truncate text-[13px] text-[#5f6368]">{detail ?? x.blurb}</span>
+                <span className="mt-0.5 block truncate text-[13px] text-[#5f6368]">{tr(detail) ?? tr(x.blurb)}</span>
               </span>
             </Link>
           );
@@ -422,29 +421,29 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
       {/* ── Edit form ── */}
       <form onSubmit={handleSave} className="rounded-3xl border border-[#dadce0] bg-white p-6 space-y-4">
         <div>
-          <h3 className="text-[18px] font-normal text-[#202124]">Listing details</h3>
-          <p className="text-sm text-[#5f6368]">Changes appear on the public page immediately after saving.</p>
+          <h3 className="text-[18px] font-normal text-[#202124]">{tr('Listing details')}</h3>
+          <p className="text-sm text-[#5f6368]">{tr('Changes appear on the public page immediately after saving.')}</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelCls}>Development name</label>
+            <label className={labelCls}>{tr('Development name')}</label>
             <input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required className={inputCls} />
           </div>
           <div>
-            <label className={labelCls}>Tagline</label>
-            <input value={form.tagline} onChange={(e) => setForm((f) => ({ ...f, tagline: e.target.value }))} placeholder="Shown under the name in search" className={inputCls} />
+            <label className={labelCls}>{tr('Tagline')}</label>
+            <input value={form.tagline} onChange={(e) => setForm((f) => ({ ...f, tagline: e.target.value }))} placeholder={tr('Shown under the name in search')} className={inputCls} />
           </div>
         </div>
 
         <div>
-          <label className={labelCls}>Description</label>
+          <label className={labelCls}>{tr('Description')}</label>
           <textarea
             value={form.description}
             onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             rows={4}
             className={inputCls}
-            placeholder="Full marketing description"
+            placeholder={tr('Full marketing description')}
           />
         </div>
 
@@ -453,75 +452,75 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
             only when filled, so a half-completed listing shows fewer sections
             rather than empty headings. */}
         <div className="rounded-2xl border border-[#dadce0] p-5">
-          <p className="text-[15px] font-medium text-[#202124]">Details &amp; area</p>
+          <p className="text-[15px] font-medium text-[#202124]">{tr('Details & area')}</p>
           <p className="mt-0.5 text-[13px] text-[#5f6368]">
-            Shown on your property page. Leave anything blank and that section stays hidden.
+            {tr('Shown on your property page. Leave anything blank and that section stays hidden.')}
           </p>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <label className={labelCls}>In-unit features</label>
+              <label className={labelCls}>{tr('In-unit features')}</label>
               <input
                 value={form.unitFeatures}
                 onChange={(e) => setForm((f) => ({ ...f, unitFeatures: e.target.value }))}
-                placeholder="Fitted kitchen, ensuite, balcony, DSQ"
+                placeholder={tr('Fitted kitchen, ensuite, balcony, DSQ')}
                 className={inputCls}
               />
-              <p className="mt-1 text-[12px] text-[#80868b]">What comes with a home. Separate with commas.</p>
+              <p className="mt-1 text-[12px] text-[#80868b]">{tr('What comes with a home. Separate with commas.')}</p>
             </div>
             <div>
-              <label className={labelCls}>Community features</label>
+              <label className={labelCls}>{tr('Community features')}</label>
               <input
                 value={form.features}
                 onChange={(e) => setForm((f) => ({ ...f, features: e.target.value }))}
-                placeholder="Pool, gym, borehole, backup generator"
+                placeholder={tr('Pool, gym, borehole, backup generator')}
                 className={inputCls}
               />
-              <p className="mt-1 text-[12px] text-[#80868b]">What the development has. Separate with commas.</p>
+              <p className="mt-1 text-[12px] text-[#80868b]">{tr('What the development has. Separate with commas.')}</p>
             </div>
           </div>
 
           <div className="mt-4">
-            <label className={labelCls}>About the area</label>
+            <label className={labelCls}>{tr('About the area')}</label>
             <textarea
               value={form.areaDescription}
               onChange={(e) => setForm((f) => ({ ...f, areaDescription: e.target.value }))}
               rows={3}
               className={inputCls}
-              placeholder="What the neighbourhood is like — schools, commute, what is walkable."
+              placeholder={tr('What the neighbourhood is like — schools, commute, what is walkable.')}
             />
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-[160px_1fr]">
             <div>
-              <label className={labelCls}>Pets</label>
+              <label className={labelCls}>{tr('Pets')}</label>
               <select
                 value={form.petsAllowed}
                 onChange={(e) => setForm((f) => ({ ...f, petsAllowed: e.target.value }))}
                 className={inputCls}
               >
-                <option value="">Not stated</option>
-                <option value="yes">Allowed</option>
-                <option value="no">Not allowed</option>
+                <option value="">{tr('Not stated')}</option>
+                <option value="yes">{tr('Allowed')}</option>
+                <option value="no">{tr('Not allowed')}</option>
               </select>
             </div>
             <div>
-              <label className={labelCls}>Pet policy</label>
+              <label className={labelCls}>{tr('Pet policy')}</label>
               <input
                 value={form.petPolicy}
                 onChange={(e) => setForm((f) => ({ ...f, petPolicy: e.target.value }))}
-                placeholder="Cats and small dogs. KES 3,000/month per pet."
+                placeholder={tr('Cats and small dogs. KES 3,000/month per pet.')}
                 className={inputCls}
               />
             </div>
           </div>
 
           <div className="mt-4">
-            <label className={labelCls}>Lease terms</label>
+            <label className={labelCls}>{tr('Lease terms')}</label>
             <input
               value={form.leaseTerms}
               onChange={(e) => setForm((f) => ({ ...f, leaseTerms: e.target.value }))}
-              placeholder="Minimum 12 months. Two months deposit, one month rent in advance."
+              placeholder={tr('Minimum 12 months. Two months deposit, one month rent in advance.')}
               className={inputCls}
             />
           </div>
@@ -542,11 +541,11 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className={labelCls}>Neighborhood</label>
+            <label className={labelCls}>{tr('Neighborhood')}</label>
             <AreaSearchInput
               value={form.neighborhood}
               onChange={(neighborhood) => setForm((f) => ({ ...f, neighborhood }))}
-              placeholder="Search e.g. Westlands, Kilimani"
+              placeholder={tr('Search e.g. Westlands, Kilimani')}
               inputClassName={inputCls}
               onPick={(a) =>
                 setForm((f) => ({
@@ -562,17 +561,17 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
             />
           </div>
           <div>
-            <label className={labelCls}>City</label>
+            <label className={labelCls}>{tr('City')}</label>
             <input value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))} className={inputCls} />
           </div>
           <div>
-            <label className={labelCls}>County</label>
+            <label className={labelCls}>{tr('County')}</label>
             <input value={form.county} onChange={(e) => setForm((f) => ({ ...f, county: e.target.value }))} className={inputCls} />
           </div>
         </div>
 
         <div>
-          <label className={labelCls}>GPS coordinates</label>
+          <label className={labelCls}>{tr('GPS coordinates')}</label>
           <input
             value={form.coordinates}
             onChange={(e) => setForm((f) => ({ ...f, coordinates: e.target.value }))}
@@ -580,17 +579,17 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
             placeholder="-1.2673, 36.8065"
           />
           <p className="mt-1.5 text-[12px] text-[#80868b]">
-            Places this development on the marketplace map. Detect it above or paste a lat, lng pair.
+            {tr('Places this development on the marketplace map. Detect it above or paste a lat, lng pair.')}
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelCls}>Price from ({property.currency})</label>
+            <label className={labelCls}>{tr('Price from ({currency})', { currency: property.currency })}</label>
             <input value={form.priceFrom} onChange={(e) => setForm((f) => ({ ...f, priceFrom: e.target.value.replace(/[^\d.]/g, '') }))} inputMode="numeric" className={inputCls} />
           </div>
           <div>
-            <label className={labelCls}>Price to ({property.currency})</label>
+            <label className={labelCls}>{tr('Price to ({currency})', { currency: property.currency })}</label>
             <input value={form.priceTo} onChange={(e) => setForm((f) => ({ ...f, priceTo: e.target.value.replace(/[^\d.]/g, '') }))} inputMode="numeric" className={inputCls} />
           </div>
         </div>
@@ -598,16 +597,16 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
         <ImageUpload
           value={form.heroImageUrl}
           onChange={(url) => setForm((f) => ({ ...f, heroImageUrl: url }))}
-          label="Property photo"
-          hint="Shown on the listing, search results and all its rentals"
+          label={tr('Property photo')}
+          hint={tr('Shown on the listing, search results and all its rentals')}
         />
 
-        {error && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{error}</p>}
+        {error && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{tr(error)}</p>}
 
         <div className="flex items-center justify-end gap-3 border-t border-[#f1f3f4] pt-4">
           {saved && (
             <span className="inline-flex items-center gap-1.5 text-sm text-[#188038]">
-              <Check size={14} /> Saved
+              <Check size={14} /> {tr('Saved')}
             </span>
           )}
           <button
@@ -615,7 +614,7 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
             disabled={saving}
             className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-6 py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc] transition-colors cursor-pointer disabled:opacity-50"
           >
-            {saving && <Loader2 size={14} className="animate-spin" />} Save changes
+            {saving && <Loader2 size={14} className="animate-spin" />} {tr('Save changes')}
           </button>
         </div>
       </form>
@@ -623,8 +622,8 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
       {/* ── Submission summary (from the creation wizard) ── */}
       {dev && (
         <div className="rounded-3xl border border-transparent bg-[#f8f9fa] p-6">
-          <h3 className="text-[18px] font-normal text-[#202124]">Submission details</h3>
-          <p className="text-sm text-[#5f6368]">What you provided when creating this development — used by the review and production teams.</p>
+          <h3 className="text-[18px] font-normal text-[#202124]">{tr('Submission details')}</h3>
+          <p className="text-sm text-[#5f6368]">{tr('What you provided when creating this development — used by the review and production teams.')}</p>
           {dev && (
             <dl className="mt-4 grid gap-3 sm:grid-cols-3">
               {[
@@ -632,8 +631,8 @@ export default function DashboardPropertyPage({ params }: { params: Promise<{ sl
                 ['Bedrooms', dev.bedrooms], ['Parking', dev.parking], ['Expected completion', dev.expectedCompletion],
               ].filter(([, v]) => v).map(([k, v]) => (
                 <div key={String(k)}>
-                  <dt className="text-[13px] text-[#80868b]">{String(k)}</dt>
-                  <dd className="text-[15px] text-[#202124]">{String(v)}</dd>
+                  <dt className="text-[13px] text-[#80868b]">{tr(String(k))}</dt>
+                  <dd className="text-[15px] text-[#202124]">{tr(String(v))}</dd>
                 </div>
               ))}
             </dl>

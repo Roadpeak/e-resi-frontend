@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { reservationsApi } from '../../../../lib/api/reservations';
 import { ReservationPipelineCard } from '../../../../components/reservations/ReservationPipelineCard';
+import { tr } from '../../../../lib/i18n';
 
 /**
  * The developer's side of every reservation on their properties — the same
@@ -33,16 +34,15 @@ export default function DashboardReservations() {
   return (
     <div className="max-w-7xl space-y-6">
       <div>
-        <h2 className="text-[26px] font-normal text-[#202124] sm:text-[28px]">Reservations</h2>
+        <h2 className="text-[26px] font-normal text-[#202124] sm:text-[28px]">{tr('Reservations')}</h2>
         <p className="mt-0.5 text-base text-[#5f6368]">
-          {inFlight.length} sale{inFlight.length !== 1 ? 's' : ''} in progress — advancing a step here
-          updates the buyer&apos;s tracker too.
+          {tr('{inFlightCount} sale{s} in progress — advancing a step here updates the buyer\'s tracker too.', { inFlightCount: inFlight.length, s: inFlight.length !== 1 ? 's' : '' })}
         </p>
       </div>
 
       {reservations.length === 0 ? (
         <div className="rounded-3xl border border-[#dadce0] bg-white px-6 py-16 text-center text-base text-[#5f6368]">
-          No reservations yet. When a buyer reserves a unit it appears here with its purchase pipeline.
+          {tr('No reservations yet. When a buyer reserves a unit it appears here with its purchase pipeline.')}
         </div>
       ) : (
         <div className="grid items-start gap-5 xl:grid-cols-2">

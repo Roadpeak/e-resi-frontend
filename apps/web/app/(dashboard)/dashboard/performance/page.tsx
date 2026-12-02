@@ -7,6 +7,7 @@ import { MaterialIcon } from '../../../../components/dashboard/MaterialIcon';
 import { analyticsApi, type MiniSiteReport } from '../../../../lib/api/analytics';
 import { useMyProperties } from '../../../../lib/api/queries';
 import { cn } from '../../../../lib/utils';
+import { tr } from '../../../../lib/i18n';
 
 const cardCls = 'rounded-3xl border border-[#dadce0] bg-white p-5';
 
@@ -49,7 +50,7 @@ export default function PerformancePage() {
   });
 
   if (loadingProps) {
-    return <p className="py-16 text-center text-[14px] text-[#5f6368]">Loading…</p>;
+    return <p className="py-16 text-center text-[14px] text-[#5f6368]">{tr('Loading…')}</p>;
   }
 
   if (properties.length === 0) {
@@ -57,13 +58,13 @@ export default function PerformancePage() {
       <div className="rounded-3xl border border-[#dadce0] bg-white px-6 py-16 text-center">
         <MaterialIcon name="insights" size={28} className="text-[#80868b]" />
         <p className="mt-2 text-[15px] text-[#5f6368]">
-          Performance appears once you have a development listed.
+          {tr('Performance appears once you have a development listed.')}
         </p>
         <Link
           href="/dashboard/developments/new"
           className="mt-4 inline-block rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc]"
         >
-          Add a development
+          {tr('Add a development')}
         </Link>
       </div>
     );
@@ -73,10 +74,9 @@ export default function PerformancePage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">Performance</h1>
+          <h1 className="text-[26px] font-normal text-[#202124]">{tr('Performance')}</h1>
           <p className="text-[14px] text-[#5f6368]">
-            What happens after you share a development — who arrives, what they watch,
-            and who gets in touch.
+            {tr('What happens after you share a development — who arrives, what they watch, and who gets in touch.')}
           </p>
         </div>
         <div className="flex gap-2">
@@ -91,7 +91,7 @@ export default function PerformancePage() {
                   : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
               )}
             >
-              {d} days
+              {tr('{d} days', { d })}
             </button>
           ))}
         </div>
@@ -119,10 +119,10 @@ export default function PerformancePage() {
       )}
 
       {isLoading ? (
-        <p className="py-16 text-center text-[14px] text-[#5f6368]">Loading…</p>
+        <p className="py-16 text-center text-[14px] text-[#5f6368]">{tr('Loading…')}</p>
       ) : isError || !report ? (
         <p className="py-16 text-center text-[14px] text-[#5f6368]">
-          Could not load performance for this development.
+          {tr('Could not load performance for this development.')}
         </p>
       ) : (
         <Report report={report} slug={slug} />
@@ -139,10 +139,9 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
     return (
       <div className="rounded-3xl border border-[#dadce0] bg-white px-6 py-16 text-center">
         <MaterialIcon name="query_stats" size={28} className="text-[#80868b]" />
-        <p className="mt-2 text-[15px] text-[#5f6368]">Nothing recorded in this period yet.</p>
+        <p className="mt-2 text-[15px] text-[#5f6368]">{tr('Nothing recorded in this period yet.')}</p>
         <p className="mx-auto mt-1 max-w-md text-[13px] text-[#80868b]">
-          Numbers appear as soon as people open your page. Share the link with your buyers
-          and check back.
+          {tr('Numbers appear as soon as people open your page. Share the link with your buyers and check back.')}
         </p>
         <a
           href={`/${slug}`}
@@ -150,7 +149,7 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
           rel="noreferrer noopener"
           className="mt-4 inline-block rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc]"
         >
-          Open the page
+          {tr('Open the page')}
         </a>
       </div>
     );
@@ -161,38 +160,37 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
       {/* The sentence a developer repeats to their board. */}
       <section className={cardCls}>
         <p className="text-[15px] leading-relaxed text-[#202124]">
-          <strong>{h.uniqueVisitors.toLocaleString()}</strong> people opened this page
+          {tr('{uniqueVisitors} people opened this page', { uniqueVisitors: <strong>{h.uniqueVisitors.toLocaleString()}</strong> })}
           {h.tourStarts > 0 && (
             <>
-              , <strong>{h.tourStarts.toLocaleString()}</strong> started a tour
+              {tr(', {tourStarts} started a tour', { tourStarts: <strong>{h.tourStarts.toLocaleString()}</strong> })}
               {h.tourCompletes > 0 && (
                 <>
-                  , and <strong>{h.tourCompletes.toLocaleString()}</strong> stayed with it —
-                  averaging <strong>{duration(h.averageTourSeconds)}</strong>
+                  {tr(', and {tourCompletes} stayed with it — averaging {averageTourSeconds}', { tourCompletes: <strong>{h.tourCompletes.toLocaleString()}</strong>, averageTourSeconds: <strong>{duration(h.averageTourSeconds)}</strong> })}
                 </>
               )}
             </>
           )}
-          {h.inquiries > 0 && <>. <strong>{h.inquiries}</strong> got in touch</>}.
+          {h.inquiries > 0 && <>{tr('. {inquiries} got in touch', { inquiries: <strong>{h.inquiries}</strong> })}</>}.
         </p>
       </section>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Unique visitors" value={h.uniqueVisitors} sub={`${h.views} total views`} />
-        <Stat label="Opened a tour" value={h.tourStarts} sub={`${h.tourOpenRate}% of visitors`} />
-        <Stat label="Enquiries" value={h.inquiries} sub={`${h.shares} shares`} />
+        <Stat label={tr('Unique visitors')} value={h.uniqueVisitors} sub={tr('{views} total views', { views: h.views })} />
+        <Stat label={tr('Opened a tour')} value={h.tourStarts} sub={tr('{tourOpenRate}% of visitors', { tourOpenRate: h.tourOpenRate })} />
+        <Stat label={tr('Enquiries')} value={h.inquiries} sub={tr('{shares} shares', { shares: h.shares })} />
         <Stat
-          label="Viewings booked"
+          label={tr('Viewings booked')}
           value={h.bookings}
-          sub={`${report.bookingsByType.virtual} virtual · ${report.bookingsByType.physical} in person`}
+          sub={tr('{virtual} virtual · {physical} in person', { virtual: report.bookingsByType.virtual, physical: report.bookingsByType.physical })}
         />
       </div>
 
       {/* ── Funnel ── */}
       <section className={cardCls}>
-        <h2 className="mb-1 text-[16px] font-medium text-[#202124]">From visit to viewing</h2>
+        <h2 className="mb-1 text-[16px] font-medium text-[#202124]">{tr('From visit to viewing')}</h2>
         <p className="mb-4 text-[13px] text-[#5f6368]">
-          Each step as a share of the one above it — where people stop is where to look.
+          {tr('Each step as a share of the one above it — where people stop is where to look.')}
         </p>
         <ul className="space-y-3">
           {report.funnel.map((f, i) => {
@@ -201,7 +199,7 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
             return (
               <li key={f.step}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[14px] text-[#202124]">{f.step}</span>
+                  <span className="text-[14px] text-[#202124]">{tr(f.step)}</span>
                   <span className="text-[13px] text-[#5f6368]">
                     <strong className="text-[#202124]">{f.value.toLocaleString()}</strong>
                     {i > 0 && <> · {share}%</>}
@@ -215,7 +213,7 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
                 </div>
                 {drop > 0 && i > 0 && (
                   <p className="mt-1 text-[12px] text-[#80868b]">
-                    {drop.toLocaleString()} did not go further
+                    {tr('{drop} did not go further', { drop: drop.toLocaleString() })}
                   </p>
                 )}
               </li>
@@ -227,22 +225,22 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
       <div className="grid gap-5 lg:grid-cols-2">
         {/* ── Tours ── */}
         <section className={cardCls}>
-          <h2 className="mb-1 text-[16px] font-medium text-[#202124]">Tour views</h2>
+          <h2 className="mb-1 text-[16px] font-medium text-[#202124]">{tr('Tour views')}</h2>
           <p className="mb-4 text-[13px] text-[#5f6368]">
-            Which format your buyers use — worth knowing before commissioning the next one.
+            {tr('Which format your buyers use — worth knowing before commissioning the next one.')}
           </p>
           {report.tours.length === 0 ? (
-            <p className="text-[14px] text-[#5f6368]">No tour activity in this period.</p>
+            <p className="text-[14px] text-[#5f6368]">{tr('No tour activity in this period.')}</p>
           ) : (
             <ul className="space-y-3">
               {report.tours.map((t) => (
                 <li key={t.tour}>
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-[14px] font-medium text-[#202124]">
-                      {TOUR_LABELS[t.tour] ?? t.tour}
+                      {tr(TOUR_LABELS[t.tour]) ?? tr(t.tour)}
                     </span>
                     <span className="text-[13px] text-[#5f6368]">
-                      {t.starts} opened · avg {duration(t.averageSeconds)}
+                      {tr('{starts} opened · avg {averageSeconds}', { starts: t.starts, averageSeconds: duration(t.averageSeconds) })}
                     </span>
                   </div>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#f1f3f4]">
@@ -252,7 +250,7 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
                     />
                   </div>
                   <p className="mt-1 text-[12px] text-[#5f6368]">
-                    {t.completes} of {t.starts} watched past the first 30 seconds
+                    {tr('{completes} of {starts} watched past the first 30 seconds', { completes: t.completes, starts: t.starts })}
                   </p>
                 </li>
               ))}
@@ -262,19 +260,19 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
 
         {/* ── Sources ── */}
         <section className={cardCls}>
-          <h2 className="mb-1 text-[16px] font-medium text-[#202124]">Where visitors came from</h2>
+          <h2 className="mb-1 text-[16px] font-medium text-[#202124]">{tr('Where visitors came from')}</h2>
           <p className="mb-4 text-[13px] text-[#5f6368]">
-            &ldquo;Marketplace&rdquo; is traffic e-resi sent you on top of your own links.
+            {tr('“Marketplace” is traffic e-resi sent you on top of your own links.')}
           </p>
           {report.sources.length === 0 ? (
-            <p className="text-[14px] text-[#5f6368]">No visits in this period.</p>
+            <p className="text-[14px] text-[#5f6368]">{tr('No visits in this period.')}</p>
           ) : (
             <ul className="space-y-2.5">
               {report.sources.map((s) => {
                 const share = pct(s.visits, h.views);
                 return (
                   <li key={s.source} className="flex items-center gap-3">
-                    <span className="w-28 shrink-0 text-[14px] text-[#202124]">{s.source}</span>
+                    <span className="w-28 shrink-0 text-[14px] text-[#202124]">{tr(s.source)}</span>
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#f1f3f4]">
                       <div className="h-full rounded-full bg-[#188038]" style={{ width: `${share}%` }} />
                     </div>
@@ -292,12 +290,12 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
       <div className="grid gap-5 lg:grid-cols-2">
         {/* ── Units ── */}
         <section className={cardCls}>
-          <h2 className="mb-1 text-[16px] font-medium text-[#202124]">Most-viewed units</h2>
+          <h2 className="mb-1 text-[16px] font-medium text-[#202124]">{tr('Most-viewed units')}</h2>
           <p className="mb-4 text-[13px] text-[#5f6368]">
-            What your sales team should lead with.
+            {tr('What your sales team should lead with.')}
           </p>
           {report.topUnits.length === 0 ? (
-            <p className="text-[14px] text-[#5f6368]">No unit pages opened in this period.</p>
+            <p className="text-[14px] text-[#5f6368]">{tr('No unit pages opened in this period.')}</p>
           ) : (
             <ul className="divide-y divide-[#f1f3f4]">
               {report.topUnits.map((u, i) => (
@@ -305,7 +303,7 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
                   <span className="w-5 text-[13px] text-[#80868b]">{i + 1}</span>
                   <span className="flex-1 text-[14px] text-[#202124]">{u.name}</span>
                   <span className="text-[13px] text-[#5f6368]">
-                    {u.uniqueViewers} {u.uniqueViewers === 1 ? 'person' : 'people'} · {u.views} views
+                    {tr('{uniqueViewers} {x} · {views} views', { uniqueViewers: u.uniqueViewers, x: u.uniqueViewers === 1 ? tr('person') : tr('people'), views: u.views })}
                   </span>
                 </li>
               ))}
@@ -315,13 +313,13 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
 
         {/* ── Agent-introduced leads ── */}
         <section className={cardCls}>
-          <h2 className="mb-1 text-[16px] font-medium text-[#202124]">Leads from your agents</h2>
+          <h2 className="mb-1 text-[16px] font-medium text-[#202124]">{tr('Leads from your agents')}</h2>
           <p className="mb-4 text-[13px] text-[#5f6368]">
-            Enquiries and viewings credited to a partnered agent.
+            {tr('Enquiries and viewings credited to a partnered agent.')}
           </p>
           {report.byAgent.length === 0 ? (
             <p className="text-[14px] text-[#5f6368]">
-              No agent-introduced leads yet on this development.
+              {tr('No agent-introduced leads yet on this development.')}
             </p>
           ) : (
             <ul className="divide-y divide-[#f1f3f4]">
@@ -330,13 +328,13 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
                   <span className="flex-1 min-w-0">
                     <span className="block truncate text-[14px] text-[#202124]">{a.name}</span>
                     <span className="text-[12px] text-[#5f6368]">
-                      {a.kind === 'COMPANY' ? 'Company' : 'Individual'}
+                      {a.kind === 'COMPANY' ? tr('Company') : tr('Individual')}
                     </span>
                   </span>
                   <span className="text-right text-[13px] text-[#5f6368]">
-                    <strong className="text-[#202124]">{a.total}</strong> leads
+                    {tr('{a} leads', { a: <strong className="text-[#202124]">{a.total}</strong> })}
                     <span className="block text-[12px]">
-                      {a.inquiries} enquiries · {a.bookings} viewings
+                      {tr('{inquiries} enquiries · {bookings} viewings', { inquiries: a.inquiries, bookings: a.bookings })}
                     </span>
                   </span>
                 </li>
@@ -347,16 +345,14 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
       </div>
 
       <p className="text-[12px] text-[#5f6368]">
-        Saved by {h.saved} {h.saved === 1 ? 'person' : 'people'} · Period: last{' '}
-        {report.period.days} days ·{' '}
-        <a
+        {tr('Saved by {saved} {x} · Period: last {days} days · {link}', { saved: h.saved, x: h.saved === 1 ? tr('person') : tr('people'), days: report.period.days, link: <a
           href={`/${slug}`}
           target="_blank"
           rel="noreferrer noopener"
           className="text-[#1a73e8] hover:underline"
         >
-          Open the live page
-        </a>
+          {tr('Open the live page')}
+        </a> })}
       </p>
     </>
   );
@@ -365,11 +361,11 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
 function Stat({ label, value, sub }: { label: string; value: number; sub?: string }) {
   return (
     <div className={cardCls}>
-      <p className="text-[12px] uppercase tracking-wide text-[#5f6368]">{label}</p>
+      <p className="text-[12px] uppercase tracking-wide text-[#5f6368]">{tr(label)}</p>
       <p className="mt-1 text-[28px] font-normal tabular-nums text-[#202124]">
         {value.toLocaleString()}
       </p>
-      {sub && <p className="text-[12px] text-[#5f6368]">{sub}</p>}
+      {sub && <p className="text-[12px] text-[#5f6368]">{tr(sub)}</p>}
     </div>
   );
 }

@@ -5,11 +5,12 @@ import { PropertySubpage } from '../../../../../../components/dashboard/Property
 import { FloorPlansManager } from '../../../../../../components/dashboard/FloorPlansManager';
 import { UnitsManager } from '../../../../../../components/dashboard/UnitsManager';
 import { UnitTypesManager } from '../../../../../../components/dashboard/UnitTypesManager';
+import { tr } from '../../../../../../lib/i18n';
 
 export default function PropertyUnitsPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   return (
-    <PropertySubpage slug={slug} title="Units & floor plans" description="Your layouts and how many of each are left, plus individual units and floor plans.">
+    <PropertySubpage slug={slug} title={tr('Units & floor plans')} description={tr('Your layouts and how many of each are left, plus individual units and floor plans.')}>
       {(p) => (
         <div className="space-y-6">
           {/* Floor plans first: a unit shows the plan matching its bedroom

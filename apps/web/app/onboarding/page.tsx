@@ -13,6 +13,7 @@ import { StepAccount } from '../../components/onboarding/step-account';
 import { StepCompany, StepVerification, StepWelcome, verificationStatus } from '../../components/onboarding/steps-intro';
 import { StepPreferences } from '../../components/onboarding/steps-middle';
 import { StepBilling, StepReview, StepSubmitted } from '../../components/onboarding/steps-finish';
+import { tr } from '../../lib/i18n';
 
 // Welcome and Account are open to visitors — account creation IS developer
 // signup. Everything after Account requires a signed-in developer.
@@ -79,7 +80,7 @@ export default function OnboardingPage() {
       next();
     } catch (err) {
       setSubmitError(
-        err instanceof ApiError ? err.message : 'Submission failed. Please try again.',
+        err instanceof ApiError ? tr(err.message) : tr('Submission failed. Please try again.'),
       );
     } finally {
       setSubmitting(false);
@@ -112,7 +113,7 @@ export default function OnboardingPage() {
     <div className="flex gap-12">
       {/* ── Step rail ── */}
       {!isDone && (
-        <nav aria-label="Onboarding progress" className="hidden w-44 shrink-0 lg:block pt-1.5">
+        <nav aria-label={tr('Onboarding progress')} className="hidden w-44 shrink-0 lg:block pt-1.5">
           <ol className="space-y-5">
             {STEPS.slice(0, TOTAL_STEPS - 1).map((s, i) => {
               const done = i < step || submitted;
@@ -143,7 +144,7 @@ export default function OnboardingPage() {
                         !done && !current && 'text-gray-400',
                       )}
                     >
-                      {s.title}
+                      {tr(s.title)}
                     </span>
                   </button>
                 </li>
@@ -159,7 +160,7 @@ export default function OnboardingPage() {
         {!isDone && (
           <div className="mb-8 lg:hidden">
             <p className="mb-2 text-xs font-medium text-gray-500">
-              Step {step + 1} of {TOTAL_STEPS - 1} · {STEPS[step].title}
+              {tr('Step {step} of {TOTALSTEPS} · {title}', { step: step + 1, TOTALSTEPS: TOTAL_STEPS - 1, title: tr(STEPS[step].title) })}
             </p>
             <div className="h-1 w-full rounded-full bg-gray-100">
               <div
@@ -174,10 +175,10 @@ export default function OnboardingPage() {
         {!isWelcome && !isDone && (
           <div className="mb-8">
             <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
-              Step {step + 1} of {TOTAL_STEPS - 1}
+              {tr('Step {step} of {TOTALSTEPS}', { step: step + 1, TOTALSTEPS: TOTAL_STEPS - 1 })}
             </p>
             <h1 className="mt-1 text-[1.75rem] font-semibold leading-snug text-gray-900 sm:text-3xl">
-              {STEPS[step].title === 'Account' ? 'Developer account' : STEPS[step].title}
+              {STEPS[step].title === 'Account' ? tr('Developer account') : tr(STEPS[step].title)}
             </h1>
           </div>
         )}
@@ -200,7 +201,7 @@ export default function OnboardingPage() {
           <div className="mt-10 border-t border-gray-200 pt-6">
             {submitError && (
               <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
-                {submitError}
+                {tr(submitError)}
               </p>
             )}
             <div className="flex items-center justify-between">
@@ -208,7 +209,7 @@ export default function OnboardingPage() {
                 href={isDeveloper ? '/dashboard' : '/'}
                 className="text-sm text-gray-500 hover:text-gray-800 transition-colors"
               >
-                Save & exit
+                {tr('Save & exit')}
               </Link>
               <div className="flex items-center gap-3">
                 {step > 0 && (
@@ -218,7 +219,7 @@ export default function OnboardingPage() {
                     disabled={submitting}
                     className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-6 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    <ArrowLeft size={15} /> Back
+                    <ArrowLeft size={15} /> {tr('Back')}
                   </button>
                 )}
                 <button
@@ -228,10 +229,10 @@ export default function OnboardingPage() {
                   className="inline-flex items-center gap-2 rounded-full bg-gray-900 px-7 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-gray-700 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
                 >
                   {submitting ? (
-                    <>Submitting <Loader2 size={15} className="animate-spin" /></>
+                    <>{tr('Submitting')} <Loader2 size={15} className="animate-spin" /></>
                   ) : (
                     <>
-                      {isWelcome ? 'Get started' : isReview ? 'Submit for review' : 'Continue'}
+                      {isWelcome ? tr('Get started') : isReview ? tr('Submit for review') : tr('Continue')}
                       <ArrowRight size={15} />
                     </>
                   )}

@@ -12,6 +12,7 @@ import { ApiError } from '../../lib/api/client';
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { useOnboardingStore } from '../../lib/stores/onboarding.store';
 import { SectionCard } from './ui';
+import { tr } from '../../lib/i18n';
 
 /**
  * Onboarding step 2: create the developer account.
@@ -37,11 +38,11 @@ export function StepAccount({ onCompleted }: { onCompleted: () => void }) {
     const isDeveloper = user.role === 'DEVELOPER' || user.role === 'ADMIN';
     return (
       <SectionCard
-        title={isDeveloper ? 'You’re signed in' : 'Developer account required'}
+        title={isDeveloper ? tr('You’re signed in') : tr('Developer account required')}
         subtitle={
           isDeveloper
-            ? 'This wizard will complete the developer profile for your account.'
-            : 'This flow creates a developer profile, but you’re signed in with a different account type.'
+            ? tr('This wizard will complete the developer profile for your account.')
+            : tr('This flow creates a developer profile, but you’re signed in with a different account type.')
         }
       >
         <div className="flex items-center justify-between rounded-2xl border border-gray-200 bg-gray-50 p-4">
@@ -51,12 +52,12 @@ export function StepAccount({ onCompleted }: { onCompleted: () => void }) {
             </div>
             <div>
               <p className="text-sm font-semibold text-gray-900">{user.firstName} {user.lastName}</p>
-              <p className="text-xs text-gray-500">{user.email} · {user.role.toLowerCase()}</p>
+              <p className="text-xs text-gray-500">{user.email} · {tr(user.role.toLowerCase())}</p>
             </div>
           </div>
           {isDeveloper ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-              <ShieldCheck size={13} /> Developer
+              <ShieldCheck size={13} /> {tr('Developer')}
             </span>
           ) : (
             <button
@@ -64,13 +65,13 @@ export function StepAccount({ onCompleted }: { onCompleted: () => void }) {
               onClick={() => useAuthStore.getState().logout()}
               className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
             >
-              <LogOut size={13} /> Sign out & start over
+              <LogOut size={13} /> {tr('Sign out & start over')}
             </button>
           )}
         </div>
         {isDeveloper && (
           <p className="text-sm text-gray-500">
-            Press <span className="font-medium text-gray-700">Continue</span> to proceed with company verification.
+            {tr('Press {el} to proceed with company verification.', { el: <span className="font-medium text-gray-700">{tr('Continue')}</span> })}
           </p>
         )}
       </SectionCard>
@@ -101,7 +102,7 @@ export function StepAccount({ onCompleted }: { onCompleted: () => void }) {
       });
       setPhase('verify');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Registration failed. Please try again.');
+      setError(err instanceof ApiError ? tr(err.message) : tr('Registration failed. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -116,7 +117,7 @@ export function StepAccount({ onCompleted }: { onCompleted: () => void }) {
       setUser(u, accessToken);
       onCompleted();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Sign-in failed — try signing in manually.');
+      setError(err instanceof ApiError ? tr(err.message) : tr('Sign-in failed — try signing in manually.'));
     } finally {
       setLoading(false);
     }
@@ -132,36 +133,36 @@ export function StepAccount({ onCompleted }: { onCompleted: () => void }) {
           onSubmit={handleRegister}
         >
           <SectionCard
-            title="Your account"
-            subtitle="One account for your whole company — you can invite teammates later."
+            title={tr('Your account')}
+            subtitle={tr('One account for your whole company — you can invite teammates later.')}
           >
             <div className="grid grid-cols-2 gap-3">
               <Input
-                label="First name" placeholder="John" leftIcon={<User size={13} />} required autoComplete="given-name"
+                label={tr('First name')} placeholder={tr('John')} leftIcon={<User size={13} />} required autoComplete="given-name"
                 value={form.firstName} onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
               />
               <Input
-                label="Last name" placeholder="Doe" required autoComplete="family-name"
+                label={tr('Last name')} placeholder={tr('Doe')} required autoComplete="family-name"
                 value={form.lastName} onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))}
               />
             </div>
             <Input
-              label="Work email" type="email" placeholder="you@company.com" leftIcon={<Mail size={14} />} required autoComplete="email"
+              label={tr('Work email')} type="email" placeholder={tr('you@company.com')} leftIcon={<Mail size={14} />} required autoComplete="email"
               value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
             />
             <Input
-              label="Phone number" type="tel" placeholder="+254 700 000 000" leftIcon={<Phone size={14} />} autoComplete="tel"
+              label={tr('Phone number')} type="tel" placeholder="+254 700 000 000" leftIcon={<Phone size={14} />} autoComplete="tel"
               value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
             />
             <Input
-              label="Company / Developer name" placeholder="Pristine Developments Ltd" leftIcon={<Building2 size={14} />} required
-              hint="Asked once — we won’t make you type it again"
+              label={tr('Company / Developer name')} placeholder={tr('Pristine Developments Ltd')} leftIcon={<Building2 size={14} />} required
+              hint={tr('Asked once — we won’t make you type it again')}
               value={form.company} onChange={(e) => setForm((f) => ({ ...f, company: e.target.value }))}
             />
             <Input
-              label="Password"
+              label={tr('Password')}
               type={showPassword ? 'text' : 'password'}
-              placeholder="Min. 8 characters"
+              placeholder={tr('Min. 8 characters')}
               leftIcon={<Lock size={14} />}
               rightIcon={
                 <button type="button" onClick={() => setShowPassword((v) => !v)} className="cursor-pointer hover:text-gray-600 transition-colors" tabIndex={-1}>
@@ -179,13 +180,12 @@ export function StepAccount({ onCompleted }: { onCompleted: () => void }) {
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-gray-300 bg-white accent-brand-500 cursor-pointer"
               />
               <span className="text-xs text-gray-500 leading-relaxed">
-                I agree to the <a href="/terms" className="text-brand-600 hover:text-brand-700">Terms of Service</a> and{' '}
-                <a href="/privacy" className="text-brand-600 hover:text-brand-700">Privacy Policy</a>
+                {tr('I agree to the {link} and {link2}', { link: <a href="/terms" className="text-brand-600 hover:text-brand-700">{tr('Terms of Service')}</a>, link2: <a href="/privacy" className="text-brand-600 hover:text-brand-700">{tr('Privacy Policy')}</a> })}
               </span>
             </label>
 
             {error && (
-              <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>
+              <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">{tr(error)}</p>
             )}
 
             <button
@@ -193,11 +193,10 @@ export function StepAccount({ onCompleted }: { onCompleted: () => void }) {
               disabled={!form.agreeTerms || loading}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gray-900 px-7 py-3 text-sm font-semibold text-white shadow-sm hover:bg-gray-700 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
             >
-              {loading ? <>Creating account <Loader2 size={15} className="animate-spin" /></> : 'Create developer account'}
+              {loading ? <>{tr('Creating account')} <Loader2 size={15} className="animate-spin" /></> : tr('Create developer account')}
             </button>
             <p className="text-center text-xs text-gray-400">
-              Already have a developer account?{' '}
-              <a href="/login?redirect=%2Fonboarding" className="font-medium text-brand-600 hover:text-brand-700">Sign in</a>
+              {tr('Already have a developer account? {link}', { link: <a href="/login?redirect=%2Fonboarding" className="font-medium text-brand-600 hover:text-brand-700">{tr('Sign in')}</a> })}
             </p>
           </SectionCard>
         </motion.form>
@@ -208,12 +207,12 @@ export function StepAccount({ onCompleted }: { onCompleted: () => void }) {
           animate={{ opacity: 1, y: 0 }}
         >
           <SectionCard
-            title="Verify your email"
-            subtitle={`We need to confirm ${form.email} before continuing.`}
+            title={tr('Verify your email')}
+            subtitle={tr('We need to confirm {email} before continuing.', { email: form.email })}
           >
             <InlineCodeVerify email={form.email} onVerified={handleVerified} busy={loading} />
             {error && (
-              <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>
+              <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">{tr(error)}</p>
             )}
           </SectionCard>
         </motion.div>
@@ -235,9 +234,9 @@ function InlineCodeVerify({ email, onVerified, busy }: { email: string; onVerifi
     try {
       const res = await authApi.sendVerificationCode(email);
       setSent(true);
-      setNotice(res.message ?? 'Verification code sent — check your inbox.');
+      setNotice(tr(res.message) ?? tr('Verification code sent — check your inbox.'));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to send code. Try again.');
+      setError(err instanceof ApiError ? tr(err.message) : tr('Failed to send code. Try again.'));
     } finally {
       setSending(false);
     }
@@ -249,7 +248,7 @@ function InlineCodeVerify({ email, onVerified, busy }: { email: string; onVerifi
       await authApi.verifyCode(email, code.trim());
       onVerified();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Invalid or expired verification code');
+      setError(err instanceof ApiError ? tr(err.message) : tr('Invalid or expired verification code'));
     } finally {
       setVerifying(false);
     }
@@ -264,12 +263,12 @@ function InlineCodeVerify({ email, onVerified, busy }: { email: string; onVerifi
         className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-6 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-50"
       >
         {sending && <Loader2 size={14} className="animate-spin" />}
-        {sent ? 'Resend verification code' : 'Email me a verification code'}
+        {sent ? tr('Resend verification code') : tr('Email me a verification code')}
       </button>
 
       <div className="flex items-end gap-2">
         <Input
-          label="Verification code" placeholder="6-digit code" inputMode="numeric" maxLength={6}
+          label={tr('Verification code')} placeholder={tr('6-digit code')} inputMode="numeric" maxLength={6}
           value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} wrapperClassName="flex-1"
         />
         <button
@@ -282,12 +281,12 @@ function InlineCodeVerify({ email, onVerified, busy }: { email: string; onVerifi
           )}
         >
           {(verifying || busy) ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-          Verify
+          {tr('Verify')}
         </button>
       </div>
 
-      {notice && <p className="text-xs text-emerald-600">{notice}</p>}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {notice && <p className="text-xs text-emerald-600">{tr(notice)}</p>}
+      {error && <p className="text-xs text-red-600">{tr(error)}</p>}
     </div>
   );
 }

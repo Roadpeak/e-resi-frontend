@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { staffApi, type StaffMember } from '../../lib/api/staff';
+import { tr } from '../../lib/i18n';
 
 /**
  * The team, as overlapping round avatars in the top bar: the developer
@@ -56,7 +57,7 @@ export function TeamAvatars({
   const members = staff.filter((m) => m.status !== 'REVOKED');
   const shown = members.slice(0, MAX);
   const extra = members.length - shown.length;
-  const company = companyName || 'Your company';
+  const company = companyName || tr('Your company');
   // A white gap and a grey outer frame, so each circle stands out from its
   // neighbours and from the bar in both light and dark mode.
   const ring = 'ring-2 ring-white shadow-[0_0_0_3.5px_#bdc1c6]';
@@ -65,11 +66,11 @@ export function TeamAvatars({
     <Link
       href={href ?? (isStaff ? '/dashboard' : '/dashboard/team')}
       className="hidden shrink-0 items-center md:flex"
-      aria-label={isStaff ? company : `Team: ${company} and ${members.length} member${members.length === 1 ? '' : 's'}`}
+      aria-label={isStaff ? company : tr('Team: {company} and {membersCount} member{s}', { company, membersCount: members.length, s: members.length === 1 ? '' : 's' })}
     >
       <span className="flex -space-x-1.5 pl-1">
         <span
-          title={`${company} · Account owner`}
+          title={tr('{company} · Account owner', { company })}
           className={`relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white text-[11px] font-semibold text-white ${ring}`}
           style={logoUrl ? undefined : { background: '#202124' }}
         >
@@ -84,7 +85,7 @@ export function TeamAvatars({
           return (
             <span
               key={m.id}
-              title={`${name}${m.status === 'INVITED' ? ' · Invited' : ''}`}
+              title={`${name}${m.status === 'INVITED' ? ` · ${tr('Invited')}` : ''}`}
               className={`flex h-8 w-8 items-center justify-center overflow-hidden rounded-full text-[11px] font-semibold text-white ${ring} ${m.status === 'INVITED' ? 'opacity-60' : ''}`}
               style={photo ? undefined : { background: tone(m.email) }}
             >
@@ -97,7 +98,7 @@ export function TeamAvatars({
         })}
         {self && (
           <span
-            title={`${self.name || self.email} · You`}
+            title={tr('{self} · You', { self: self.name || self.email })}
             className={`flex h-8 w-8 items-center justify-center overflow-hidden rounded-full text-[11px] font-semibold text-white ${ring}`}
             style={self.photo ? undefined : { background: tone(self.email) }}
           >
@@ -108,7 +109,7 @@ export function TeamAvatars({
           </span>
         )}
         {extra > 0 && (
-          <span title={`${extra} more`} className={`flex h-8 w-8 items-center justify-center rounded-full bg-[#e8eaed] text-[11px] font-semibold text-[#3c4043] ${ring}`}>
+          <span title={tr('{extra} more', { extra })} className={`flex h-8 w-8 items-center justify-center rounded-full bg-[#e8eaed] text-[11px] font-semibold text-[#3c4043] ${ring}`}>
             +{extra}
           </span>
         )}

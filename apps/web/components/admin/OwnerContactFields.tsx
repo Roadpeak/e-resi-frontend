@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { uploadFile } from '../../lib/api/media';
 import type { OwnerContact } from '../../lib/api/managed-listings';
+import { tr } from '../../lib/i18n';
 
 /**
  * Who a listing belongs to while e-resi runs it: the developer of a
@@ -30,9 +31,9 @@ export function ownerFormOf(c: OwnerContact): OwnerForm {
 /** The first thing wrong with the form, or null. Mirrors the API's rules. */
 export function ownerProblem(f: OwnerForm, rental: boolean): string | null {
   const who = rental ? 'landlord' : 'developer';
-  if (f.ownerName.trim().length < 2) return `Enter the ${who}'s name.`;
-  if (!f.email.trim() && !f.phone.trim() && !f.whatsapp.trim()) return `Add an email or phone number for the ${who}.`;
-  if (f.email.trim() && !/^\S+@\S+\.\S+$/.test(f.email.trim())) return `Check the ${who}'s email address.`;
+  if (f.ownerName.trim().length < 2) return tr('Enter the {who}\'s name.', { who: tr(who) });
+  if (!f.email.trim() && !f.phone.trim() && !f.whatsapp.trim()) return tr('Add an email or phone number for the {who}.', { who: tr(who) });
+  if (f.email.trim() && !/^\S+@\S+\.\S+$/.test(f.email.trim())) return tr('Check the {who}\'s email address.', { who: tr(who) });
   return null;
 }
 
@@ -51,15 +52,15 @@ export function OwnerContactFields({ value, onChange, rental }: {
   const set = <K extends keyof OwnerForm>(k: K, v: OwnerForm[K]) => onChange({ ...value, [k]: v });
   const text = (k: 'ownerName' | 'contactName' | 'email' | 'phone' | 'whatsapp' | 'website', label: string, placeholder: string, max: number, type = 'text') => (
     <div>
-      <label className={labelCls} htmlFor={`owner-${k}`}>{label}</label>
-      <input id={`owner-${k}`} type={type} maxLength={max} value={value[k]} onChange={(e) => set(k, e.target.value)} placeholder={placeholder} className={inputCls} />
+      <label className={labelCls} htmlFor={`owner-${k}`}>{tr(label)}</label>
+      <input id={`owner-${k}`} type={type} maxLength={max} value={value[k]} onChange={(e) => set(k, e.target.value)} placeholder={tr(placeholder)} className={inputCls} />
     </div>
   );
 
   async function onLogo(file?: File) {
     if (!file) return;
     setErr(''); setUploading(true);
-    try { set('logoUrl', (await uploadFile(file, 'logos')).url); } catch (e) { setErr(e instanceof Error ? e.message : 'Upload failed'); } finally { setUploading(false); }
+    try { set('logoUrl', (await uploadFile(file, 'logos')).url); } catch (e) { setErr(e instanceof Error ? tr(e.message) : tr('Upload failed')); } finally { setUploading(false); }
   }
 
   return (
@@ -78,25 +79,25 @@ export function OwnerContactFields({ value, onChange, rental }: {
           {value.logoUrl
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={value.logoUrl} alt="" className="h-full w-full object-cover" />
-            : 'Logo'}
+            : tr('Logo')}
         </div>
         <label className="cursor-pointer rounded-full border border-[#dadce0] bg-white px-4 py-2 text-[14px] font-medium text-[#1a73e8] hover:bg-[#f8f9fa]">
-          {uploading ? 'Uploading…' : value.logoUrl ? 'Replace' : rental ? 'Upload logo or photo' : 'Upload logo'}
+          {uploading ? tr('Uploading…') : value.logoUrl ? tr('Replace') : rental ? tr('Upload logo or photo') : tr('Upload logo')}
           <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={(e) => { void onLogo(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
-        {value.logoUrl && <button type="button" onClick={() => set('logoUrl', '')} className="text-[14px] text-[#5f6368] hover:text-[#202124]">Remove</button>}
-        {err && <span className="text-[13px] text-[#c5221f]">{err}</span>}
+        {value.logoUrl && <button type="button" onClick={() => set('logoUrl', '')} className="text-[14px] text-[#5f6368] hover:text-[#202124]">{tr('Remove')}</button>}
+        {err && <span className="text-[13px] text-[#c5221f]">{tr(err)}</span>}
       </div>
 
       {!rental && (
         <div>
-          <label className={labelCls} htmlFor="owner-about">About the developer (public)</label>
-          <textarea id="owner-about" rows={3} maxLength={1200} value={value.about} onChange={(e) => set('about', e.target.value)} className={inputCls} placeholder="What they have built and what they are known for." />
+          <label className={labelCls} htmlFor="owner-about">{tr('About the developer (public)')}</label>
+          <textarea id="owner-about" rows={3} maxLength={1200} value={value.about} onChange={(e) => set('about', e.target.value)} className={inputCls} placeholder={tr('What they have built and what they are known for.')} />
         </div>
       )}
       <div>
-        <label className={labelCls} htmlFor="owner-notes">Private notes (team only)</label>
-        <input id="owner-notes" maxLength={2000} value={value.notes} onChange={(e) => set('notes', e.target.value)} className={inputCls} placeholder="How we met them, what was agreed" />
+        <label className={labelCls} htmlFor="owner-notes">{tr('Private notes (team only)')}</label>
+        <input id="owner-notes" maxLength={2000} value={value.notes} onChange={(e) => set('notes', e.target.value)} className={inputCls} placeholder={tr('How we met them, what was agreed')} />
       </div>
 
       <div className="space-y-2.5">
@@ -107,8 +108,8 @@ export function OwnerContactFields({ value, onChange, rental }: {
           <label key={k} className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#dadce0] p-3.5">
             <input type="checkbox" checked={value[k]} onChange={(e) => set(k, e.target.checked)} className="mt-1 h-4 w-4 accent-[#1a73e8]" />
             <span>
-              <span className="block text-[14px] font-medium text-[#202124]">{title}</span>
-              <span className="block text-[13px] text-[#5f6368]">{body}</span>
+              <span className="block text-[14px] font-medium text-[#202124]">{tr(title)}</span>
+              <span className="block text-[13px] text-[#5f6368]">{tr(body)}</span>
             </span>
           </label>
         ))}

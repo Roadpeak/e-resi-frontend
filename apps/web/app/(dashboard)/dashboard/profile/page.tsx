@@ -11,6 +11,7 @@ import { uploadFile } from '../../../../lib/api/media';
 import { useAuthStore } from '../../../../lib/stores/auth.store';
 import { useMyProperties } from '../../../../lib/api/queries';
 import { cn } from '../../../../lib/utils';
+import { dateLocale, tr } from '../../../../lib/i18n';
 
 /**
  * Company profile: everything buyers see about the developer, grouped into
@@ -118,7 +119,7 @@ export default function CompanyProfilePage() {
       await apiClient.patch('/users/developers/me', { logoUrl: up.url });
       await queryClient.invalidateQueries({ queryKey: ['developer-profile'] });
     } catch (err) {
-      setLogoError(err instanceof ApiError ? err.message : 'Could not upload the logo. Try again.');
+      setLogoError(err instanceof ApiError ? tr(err.message) : tr('Could not upload the logo. Try again.'));
     } finally {
       setLogoUploading(false);
       if (logoRef.current) logoRef.current.value = '';
@@ -148,7 +149,7 @@ export default function CompanyProfilePage() {
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not save. Try again.');
+      setError(err instanceof ApiError ? tr(err.message) : tr('Could not save. Try again.'));
     } finally {
       setSaving(false);
     }
@@ -159,18 +160,18 @@ export default function CompanyProfilePage() {
   }
 
   const kyb = KYB[profile.kybStatus];
-  const since = new Date(profile.createdAt).toLocaleDateString('en-KE', { month: 'long', year: 'numeric' });
+  const since = new Date(profile.createdAt).toLocaleDateString(dateLocale('en-KE'), { month: 'long', year: 'numeric' });
 
   return (
     <div className="space-y-6 pb-24">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">Company profile</h1>
-          <p className="text-[14px] text-[#5f6368]">What buyers see about you on your developer page and every listing.</p>
+          <h1 className="text-[26px] font-normal text-[#202124]">{tr('Company profile')}</h1>
+          <p className="text-[14px] text-[#5f6368]">{tr('What buyers see about you on your developer page and every listing.')}</p>
         </div>
         <Link href={`/developers/${profile.id}`} target="_blank"
           className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] px-4 py-2 text-[14px] font-medium text-[#202124] transition-colors hover:bg-[#f1f3f4]">
-          View public page <ExternalLink size={14} />
+          {tr('View public page')} <ExternalLink size={14} />
         </Link>
       </div>
 
@@ -178,46 +179,46 @@ export default function CompanyProfilePage() {
         {/* ── Form ── */}
         <form onSubmit={(e) => { e.preventDefault(); save(); }} className="min-w-0 space-y-6">
           <section className={cn(card, 'p-6')}>
-            <h2 className="text-[16px] font-medium text-[#202124]">Brand</h2>
+            <h2 className="text-[16px] font-medium text-[#202124]">{tr('Brand')}</h2>
             <div className="mt-4 flex flex-wrap items-center gap-5">
               <input ref={logoRef} type="file" accept="image/*" className="hidden" onChange={onLogo} />
-              <button type="button" onClick={() => logoRef.current?.click()} disabled={logoUploading} aria-label="Change company logo"
+              <button type="button" onClick={() => logoRef.current?.click()} disabled={logoUploading} aria-label={tr('Change company logo')}
                 className="group relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#dadce0] bg-[#f8f9fa] text-[#80868b]">
                 {profile.logoUrl
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={profile.logoUrl} alt={`${profile.companyName} logo`} className="h-full w-full object-contain p-1.5" />
+                  ? <img src={profile.logoUrl} alt={tr('{companyName} logo', { companyName: profile.companyName })} className="h-full w-full object-contain p-1.5" />
                   : <Building2 size={28} />}
                 <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
                   {logoUploading ? <Loader2 size={18} className="animate-spin text-white" /> : <Camera size={18} className="text-white" />}
                 </span>
               </button>
               <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-medium text-[#202124]">Company logo</p>
-                <p className="text-[13px] text-[#5f6368]">Square PNG or SVG works best. Click the logo to change it.</p>
-                {logoError && <p className="mt-1 text-[13px] text-[#c5221f]">{logoError}</p>}
+                <p className="text-[14px] font-medium text-[#202124]">{tr('Company logo')}</p>
+                <p className="text-[13px] text-[#5f6368]">{tr('Square PNG or SVG works best. Click the logo to change it.')}</p>
+                {logoError && <p className="mt-1 text-[13px] text-[#c5221f]">{tr(logoError)}</p>}
               </div>
             </div>
             <div className="mt-5 space-y-4">
               <div>
-                <label className={label} htmlFor="cp-name">Company name</label>
+                <label className={label} htmlFor="cp-name">{tr('Company name')}</label>
                 <input id="cp-name" className={field} value={form.companyName} onChange={(e) => set('companyName', e.target.value)} maxLength={100} required />
               </div>
               <div>
                 <div className="flex items-baseline justify-between">
-                  <label className={label} htmlFor="cp-desc">About the company</label>
+                  <label className={label} htmlFor="cp-desc">{tr('About the company')}</label>
                   <span className="text-[12px] tabular-nums text-[#9aa0a6]">{form.description.length}/1000</span>
                 </div>
                 <textarea id="cp-desc" rows={5} maxLength={1000} className={cn(field, 'resize-y')} value={form.description}
                   onChange={(e) => set('description', e.target.value)}
-                  placeholder="Your story, track record and what sets your developments apart. Bullet points work — start lines with • and use “Label: text”." />
+                  placeholder={tr('Your story, track record and what sets your developments apart. Bullet points work — start lines with • and use “Label: text”.')} />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className={label} htmlFor="cp-year">Year established</label>
+                  <label className={label} htmlFor="cp-year">{tr('Year established')}</label>
                   <input id="cp-year" type="number" min={1900} max={2100} className={field} value={form.establishedYear} onChange={(e) => set('establishedYear', e.target.value)} />
                 </div>
                 <div>
-                  <label className={label} htmlFor="cp-projects">Projects completed</label>
+                  <label className={label} htmlFor="cp-projects">{tr('Projects completed')}</label>
                   <input id="cp-projects" type="number" min={0} className={field} value={form.completedProjects} onChange={(e) => set('completedProjects', e.target.value)} />
                 </div>
               </div>
@@ -225,61 +226,61 @@ export default function CompanyProfilePage() {
           </section>
 
           <section className={cn(card, 'p-6')}>
-            <h2 className="text-[16px] font-medium text-[#202124]">Public contact</h2>
-            <p className="mt-0.5 text-[13px] text-[#5f6368]">Shown to buyers. Separate from your login email ({user?.email}), which is never published.</p>
+            <h2 className="text-[16px] font-medium text-[#202124]">{tr('Public contact')}</h2>
+            <p className="mt-0.5 text-[13px] text-[#5f6368]">{tr('Shown to buyers. Separate from your login email ({email}), which is never published.', { email: user?.email })}</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={label} htmlFor="cp-phone">Sales phone</label>
+                <label className={label} htmlFor="cp-phone">{tr('Sales phone')}</label>
                 <input id="cp-phone" type="tel" className={field} value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+254712345678" />
               </div>
               <div>
-                <label className={label} htmlFor="cp-wa">WhatsApp</label>
+                <label className={label} htmlFor="cp-wa">{tr('WhatsApp')}</label>
                 <input id="cp-wa" type="tel" className={field} value={form.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} placeholder="254712345678" />
               </div>
               <div>
-                <label className={label} htmlFor="cp-email">Sales email</label>
-                <input id="cp-email" type="email" className={field} value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="sales@yourcompany.co.ke" />
+                <label className={label} htmlFor="cp-email">{tr('Sales email')}</label>
+                <input id="cp-email" type="email" className={field} value={form.email} onChange={(e) => set('email', e.target.value)} placeholder={tr('sales@yourcompany.co.ke')} />
               </div>
               <div>
-                <label className={label} htmlFor="cp-web">Website</label>
+                <label className={label} htmlFor="cp-web">{tr('Website')}</label>
                 <input id="cp-web" type="url" className={field} value={form.website} onChange={(e) => set('website', e.target.value)} placeholder="https://" />
               </div>
               <div className="sm:col-span-2">
-                <label className={label} htmlFor="cp-loc">Office location</label>
-                <input id="cp-loc" className={field} value={form.location} onChange={(e) => set('location', e.target.value)} placeholder="Westlands, Nairobi" maxLength={120} />
+                <label className={label} htmlFor="cp-loc">{tr('Office location')}</label>
+                <input id="cp-loc" className={field} value={form.location} onChange={(e) => set('location', e.target.value)} placeholder={tr('Westlands, Nairobi')} maxLength={120} />
               </div>
             </div>
           </section>
 
           <section className={cn(card, 'p-6')}>
-            <h2 className="text-[16px] font-medium text-[#202124]">Social media</h2>
-            <p className="mt-0.5 text-[13px] text-[#5f6368]">Links appear as icons on your public developer page.</p>
+            <h2 className="text-[16px] font-medium text-[#202124]">{tr('Social media')}</h2>
+            <p className="mt-0.5 text-[13px] text-[#5f6368]">{tr('Links appear as icons on your public developer page.')}</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {SOCIALS.map((s) => (
                 <div key={s.key}>
-                  <label className={label} htmlFor={`cp-${s.key}`}>{s.label}</label>
-                  <input id={`cp-${s.key}`} type="url" className={field} value={form.socials[s.key] ?? ''} placeholder={s.placeholder}
+                  <label className={label} htmlFor={`cp-${s.key}`}>{tr(s.label)}</label>
+                  <input id={`cp-${s.key}`} type="url" className={field} value={form.socials[s.key] ?? ''} placeholder={tr(s.placeholder)}
                     onChange={(e) => set('socials', { ...form.socials, [s.key]: e.target.value })} />
                 </div>
               ))}
             </div>
           </section>
 
-          {error && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</p>}
+          {error && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{tr(error)}</p>}
 
           {/* Save bar: only while there are unsaved changes. */}
           {(dirty || saved) && (
             <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#dadce0] bg-white/95 px-4 py-3 backdrop-blur md:left-16">
               <div className="mx-auto flex max-w-[1280px] items-center justify-end gap-3">
                 {saved && !dirty ? (
-                  <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#188038]"><Check size={15} /> Saved</span>
+                  <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#188038]"><Check size={15} /> {tr('Saved')}</span>
                 ) : (
                   <>
-                    <span className="mr-auto text-[14px] text-[#5f6368]">You have unsaved changes</span>
-                    <button type="button" onClick={() => setForm(baseline)} className="rounded-full px-4 py-2 text-[14px] font-medium text-[#3c4043] hover:bg-[#f1f3f4]">Discard</button>
+                    <span className="mr-auto text-[14px] text-[#5f6368]">{tr('You have unsaved changes')}</span>
+                    <button type="button" onClick={() => setForm(baseline)} className="rounded-full px-4 py-2 text-[14px] font-medium text-[#3c4043] hover:bg-[#f1f3f4]">{tr('Discard')}</button>
                     <button type="submit" disabled={saving}
                       className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-50">
-                      {saving && <Loader2 size={14} className="animate-spin" />} Save changes
+                      {saving && <Loader2 size={14} className="animate-spin" />} {tr('Save changes')}
                     </button>
                   </>
                 )}
@@ -292,7 +293,7 @@ export default function CompanyProfilePage() {
         <aside className="space-y-6">
           {/* Live preview of the public card. */}
           <div className={cn(card, 'overflow-hidden')}>
-            <p className="border-b border-[#f1f3f4] px-5 py-3 text-[12px] font-medium uppercase tracking-[0.08em] text-[#80868b]">Public card preview</p>
+            <p className="border-b border-[#f1f3f4] px-5 py-3 text-[12px] font-medium uppercase tracking-[0.08em] text-[#80868b]">{tr('Public card preview')}</p>
             <div className="p-5">
               <div className="flex items-center gap-3">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#dadce0] bg-white">
@@ -303,7 +304,7 @@ export default function CompanyProfilePage() {
                 </span>
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 truncate text-[16px] font-medium text-[#202124]">
-                    {form.companyName || 'Your company'}
+                    {form.companyName || tr('Your company')}
                     {profile.kybStatus === 'APPROVED' && <BadgeCheck size={16} className="shrink-0 text-[#1a73e8]" />}
                   </p>
                   {form.location && <p className="flex items-center gap-1 truncate text-[12.5px] text-[#5f6368]"><MapPin size={12} />{form.location}</p>}
@@ -317,42 +318,42 @@ export default function CompanyProfilePage() {
                 ].map((s) => (
                   <div key={s.l} className="rounded-xl bg-[#f8f9fa] px-2 py-2.5">
                     <p className="text-[17px] font-medium tabular-nums text-[#202124]">{s.v}</p>
-                    <p className="text-[11px] text-[#80868b]">{s.l}</p>
+                    <p className="text-[11px] text-[#80868b]">{tr(s.l)}</p>
                   </div>
                 ))}
               </div>
               {form.description && <p className="mt-4 line-clamp-4 text-[13px] leading-relaxed text-[#5f6368]">{form.description}</p>}
               <div className="mt-4 flex flex-wrap gap-1.5">
-                {form.phone && <span className="inline-flex items-center gap-1 rounded-full bg-[#f1f3f4] px-2.5 py-1 text-[12px] text-[#3c4043]"><Phone size={11} /> Call</span>}
-                {form.whatsapp && <span className="rounded-full bg-[#e6f4ea] px-2.5 py-1 text-[12px] text-[#188038]">WhatsApp</span>}
-                {form.email && <span className="inline-flex items-center gap-1 rounded-full bg-[#f1f3f4] px-2.5 py-1 text-[12px] text-[#3c4043]"><Mail size={11} /> Email</span>}
-                {form.website && <span className="inline-flex items-center gap-1 rounded-full bg-[#f1f3f4] px-2.5 py-1 text-[12px] text-[#3c4043]"><Globe2 size={11} /> Website</span>}
+                {form.phone && <span className="inline-flex items-center gap-1 rounded-full bg-[#f1f3f4] px-2.5 py-1 text-[12px] text-[#3c4043]"><Phone size={11} /> {tr('Call')}</span>}
+                {form.whatsapp && <span className="rounded-full bg-[#e6f4ea] px-2.5 py-1 text-[12px] text-[#188038]">{tr('WhatsApp')}</span>}
+                {form.email && <span className="inline-flex items-center gap-1 rounded-full bg-[#f1f3f4] px-2.5 py-1 text-[12px] text-[#3c4043]"><Mail size={11} /> {tr('Email')}</span>}
+                {form.website && <span className="inline-flex items-center gap-1 rounded-full bg-[#f1f3f4] px-2.5 py-1 text-[12px] text-[#3c4043]"><Globe2 size={11} /> {tr('Website')}</span>}
                 {!form.phone && !form.whatsapp && !form.email && (
-                  <span className="text-[12px] text-[#b06000]">Add a phone, WhatsApp or email so buyers can reach you.</span>
+                  <span className="text-[12px] text-[#b06000]">{tr('Add a phone, WhatsApp or email so buyers can reach you.')}</span>
                 )}
               </div>
             </div>
           </div>
 
           <div className={cn(card, 'p-5')}>
-            <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium', kyb.cls)}>{kyb.icon} {kyb.label}</span>
-            <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#5f6368]">{kyb.note}</p>
+            <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium', kyb.cls)}>{kyb.icon} {tr(kyb.label)}</span>
+            <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#5f6368]">{tr(kyb.note)}</p>
             {(profile.kybStatus === 'NOT_SUBMITTED' || profile.kybStatus === 'REJECTED') && (
               <Link href="/onboarding" className="mt-3 inline-flex text-[14px] font-medium text-[#1a73e8] hover:underline">
-                {profile.kybStatus === 'REJECTED' ? 'Update documents →' : 'Start verification →'}
+                {profile.kybStatus === 'REJECTED' ? tr('Update documents →') : tr('Start verification →')}
               </Link>
             )}
           </div>
 
           <div className={cn(card, 'p-5')}>
-            <h3 className="text-[15px] font-medium text-[#202124]">Account</h3>
+            <h3 className="text-[15px] font-medium text-[#202124]">{tr('Account')}</h3>
             <dl className="mt-3 space-y-2.5 text-[13.5px]">
-              <div className="flex justify-between gap-3"><dt className="text-[#80868b]">Owner</dt><dd className="truncate text-[#202124]">{user?.firstName} {user?.lastName}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-[#80868b]">Login email</dt><dd className="truncate text-[#202124]">{user?.email}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-[#80868b]">Member since</dt><dd className="text-[#202124]">{since}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-[#80868b]">Onboarding</dt><dd className="text-[#202124]">{profile.onboardingSubmittedAt ? `Submitted ${new Date(profile.onboardingSubmittedAt).toLocaleDateString('en-KE')}` : 'Not submitted'}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-[#80868b]">{tr('Owner')}</dt><dd className="truncate text-[#202124]">{user?.firstName} {user?.lastName}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-[#80868b]">{tr('Login email')}</dt><dd className="truncate text-[#202124]">{user?.email}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-[#80868b]">{tr('Member since')}</dt><dd className="text-[#202124]">{since}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-[#80868b]">{tr('Onboarding')}</dt><dd className="text-[#202124]">{profile.onboardingSubmittedAt ? tr('Submitted {x}', { x: new Date(profile.onboardingSubmittedAt).toLocaleDateString(dateLocale('en-KE')) }) : tr('Not submitted')}</dd></div>
             </dl>
-            <Link href="/dashboard/my-profile" className="mt-3 inline-flex text-[13.5px] font-medium text-[#1a73e8] hover:underline">Your personal profile &amp; password →</Link>
+            <Link href="/dashboard/my-profile" className="mt-3 inline-flex text-[13.5px] font-medium text-[#1a73e8] hover:underline">{tr('Your personal profile & password →')}</Link>
           </div>
         </aside>
       </div>

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useMyProperties } from '../../lib/api/queries';
+import { tr } from '../../lib/i18n';
 
 const PAGES = [
   { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
@@ -67,15 +68,15 @@ export function CommandPalette({ open, onClose, agent = false }: { open: boolean
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const pages = (agent ? AGENT_PAGES : PAGES)
-      .filter((p) => !q || p.label.toLowerCase().includes(q))
-      .map((p) => ({ kind: 'page' as const, label: p.label, sub: 'Page', href: p.href, icon: p.icon }));
+      .filter((p) => !q || p.label.toLowerCase().includes(q) || tr(p.label).toLowerCase().includes(q))
+      .map((p) => ({ kind: 'page' as const, label: p.label, sub: tr('Page'), href: p.href, icon: p.icon }));
     const props = (agent ? [] : propertiesData?.items ?? [])
       .filter((p) => q && p.name.toLowerCase().includes(q))
       .slice(0, 5)
       .map((p) => ({
         kind: 'property' as const,
         label: p.name,
-        sub: `Your property · ${p.status?.replace('_', ' ') ?? ''}`,
+        sub: tr('Your property · {status}', { status: p.status?.replace('_', ' ') ?? '' }),
         href: `/dashboard/properties/${p.slug}`,
         icon: Building2,
       }));
@@ -109,14 +110,14 @@ export function CommandPalette({ open, onClose, agent = false }: { open: boolean
               if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
               if (e.key === 'Enter' && results[active]) go(results[active].href);
             }}
-            placeholder="Search pages and properties…"
+            placeholder={tr('Search pages and properties…')}
             className="h-12 w-full bg-transparent text-[15px] text-[#202124] placeholder-[#80868b] outline-none focus:outline-none focus-visible:!ring-0 focus-visible:!ring-offset-0"
           />
-          <kbd className="rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-medium text-gray-400">esc</kbd>
+          <kbd className="rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-medium text-gray-400">{tr('esc')}</kbd>
         </div>
         <ul className="max-h-72 overflow-y-auto p-2">
           {results.length === 0 && (
-            <li className="px-3 py-6 text-center text-sm text-gray-400">No matches</li>
+            <li className="px-3 py-6 text-center text-sm text-gray-400">{tr('No matches')}</li>
           )}
           {results.map((r, i) => (
             <li key={`${r.kind}-${r.href}`}>
@@ -132,8 +133,8 @@ export function CommandPalette({ open, onClose, agent = false }: { open: boolean
                   <r.icon size={14} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-gray-900">{r.label}</span>
-                  <span className="block text-xs text-gray-400">{r.sub}</span>
+                  <span className="block truncate text-sm font-medium text-gray-900">{r.kind === 'page' ? tr(r.label) : r.label}</span>
+                  <span className="block text-xs text-gray-400">{tr(r.sub)}</span>
                 </span>
               </button>
             </li>

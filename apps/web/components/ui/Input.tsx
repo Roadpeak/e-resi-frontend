@@ -1,6 +1,7 @@
 import { forwardRef } from 'react';
 import { cn } from '../../lib/utils';
 import type { InputHTMLAttributes } from 'react';
+import { tr } from '../../lib/i18n';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -21,7 +22,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <div className={cn('flex flex-col gap-1.5', wrapperClassName)}>
       {label && (
         <label htmlFor={inputId} className="text-sm font-medium text-gray-700">
-          {label}
+          {tr(label)}
         </label>
       )}
       <div className="relative">
@@ -54,8 +55,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           </span>
         )}
       </div>
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      {hint && !error && <p className="text-xs text-gray-400">{hint}</p>}
+      {error && <p className="text-xs text-red-600">{tr(error)}</p>}
+      {hint && !error && <p className="text-xs text-gray-400">{tr(hint)}</p>}
     </div>
   );
 });

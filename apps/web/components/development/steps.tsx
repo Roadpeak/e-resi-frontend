@@ -17,6 +17,7 @@ import { ImageUpload } from '../dashboard/ImageUpload';
 import { UnitLayoutsField, layoutTotal } from './UnitLayoutsField';
 import { DetectLocationButton } from '../dashboard/DetectLocationButton';
 import { AreaSearchInput } from '../dashboard/AreaSearchInput';
+import { tr } from '../../lib/i18n';
 
 // ── Development creation · Step 1: Development details ───────────────────────
 
@@ -101,9 +102,9 @@ function NearbyPlacesField({
       // the developer moved on without pressing it.
       const closest = fresh.slice(0, 6);
       if (closest.length) onChange([...places, ...closest.map((x) => ({ name: x.name, type: x.type, distance: x.distance }))]);
-      if (!fresh.length) setFindError('No new places found around this point.');
+      if (!fresh.length) setFindError(tr('No new places found around this point.'));
     } catch {
-      setFindError('Could not fetch suggestions. Add places manually below.');
+      setFindError(tr('Could not fetch suggestions. Add places manually below.'));
     } finally {
       setFinding(false);
     }
@@ -117,8 +118,8 @@ function NearbyPlacesField({
 
   return (
     <Field
-      label="Nearby places"
-      hint="Landmarks around the development that it does not own — schools, hospitals, malls, transport. Shown under “Nearby” with their distance."
+      label={tr('Nearby places')}
+      hint={tr('Landmarks around the development that it does not own — schools, hospitals, malls, transport. Shown under “Nearby” with their distance.')}
     >
       {/* Suggestions come from OpenStreetMap around the pin. They are always
           reviewed before being added — OSM contains unnamed and mislabelled
@@ -128,23 +129,23 @@ function NearbyPlacesField({
           type="button"
           onClick={findNearby}
           disabled={!point || finding}
-          title={point ? undefined : 'Set the GPS coordinates above first'}
+          title={point ? undefined : tr('Set the GPS coordinates above first')}
           className="rounded-full border border-gray-200 px-3.5 py-1.5 text-[14px] font-medium text-[#4A80F5] hover:bg-[#F6F9FF] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {finding ? 'Searching…' : 'Find nearby amenities'}
+          {finding ? tr('Searching…') : tr('Find nearby amenities')}
         </button>
         {!point && (
           <span className="ml-2 text-[13px] text-gray-400">
-            Set GPS coordinates above to search
+            {tr('Set GPS coordinates above to search')}
           </span>
         )}
-        {findError && <p className="mt-2 text-[13px] text-[#b06000]">{findError}</p>}
+        {findError && <p className="mt-2 text-[13px] text-[#b06000]">{tr(findError)}</p>}
       </div>
 
       {suggestions && suggestions.length > 0 && (
         <div className="mb-3 rounded-2xl border border-gray-200 bg-[#F8FAFF] p-3">
           <p className="mb-2 text-[13px] text-gray-600">
-            Found {suggestions.length} nearby. The closest are already added below — tick or untick to change the list. Distances are straight-line.
+            {tr('Found {suggestionsCount} nearby. The closest are already added below — tick or untick to change the list. Distances are straight-line.', { suggestionsCount: suggestions.length })}
           </p>
           <div className="grid gap-1.5 sm:grid-cols-2">
             {suggestions.map((s) => (
@@ -156,7 +157,7 @@ function NearbyPlacesField({
                   className="h-4 w-4 shrink-0 rounded border-gray-300"
                 />
                 <span className="min-w-0 flex-1 truncate">{s.name}</span>
-                <span className="shrink-0 text-[13px] text-gray-400">{s.distance}</span>
+                <span className="shrink-0 text-[13px] text-gray-400">{tr(s.distance)}</span>
               </label>
             ))}
           </div>
@@ -166,7 +167,7 @@ function NearbyPlacesField({
               onClick={() => setSuggestions(null)}
               className="rounded-full bg-[#4A80F5] px-3.5 py-1.5 text-[14px] font-medium text-white hover:bg-[#3457E0] transition-colors cursor-pointer"
             >
-              Done
+              {tr('Done')}
             </button>
           </div>
         </div>
@@ -177,33 +178,33 @@ function NearbyPlacesField({
             <input
               value={place.name}
               onChange={(e) => update(i, { name: e.target.value })}
-              placeholder="Kileleshwa Primary School"
+              placeholder={tr('Kileleshwa Primary School')}
               className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-[15px] text-gray-900 placeholder-gray-400 focus:border-[#4A80F5] focus:outline-none"
             />
             <select
               value={place.type}
               onChange={(e) => update(i, { type: e.target.value })}
               className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-[15px] text-gray-900 focus:border-[#4A80F5] focus:outline-none"
-              aria-label="Place type"
+              aria-label={tr('Place type')}
             >
               {NEARBY_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
+                <option key={t.value} value={t.value}>{tr(t.label)}</option>
               ))}
             </select>
             <input
               value={place.distance}
               onChange={(e) => update(i, { distance: e.target.value })}
-              placeholder="0.5 km"
+              placeholder={tr('0.5 km')}
               className="w-28 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-[15px] text-gray-900 placeholder-gray-400 focus:border-[#4A80F5] focus:outline-none"
-              aria-label="Distance"
+              aria-label={tr('Distance')}
             />
             <button
               type="button"
               onClick={() => onChange(places.filter((_, idx) => idx !== i))}
               className="rounded-lg px-2 py-2 text-[13px] font-medium text-gray-400 hover:text-red-600 transition-colors cursor-pointer"
-              aria-label={`Remove ${place.name || 'place'}`}
+              aria-label={tr('Remove {place}', { place: place.name || tr('place') })}
             >
-              Remove
+              {tr('Remove')}
             </button>
           </div>
         ))}
@@ -212,7 +213,7 @@ function NearbyPlacesField({
           onClick={() => onChange([...places, { name: '', type: 'SCHOOL', distance: '' }])}
           className="w-fit rounded-full border border-gray-200 px-3.5 py-1.5 text-[14px] font-medium text-[#4A80F5] hover:bg-[#F6F9FF] transition-colors cursor-pointer"
         >
-          + Add nearby place
+          {tr('+ Add nearby place')}
         </button>
       </div>
     </Field>
@@ -227,9 +228,9 @@ export function StepDevelopment() {
     <div className="grid gap-6">
       {/* Type first: it decides production pricing, which marketplace pages
           this development appears on, and which fields below are relevant. */}
-      <SectionCard title="What are you listing?">
+      <SectionCard title={tr('What are you listing?')}>
         <p className="-mt-1 mb-3 text-[13px] text-[#5f6368]">
-          This sets how your development is priced for production and where buyers find it.
+          {tr('This sets how your development is priced for production and where buyers find it.')}
         </p>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {DEVELOPMENT_TYPES.map((t) => {
@@ -250,29 +251,29 @@ export function StepDevelopment() {
                 }`}
               >
                 <span className={`block text-[15px] font-medium ${active ? 'text-[#1a73e8]' : 'text-[#202124]'}`}>
-                  {t.label}
+                  {tr(t.label)}
                 </span>
-                <span className="mt-0.5 block text-[13px] text-[#5f6368]">{t.hint}</span>
+                <span className="mt-0.5 block text-[13px] text-[#5f6368]">{tr(t.hint)}</span>
               </button>
             );
           })}
         </div>
       </SectionCard>
 
-      <SectionCard title="General information">
+      <SectionCard title={tr('General information')}>
         <FieldGrid>
-          <Field label="Development name" required>
-            <TextInput value={dev.name} onChange={(e) => patch({ name: e.target.value })} placeholder="The Pearl Residences" />
+          <Field label={tr('Development name')} required>
+            <TextInput value={dev.name} onChange={(e) => patch({ name: e.target.value })} placeholder={tr('The Pearl Residences')} />
           </Field>
-          <Field label="Category">
+          <Field label={tr('Category')}>
             <Select options={CATEGORIES} value={dev.category} onChange={(e) => patch({ category: e.target.value })} />
           </Field>
-          <Field label="Status" required>
+          <Field label={tr('Status')} required>
             <Select options={STATUSES} value={dev.status} onChange={(e) => patch({ status: e.target.value })} />
           </Field>
           {/* Land has no build to complete. */}
           {devType?.built !== false && (
-            <Field label="Expected completion date">
+            <Field label={tr('Expected completion date')}>
               <TextInput type="month" value={dev.expectedCompletion} onChange={(e) => patch({ expectedCompletion: e.target.value })} />
             </Field>
           )}
@@ -280,12 +281,12 @@ export function StepDevelopment() {
         <ImageUpload
           value={dev.heroImageUrl}
           onChange={(heroImageUrl) => patch({ heroImageUrl })}
-          label="Cover photo"
-          hint="The face of this development — shown everywhere it appears"
+          label={tr('Cover photo')}
+          hint={tr('The face of this development — shown everywhere it appears')}
         />
       </SectionCard>
 
-      <SectionCard title="Location">
+      <SectionCard title={tr('Location')}>
         <DetectLocationButton
           className="mb-4"
           onDetected={(loc) => {
@@ -300,20 +301,20 @@ export function StepDevelopment() {
           }}
         />
         <FieldGrid>
-          <Field label="Country" required>
+          <Field label={tr('Country')} required>
             <TextInput value={dev.country} onChange={(e) => patch({ country: e.target.value })} />
           </Field>
-          <Field label="County / state" required>
-            <TextInput value={dev.county} onChange={(e) => patch({ county: e.target.value })} placeholder="Nairobi County" />
+          <Field label={tr('County / state')} required>
+            <TextInput value={dev.county} onChange={(e) => patch({ county: e.target.value })} placeholder={tr('Nairobi County')} />
           </Field>
-          <Field label="City" required>
+          <Field label={tr('City')} required>
             <TextInput value={dev.city} onChange={(e) => patch({ city: e.target.value })} />
           </Field>
-          <Field label="Area / neighbourhood" required>
+          <Field label={tr('Area / neighbourhood')} required>
             <AreaSearchInput
               value={dev.area}
               onChange={(area) => patch({ area })}
-              placeholder="Search e.g. Westlands, Kilimani"
+              placeholder={tr('Search e.g. Westlands, Kilimani')}
               onPick={(a) => {
                 const coords = `${a.latitude.toFixed(6)}, ${a.longitude.toFixed(6)}`;
                 patch({
@@ -327,10 +328,10 @@ export function StepDevelopment() {
               }}
             />
           </Field>
-          <Field label="Google Maps pin" hint="Paste a share link">
+          <Field label={tr('Google Maps pin')} hint={tr('Paste a share link')}>
             <TextInput type="url" value={dev.mapsPin} onChange={(e) => patch({ mapsPin: e.target.value })} placeholder="https://maps.app.goo.gl/…" />
           </Field>
-          <Field label="GPS coordinates" hint="lat, lng — optional">
+          <Field label={tr('GPS coordinates')} hint={tr('lat, lng — optional')}>
             <TextInput value={dev.gpsCoordinates} onChange={(e) => patch({ gpsCoordinates: e.target.value })} placeholder="-1.2673, 36.8065" />
           </Field>
         </FieldGrid>
@@ -342,12 +343,12 @@ export function StepDevelopment() {
         />
       </SectionCard>
 
-      <SectionCard title={devType?.built === false ? 'Plot information' : 'Property information'}>
+      <SectionCard title={devType?.built === false ? tr('Plot information') : tr('Property information')}>
         <FieldGrid cols={3}>
           <Field
-            label={devType?.unitCountLabel ?? 'Number of units'}
+            label={tr(devType?.unitCountLabel) ?? tr('Number of units')}
             required
-            hint={(dev.unitLayouts ?? []).length ? 'Totalled from your unit types' : undefined}
+            hint={(dev.unitLayouts ?? []).length ? tr('Totalled from your unit types') : undefined}
           >
             <TextInput type="number" min={1} value={dev.numberOfUnits}
               readOnly={(dev.unitLayouts ?? []).length > 0}
@@ -356,18 +357,18 @@ export function StepDevelopment() {
           {/* Bedroom/bathroom counts only mean something for homes. */}
           {devType?.residential !== false && (
             <>
-              <Field label="Bedrooms" hint="e.g. 1 – 4">
+              <Field label={tr('Bedrooms')} hint="e.g. 1 – 4">
                 <TextInput value={dev.bedrooms} onChange={(e) => patch({ bedrooms: e.target.value })} />
               </Field>
-              <Field label="Bathrooms">
+              <Field label={tr('Bathrooms')}>
                 <TextInput value={dev.bathrooms} onChange={(e) => patch({ bathrooms: e.target.value })} />
               </Field>
             </>
           )}
         </FieldGrid>
         <Field
-          label={devType?.built === false ? 'Plot sizes & availability' : 'Unit types & availability'}
-          hint="Each layout once, with how many are available, reserved and sold"
+          label={devType?.built === false ? tr('Plot sizes & availability') : tr('Unit types & availability')}
+          hint={tr('Each layout once, with how many are available, reserved and sold')}
         >
           <UnitLayoutsField
             layouts={dev.unitLayouts ?? []}
@@ -387,17 +388,17 @@ export function StepDevelopment() {
           />
         </Field>
         {devType?.built !== false && (
-          <Field label="Parking" hint="e.g. 2 slots per unit + visitor parking">
+          <Field label={tr('Parking')} hint={tr('e.g. 2 slots per unit + visitor parking')}>
             <TextInput value={dev.parking} onChange={(e) => patch({ parking: e.target.value })} />
           </Field>
         )}
         {/* On-site only. Nearby landmarks are a separate field in Location. */}
         <Field
-          label={devType?.built === false ? 'Site features' : 'On-site amenities'}
+          label={devType?.built === false ? tr('Site features') : tr('On-site amenities')}
           hint={
             devType?.built === false
-              ? 'What the site itself has'
-              : 'Facilities inside the development. Nearby schools, malls and transport go under Location.'
+              ? tr('What the site itself has')
+              : tr('Facilities inside the development. Nearby schools, malls and transport go under Location.')
           }
         >
           <ChipGroup
@@ -406,20 +407,20 @@ export function StepDevelopment() {
             onChange={(amenities) => patch({ amenities })}
           />
         </Field>
-        <Field label="Security features">
+        <Field label={tr('Security features')}>
           <ChipGroup options={SECURITY} value={dev.securityFeatures} onChange={(securityFeatures) => patch({ securityFeatures })} />
         </Field>
-        <Field label="Utilities">
+        <Field label={tr('Utilities')}>
           <ChipGroup options={UTILITIES} value={dev.utilities} onChange={(utilities) => patch({ utilities })} />
         </Field>
       </SectionCard>
 
-      <SectionCard title="Pricing">
+      <SectionCard title={tr('Pricing')}>
         <FieldGrid>
           <Field
-            label="Currency"
+            label={tr('Currency')}
             required
-            hint="What buyers see on your listing. Your own billing is unaffected."
+            hint={tr('What buyers see on your listing. Your own billing is unaffected.')}
           >
             <Select
               value={dev.currency}
@@ -427,14 +428,14 @@ export function StepDevelopment() {
               options={LISTING_CURRENCIES.map((c) => c.code)}
             />
           </Field>
-          <Field label="Starting price" required hint="Lowest unit price">
+          <Field label={tr('Starting price')} required hint={tr('Lowest unit price')}>
             <TextInput
               value={dev.startingPrice}
               onChange={(e) => patch({ startingPrice: e.target.value })}
               placeholder={dev.currency === 'USD' ? '65,000' : '8,500,000'}
             />
           </Field>
-          <Field label="Price range">
+          <Field label={tr('Price range')}>
             <TextInput
               value={dev.priceRange}
               onChange={(e) => patch({ priceRange: e.target.value })}
@@ -442,20 +443,20 @@ export function StepDevelopment() {
             />
           </Field>
         </FieldGrid>
-        <Field label="Payment plans">
+        <Field label={tr('Payment plans')}>
           <ChipGroup options={PAYMENT_PLANS} value={dev.paymentPlans} onChange={(paymentPlans) => patch({ paymentPlans })} />
         </Field>
-        <Field label="Mortgage options" hint="Partner banks, financing notes">
+        <Field label={tr('Mortgage options')} hint={tr('Partner banks, financing notes')}>
           <TextInput value={dev.mortgageOptions} onChange={(e) => patch({ mortgageOptions: e.target.value })} />
         </Field>
       </SectionCard>
 
-      <SectionCard title="Description">
-        <Field label="Short description" hint="Shown in search results — max 160 characters">
+      <SectionCard title={tr('Description')}>
+        <Field label={tr('Short description')} hint={tr('Shown in search results — max 160 characters')}>
           <TextInput maxLength={160} value={dev.shortDescription} onChange={(e) => patch({ shortDescription: e.target.value })} />
         </Field>
-        <Field label="Full marketing description">
-          <TextArea rows={6} value={dev.fullDescription} onChange={(e) => patch({ fullDescription: e.target.value })} placeholder="Tell the full story of the development — location advantages, finishes, lifestyle…" />
+        <Field label={tr('Full marketing description')}>
+          <TextArea rows={6} value={dev.fullDescription} onChange={(e) => patch({ fullDescription: e.target.value })} placeholder={tr('Tell the full story of the development — location advantages, finishes, lifestyle…')} />
         </Field>
       </SectionCard>
     </div>
@@ -502,14 +503,14 @@ function WizardUploader({
     setError('');
     let current = files;
     for (const [i, file] of picked.entries()) {
-      setBusy(`${file.name}${picked.length > 1 ? ` (${i + 1} of ${picked.length})` : ''}`);
+      setBusy(`${file.name}${picked.length > 1 ? ` (${i + 1}/${picked.length})` : ''}`);
       setPercent(0);
       try {
         const up = await uploadFile(file, UPLOAD_FOLDER[kind] ?? 'properties', { onProgress: (p) => setPercent(p.percent) });
         current = [...current, { name: file.name, url: up.url }];
         onChange(current);
       } catch (e) {
-        setError(`${file.name}: ${e instanceof Error ? e.message : 'upload failed'}`);
+        setError(`${file.name}: ${e instanceof Error ? tr(e.message) : tr('upload failed')}`);
       }
     }
     setBusy('');
@@ -528,7 +529,7 @@ function WizardUploader({
                 <img src={f.url} alt="" className="h-8 w-8 shrink-0 rounded-md object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
               ) : null}
               <span className="min-w-0 flex-1 truncate text-sm text-[#2E5BD7]">{f.name}</span>
-              <button type="button" aria-label={`Remove ${f.name}`} onClick={() => onChange(files.filter((_, j) => j !== i))}
+              <button type="button" aria-label={tr('Remove {f}', { f: f.name })} onClick={() => onChange(files.filter((_, j) => j !== i))}
                 className="text-[#2E5BD7]/60 hover:text-[#2E5BD7]"><X size={15} /></button>
             </li>
           ))}
@@ -536,7 +537,7 @@ function WizardUploader({
       )}
       {busy ? (
         <div className="rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5">
-          <p className="truncate text-xs text-gray-500">Uploading {busy}…</p>
+          <p className="truncate text-xs text-gray-500">{tr('Uploading {busy}…', { busy: tr(busy) })}</p>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-gray-200">
             <div className="h-full rounded-full bg-[#4A80F5] transition-all" style={{ width: `${percent}%` }} />
           </div>
@@ -544,10 +545,10 @@ function WizardUploader({
       ) : (kind !== 'logos' || files.length === 0) && (
         <button type="button" onClick={() => inputRef.current?.click()}
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50 px-3.5 py-3 text-sm text-gray-500 transition-colors hover:border-[#4A80F5] hover:text-[#4A80F5]">
-          <Upload size={15} /> {files.length ? 'Add more' : kind === 'logos' ? 'Choose logo' : 'Choose files'}
+          <Upload size={15} /> {files.length ? tr('Add more') : kind === 'logos' ? tr('Choose logo') : tr('Choose files')}
         </button>
       )}
-      {error && <p className="text-xs text-[#c5221f]">{error}</p>}
+      {error && <p className="text-xs text-[#c5221f]">{tr(error)}</p>}
     </div>
   );
 }
@@ -561,14 +562,14 @@ export function StepServices({ mediaOnly = false }: { mediaOnly?: boolean }) {
   return (
     <div className="grid gap-6">
       <SectionCard
-        title="Your media"
-        subtitle="Already have professional media for this development? Upload it here."
+        title={tr('Your media')}
+        subtitle={tr('Already have professional media for this development? Upload it here.')}
       >
         <Checkbox
           checked={media.hasOwnMedia}
           onChange={(hasOwnMedia) => patchMedia({ hasOwnMedia })}
-          label="I already have professional media"
-          sublabel="Tick to upload your own images, videos, floor plans, brochures and logos"
+          label={tr('I already have professional media')}
+          sublabel={tr('Tick to upload your own images, videos, floor plans, brochures and logos')}
         />
         <AnimatePresence initial={false}>
           {media.hasOwnMedia && (
@@ -581,7 +582,7 @@ export function StepServices({ mediaOnly = false }: { mediaOnly?: boolean }) {
             >
               <div className="grid gap-5 sm:grid-cols-2 pt-2">
                 {UPLOAD_KINDS.map((kind) => (
-                  <Field key={kind.key} label={kind.label} hint={kind.hint}>
+                  <Field key={kind.key} label={tr(kind.label)} hint={tr(kind.hint)}>
                     <WizardUploader
                       kind={kind.key}
                       accept={kind.accept}
@@ -597,18 +598,18 @@ export function StepServices({ mediaOnly = false }: { mediaOnly?: boolean }) {
       </SectionCard>
 
       {!mediaOnly && <SectionCard
-        title="Production services"
+        title={tr('Production services')}
         subtitle={
           devType
-            ? `Pick exactly the services you need — priced for ${devType.label.toLowerCase()}, per service, no bundles.`
-            : 'Pick exactly the services you need — pricing is calculated per service, no bundles.'
+            ? tr('Pick exactly the services you need — priced for {label}, per service, no bundles.', { label: tr(devType.label.toLowerCase()) })
+            : tr('Pick exactly the services you need — pricing is calculated per service, no bundles.')
         }
       >
         <div className="grid gap-8">
           {categories.map((cat) => (
             <div key={cat}>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">
-                {SERVICE_CATEGORIES[cat]}
+                {tr(SERVICE_CATEGORIES[cat])}
               </h4>
               <div className="grid gap-3">
                 {SERVICES.filter((s) => s.category === cat).map((service) => {
@@ -627,8 +628,8 @@ export function StepServices({ mediaOnly = false }: { mediaOnly?: boolean }) {
                         <Checkbox
                           checked={selected}
                           onChange={() => toggleService(service.id)}
-                          label={service.label}
-                          sublabel={service.description}
+                          label={tr(service.label)}
+                          sublabel={tr(service.description)}
                         />
                         <span className="shrink-0 text-sm font-semibold text-gray-900 tabular-nums">
                           {fmtUsd(service.price)}
@@ -644,25 +645,25 @@ export function StepServices({ mediaOnly = false }: { mediaOnly?: boolean }) {
                             className="overflow-hidden"
                           >
                             <div className="mt-4 grid gap-4 border-t border-[#4A80F5]/15 pt-4 sm:grid-cols-3">
-                              <Field label="Preferred date">
+                              <Field label={tr('Preferred date')}>
                                 <TextInput
                                   type="date"
                                   value={selection?.preferredDate ?? ''}
                                   onChange={(e) => patchService(service.id, { preferredDate: e.target.value })}
                                 />
                               </Field>
-                              <Field label="Special instructions">
+                              <Field label={tr('Special instructions')}>
                                 <TextInput
                                   value={selection?.instructions ?? ''}
                                   onChange={(e) => patchService(service.id, { instructions: e.target.value })}
-                                  placeholder="Anything the crew should know"
+                                  placeholder={tr('Anything the crew should know')}
                                 />
                               </Field>
-                              <Field label="Property access info">
+                              <Field label={tr('Property access info')}>
                                 <TextInput
                                   value={selection?.accessInfo ?? ''}
                                   onChange={(e) => patchService(service.id, { accessInfo: e.target.value })}
-                                  placeholder="Gate contact, key location…"
+                                  placeholder={tr('Gate contact, key location…')}
                                 />
                               </Field>
                             </div>

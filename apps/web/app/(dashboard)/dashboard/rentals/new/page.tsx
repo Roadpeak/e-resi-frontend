@@ -14,6 +14,7 @@ import { useMyProperties } from '../../../../../lib/api/queries';
 import { useRentalPaths } from '../../../../../components/dashboard/PropertyBase';
 import { managedListingsApi } from '../../../../../lib/api/managed-listings';
 import { StandaloneRentalForm } from '../../../../../components/dashboard/StandaloneRentalForm';
+import { tr } from '../../../../../lib/i18n';
 
 interface PropertyUnit {
   id: string;
@@ -155,11 +156,11 @@ export default function NewRentListingPage() {
   async function handleSubmit() {
     setError('');
     if (!selectedProperty || !detail) return;
-    if (chosen.length === 0) return setError('Select at least one unit to list for rent.');
+    if (chosen.length === 0) return setError(tr('Select at least one unit to list for rent.'));
     for (const u of chosen) {
       const rent = Number.parseFloat(selections[u.id].rent);
       if (!Number.isFinite(rent) || rent <= 0) {
-        return setError(`Set a monthly rent for ${u.name}.`);
+        return setError(tr('Set a monthly rent for {u}.', { u: u.name }));
       }
     }
 
@@ -205,7 +206,7 @@ export default function NewRentListingPage() {
       setCreatedCount(chosen.length);
       setCreatedSlug(listing.slug);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not create the rent listing.');
+      setError(err instanceof ApiError ? tr(err.message) : tr('Could not create the rent listing.'));
     } finally {
       setSubmitting(false);
     }
@@ -218,9 +219,9 @@ export default function NewRentListingPage() {
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#e6f4ea]">
           <CheckCircle2 size={32} className="text-[#188038]" />
         </div>
-        <h1 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">Rent listing published</h1>
+        <h1 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">{tr('Rent listing published')}</h1>
         <p className="mx-auto mt-3 max-w-md text-base text-[#5f6368]">
-          {createdCount} unit type{createdCount === 1 ? '' : 's'} listed — tenants can now inquire and book viewings.
+          {tr('{createdCount} unit type{s} listed — tenants can now inquire and book viewings.', { createdCount, s: createdCount === 1 ? '' : 's' })}
         </p>
         <div className="mt-8 flex items-center justify-center gap-3">
           <Link
@@ -228,13 +229,13 @@ export default function NewRentListingPage() {
             target="_blank"
             className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc] transition-colors"
           >
-            View live listing <ArrowRight size={15} />
+            {tr('View live listing')} <ArrowRight size={15} />
           </Link>
           <Link
             href={`${base}/rentals`}
             className="inline-flex items-center gap-2 rounded-full border border-[#dadce0] bg-white px-5 py-2.5 text-[15px] font-medium text-[#1a73e8] hover:bg-[#f8fbff] transition-colors"
           >
-            Back to rentals
+            {tr('Back to rentals')}
           </Link>
         </div>
       </div>
@@ -243,27 +244,27 @@ export default function NewRentListingPage() {
 
   const modes = [
     {
-      key: 'standalone' as const, icon: Home, title: 'A single home',
-      body: 'One apartment or house with its own photos. Keep the exact location private until tenants contact you.',
+      key: 'standalone' as const, icon: Home, title: tr('A single home'),
+      body: tr('One apartment or house with its own photos. Keep the exact location private until tenants contact you.'),
     },
     {
-      key: 'development' as const, icon: Building2, title: 'Units in a development',
-      body: admin ? 'Offer unit types from a development we run, with its tours and gallery.' : 'Offer unit types from one of your developments, with its tours and gallery.',
+      key: 'development' as const, icon: Building2, title: tr('Units in a development'),
+      body: admin ? tr('Offer unit types from a development we run, with its tours and gallery.') : tr('Offer unit types from one of your developments, with its tours and gallery.'),
     },
   ];
 
   return (
     <div className="mx-auto max-w-4xl">
       <Link href={`${base}/rentals`} className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#1a73e8] hover:text-[#1765cc]">
-        <ArrowLeft size={14} /> Rentals
+        <ArrowLeft size={14} /> {tr('Rentals')}
       </Link>
-      <h1 className="mt-3 text-[26px] sm:text-[28px] font-normal text-[#202124]">List a rental</h1>
+      <h1 className="mt-3 text-[26px] sm:text-[28px] font-normal text-[#202124]">{tr('List a rental')}</h1>
       <p className="mt-1 text-base text-[#5f6368]">
         {mode === 'development'
-          ? admin ? 'Pick a development we run, choose which units to offer and set the monthly rent. It uses the developer contact already on it.'
-          : 'Pick one of your developments, choose which units to offer, set the monthly rent — done.'
-          : admin ? 'One home for a landlord looking for a tenant, or units in a development we run.'
-          : 'List one home on its own, or offer units from a development.'}
+          ? admin ? tr('Pick a development we run, choose which units to offer and set the monthly rent. It uses the developer contact already on it.')
+          : tr('Pick one of your developments, choose which units to offer, set the monthly rent — done.')
+          : admin ? tr('One home for a landlord looking for a tenant, or units in a development we run.')
+          : tr('List one home on its own, or offer units from a development.')}
       </p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -279,8 +280,8 @@ export default function NewRentListingPage() {
                 <m.icon size={18} />
               </span>
               <span>
-                <span className="block text-[15px] font-medium text-[#202124]">{m.title}</span>
-                <span className="mt-0.5 block text-[13px] text-[#5f6368]">{m.body}</span>
+                <span className="block text-[15px] font-medium text-[#202124]">{tr(m.title)}</span>
+                <span className="mt-0.5 block text-[13px] text-[#5f6368]">{tr(m.body)}</span>
               </span>
             </button>
           );
@@ -293,16 +294,16 @@ export default function NewRentListingPage() {
 
       {/* ── Step 1: property ── */}
       <div className="mt-8">
-        <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#5f6368]">1 · Select property</p>
+        <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#5f6368]">{tr('1 · Select property')}</p>
         {isLoading ? (
           <div className="flex h-32 items-center justify-center">
             <Loader2 size={22} className="animate-spin text-[#80868b]" />
           </div>
         ) : properties.length === 0 ? (
           <div className="mt-3 rounded-3xl border border-dashed border-[#dadce0] p-8 text-center">
-            <p className="text-base text-[#5f6368]">{admin ? 'No developments are run by us yet.' : 'You have no developments yet.'}</p>
+            <p className="text-base text-[#5f6368]">{admin ? tr('No developments are run by us yet.') : tr('You have no developments yet.')}</p>
             <Link href={newDevelopment} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc] transition-colors">
-              Add a development <ArrowRight size={14} />
+              {tr('Add a development')} <ArrowRight size={14} />
             </Link>
           </div>
         ) : (
@@ -356,7 +357,7 @@ export default function NewRentListingPage() {
             exit={{ opacity: 0 }}
             className="mt-8"
           >
-            <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#5f6368]">2 · Choose units & set rent</p>
+            <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#5f6368]">{tr('2 · Choose units & set rent')}</p>
 
             {unitsLoading ? (
               <div className="flex h-32 items-center justify-center">
@@ -366,13 +367,13 @@ export default function NewRentListingPage() {
               <div className="mt-3 rounded-3xl border border-dashed border-[#dadce0] p-8 text-center">
                 <DoorOpen size={20} className="mx-auto text-[#80868b]" />
                 <p className="mt-2 text-base text-[#5f6368]">
-                  {selectedProperty?.name} has no units yet — add them first, then list them for rent.
+                  {tr('{selectedProperty} has no units yet — add them first, then list them for rent.', { selectedProperty: selectedProperty?.name })}
                 </p>
                 <Link
                   href={`${developments}/${selectedSlug}/units`}
                   className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc] transition-colors"
                 >
-                  Add units <ArrowRight size={14} />
+                  {tr('Add units')} <ArrowRight size={14} />
                 </Link>
               </div>
             ) : (
@@ -386,7 +387,7 @@ export default function NewRentListingPage() {
                           <div className="flex flex-wrap items-center gap-3">
                             <button
                               onClick={() => toggleUnit(u)}
-                              aria-label={`Select ${u.name}`}
+                              aria-label={tr('Select {u}', { u: u.name })}
                               className={cn(
                                 'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors cursor-pointer',
                                 sel ? 'border-[#1a73e8] bg-[#1a73e8] text-white' : 'border-[#dadce0] bg-white hover:border-[#80868b]',
@@ -398,12 +399,12 @@ export default function NewRentListingPage() {
                               <p className="truncate text-[15px] font-medium text-[#202124]">{u.name}</p>
                               <p className="text-[13px] text-[#5f6368]">
                                 {[
-                                  u.bedrooms ? `${u.bedrooms} bed` : null,
-                                  u.bathrooms ? `${u.bathrooms} bath` : null,
+                                  u.bedrooms ? tr('{bedrooms} bed', { bedrooms: u.bedrooms }) : null,
+                                  u.bathrooms ? tr('{bathrooms} bath', { bathrooms: u.bathrooms }) : null,
                                   u.sqm ? `${u.sqm} m²` : null,
                                   u.typeId
-                                    ? `unit type · ${u.defaultTotal ?? 0} available`
-                                    : `sale price ${formatPrice(u.price, detail?.currency ?? 'KES')}`,
+                                    ? tr('unit type · {total} available', { total: u.defaultTotal ?? 0 })
+                                    : tr('sale price {price}', { price: formatPrice(u.price, detail?.currency ?? 'KES') }),
                                 ].filter(Boolean).join(' · ')}
                               </p>
                             </div>
@@ -418,7 +419,7 @@ export default function NewRentListingPage() {
                               >
                                 <div className="mt-3 grid gap-3 pl-8 sm:grid-cols-3">
                                   <div>
-                                    <label className={labelCls}>Monthly rent ({detail?.currency ?? 'KES'})</label>
+                                    <label className={labelCls}>{tr('Monthly rent ({currency})', { currency: detail?.currency ?? tr('KES') })}</label>
                                     <input
                                       value={sel.rent}
                                       onChange={(e) => setSelections((prev) => ({ ...prev, [u.id]: { ...prev[u.id], rent: e.target.value.replace(/[^\d.]/g, '') } }))}
@@ -428,19 +429,19 @@ export default function NewRentListingPage() {
                                     />
                                   </div>
                                   <div>
-                                    <label className={labelCls}>Furnishing</label>
+                                    <label className={labelCls}>{tr('Furnishing')}</label>
                                     <select
                                       value={sel.furnishing}
                                       onChange={(e) => setSelections((prev) => ({ ...prev, [u.id]: { ...prev[u.id], furnishing: e.target.value as UnitSelection['furnishing'] } }))}
                                       className={inputCls}
                                     >
                                       {FURNISHING.map((f) => (
-                                        <option key={f.value} value={f.value}>{f.label}</option>
+                                        <option key={f.value} value={f.value}>{tr(f.label)}</option>
                                       ))}
                                     </select>
                                   </div>
                                   <div>
-                                    <label className={labelCls}>Units available</label>
+                                    <label className={labelCls}>{tr('Units available')}</label>
                                     <input
                                       value={sel.total}
                                       onChange={(e) => setSelections((prev) => ({ ...prev, [u.id]: { ...prev[u.id], total: e.target.value.replace(/\D/g, '') } }))}
@@ -450,14 +451,14 @@ export default function NewRentListingPage() {
                                     />
                                   </div>
                                   <div>
-                                    <label className={labelCls}>Unit type</label>
+                                    <label className={labelCls}>{tr('Unit type')}</label>
                                     <select
                                       value={sel.unitType}
                                       onChange={(e) => setSelections((prev) => ({ ...prev, [u.id]: { ...prev[u.id], unitType: e.target.value } }))}
                                       className={inputCls}
                                     >
                                       {UNIT_TYPES.map((t) => (
-                                        <option key={t} value={t}>{t}</option>
+                                        <option key={t} value={t}>{tr(t)}</option>
                                       ))}
                                     </select>
                                   </div>
@@ -465,7 +466,7 @@ export default function NewRentListingPage() {
 
                                 {/* Which of the property's tours a tenant sees for this unit type */}
                                 <div className="mt-3 pl-8">
-                                  <label className={labelCls}>Show tours for this unit type</label>
+                                  <label className={labelCls}>{tr('Show tours for this unit type')}</label>
                                   <div className="flex flex-wrap gap-2">
                                     {([
                                       ['showCinematicTour', 'Cinematic'],
@@ -483,12 +484,12 @@ export default function NewRentListingPage() {
                                             : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
                                         )}
                                       >
-                                        {label}
+                                        {tr(label)}
                                       </button>
                                     ))}
                                   </div>
                                   <p className="mt-1.5 text-[12px] text-[#80868b]">
-                                    Uses the videos uploaded for {sel.unitType} on the property page.
+                                    {tr('Uses the videos uploaded for {unitType} on the property page.', { unitType: tr(sel.unitType) })}
                                   </p>
                                 </div>
                               </motion.div>
@@ -504,29 +505,29 @@ export default function NewRentListingPage() {
                 <div className="mt-4 rounded-3xl border border-[#dadce0] bg-white p-5">
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div>
-                      <label className={labelCls}>Listing name</label>
+                      <label className={labelCls}>{tr('Listing name')}</label>
                       <input value={listingName} onChange={(e) => setListingName(e.target.value)} className={inputCls} />
                     </div>
                     <div>
-                      <label className={labelCls}>Minimum lease</label>
+                      <label className={labelCls}>{tr('Minimum lease')}</label>
                       <select value={minLease} onChange={(e) => setMinLease(e.target.value)} className={inputCls}>
                         {['1', '3', '6', '12', '24'].map((m) => (
-                          <option key={m} value={m}>{m} month{m === '1' ? '' : 's'}</option>
+                          <option key={m} value={m}>{tr('{m} month{s}', { m: tr(m), s: m === '1' ? '' : 's' })}</option>
                         ))}
                       </select>
                     </div>
                     <div>
-                      <label className={labelCls}>Available from</label>
+                      <label className={labelCls}>{tr('Available from')}</label>
                       <input type="date" value={availableFrom} onChange={(e) => setAvailableFrom(e.target.value)} className={inputCls} />
                     </div>
                   </div>
                 </div>
 
-                {error && <p className="mt-4 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{error}</p>}
+                {error && <p className="mt-4 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{tr(error)}</p>}
 
                 <div className="mt-6 flex items-center justify-between">
                   <p className="text-sm text-[#5f6368]">
-                    {chosen.length} unit type{chosen.length === 1 ? '' : 's'} selected
+                    {tr('{chosenCount} unit type{s} selected', { chosenCount: chosen.length, s: chosen.length === 1 ? '' : 's' })}
                   </p>
                   <button
                     onClick={handleSubmit}
@@ -534,9 +535,9 @@ export default function NewRentListingPage() {
                     className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-6 py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc] transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
                   >
                     {submitting ? (
-                      <>Publishing <Loader2 size={15} className="animate-spin" /></>
+                      <>{tr('Publishing')} <Loader2 size={15} className="animate-spin" /></>
                     ) : (
-                      <>Publish rent listing <ArrowRight size={15} /></>
+                      <>{tr('Publish rent listing')} <ArrowRight size={15} /></>
                     )}
                   </button>
                 </div>

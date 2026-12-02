@@ -11,11 +11,12 @@ import { parseHumanNumber } from '../../lib/parse-number';
 import { partnershipsApi } from '../../lib/api/partnerships';
 import { ApiError } from '../../lib/api/client';
 import { formatPrice, cn } from '../../lib/utils';
+import { dateLocale, tr } from '../../lib/i18n';
 
 const cardCls = 'rounded-3xl border border-[#dadce0] bg-white p-5';
 
 const date = (v?: string | null) =>
-  v ? new Date(v).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  v ? new Date(v).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
     : '—';
 
 interface Props {
@@ -62,10 +63,10 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
       queryClient.invalidateQueries({ queryKey: ['partnership', partnershipId] });
       queryClient.invalidateQueries({ queryKey: ['partnerships'] });
       setError('');
-      setToast('Partnership ended');
+      setToast(tr('Partnership ended'));
       setTimeout(() => setToast(''), 4000);
     },
-    onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not end the partnership'),
+    onError: (e) => setError(e instanceof ApiError ? tr(e.message) : tr('Could not end the partnership')),
   });
 
   const [assignPropertyId, setAssignPropertyId] = useStateReact('');
@@ -88,10 +89,10 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
       setAssignPropertyId('');
       setAssignPercent('');
       setError('');
-      setToast('Property assigned — the agent can now work it');
+      setToast(tr('Property assigned — the agent can now work it'));
       setTimeout(() => setToast(''), 4000);
     },
-    onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not assign that property'),
+    onError: (e) => setError(e instanceof ApiError ? tr(e.message) : tr('Could not assign that property')),
   });
 
   const unassign = useMutation({
@@ -100,24 +101,24 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['partnership', partnershipId] });
       setError('');
-      setToast('Property removed from this partnership');
+      setToast(tr('Property removed from this partnership'));
       setTimeout(() => setToast(''), 4000);
     },
-    onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not remove that property'),
+    onError: (e) => setError(e instanceof ApiError ? tr(e.message) : tr('Could not remove that property')),
   });
 
   if (isLoading) {
-    return <p className="py-16 text-center text-[14px] text-[#5f6368]">Loading…</p>;
+    return <p className="py-16 text-center text-[14px] text-[#5f6368]">{tr('Loading…')}</p>;
   }
   if (isError || !p) {
     return (
       <div className="py-16 text-center">
-        <p className="text-[15px] text-[#5f6368]">This partnership could not be found.</p>
+        <p className="text-[15px] text-[#5f6368]">{tr('This partnership could not be found.')}</p>
         <Link
           href={backHref}
           className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#1a73e8] hover:text-[#1765cc]"
         >
-          <MaterialIcon name="arrow_back" className="text-[16px]" /> All partners
+          <MaterialIcon name="arrow_back" className="text-[16px]" /> {tr('All partners')}
         </Link>
       </div>
     );
@@ -142,7 +143,7 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
             href={backHref}
             className="inline-flex items-center gap-1 text-[13px] text-[#5f6368] transition-colors hover:text-[#202124]"
           >
-            <MaterialIcon name="arrow_back" className="text-[16px]" /> All partners
+            <MaterialIcon name="arrow_back" className="text-[16px]" /> {tr('All partners')}
           </Link>
 
           <div className="mt-3 flex items-center gap-3">
@@ -159,10 +160,9 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
               </span>
             )}
             <div>
-              <h1 className="text-[24px] font-normal text-[#202124]">{partnerName ?? 'Partner'}</h1>
+              <h1 className="text-[24px] font-normal text-[#202124]">{partnerName ?? tr('Partner')}</h1>
               <p className="text-[13px] text-[#5f6368]">
-                {p.status === 'ACTIVE' ? 'Active partnership' : p.status.toLowerCase()}
-                {' · since '}{date(p.respondedAt ?? p.createdAt)}
+                {tr('{x} · since {respondedAt}', { x: p.status === 'ACTIVE' ? tr('Active partnership') : tr(p.status.toLowerCase()), respondedAt: date(p.respondedAt ?? p.createdAt) })}
               </p>
             </div>
           </div>
@@ -176,7 +176,7 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
               rel="noreferrer noopener"
               className="rounded-full border border-[#dadce0] bg-white px-4 py-2 text-[14px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff]"
             >
-              View public profile
+              {tr('View public profile')}
             </a>
           )}
           {p.status === 'ACTIVE' && (
@@ -186,32 +186,32 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
               disabled={end.isPending}
               className="rounded-full border border-[#f5c6c4] px-4 py-2 text-[14px] font-medium text-[#c5221f] transition-colors hover:bg-[#fce8e6] disabled:opacity-40 cursor-pointer"
             >
-              End partnership
+              {tr('End partnership')}
             </button>
           )}
         </div>
       </div>
 
-      {toast && <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{toast}</p>}
-      {error && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</p>}
+      {toast && <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{tr(toast)}</p>}
+      {error && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{tr(error)}</p>}
 
       {/* ── What it has produced ── */}
       <section className={cardCls}>
         <div className="mb-4 flex items-baseline justify-between gap-3">
           <h2 className="text-[16px] font-medium text-[#202124]">
-            {side === 'agent' ? 'What you have introduced' : 'What this agent has brought you'}
+            {side === 'agent' ? tr('What you have introduced') : tr('What this agent has brought you')}
           </h2>
-          <span className="text-[13px] text-[#5f6368]">Last {leads?.period.days ?? 90} days</span>
+          <span className="text-[13px] text-[#5f6368]">{tr('Last {days} days', { days: leads?.period.days ?? 90 })}</span>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
           {[
-            { label: 'Enquiries', value: t?.inquiries ?? 0 },
-            { label: 'Viewings booked', value: t?.bookings ?? 0 },
-            { label: 'Units reserved', value: t?.reservations ?? 0 },
+            { label: tr('Enquiries'), value: t?.inquiries ?? 0 },
+            { label: tr('Viewings booked'), value: t?.bookings ?? 0 },
+            { label: tr('Units reserved'), value: t?.reservations ?? 0 },
           ].map((s) => (
             <div key={s.label} className="rounded-2xl border border-[#dadce0] p-4">
-              <p className="text-[12px] uppercase tracking-wide text-[#5f6368]">{s.label}</p>
+              <p className="text-[12px] uppercase tracking-wide text-[#5f6368]">{tr(s.label)}</p>
               <p className="mt-1 text-[26px] font-normal tabular-nums text-[#202124]">{s.value}</p>
             </div>
           ))}
@@ -229,18 +229,17 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
                       : 'bg-[#f1f3f4] text-[#5f6368]',
                   )}
                 >
-                  {r.kind === 'BOOKING' ? 'Viewing' : 'Enquiry'}
+                  {r.kind === 'BOOKING' ? tr('Viewing') : tr('Enquiry')}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[14px] text-[#202124]">{r.name}</span>
-                <span className="truncate text-[13px] text-[#5f6368]">{r.property}</span>
+                <span className="truncate text-[13px] text-[#5f6368]">{tr(r.property)}</span>
                 <span className="text-[12px] text-[#80868b]">{date(r.createdAt)}</span>
               </li>
             ))}
           </ul>
         ) : (
           <p className="mt-4 border-t border-[#f1f3f4] pt-4 text-[14px] text-[#5f6368]">
-            No leads recorded under this partnership yet. Enquiries and viewings are credited
-            here when they come through a link this agent shared.
+            {tr('No leads recorded under this partnership yet. Enquiries and viewings are credited here when they come through a link this agent shared.')}
           </p>
         )}
       </section>
@@ -249,17 +248,17 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
         {/* ── Assigned properties ── */}
         <section className={cardCls}>
           <div className="mb-4 flex items-baseline justify-between gap-3">
-            <h2 className="text-[16px] font-medium text-[#202124]">Properties</h2>
+            <h2 className="text-[16px] font-medium text-[#202124]">{tr('Properties')}</h2>
             <span className="text-[13px] text-[#5f6368]">
-              {assignments.length} assigned
+              {tr('{assignmentsCount} assigned', { assignmentsCount: assignments.length })}
             </span>
           </div>
 
           {assignments.length === 0 ? (
             <p className="text-[14px] text-[#5f6368]">
               {side === 'developer'
-                ? 'No properties assigned yet. Assign one so this agent can work on it.'
-                : 'This developer has not assigned you a property yet.'}
+                ? tr('No properties assigned yet. Assign one so this agent can work on it.')
+                : tr('This developer has not assigned you a property yet.')}
             </p>
           ) : (
             <ul className="divide-y divide-[#f1f3f4]">
@@ -277,11 +276,11 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
                       <span className={a.kind === 'RENT'
                         ? 'rounded-full bg-[#e6f4ea] px-2 py-0.5 text-[11px] font-medium text-[#188038]'
                         : 'rounded-full bg-[#e8f0fe] px-2 py-0.5 text-[11px] font-medium text-[#1967d2]'}>
-                        {a.kind === 'RENT' ? 'For rent' : 'For sale'}
+                        {a.kind === 'RENT' ? tr('For rent') : tr('For sale')}
                       </span>
                       {a.property.city}
                       {a.property.priceFrom
-                        ? ` · from ${formatPrice(a.property.priceFrom, a.property.currency)}`
+                        ? ' ' + tr('· from {priceFrom}', { priceFrom: formatPrice(a.property.priceFrom, a.property.currency) })
                         : ''}
                     </p>
                   </div>
@@ -290,7 +289,7 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
                       type="button"
                       onClick={() => { setError(''); unassign.mutate({ propertyId: a.property.id, kind: a.kind }); }}
                       disabled={unassign.isPending}
-                      title={`Remove ${a.property.name}`}
+                      title={tr('Remove {name}', { name: a.property.name })}
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#5f6368] transition-colors hover:bg-[#fce8e6] hover:text-[#c5221f] disabled:opacity-40 cursor-pointer"
                     >
                       <MaterialIcon name="close" className="text-[16px]" />
@@ -312,7 +311,7 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
                   onChange={(e) => setAssignPropertyId(e.target.value)}
                   className="h-10 rounded-xl border border-[#dadce0] bg-white px-3 text-[14px] text-[#202124] outline-none focus:border-[#1a73e8] sm:col-span-2"
                 >
-                  <option value="">Assign a property…</option>
+                  <option value="">{tr('Assign a property…')}</option>
                   {(myProperties.data?.data ?? [])
                     .filter((p) => !assignments.some((a) => a.property.id === p.id && a.kind === assignKind))
                     .map((p) => (
@@ -326,13 +325,13 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
                   onChange={(e) => setAssignKind(e.target.value as 'SALE' | 'RENT')}
                   className="h-10 rounded-xl border border-[#dadce0] bg-white px-3 text-[14px] text-[#202124] outline-none focus:border-[#1a73e8]"
                 >
-                  <option value="SALE">To sell — find buyers</option>
-                  <option value="RENT">To let — find tenants</option>
+                  <option value="SALE">{tr('To sell — find buyers')}</option>
+                  <option value="RENT">{tr('To let — find tenants')}</option>
                 </select>
                 <input
                   value={assignPercent}
                   onChange={(e) => setAssignPercent(e.target.value)}
-                  placeholder="Commission % (optional)"
+                  placeholder={tr('Commission % (optional)')}
                   inputMode="decimal"
                   className="h-10 rounded-xl border border-[#dadce0] bg-white px-3 text-[14px] text-[#202124] outline-none focus:border-[#1a73e8]"
                 />
@@ -343,8 +342,8 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
                 className="mt-2 h-10 w-full cursor-pointer rounded-xl bg-[#1a73e8] text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-40"
               >
                 {assign.isPending
-                  ? 'Assigning…'
-                  : assignKind === 'RENT' ? 'Engage agent to find tenants' : 'Assign to this agent'}
+                  ? tr('Assigning…')
+                  : assignKind === 'RENT' ? tr('Engage agent to find tenants') : tr('Assign to this agent')}
               </button>
             </div>
           )}
@@ -353,16 +352,15 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
         {/* ── The agreement ── */}
         <section className={cardCls}>
           <div className="mb-1 flex items-baseline justify-between gap-3">
-            <h2 className="text-[16px] font-medium text-[#202124]">Agreement</h2>
-            <span className="text-[13px] text-[#5f6368]">{documents.length} file{documents.length === 1 ? '' : 's'}</span>
+            <h2 className="text-[16px] font-medium text-[#202124]">{tr('Agreement')}</h2>
+            <span className="text-[13px] text-[#5f6368]">{tr('{documentsCount} file{s}', { documentsCount: documents.length, s: documents.length === 1 ? '' : 's' })}</span>
           </div>
           <p className="mb-4 text-[13px] text-[#5f6368]">
-            Commission and terms are whatever the two of you agreed — upload the signed
-            document so both sides have the same copy on file.
+            {tr('Commission and terms are whatever the two of you agreed — upload the signed document so both sides have the same copy on file.')}
           </p>
 
           {documents.length === 0 ? (
-            <p className="text-[14px] text-[#5f6368]">Nothing uploaded yet.</p>
+            <p className="text-[14px] text-[#5f6368]">{tr('Nothing uploaded yet.')}</p>
           ) : (
             <ul className="divide-y divide-[#f1f3f4]">
               {documents.map((d) => (
@@ -380,7 +378,7 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
                     <p className="text-[12px] text-[#5f6368]">
                       {d.uploadedBy
                         ? `${d.uploadedBy.firstName ?? ''} ${d.uploadedBy.lastName ?? ''}`.trim()
-                        : 'Uploaded'}
+                        : tr('Uploaded')}
                       {' · '}{date(d.createdAt)}
                     </p>
                   </div>

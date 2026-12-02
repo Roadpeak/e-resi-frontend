@@ -3,6 +3,7 @@ import { DashboardIconRail } from '../../../components/dashboard/DashboardIconRa
 import { RequireAuth } from '../../../components/auth/RequireAuth';
 import { StaffPageGuard } from '../../../components/dashboard/StaffPageGuard';
 import { DashboardThemeSync } from '../../../components/dashboard/DashboardTheme';
+import { PortalLanguage } from '../../../lib/i18n/PortalLanguage';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -15,17 +16,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <RequireAuth roles={['DEVELOPER', 'ADMIN']}>
       <DashboardThemeSync />
-      <div className="dash-root flex min-h-screen flex-col bg-white font-google text-[#202124]">
-        <div className="sticky top-0 z-40 border-b border-gray-100 bg-white/90 backdrop-blur">
-          <DashboardTopnav />
+      <PortalLanguage>
+        <div className="dash-root flex min-h-screen flex-col bg-white font-google text-[#202124]">
+          <div className="sticky top-0 z-40 border-b border-gray-100 bg-white/90 backdrop-blur">
+            <DashboardTopnav />
+          </div>
+          <div className="flex flex-1">
+            <DashboardIconRail />
+            <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-5 pb-24 sm:px-6 md:py-6">
+              <StaffPageGuard>{children}</StaffPageGuard>
+            </main>
+          </div>
         </div>
-        <div className="flex flex-1">
-          <DashboardIconRail />
-          <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-5 pb-24 sm:px-6 md:py-6">
-            <StaffPageGuard>{children}</StaffPageGuard>
-          </main>
-        </div>
-      </div>
+      </PortalLanguage>
     </RequireAuth>
   );
 }

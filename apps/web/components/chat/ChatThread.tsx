@@ -7,9 +7,10 @@ import {
 } from '../../lib/api/chat';
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn } from '../../lib/utils';
+import { dateLocale, tr } from '../../lib/i18n';
 
 function timeOf(iso: string): string {
-  return new Date(iso).toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleTimeString(dateLocale('en-KE'), { hour: '2-digit', minute: '2-digit' });
 }
 
 /**
@@ -42,7 +43,7 @@ function CaptureLeadBar({ conversation }: { conversation: Conversation }) {
       const result = await chatApi.captureLead(conversation.id);
       setCaptured(result.kind);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not capture the lead.');
+      setError(err instanceof Error ? tr(err.message) : tr('Could not capture the lead.'));
     } finally {
       setBusy(false);
     }
@@ -52,23 +53,23 @@ function CaptureLeadBar({ conversation }: { conversation: Conversation }) {
     <div className="border-b border-[#f1f3f4] bg-[#f8f9fa] px-4 py-2">
       {captured ? (
         <p className="text-[12.5px] text-[#137333]">
-          ✓ Captured as a lead — track them under {captured === 'deal' ? 'Deals' : 'Inquiries'}.
+          {tr('✓ Captured as a lead — track them under {x}.', { x: captured === 'deal' ? tr('Deals') : tr('Inquiries') })}
         </p>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[12.5px] text-[#5f6368]">
-            Talking to {conversation.otherParty?.firstName ?? 'a client'} about this property?
+            {tr('Talking to {firstName} about this property?', { firstName: conversation.otherParty?.firstName ?? tr('a client') })}
           </p>
           <button
             onClick={capture}
             disabled={busy}
             className="cursor-pointer rounded-full bg-[#1a73e8] px-3 py-1 text-[12.5px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-50"
           >
-            {busy ? 'Adding…' : 'Add as lead'}
+            {busy ? tr('Adding…') : tr('Add as lead')}
           </button>
         </div>
       )}
-      {error && <p className="mt-1 text-[12px] text-[#c5221f]">{error}</p>}
+      {error && <p className="mt-1 text-[12px] text-[#c5221f]">{tr(error)}</p>}
     </div>
   );
 }
@@ -148,7 +149,7 @@ export function ChatThread({ conversation }: { conversation: Conversation }) {
           </div>
         ) : messages.length === 0 ? (
           <p className="pt-10 text-center text-[15px] text-[#5f6368]">
-            Say hello — ask about pricing, availability or viewings.
+            {tr('Say hello — ask about pricing, availability or viewings.')}
           </p>
         ) : (
           messages.map((m) => {
@@ -176,13 +177,13 @@ export function ChatThread({ conversation }: { conversation: Conversation }) {
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Write a message…"
+          placeholder={tr('Write a message…')}
           className="h-11 flex-1 rounded-full bg-[#f1f3f4] px-4 text-[15px] text-[#202124] placeholder-[#80868b] outline-none focus:outline-none focus-visible:!ring-0 focus-visible:!ring-offset-0"
         />
         <button
           type="submit"
           disabled={!draft.trim() || sending}
-          aria-label="Send message"
+          aria-label={tr('Send message')}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1a73e8] text-white hover:bg-[#1765cc] transition-colors cursor-pointer disabled:opacity-40"
         >
           {sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}

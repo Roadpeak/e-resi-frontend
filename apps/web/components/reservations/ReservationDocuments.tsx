@@ -6,6 +6,7 @@ import { FileText, Download, Loader2, Upload, CheckCircle2, PenLine, X } from 'l
 import { cn, formatDate } from '../../lib/utils';
 import { documentsApi, type Document } from '../../lib/api/documents';
 import { uploadFile } from '../../lib/api/media';
+import { tr } from '../../lib/i18n';
 
 /**
  * The paperwork half of a purchase, shared by both chairs.
@@ -53,7 +54,7 @@ export function ReservationDocuments({
       setRequiresSignature(false);
       refresh();
     } catch (e) {
-      setError((e as Error).message);
+      setError(tr((e as Error).message));
     } finally {
       setBusy(false);
     }
@@ -73,7 +74,7 @@ export function ReservationDocuments({
       });
       refresh();
     } catch (e) {
-      setError((e as Error).message);
+      setError(tr((e as Error).message));
     } finally {
       setBusy(false);
       setSigningFor(null);
@@ -83,13 +84,13 @@ export function ReservationDocuments({
   const remove = useMutation({
     mutationFn: (id: string) => documentsApi.remove(id),
     onSuccess: refresh,
-    onError: (e: Error) => setError(e.message),
+    onError: (e: Error) => setError(tr(e.message)),
   });
 
   return (
     <div className="mt-5 border-t border-[#f1f3f4] pt-4">
       <div className="flex items-center justify-between">
-        <p className="text-[14px] font-medium text-[#202124]">Documents</p>
+        <p className="text-[14px] font-medium text-[#202124]">{tr('Documents')}</p>
         {role === 'developer' && (
           <div className="flex items-center gap-3">
             <label className="flex cursor-pointer items-center gap-1.5 text-[13px] text-[#5f6368]">
@@ -99,7 +100,7 @@ export function ReservationDocuments({
                 onChange={(e) => setRequiresSignature(e.target.checked)}
                 className="accent-[#1a73e8]"
               />
-              needs signature
+              {tr('needs signature')}
             </label>
             <button
               onClick={() => fileRef.current?.click()}
@@ -107,7 +108,7 @@ export function ReservationDocuments({
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dadce0] px-3 py-1.5 text-[13px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff] disabled:opacity-60"
             >
               {busy ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
-              Share document
+              {tr('Share document')}
             </button>
             <input
               ref={fileRef}
@@ -124,13 +125,13 @@ export function ReservationDocuments({
         )}
       </div>
 
-      {error && <p className="mt-2 text-[13px] text-[#d93025]">{error}</p>}
+      {error && <p className="mt-2 text-[13px] text-[#d93025]">{tr(error)}</p>}
 
       {documents.length === 0 ? (
         <p className="mt-2 text-[13px] text-[#80868b]">
           {role === 'developer'
-            ? 'Nothing shared yet — sale agreements, payment plans and title papers live here.'
-            : 'No documents yet. The developer shares sale paperwork here as your purchase moves.'}
+            ? tr('Nothing shared yet — sale agreements, payment plans and title papers live here.')
+            : tr('No documents yet. The developer shares sale paperwork here as your purchase moves.')}
         </p>
       ) : (
         <ul className="mt-3 space-y-2">
@@ -150,7 +151,7 @@ export function ReservationDocuments({
                       )}
                     >
                       {signed ? <CheckCircle2 size={11} /> : <PenLine size={11} />}
-                      {signed ? 'signed' : 'awaiting signature'}
+                      {signed ? tr('signed') : tr('awaiting signature')}
                     </span>
                   )}
                   <span className="text-[12px] text-[#80868b]">{formatDate(d.createdAt)}</span>
@@ -162,7 +163,7 @@ export function ReservationDocuments({
                       download
                       className="inline-flex items-center gap-1 text-[13px] font-medium text-[#1a73e8] hover:underline"
                     >
-                      <Download size={13} /> Download
+                      <Download size={13} /> {tr('Download')}
                     </a>
                     {role === 'buyer' && awaiting && (
                       <button
@@ -178,14 +179,14 @@ export function ReservationDocuments({
                         ) : (
                           <Upload size={12} />
                         )}
-                        Upload signed copy
+                        {tr('Upload signed copy')}
                       </button>
                     )}
                     {role === 'developer' && !signed && (
                       <button
                         onClick={() => remove.mutate(d.id)}
                         disabled={remove.isPending}
-                        aria-label="Remove document"
+                        aria-label={tr('Remove document')}
                         className="cursor-pointer text-[#80868b] transition-colors hover:text-[#d93025] disabled:opacity-50"
                       >
                         <X size={14} />

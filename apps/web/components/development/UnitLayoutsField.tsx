@@ -5,6 +5,7 @@ import { ImagePlus, Loader2, Minus, Plus, Trash2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { uploadFile } from '../../lib/api/media';
 import type { UnitLayoutDraft } from '../../lib/stores/development.store';
+import { tr } from '../../lib/i18n';
 
 /**
  * Unit types, entered while the development is created.
@@ -45,10 +46,10 @@ function Stepper({ value, onChange, color }: { value: string; onChange: (v: stri
   const n = num(value);
   return (
     <div className="flex items-center rounded-xl border border-[#dadce0] bg-white" style={{ boxShadow: `inset 3px 0 0 ${color}` }}>
-      <button type="button" onClick={() => onChange(String(Math.max(0, n - 1)))} className="px-2 py-2 text-[#5f6368] hover:text-[#202124]" aria-label="Decrease"><Minus size={13} /></button>
+      <button type="button" onClick={() => onChange(String(Math.max(0, n - 1)))} className="px-2 py-2 text-[#5f6368] hover:text-[#202124]" aria-label={tr('Decrease')}><Minus size={13} /></button>
       <input value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="0"
         className="w-full min-w-0 bg-transparent text-center text-[14.5px] focus:outline-none" />
-      <button type="button" onClick={() => onChange(String(n + 1))} className="px-2 py-2 text-[#5f6368] hover:text-[#202124]" aria-label="Increase"><Plus size={13} /></button>
+      <button type="button" onClick={() => onChange(String(n + 1))} className="px-2 py-2 text-[#5f6368] hover:text-[#202124]" aria-label={tr('Increase')}><Plus size={13} /></button>
     </div>
   );
 }
@@ -71,23 +72,22 @@ export function UnitLayoutsField({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[13px] text-[#5f6368]">Quick add:</span>
+        <span className="text-[13px] text-[#5f6368]">{tr('Quick add:')}</span>
         {presets.map((p) => (
           <button key={p} type="button" onClick={() => onChange([...layouts, blank(p)])}
             className="inline-flex items-center gap-1 rounded-full border border-[#dadce0] bg-white px-3 py-1 text-[13px] text-[#3c4043] hover:bg-[#f1f3f4]">
-            <Plus size={12} /> {p}
+            <Plus size={12} /> {tr(p)}
           </button>
         ))}
         <button type="button" onClick={() => onChange([...layouts, blank()])}
           className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#1a73e8] px-3 py-1 text-[13px] font-medium text-[#1a73e8] hover:bg-[#e8f0fe]">
-          <Plus size={12} /> Custom {plots ? 'plot size' : 'layout'}
+          <Plus size={12} /> {tr('Custom {x}', { x: plots ? tr('plot size') : tr('layout') })}
         </button>
       </div>
 
       {layouts.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-[#dadce0] px-4 py-5 text-center text-[14px] text-[#5f6368]">
-          Add each {plots ? 'plot size' : 'layout'} once with how many there are. No need to add identical units one by one.
-          {!plots && ' Two sizes of 3 bedroom? Add them as two layouts.'}
+          {tr('Add each {x} once with how many there are. No need to add identical units one by one.{x2}', { x: plots ? tr('plot size') : tr('layout'), x2: !plots && ' ' + tr('Two sizes of 3 bedroom? Add them as two layouts.') })}
         </p>
       ) : (
         <>
@@ -96,7 +96,7 @@ export function UnitLayoutsField({
               onPatch={(p) => patch(l.key, p)} onRemove={() => onChange(layouts.filter((x) => x.key !== l.key))} />
           ))}
           <p className="text-right text-[13.5px] text-[#5f6368]">
-            {layouts.length} {plots ? 'plot size' : 'layout'}{layouts.length === 1 ? '' : 's'} · <span className="font-medium text-[#202124]">{total} units</span> · {left} available
+            {tr('{layoutsCount} {x}{s} · {el} · {left} available', { layoutsCount: layouts.length, x: plots ? tr('plot size') : tr('layout'), s: layouts.length === 1 ? '' : 's', el: <span className="font-medium text-[#202124]">{tr('{total} units', { total })}</span>, left })}
           </p>
         </>
       )}
@@ -127,7 +127,7 @@ function LayoutRow({
       }
       onPatch({ photos: [...l.photos, ...added] });
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Upload failed.');
+      setErr(e instanceof Error ? tr(e.message) : tr('Upload failed.'));
     } finally {
       setUploading(false);
     }
@@ -139,48 +139,48 @@ function LayoutRow({
         <span className="mt-6 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e8f0fe] text-[13px] font-medium text-[#1967d2]">{index + 1}</span>
         <div className="grid flex-1 gap-3 sm:grid-cols-6">
           <div className="sm:col-span-3">
-            <label className={lbl}>{plots ? 'Plot size name' : 'Layout name'}</label>
+            <label className={lbl}>{plots ? tr('Plot size name') : tr('Layout name')}</label>
             <input value={l.name} onChange={(e) => onPatch({ name: e.target.value, ...(l.bedrooms ? {} : { bedrooms: bedroomsFrom(e.target.value) }) })}
-              placeholder={plots ? '50 × 100 ft' : '3 Bedroom · 200 sqft'} className={input} />
+              placeholder={plots ? tr('50 × 100 ft') : tr('3 Bedroom · 200 sqft')} className={input} />
           </div>
           {!plots && (
             <>
               <div>
-                <label className={lbl}>Beds</label>
+                <label className={lbl}>{tr('Beds')}</label>
                 <input value={l.bedrooms} onChange={set('bedrooms')} inputMode="numeric" placeholder="3" className={input} />
               </div>
               <div>
-                <label className={lbl}>Baths</label>
+                <label className={lbl}>{tr('Baths')}</label>
                 <input value={l.bathrooms} onChange={set('bathrooms')} inputMode="numeric" placeholder="2" className={input} />
               </div>
             </>
           )}
           <div className={plots ? 'sm:col-span-3' : ''}>
-            <label className={lbl}>Size (m²)</label>
+            <label className={lbl}>{tr('Size (m²)')}</label>
             <input value={l.sqm} onChange={set('sqm')} inputMode="decimal" placeholder="145" className={input} />
           </div>
           <div className="sm:col-span-2">
-            <label className={lbl}>Size (sqft)</label>
+            <label className={lbl}>{tr('Size (sqft)')}</label>
             <input value={l.sqft} onChange={set('sqft')} inputMode="decimal" placeholder="1,560" className={input} />
           </div>
           <div className="sm:col-span-2">
-            <label className={lbl}>Price from ({currency})</label>
+            <label className={lbl}>{tr('Price from ({currency})', { currency })}</label>
             <input value={l.priceFrom} onChange={set('priceFrom')} inputMode="numeric" placeholder="21,000,000" className={input} />
           </div>
           <div className="sm:col-span-2">
-            <label className={lbl}>Price to (optional)</label>
+            <label className={lbl}>{tr('Price to (optional)')}</label>
             <input value={l.priceTo} onChange={set('priceTo')} inputMode="numeric" placeholder="23,500,000" className={input} />
           </div>
           <div className="sm:col-span-2">
-            <label className={lbl}>Available</label>
+            <label className={lbl}>{tr('Available')}</label>
             <Stepper value={l.available} onChange={(v) => onPatch({ available: v })} color="#188038" />
           </div>
           <div className="sm:col-span-2">
-            <label className={lbl}>Reserved</label>
+            <label className={lbl}>{tr('Reserved')}</label>
             <Stepper value={l.reserved} onChange={(v) => onPatch({ reserved: v })} color="#e37400" />
           </div>
           <div className="sm:col-span-2">
-            <label className={lbl}>Sold</label>
+            <label className={lbl}>{tr('Sold')}</label>
             <Stepper value={l.sold} onChange={(v) => onPatch({ sold: v })} color="#9aa0a6" />
           </div>
           <div className="sm:col-span-6">
@@ -190,21 +190,21 @@ function LayoutRow({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={ph.url} alt="" className="h-full w-full object-cover" />
                   <button type="button" onClick={() => onPatch({ photos: l.photos.filter((x) => x.url !== ph.url) })}
-                    aria-label="Remove photo" className="absolute right-0.5 top-0.5 rounded-full bg-white/90 p-0.5 text-[#5f6368]"><X size={11} /></button>
+                    aria-label={tr('Remove photo')} className="absolute right-0.5 top-0.5 rounded-full bg-white/90 p-0.5 text-[#5f6368]"><X size={11} /></button>
                 </span>
               ))}
               <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => addPhotos(e.target.files)} />
               <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
                 className={cn('inline-flex h-14 items-center gap-1.5 rounded-lg border border-dashed border-[#dadce0] px-3 text-[13px] text-[#5f6368] hover:bg-[#f8f9fa]', uploading && 'opacity-60')}>
                 {uploading ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
-                {uploading ? 'Uploading…' : 'Photos of this layout'}
+                {uploading ? tr('Uploading…') : tr('Photos of this layout')}
               </button>
-              <span className="ml-auto text-[13px] text-[#5f6368]">{layoutTotal(l)} unit{layoutTotal(l) === 1 ? '' : 's'}</span>
+              <span className="ml-auto text-[13px] text-[#5f6368]">{tr('{l} unit{s}', { l: layoutTotal(l), s: layoutTotal(l) === 1 ? '' : 's' })}</span>
             </div>
-            {err && <p className="mt-1 text-[12.5px] text-[#c5221f]">{err}</p>}
+            {err && <p className="mt-1 text-[12.5px] text-[#c5221f]">{tr(err)}</p>}
           </div>
         </div>
-        <button type="button" onClick={onRemove} aria-label="Remove layout" className="mt-6 rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]"><Trash2 size={15} /></button>
+        <button type="button" onClick={onRemove} aria-label={tr('Remove layout')} className="mt-6 rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]"><Trash2 size={15} /></button>
       </div>
     </div>
   );

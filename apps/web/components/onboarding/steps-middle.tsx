@@ -4,6 +4,7 @@ import {
   Checkbox, ChipGroup, Field, FieldGrid, SectionCard, Select, TextInput,
 } from './ui';
 import { useOnboardingStore } from '../../lib/stores/onboarding.store';
+import { tr } from '../../lib/i18n';
 
 // ── Listing preferences (developer signup step) ──────────────────────────────
 
@@ -26,12 +27,12 @@ export function StepPreferences() {
 
   return (
     <div className="grid gap-6">
-      <SectionCard title="Visibility" subtitle="Who can see this development on e-resi?">
+      <SectionCard title={tr('Visibility')} subtitle={tr('Who can see this development on e-resi?')}>
         <div className="grid gap-3 sm:grid-cols-3">
           {([
-            { id: 'public', label: 'Public', body: 'Visible to everyone, indexed in search' },
-            { id: 'private', label: 'Private', body: 'Only people with the direct link' },
-            { id: 'invite_only', label: 'Invite only', body: 'You approve each viewer' },
+            { id: 'public', label: tr('Public'), body: tr('Visible to everyone, indexed in search') },
+            { id: 'private', label: tr('Private'), body: tr('Only people with the direct link') },
+            { id: 'invite_only', label: tr('Invite only'), body: tr('You approve each viewer') },
           ] as const).map((opt) => (
             <button
               key={opt.id}
@@ -43,32 +44,32 @@ export function StepPreferences() {
                   : 'rounded-xl border border-gray-200 bg-white p-4 text-left hover:border-gray-300'
               }
             >
-              <span className="block text-sm font-semibold text-gray-900">{opt.label}</span>
-              <span className="mt-1 block text-xs text-gray-500">{opt.body}</span>
+              <span className="block text-sm font-semibold text-gray-900">{tr(opt.label)}</span>
+              <span className="mt-1 block text-xs text-gray-500">{tr(opt.body)}</span>
             </button>
           ))}
         </div>
       </SectionCard>
 
-      <SectionCard title="Lead preferences" subtitle="Where should buyer inquiries go?">
+      <SectionCard title={tr('Lead preferences')} subtitle={tr('Where should buyer inquiries go?')}>
         <div className="grid gap-4">
           {LEAD_CHANNELS.map((ch) => (
             <Checkbox
               key={ch.id}
               checked={prefs.leadChannels.includes(ch.id)}
               onChange={() => toggleChannel(ch.id)}
-              label={ch.label}
-              sublabel={ch.sublabel}
+              label={tr(ch.label)}
+              sublabel={tr(ch.sublabel)}
             />
           ))}
         </div>
       </SectionCard>
 
-      <SectionCard title="Appointments & viewings">
+      <SectionCard title={tr('Appointments & viewings')}>
         <div className="grid gap-3 sm:grid-cols-2">
           {([
-            { id: 'platform_managed', label: 'Platform managed', body: 'Buyers book slots; e-resi confirms and reminds both sides' },
-            { id: 'self_managed', label: 'Self-managed', body: 'You arrange viewings directly with each lead' },
+            { id: 'platform_managed', label: tr('Platform managed'), body: tr('Buyers book slots; e-resi confirms and reminds both sides') },
+            { id: 'self_managed', label: tr('Self-managed'), body: tr('You arrange viewings directly with each lead') },
           ] as const).map((opt) => (
             <button
               key={opt.id}
@@ -80,23 +81,23 @@ export function StepPreferences() {
                   : 'rounded-xl border border-gray-200 bg-white p-4 text-left hover:border-gray-300'
               }
             >
-              <span className="block text-sm font-semibold text-gray-900">{opt.label}</span>
-              <span className="mt-1 block text-xs text-gray-500">{opt.body}</span>
+              <span className="block text-sm font-semibold text-gray-900">{tr(opt.label)}</span>
+              <span className="mt-1 block text-xs text-gray-500">{tr(opt.body)}</span>
             </button>
           ))}
         </div>
 
-        <Field label="Working days">
+        <Field label={tr('Working days')}>
           <ChipGroup options={DAYS} value={prefs.workingDays} onChange={(workingDays) => patch({ workingDays })} />
         </Field>
         <FieldGrid cols={3}>
-          <Field label="Working hours — from">
+          <Field label={tr('Working hours — from')}>
             <TextInput type="time" value={prefs.workingHoursStart} onChange={(e) => patch({ workingHoursStart: e.target.value })} />
           </Field>
-          <Field label="Working hours — to">
+          <Field label={tr('Working hours — to')}>
             <TextInput type="time" value={prefs.workingHoursEnd} onChange={(e) => patch({ workingHoursEnd: e.target.value })} />
           </Field>
-          <Field label="Booking buffer" hint="Minutes between viewings">
+          <Field label={tr('Booking buffer')} hint={tr('Minutes between viewings')}>
             <Select
               options={['0', '15', '30', '45', '60']}
               value={prefs.bookingBufferMinutes}
@@ -107,8 +108,8 @@ export function StepPreferences() {
         <Checkbox
           checked={prefs.openHouse}
           onChange={(openHouse) => patch({ openHouse })}
-          label="Host open house events"
-          sublabel="Allow e-resi to schedule group viewing days for this development"
+          label={tr('Host open house events')}
+          sublabel={tr('Allow e-resi to schedule group viewing days for this development')}
         />
       </SectionCard>
     </div>

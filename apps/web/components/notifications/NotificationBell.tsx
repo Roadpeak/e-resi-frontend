@@ -11,14 +11,15 @@ import { cn } from '../../lib/utils';
 import { notificationsApi, type AppNotification } from '../../lib/api/notifications';
 import { useUnreadNotificationCount } from '../../lib/api/queries';
 import { useAuthStore } from '../../lib/stores/auth.store';
+import { tr } from '../../lib/i18n';
 
 function timeAgo(iso: string): string {
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return tr('just now');
+  if (mins < 60) return tr('{mins}m ago', { mins });
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
+  if (hrs < 24) return tr('{hrs}h ago', { hrs });
+  return tr('{hrs}d ago', { hrs: Math.floor(hrs / 24) });
 }
 
 const ICONS: Partial<Record<AppNotification['type'], React.ReactNode>> = {
@@ -100,7 +101,7 @@ export function NotificationBell({ size = 40 }: { size?: number }) {
         onClick={() => setOpen((v) => !v)}
         className="relative flex items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition-colors hover:text-gray-900 cursor-pointer"
         style={{ width: size, height: size }}
-        aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
+        aria-label={unreadCount > 0 ? tr('{unreadCount} unread notifications', { unreadCount }) : tr('Notifications')}
         aria-expanded={open}
       >
         <Bell size={Math.round(size * 0.42)} />
@@ -114,13 +115,13 @@ export function NotificationBell({ size = 40 }: { size?: number }) {
       {open && (
         <div className="absolute right-0 top-12 z-50 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg">
           <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2.5">
-            <p className="text-sm font-semibold text-gray-900">Notifications</p>
+            <p className="text-sm font-semibold text-gray-900">{tr('Notifications')}</p>
             {unreadCount > 0 && (
               <button
                 onClick={markAllRead}
                 className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700 cursor-pointer"
               >
-                <CheckCheck size={12} /> Mark all read
+                <CheckCheck size={12} /> {tr('Mark all read')}
               </button>
             )}
           </div>
@@ -132,7 +133,7 @@ export function NotificationBell({ size = 40 }: { size?: number }) {
             ) : (feed?.data ?? []).length === 0 ? (
               <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
                 <BellOff size={18} className="text-gray-300" />
-                <p className="text-sm text-gray-400">You&apos;re all caught up.</p>
+                <p className="text-sm text-gray-400">{tr('You\'re all caught up.')}</p>
               </div>
             ) : (
               (feed?.data ?? []).map((n) => (
@@ -151,8 +152,8 @@ export function NotificationBell({ size = 40 }: { size?: number }) {
                     {ICONS[n.type] ?? <Bell size={13} />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-gray-900">{n.title}</span>
-                    <span className="line-clamp-2 block text-xs leading-relaxed text-gray-500">{n.body}</span>
+                    <span className="block truncate text-sm font-medium text-gray-900">{tr(n.title)}</span>
+                    <span className="line-clamp-2 block text-xs leading-relaxed text-gray-500">{tr(n.body)}</span>
                     <span className="mt-0.5 block text-[11px] text-gray-400">{timeAgo(n.createdAt)}</span>
                   </span>
                   {!n.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-600" />}
@@ -166,7 +167,7 @@ export function NotificationBell({ size = 40 }: { size?: number }) {
               onClick={() => setOpen(false)}
               className="block border-t border-gray-100 px-4 py-2.5 text-center text-[13px] font-medium text-brand-600 hover:bg-gray-50"
             >
-              See all notifications
+              {tr('See all notifications')}
             </Link>
           )}
         </div>
@@ -196,7 +197,7 @@ function SignedOutBell({ size }: { size: number }) {
         onClick={() => setOpen((v) => !v)}
         className="flex items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition-colors hover:text-gray-900 cursor-pointer"
         style={{ width: size, height: size }}
-        aria-label="Notifications"
+        aria-label={tr('Notifications')}
         aria-expanded={open}
       >
         <Bell size={Math.round(size * 0.42)} />
@@ -204,18 +205,18 @@ function SignedOutBell({ size }: { size: number }) {
       {open && (
         <div className="absolute right-0 top-12 z-50 w-72 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-600"><BellOff size={16} /></span>
-          <p className="mt-3 text-[15px] font-medium text-gray-900">Sign in to get notified</p>
+          <p className="mt-3 text-[15px] font-medium text-gray-900">{tr('Sign in to get notified')}</p>
           <p className="mt-1 text-[13px] leading-relaxed text-gray-500">
-            Replies to your enquiries, viewing confirmations and price changes on homes you save land here.
+            {tr('Replies to your enquiries, viewing confirmations and price changes on homes you save land here.')}
           </p>
           <div className="mt-3 flex gap-2">
             <Link href={`/login?redirect=${next}`} onClick={() => setOpen(false)}
               className="flex-1 rounded-full bg-gray-900 py-2 text-center text-[14px] font-medium text-white hover:bg-gray-700">
-              Sign in
+              {tr('Sign in')}
             </Link>
             <Link href="/register" onClick={() => setOpen(false)}
               className="flex-1 rounded-full border border-gray-200 py-2 text-center text-[14px] font-medium text-gray-700 hover:bg-gray-100">
-              Create account
+              {tr('Create account')}
             </Link>
           </div>
         </div>

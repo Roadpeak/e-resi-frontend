@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Loader2, MapPin } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { inputBase } from '../onboarding/ui';
+import { tr } from '../../lib/i18n';
 
 export interface PickedArea {
   /** The place itself — estate, suburb, town. */
@@ -160,7 +161,7 @@ export function AreaSearchInput({
         }}
         onFocus={() => results.length && setOpen(true)}
         onKeyDown={onKeyDown}
-        placeholder={placeholder}
+        placeholder={tr(placeholder)}
         autoComplete="off"
         role="combobox"
         aria-expanded={open}
@@ -177,7 +178,7 @@ export function AreaSearchInput({
         >
           {results.length === 0 ? (
             <li className="px-4 py-3 text-[14px] text-gray-500">
-              No matching places. You can keep what you typed.
+              {tr('No matching places. You can keep what you typed.')}
             </li>
           ) : (
             results.map((s, i) => (
@@ -198,7 +199,7 @@ export function AreaSearchInput({
                 <MapPin size={15} className="mt-0.5 shrink-0 text-gray-400" />
                 <span className="min-w-0">
                   <span className="block truncate text-[14px] font-medium text-[#202124]">{s.name}</span>
-                  {s.context && <span className="block truncate text-[13px] text-gray-500">{s.context}</span>}
+                  {s.context && <span className="block truncate text-[13px] text-gray-500">{tr(s.context)}</span>}
                 </span>
               </li>
             ))

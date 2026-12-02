@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import './dashboard-dark.css';
+import { tr } from '../../lib/i18n';
 
 /**
  * Light / dark theme for the developer dashboard.
@@ -70,8 +71,8 @@ export function DashboardThemeToggle() {
     <button
       type="button"
       onClick={() => setTheme(dark ? 'light' : 'dark')}
-      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={dark ? 'Light mode' : 'Dark mode'}
+      aria-label={dark ? tr('Switch to light mode') : tr('Switch to dark mode')}
+      title={dark ? tr('Light mode') : tr('Dark mode')}
       className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:text-gray-900"
     >
       {dark ? <Sun size={15} /> : <Moon size={15} />}

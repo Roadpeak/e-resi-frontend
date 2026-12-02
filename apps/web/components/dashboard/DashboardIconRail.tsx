@@ -6,6 +6,7 @@ import { supportApi } from '../../lib/api/support';
 import { useDeveloperInquiries } from '../../lib/api/queries';
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { SideRail, type SideRailItem } from './SideRail';
+import { tr } from '../../lib/i18n';
 
 /**
  * Grouped by the job each page does. The expanded menu draws a line and a
@@ -71,5 +72,5 @@ export function DashboardIconRail() {
     '/dashboard/support': supportUnread?.count ?? 0,
   };
 
-  return <SideRail items={nav} bottom={bottom} badges={badges} home="/dashboard" storageKey="eresi:devRailExpanded" label="Dashboard menu" />;
+  return <SideRail items={nav} bottom={bottom} badges={badges} home="/dashboard" storageKey="eresi:devRailExpanded" label={tr('Dashboard menu')} />;
 }

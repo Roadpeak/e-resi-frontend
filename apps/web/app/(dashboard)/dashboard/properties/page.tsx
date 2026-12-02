@@ -11,6 +11,7 @@ import { formatPrice, getStatusLabel, cn } from '../../../../lib/utils';
 import { useMyProperties } from '../../../../lib/api/queries';
 import { REVIEW_CHIP, reviewStateOf } from '../../../../components/dashboard/ReviewStatus';
 import { PropertyActionsMenu } from '../../../../components/dashboard/PropertyActionsMenu';
+import { dateLocale, tr } from '../../../../lib/i18n';
 
 /**
  * The developer's portfolio: summary figures, search and status tabs, and
@@ -38,12 +39,12 @@ const isLive = (p: P) => p.status === 'ACTIVE' || p.status === 'OFF_PLAN';
 function fmtShortDate(iso?: string) {
   if (!iso) return '';
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(dateLocale('en-GB'), { day: 'numeric', month: 'short' });
 }
 
 function StatusChip({ p }: { p: P }) {
   const review = reviewStateOf(p);
-  if (review) return <span className={cn('whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-medium', REVIEW_CHIP[review].cls)}>{REVIEW_CHIP[review].label}</span>;
+  if (review) return <span className={cn('whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-medium', REVIEW_CHIP[review].cls)}>{tr(REVIEW_CHIP[review].label)}</span>;
   return <span className={cn('whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-medium', STATUS_CHIPS[p.status] ?? 'bg-[#f1f3f4] text-[#5f6368]')}>{getStatusLabel(p.status)}</span>;
 }
 
@@ -85,36 +86,36 @@ export default function DashboardProperties() {
   }
 
   const tabs: { key: Filter; label: string }[] = [
-    { key: 'all', label: 'All' },
-    { key: 'live', label: 'Live' },
-    { key: 'review', label: 'In review' },
-    { key: 'changes', label: 'Needs changes' },
-    { key: 'archived', label: 'Archived' },
+    { key: 'all', label: tr('All') },
+    { key: 'live', label: tr('Live') },
+    { key: 'review', label: tr('In review') },
+    { key: 'changes', label: tr('Needs changes') },
+    { key: 'archived', label: tr('Archived') },
   ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">Your properties</h1>
-          <p className="text-[14px] text-[#5f6368]">{properties.length} development{properties.length === 1 ? '' : 's'} in your portfolio</p>
+          <h1 className="text-[26px] font-normal text-[#202124]">{tr('Your properties')}</h1>
+          <p className="text-[14px] text-[#5f6368]">{tr('{propertiesCount} development{s} in your portfolio', { propertiesCount: properties.length, s: properties.length === 1 ? '' : 's' })}</p>
         </div>
         <Link href={newHref}
           className="inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc]">
-          <Plus size={15} /> Add development
+          <Plus size={15} /> {tr('Add development')}
         </Link>
       </div>
 
-      {actionError && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{actionError}</p>}
+      {actionError && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{tr(actionError)}</p>}
 
       {properties.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[#dadce0] bg-white p-16 text-center">
           <Building2 size={32} className="mx-auto mb-3 text-[#bdc1c6]" />
-          <p className="text-[16px] font-medium text-[#202124]">No developments yet</p>
-          <p className="mx-auto mt-1 max-w-md text-[14px] text-[#5f6368]">Submit a development. Once our team approves it, buyers can find it and send inquiries.</p>
+          <p className="text-[16px] font-medium text-[#202124]">{tr('No developments yet')}</p>
+          <p className="mx-auto mt-1 max-w-md text-[14px] text-[#5f6368]">{tr('Submit a development. Once our team approves it, buyers can find it and send inquiries.')}</p>
           <Link href={newHref}
             className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[14px] font-medium text-white hover:bg-[#1765cc]">
-            <Plus size={14} /> Add development
+            <Plus size={14} /> {tr('Add development')}
           </Link>
         </div>
       ) : (
@@ -122,15 +123,15 @@ export default function DashboardProperties() {
           {/* ── Summary ── */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
-              { label: 'Developments', value: String(counts.all) },
-              { label: 'Live on the marketplace', value: String(counts.live), tone: 'text-[#188038]' },
-              { label: 'Units available', value: `${units.avail}`, sub: units.total ? `of ${units.total}` : undefined },
-              { label: 'Waiting on review', value: String(counts.review + counts.changes), tone: counts.changes ? 'text-[#c5221f]' : counts.review ? 'text-[#b06000]' : undefined },
+              { label: tr('Developments'), value: String(counts.all) },
+              { label: tr('Live on the marketplace'), value: String(counts.live), tone: 'text-[#188038]' },
+              { label: tr('Units available'), value: `${units.avail}`, sub: units.total ? `of ${units.total}` : undefined },
+              { label: tr('Waiting on review'), value: String(counts.review + counts.changes), tone: counts.changes ? 'text-[#c5221f]' : counts.review ? 'text-[#b06000]' : undefined },
             ].map((s) => (
               <div key={s.label} className="rounded-2xl border border-[#dadce0] bg-white px-4 py-4">
-                <p className="text-[13px] text-[#5f6368]">{s.label}</p>
+                <p className="text-[13px] text-[#5f6368]">{tr(s.label)}</p>
                 <p className={cn('mt-1.5 text-[26px] font-normal leading-none text-[#202124] tabular-nums', s.tone)}>
-                  {s.value}{s.sub && <span className="ml-1 text-[14px] text-[#80868b]">{s.sub}</span>}
+                  {s.value}{s.sub && <span className="ml-1 text-[14px] text-[#80868b]">{tr(s.sub)}</span>}
                 </p>
               </div>
             ))}
@@ -141,9 +142,9 @@ export default function DashboardProperties() {
             <div className="flex gap-3 rounded-2xl bg-[#fce8e6] px-4 py-3.5">
               <AlertCircle size={18} className="mt-0.5 shrink-0 text-[#c5221f]" />
               <p className="text-[14px] text-[#3c4043]">
-                <span className="font-medium text-[#202124]">{counts.changes === 1 ? '1 development needs' : `${counts.changes} developments need`} changes.</span>{' '}
-                Open it to read the reviewer&apos;s note.{' '}
-                <button type="button" onClick={() => setFilter('changes')} className="font-medium text-[#c5221f] hover:underline">Show</button>
+                <span className="font-medium text-[#202124]">{tr('{x} changes.', { x: counts.changes === 1 ? tr('1 development needs') : tr('{changes} developments need', { changes: counts.changes }) })}</span>{' '}
+                {tr('Open it to read the reviewer\'s note.')}{' '}
+                <button type="button" onClick={() => setFilter('changes')} className="font-medium text-[#c5221f] hover:underline">{tr('Show')}</button>
               </p>
             </div>
           )}
@@ -151,8 +152,8 @@ export default function DashboardProperties() {
             <div className="flex gap-3 rounded-2xl bg-[#fef7e0] px-4 py-3.5">
               <Clock size={18} className="mt-0.5 shrink-0 text-[#b06000]" />
               <p className="text-[14px] text-[#3c4043]">
-                <span className="font-medium text-[#202124]">{counts.review === 1 ? '1 development is' : `${counts.review} developments are`} in review.</span>{' '}
-                We check every submission before it goes live and email you once it&apos;s approved. You can keep adding units and media meanwhile.
+                <span className="font-medium text-[#202124]">{tr('{x} in review.', { x: counts.review === 1 ? tr('1 development is') : tr('{review} developments are', { review: counts.review }) })}</span>{' '}
+                {tr('We check every submission before it goes live and email you once it\'s approved. You can keep adding units and media meanwhile.')}
               </p>
             </div>
           )}
@@ -164,19 +165,19 @@ export default function DashboardProperties() {
                 <button key={t.key} type="button" onClick={() => setFilter(t.key)} aria-pressed={filter === t.key}
                   className={cn('rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors',
                     filter === t.key ? 'border-[#202124] bg-[#202124] text-white' : 'border-[#dadce0] text-[#3c4043] hover:bg-[#f1f3f4]')}>
-                  {t.label}<span className="ml-1.5 tabular-nums opacity-60">{counts[t.key]}</span>
+                  {tr(t.label)}<span className="ml-1.5 tabular-nums opacity-60">{counts[t.key]}</span>
                 </button>
               ))}
             </div>
             <div className="ml-auto flex items-center gap-2">
               <label className="flex h-9 items-center gap-2 rounded-full border border-[#dadce0] bg-white px-3 focus-within:border-[#1a73e8]">
                 <Search size={15} className="text-[#80868b]" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or area"
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Search name or area')}
                   className="w-44 bg-transparent text-[13px] text-[#202124] outline-none placeholder:text-[#9aa0a6]" />
               </label>
-              <div className="flex rounded-full border border-[#dadce0] bg-white p-0.5" role="group" aria-label="View">
+              <div className="flex rounded-full border border-[#dadce0] bg-white p-0.5" role="group" aria-label={tr('View')}>
                 {(['grid', 'list'] as const).map((v) => (
-                  <button key={v} type="button" onClick={() => changeView(v)} aria-pressed={view === v} aria-label={v === 'grid' ? 'Grid view' : 'List view'}
+                  <button key={v} type="button" onClick={() => changeView(v)} aria-pressed={view === v} aria-label={v === 'grid' ? tr('Grid view') : tr('List view')}
                     className={cn('flex h-8 w-8 items-center justify-center rounded-full transition-colors', view === v ? 'bg-[#e8f0fe] text-[#1a73e8]' : 'text-[#5f6368] hover:text-[#202124]')}>
                     {v === 'grid' ? <LayoutGrid size={15} /> : <List size={15} />}
                   </button>
@@ -186,14 +187,14 @@ export default function DashboardProperties() {
           </div>
 
           {shown.length === 0 ? (
-            <p className="rounded-3xl border border-[#dadce0] bg-white px-6 py-14 text-center text-[14px] text-[#5f6368]">No developments match.</p>
+            <p className="rounded-3xl border border-[#dadce0] bg-white px-6 py-14 text-center text-[14px] text-[#5f6368]">{tr('No developments match.')}</p>
           ) : view === 'grid' ? (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {shown.map((p) => <PropertyCard key={p.id} p={p} onError={setActionError} />)}
               <Link href={newHref}
                 className="flex min-h-[280px] flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-[#dadce0] bg-white text-[#5f6368] transition-colors hover:border-[#1a73e8] hover:text-[#1a73e8]">
                 <Plus size={26} />
-                <span className="text-[14px] font-medium">Add a development</span>
+                <span className="text-[14px] font-medium">{tr('Add a development')}</span>
               </Link>
             </div>
           ) : (
@@ -213,7 +214,7 @@ function Availability({ p }: { p: P }) {
   return (
     <div>
       <div className="flex justify-between text-[12.5px]">
-        <span className="text-[#5f6368]">Units available</span>
+        <span className="text-[#5f6368]">{tr('Units available')}</span>
         <span className="tabular-nums text-[#202124]">{avail}<span className="text-[#80868b]"> / {total}</span></span>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#f1f3f4]">
@@ -228,8 +229,8 @@ function Features({ p }: { p: P }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {p.has3DTour && <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f0fe] px-2 py-0.5 text-[11.5px] font-medium text-[#1967d2]"><Box size={10} /> 3D</span>}
-      {p.hasVRTour && <span className="inline-flex items-center gap-1 rounded-full bg-[#f1f3f4] px-2 py-0.5 text-[11.5px] font-medium text-[#5f6368]"><Headset size={10} /> VR</span>}
-      {p.hasDigitalTwin && <span className="rounded-full bg-[#e6f4ea] px-2 py-0.5 text-[11.5px] font-medium text-[#188038]">✦ Twin</span>}
+      {p.hasVRTour && <span className="inline-flex items-center gap-1 rounded-full bg-[#f1f3f4] px-2 py-0.5 text-[11.5px] font-medium text-[#5f6368]"><Headset size={10} /> {tr('VR')}</span>}
+      {p.hasDigitalTwin && <span className="rounded-full bg-[#e6f4ea] px-2 py-0.5 text-[11.5px] font-medium text-[#188038]">{tr('✦ Twin')}</span>}
     </div>
   );
 }
@@ -238,9 +239,9 @@ function Actions({ p, onError }: { p: P; onError: (m: string) => void }) {
   const { base } = usePropertyPaths();
   return (
     <div className="flex items-center gap-0.5">
-      <ActionIcon href={`${base}/${p.slug}`} label="Manage development"><Eye size={15} /></ActionIcon>
-      <ActionIcon href={`${base}/${p.slug}/customise`} label="Templates"><LayoutTemplate size={15} /></ActionIcon>
-      <ActionIcon href={`${base}/${p.slug}/domain`} label="Domain"><Globe size={15} /></ActionIcon>
+      <ActionIcon href={`${base}/${p.slug}`} label={tr('Manage development')}><Eye size={15} /></ActionIcon>
+      <ActionIcon href={`${base}/${p.slug}/customise`} label={tr('Templates')}><LayoutTemplate size={15} /></ActionIcon>
+      <ActionIcon href={`${base}/${p.slug}/domain`} label={tr('Domain')}><Globe size={15} /></ActionIcon>
       <PropertyActionsMenu property={p} onError={onError} />
     </div>
   );
@@ -261,19 +262,19 @@ function PropertyCard({ p, onError }: { p: P; onError: (m: string) => void }) {
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="min-w-0">
           <Link href={`${base}/${p.slug}`} className="block truncate text-[16px] font-medium text-[#202124] hover:underline">{p.name}</Link>
-          <p className="flex items-center gap-1 truncate text-[13px] text-[#5f6368]"><MapPin size={12} className="shrink-0" />{where || 'Location not set'}</p>
+          <p className="flex items-center gap-1 truncate text-[13px] text-[#5f6368]"><MapPin size={12} className="shrink-0" />{tr(where) || tr('Location not set')}</p>
         </div>
         <div className="flex items-baseline justify-between gap-2">
-          <span className="text-[12.5px] text-[#5f6368]">From</span>
+          <span className="text-[12.5px] text-[#5f6368]">{tr('From')}</span>
           <span className="text-[16px] font-medium tabular-nums text-[#202124]">{p.priceFrom ? formatPrice(p.priceFrom, p.currency) : '—'}</span>
         </div>
         <Availability p={p} />
         <Features p={p} />
         {review && (
-          <p className="text-[12px] text-[#80868b]">{review === 'pending' ? `Submitted ${fmtShortDate(p.createdAt)}` : 'Open it to see the reviewer’s note'}</p>
+          <p className="text-[12px] text-[#80868b]">{review === 'pending' ? tr('Submitted {createdAt}', { createdAt: fmtShortDate(p.createdAt) }) : tr('Open it to see the reviewer’s note')}</p>
         )}
         <div className="mt-auto flex items-center justify-between border-t border-[#f1f3f4] pt-3">
-          <Link href={`${base}/${p.slug}`} className="text-[13.5px] font-medium text-[#1a73e8] hover:underline">Manage</Link>
+          <Link href={`${base}/${p.slug}`} className="text-[13.5px] font-medium text-[#1a73e8] hover:underline">{tr('Manage')}</Link>
           <Actions p={p} onError={onError} />
         </div>
       </div>
@@ -289,12 +290,12 @@ function PropertyTable({ rows, onError }: { rows: P[]; onError: (m: string) => v
         <table className="w-full">
           <thead>
             <tr className="border-b border-[#dadce0] text-left text-[12px] font-medium uppercase tracking-[0.08em] text-[#5f6368]">
-              <th className="px-6 py-3.5">Property</th>
-              <th className="px-4 py-3.5">Status</th>
-              <th className="px-4 py-3.5">Units</th>
-              <th className="px-4 py-3.5">Price from</th>
-              <th className="px-4 py-3.5">Features</th>
-              <th className="px-4 py-3.5">Actions</th>
+              <th className="px-6 py-3.5">{tr('Property')}</th>
+              <th className="px-4 py-3.5">{tr('Status')}</th>
+              <th className="px-4 py-3.5">{tr('Units')}</th>
+              <th className="px-4 py-3.5">{tr('Price from')}</th>
+              <th className="px-4 py-3.5">{tr('Features')}</th>
+              <th className="px-4 py-3.5">{tr('Actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#f1f3f4]">
@@ -333,7 +334,7 @@ function ActionIcon({ href, label, children }: { href: string; label: string; ch
   const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
   const show = (el: HTMLElement) => { const r = el.getBoundingClientRect(); setTip({ x: r.left + r.width / 2, y: r.top }); };
   return (
-    <Link href={href} aria-label={label}
+    <Link href={href} aria-label={tr(label)}
       onMouseEnter={(e) => show(e.currentTarget)} onMouseLeave={() => setTip(null)}
       onFocus={(e) => show(e.currentTarget)} onBlur={() => setTip(null)}
       className="flex h-8 w-8 items-center justify-center rounded-full text-[#5f6368] transition-colors hover:bg-[#f1f3f4] hover:text-[#202124]">
@@ -341,7 +342,7 @@ function ActionIcon({ href, label, children }: { href: string; label: string; ch
       {tip && (
         <span role="tooltip" className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-[#3c4043] px-2 py-1 text-xs font-medium text-white shadow-md"
           style={{ left: tip.x, top: tip.y - 6 }}>
-          {label}
+          {tr(label)}
         </span>
       )}
     </Link>

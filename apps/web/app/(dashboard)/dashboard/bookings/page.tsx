@@ -7,6 +7,7 @@ import { cn } from '../../../../lib/utils';
 import { Button } from '../../../../components/ui/Button';
 import { useDeveloperBookings, useUpdateBookingStatus } from '../../../../lib/api/queries';
 import { BookingActions } from '../../../../components/dashboard/BookingActions';
+import { dateLocale, tr } from '../../../../lib/i18n';
 
 type StatusEntry = { label: string; icon: (props: { size: number }) => React.ReactNode; color: string; bg: string };
 const statusConfig: Record<string, StatusEntry> = {
@@ -39,11 +40,10 @@ function ConfirmVirtual({
   return (
     <div className="mt-3 rounded-2xl border border-[#dadce0] bg-[#f8fbff] p-3.5">
       <label className="block text-[13px] font-medium text-[#202124]">
-        Meeting link
+        {tr('Meeting link')}
       </label>
       <p className="mt-0.5 text-[12px] text-[#5f6368]">
-        Where this viewing happens — Meet, Zoom or Teams. Sent to the buyer
-        when you confirm.
+        {tr('Where this viewing happens — Meet, Zoom or Teams. Sent to the buyer when you confirm.')}
       </p>
       <div className="mt-2.5 flex flex-wrap gap-2">
         <input
@@ -66,7 +66,7 @@ function ConfirmVirtual({
           onClick={() => onConfirm(trimmed)}
           className="rounded-full bg-[#1a73e8] hover:bg-[#1765cc] border-transparent text-[13px] font-medium text-white h-9 px-4 disabled:opacity-40"
         >
-          Confirm viewing
+          {tr('Confirm viewing')}
         </Button>
         <Button
           size="sm"
@@ -74,7 +74,7 @@ function ConfirmVirtual({
           onClick={onCancel}
           className="rounded-full text-[13px] font-medium text-[#5f6368] h-9 px-3"
         >
-          Cancel
+          {tr('Cancel')}
         </Button>
       </div>
     </div>
@@ -95,8 +95,8 @@ export default function DashboardBookings() {
     <div className="space-y-6 max-w-7xl">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">Bookings</h2>
-          <p className="text-base text-[#5f6368] mt-1">{upcoming.length} upcoming viewings</p>
+          <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">{tr('Bookings')}</h2>
+          <p className="text-base text-[#5f6368] mt-1">{tr('{upcomingCount} upcoming viewings', { upcomingCount: upcoming.length })}</p>
         </div>
         <div className="flex items-center gap-1">
           {(['list', 'calendar'] as const).map((v) => (
@@ -108,7 +108,7 @@ export default function DashboardBookings() {
                 view === v ? 'bg-[#e8f0fe] text-[#1967d2] font-medium' : 'text-[#5f6368] hover:bg-[#f1f3f4]',
               )}
             >
-              {v}
+              {tr(v)}
             </button>
           ))}
         </div>
@@ -119,8 +119,8 @@ export default function DashboardBookings() {
           silently and the button simply appeared not to work. */}
       {updateStatus.isError && (
         <div className="rounded-2xl border border-[#f5c2c0] bg-[#fce8e6] px-4 py-3 text-[13px] text-[#c5221f]">
-          {(updateStatus.error as { message?: string })?.message
-            || 'Could not update this booking. Please try again.'}
+          {tr((updateStatus.error as { message?: string })?.message)
+            || tr('Could not update this booking. Please try again.')}
         </div>
       )}
 
@@ -132,7 +132,7 @@ export default function DashboardBookings() {
       ) : bookings.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center rounded-3xl border border-dashed border-[#dadce0]">
           <CalendarDays size={32} className="mb-3 text-[#dadce0]" />
-          <p className="text-base text-[#5f6368]">No bookings yet</p>
+          <p className="text-base text-[#5f6368]">{tr('No bookings yet')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -150,7 +150,7 @@ export default function DashboardBookings() {
                 <div className="flex items-center gap-5">
                 {/* Date block */}
                 <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#e8f0fe] leading-none">
-                  <span className="text-[11px] font-medium text-[#1967d2] uppercase tracking-[0.08em]">{new Date(b.date).toLocaleDateString('en', { month: 'short' })}</span>
+                  <span className="text-[11px] font-medium text-[#1967d2] uppercase tracking-[0.08em]">{new Date(b.date).toLocaleDateString(dateLocale('en'), { month: 'short' })}</span>
                   <span className="text-xl font-medium text-[#1967d2] mt-0.5">{new Date(b.date).getDate()}</span>
                 </div>
 
@@ -164,7 +164,7 @@ export default function DashboardBookings() {
                     </span>
                     <span className="flex items-center gap-1">
                       {b.type === 'VIRTUAL' ? <Video size={12} /> : <MapPin size={12} />}
-                      {b.type === 'VIRTUAL' ? 'Virtual Tour' : 'Physical Visit'}
+                      {b.type === 'VIRTUAL' ? tr('Virtual Tour') : tr('Physical Visit')}
                     </span>
                   </div>
                 </div>
@@ -172,7 +172,7 @@ export default function DashboardBookings() {
                 {/* Status + actions */}
                 <div className="flex items-center gap-3 shrink-0">
                   <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium', config.bg, config.color)}>
-                    <Icon size={12} /> {config.label}
+                    <Icon size={12} /> {tr(config.label)}
                   </span>
                   {b.status === 'PENDING' && (
                     <div className="flex gap-1.5">
@@ -193,7 +193,7 @@ export default function DashboardBookings() {
                         }}
                         className="rounded-full bg-[#1a73e8] hover:bg-[#1765cc] border-transparent text-[13px] font-medium text-white h-9 px-4"
                       >
-                        Confirm
+                        {tr('Confirm')}
                       </Button>
                       <Button
                         size="sm"
@@ -201,7 +201,7 @@ export default function DashboardBookings() {
                         onClick={() => updateStatus.mutate({ id: b.id, status: 'CANCELLED' })}
                         className="rounded-full text-[13px] font-medium text-[#1a73e8] hover:bg-[#f8fbff] hover:text-[#1765cc] h-9 px-4"
                       >
-                        Decline
+                        {tr('Decline')}
                       </Button>
                     </div>
                   )}
@@ -253,11 +253,11 @@ export default function DashboardBookings() {
           className="rounded-3xl border border-[#dadce0] bg-white p-6"
         >
           <p className="text-[15px] font-medium text-[#202124] mb-4">
-            {new Date().toLocaleDateString('en', { month: 'long', year: 'numeric' })}
+            {new Date().toLocaleDateString(dateLocale('en'), { month: 'long', year: 'numeric' })}
           </p>
           <div className="grid grid-cols-7 gap-1 text-center">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-              <p key={d} className="text-xs uppercase tracking-[0.08em] text-[#5f6368] py-1">{d}</p>
+              <p key={d} className="text-xs uppercase tracking-[0.08em] text-[#5f6368] py-1">{tr(d)}</p>
             ))}
             {/* Offset for month start */}
             {Array.from({ length: (new Date(new Date().getFullYear(), new Date().getMonth(), 1).getDay() + 6) % 7 }).map((_, i) => (

@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MaterialIcon } from './MaterialIcon';
 import { cn } from '../../lib/utils';
+import { tr } from '../../lib/i18n';
 
 export interface MobileNavItem { label: string; href: string; icon: string }
 
@@ -52,7 +53,7 @@ export function MobileNav({
             <span className="absolute right-2 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ea4335] px-1 text-[9px] font-bold text-white">{badge > 9 ? '9+' : badge}</span>
           )}
         </span>
-        <span className={cn('text-[11px] leading-none', active ? 'font-medium text-[#0b57d0]' : 'text-[#5f6368]')}>{item.label}</span>
+        <span className={cn('text-[11px] leading-none', active ? 'font-medium text-[#0b57d0]' : 'text-[#5f6368]')}>{tr(item.label)}</span>
       </>
     );
     const cls = 'flex min-w-0 flex-1 flex-col items-center gap-1 py-1.5';
@@ -63,10 +64,10 @@ export function MobileNav({
 
   return (
     <>
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-[#e8eaed] bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Pages">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-[#e8eaed] bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label={tr('Pages')}>
         {primary.map((item) => <Tab key={item.href} item={item} active={isActive(item.href) && !open} badge={badges[item.href]} />)}
         {rest.length > 0 && (
-          <Tab item={{ label: 'More', href: '#more', icon: open ? 'close' : 'apps' }} active={open || restActive} badge={moreBadge} onClick={() => setOpen((v) => !v)} />
+          <Tab item={{ label: tr('More'), href: '#more', icon: open ? 'close' : 'apps' }} active={open || restActive} badge={moreBadge} onClick={() => setOpen((v) => !v)} />
         )}
       </nav>
 
@@ -78,7 +79,7 @@ export function MobileNav({
               onClick={(e) => e.stopPropagation()}
               className="absolute inset-x-0 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] max-h-[70vh] overflow-y-auto rounded-t-3xl bg-white px-4 pb-4 pt-4 shadow-[0_-8px_30px_rgba(0,0,0,0.12)]"
             >
-              <p className="px-1 text-[12px] font-medium uppercase tracking-wide text-[#5f6368]">All pages</p>
+              <p className="px-1 text-[12px] font-medium uppercase tracking-wide text-[#5f6368]">{tr('All pages')}</p>
               <ul className="mt-3 grid grid-cols-4 gap-2">
                 {rest.map((item) => {
                   const active = isActive(item.href);
@@ -90,7 +91,7 @@ export function MobileNav({
                           <MaterialIcon name={item.icon} size={24} fill={active} />
                           {!!badge && badge > 0 && <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ea4335] px-1 text-[9px] font-bold text-white">{badge > 9 ? '9+' : badge}</span>}
                         </span>
-                        <span className="text-[11px] leading-tight">{item.label}</span>
+                        <span className="text-[11px] leading-tight">{tr(item.label)}</span>
                       </Link>
                     </li>
                   );

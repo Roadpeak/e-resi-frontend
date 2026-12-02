@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { tr } from '../i18n';
 
 /** How many of a layout are left — counted by hand, or from linked units. */
 export interface TypeCounts {
@@ -96,9 +97,9 @@ export const unitTypesApi = {
 
 /** "5 of 20 left" — the line every type card leads with. */
 export function leftLabel(c: TypeCounts): string {
-  if (c.total === 0) return 'Availability on request';
-  if (c.available === 0) return 'Sold out';
-  return `${c.available} of ${c.total} left`;
+  if (c.total === 0) return tr('Availability on request');
+  if (c.available === 0) return tr('Sold out');
+  return tr('{available} of {c} left', { available: c.available, c: c.total });
 }
 
 /** "200 sqft" / "145 m²" — whichever the developer gave, both when both. */

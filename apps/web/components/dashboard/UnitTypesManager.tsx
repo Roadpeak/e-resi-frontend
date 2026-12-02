@@ -12,6 +12,7 @@ import {
   unitTypesApi, leftLabel, typeSize,
   type InventoryState, type ManagedUnitType, type TourScene, type UnitTypeInput,
 } from '../../lib/api/unit-types';
+import { tr } from '../../lib/i18n';
 
 /**
  * Unit types — describe a layout once, then say how many are left.
@@ -106,16 +107,16 @@ export function UnitTypesManager({ slug, currency, units }: { slug: string; curr
     <div className="overflow-hidden rounded-3xl border border-[#dadce0] bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f1f3f4] px-6 py-4">
         <div>
-          <h3 className="text-[18px] font-normal text-[#202124]">Unit types ({types.length})</h3>
+          <h3 className="text-[18px] font-normal text-[#202124]">{tr('Unit types ({typesCount})', { typesCount: types.length })}</h3>
           <p className="text-sm text-[#5f6368]">
-            Describe each layout once, then say how many are left. No need to add identical units one by one.
+            {tr('Describe each layout once, then say how many are left. No need to add identical units one by one.')}
           </p>
         </div>
         <button
           onClick={() => setEditing(editing === 'new' ? null : 'new')}
           className="inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-4 py-2 text-[14px] font-medium text-white hover:bg-[#1765cc]"
         >
-          <Plus size={15} /> Add a unit type
+          <Plus size={15} /> {tr('Add a unit type')}
         </button>
       </div>
 
@@ -128,8 +129,8 @@ export function UnitTypesManager({ slug, currency, units }: { slug: string; curr
             ['Sold', totals.sold, STATE_COLOR.sold],
           ].map(([l, v, c]) => (
             <div key={l as string} className="bg-white px-6 py-3">
-              <p className="text-[12.5px] text-[#5f6368]">{l}</p>
-              <p className="text-[22px] font-normal" style={{ color: c as string }}>{v}</p>
+              <p className="text-[12.5px] text-[#5f6368]">{tr(l)}</p>
+              <p className="text-[22px] font-normal" style={{ color: c as string }}>{tr(v)}</p>
             </div>
           ))}
         </div>
@@ -151,8 +152,7 @@ export function UnitTypesManager({ slug, currency, units }: { slug: string; curr
         <div className="px-6 py-10 text-center">
           <Layers size={22} className="mx-auto text-[#80868b]" />
           <p className="mx-auto mt-2 max-w-md text-[14.5px] text-[#5f6368]">
-            Add your layouts, e.g. &ldquo;1 Bedroom · 65 m²&rdquo; with 40 units, or &ldquo;3 Bedroom · 200 sqft&rdquo; with 20.
-            Buyers see each type with how many are left, reserved and sold.
+            {tr('Add your layouts, e.g. “1 Bedroom · 65 m²” with 40 units, or “3 Bedroom · 200 sqft” with 20. Buyers see each type with how many are left, reserved and sold.')}
           </p>
         </div>
       ) : (
@@ -192,7 +192,7 @@ function TypeRow({
   const move = useMutation({
     mutationFn: ({ from, to }: { from: InventoryState; to: InventoryState }) => unitTypesApi.move(slug, t.id, from, to),
     onSuccess: onChanged,
-    onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not update.'),
+    onError: (e) => setError(e instanceof ApiError ? tr(e.message) : tr('Could not update.')),
   });
   const remove = useMutation({
     mutationFn: () => unitTypesApi.remove(slug, t.id),
@@ -204,10 +204,10 @@ function TypeRow({
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const quick: { from: InventoryState; to: InventoryState; text: string }[] = [
-    { from: 'available', to: 'reserved', text: 'Reserve one' },
-    { from: 'available', to: 'sold', text: 'Sell one' },
-    { from: 'reserved', to: 'sold', text: 'Reserved → sold' },
-    { from: 'reserved', to: 'available', text: 'Release one' },
+    { from: 'available', to: 'reserved', text: tr('Reserve one') },
+    { from: 'available', to: 'sold', text: tr('Sell one') },
+    { from: 'reserved', to: 'sold', text: tr('Reserved → sold') },
+    { from: 'reserved', to: 'available', text: tr('Release one') },
   ];
 
   return (
@@ -225,8 +225,8 @@ function TypeRow({
           <p className="text-[15.5px] font-medium text-[#202124]">{t.name}</p>
           <p className="text-[13px] text-[#5f6368]">
             {[
-              t.bedrooms === 0 ? 'Studio' : `${t.bedrooms} bed`,
-              `${t.bathrooms} bath`,
+              t.bedrooms === 0 ? tr('Studio') : tr('{bedrooms} bed', { bedrooms: t.bedrooms }),
+              tr('{bathrooms} bath', { bathrooms: t.bathrooms }),
               typeSize(t),
               t.priceFrom ? (t.priceTo && t.priceTo !== t.priceFrom
                 ? `${formatPrice(t.priceFrom, currency)} – ${formatPrice(t.priceTo, currency)}`
@@ -234,29 +234,29 @@ function TypeRow({
             ].filter(Boolean).join(' · ')}
           </p>
           <p className="mt-0.5 flex flex-wrap gap-x-3 text-[12.5px] text-[#80868b]">
-            <span>{t.media.length} photo{t.media.length === 1 ? '' : 's'}/video{t.media.length === 1 ? '' : 's'}</span>
-            <span>{tourCount} tour{tourCount === 1 ? '' : 's'} linked</span>
-            {!manual && <span>{t.units.length} linked unit{t.units.length === 1 ? '' : 's'}</span>}
+            <span>{tr('{mediaCount} photo{s}/video{s2}', { mediaCount: t.media.length, s: t.media.length === 1 ? '' : 's', s2: t.media.length === 1 ? '' : 's' })}</span>
+            <span>{tr('{tourCount} tour{s} linked', { tourCount, s: tourCount === 1 ? '' : 's' })}</span>
+            {!manual && <span>{tr('{unitsCount} linked unit{s}', { unitsCount: t.units.length, s: t.units.length === 1 ? '' : 's' })}</span>}
           </p>
         </div>
         <div className="w-full sm:w-64">
           <div className="mb-1.5 flex items-baseline justify-between">
             <span className="text-[14px] font-medium text-[#202124]">{leftLabel(t.counts)}</span>
-            <span className="text-[12.5px] text-[#5f6368]">{t.counts.sold} sold · {t.counts.reserved} reserved</span>
+            <span className="text-[12.5px] text-[#5f6368]">{tr('{sold} sold · {reserved} reserved', { sold: t.counts.sold, reserved: t.counts.reserved })}</span>
           </div>
           <InventoryBar c={t.counts} />
         </div>
         <div className="flex items-center gap-1">
           <button onClick={onToggle} className="inline-flex items-center gap-1 rounded-full border border-[#dadce0] px-3 py-1.5 text-[13px] font-medium text-[#1a73e8] hover:bg-[#f8f9fa]">
-            <Pencil size={13} /> {open ? 'Close' : 'Edit'}
+            <Pencil size={13} /> {open ? tr('Close') : tr('Edit')}
           </button>
           {confirmDelete ? (
             <span className="flex items-center gap-1">
-              <button onClick={() => remove.mutate()} className="rounded-full bg-[#d93025] px-3 py-1.5 text-[13px] font-medium text-white">Delete</button>
+              <button onClick={() => remove.mutate()} className="rounded-full bg-[#d93025] px-3 py-1.5 text-[13px] font-medium text-white">{tr('Delete')}</button>
               <button onClick={() => setConfirmDelete(false)} className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]"><X size={15} /></button>
             </span>
           ) : (
-            <button onClick={() => setConfirmDelete(true)} aria-label="Delete type" className="rounded-full p-2 text-[#5f6368] hover:bg-[#f1f3f4]"><Trash2 size={15} /></button>
+            <button onClick={() => setConfirmDelete(true)} aria-label={tr('Delete type')} className="rounded-full p-2 text-[#5f6368] hover:bg-[#f1f3f4]"><Trash2 size={15} /></button>
           )}
         </div>
       </div>
@@ -270,11 +270,11 @@ function TypeRow({
               onClick={() => { setError(''); move.mutate({ from: q.from, to: q.to }); }}
               className="rounded-full border border-[#dadce0] bg-white px-3 py-1 text-[12.5px] font-medium text-[#3c4043] hover:bg-[#f8f9fa] disabled:opacity-40"
             >
-              {q.text}
+              {tr(q.text)}
             </button>
           ))}
           {move.isPending && <Loader2 size={14} className="animate-spin text-[#80868b]" />}
-          {error && <span className="text-[12.5px] text-[#c5221f]">{error}</span>}
+          {error && <span className="text-[12.5px] text-[#c5221f]">{tr(error)}</span>}
         </div>
       )}
 
@@ -314,7 +314,7 @@ function TourPicker({
   const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
   return (
     <div>
-      <p className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-medium text-[#5f6368]">{icon} {title}</p>
+      <p className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-medium text-[#5f6368]">{icon} {tr(title)}</p>
       <div className="flex flex-wrap gap-2">
         {items.map((i) => {
           const on = selected.includes(i.id);
@@ -322,7 +322,7 @@ function TourPicker({
             <button key={i.id} type="button" onClick={() => toggle(i.id)}
               className={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] transition-colors',
                 on ? 'border-[#1a73e8] bg-[#e8f0fe] text-[#1967d2]' : 'border-[#dadce0] bg-white text-[#3c4043] hover:bg-[#f1f3f4]')}>
-              {on && <Check size={12} strokeWidth={3} />} {i.label}
+              {on && <Check size={12} strokeWidth={3} />} {tr(i.label)}
             </button>
           );
         })}
@@ -349,7 +349,7 @@ function TypeForm({
   const save = useMutation({
     mutationFn: () => (type ? unitTypesApi.update(slug, type.id, toInput(d)) : unitTypesApi.create(slug, toInput(d))),
     onSuccess: onSaved,
-    onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not save the unit type.'),
+    onError: (e) => setError(e instanceof ApiError ? tr(e.message) : tr('Could not save the unit type.')),
   });
 
   const removeMedia = useMutation({
@@ -370,7 +370,7 @@ function TypeForm({
       }
       onMediaChanged?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Upload failed.');
+      setError(e instanceof Error ? tr(e.message) : tr('Upload failed.'));
     } finally {
       setUploading(null);
     }
@@ -384,7 +384,7 @@ function TypeForm({
       const up = await uploadFile(file, 'properties');
       setD((x) => ({ ...x, floorPlanUrl: up.url }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Upload failed.');
+      setError(e instanceof Error ? tr(e.message) : tr('Upload failed.'));
     } finally {
       setUploading(null);
     }
@@ -393,7 +393,7 @@ function TypeForm({
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!d.name.trim()) return setError('Name the layout, e.g. "3 Bedroom · 200 sqft".');
+    if (!d.name.trim()) return setError(tr('Name the layout, e.g. "3 Bedroom · 200 sqft".'));
     save.mutate();
   }
 
@@ -407,63 +407,63 @@ function TypeForm({
     <form onSubmit={submit} className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-6">
         <div className="sm:col-span-3">
-          <label className={label}>Layout name</label>
-          <input value={d.name} onChange={set('name')} placeholder="3 Bedroom · 200 sqft" className={input} />
+          <label className={label}>{tr('Layout name')}</label>
+          <input value={d.name} onChange={set('name')} placeholder={tr('3 Bedroom · 200 sqft')} className={input} />
         </div>
         <div>
-          <label className={label}>Bedrooms</label>
+          <label className={label}>{tr('Bedrooms')}</label>
           <input value={d.bedrooms} onChange={set('bedrooms')} inputMode="numeric" className={input} />
         </div>
         <div>
-          <label className={label}>Bathrooms</label>
+          <label className={label}>{tr('Bathrooms')}</label>
           <input value={d.bathrooms} onChange={set('bathrooms')} inputMode="numeric" className={input} />
         </div>
         <div>
-          <label className={label}>Size (m²)</label>
+          <label className={label}>{tr('Size (m²)')}</label>
           <input value={d.sqm} onChange={set('sqm')} inputMode="decimal" className={input} />
         </div>
         <div className="sm:col-span-2">
-          <label className={label}>Size (sqft)</label>
+          <label className={label}>{tr('Size (sqft)')}</label>
           <input value={d.sqft} onChange={set('sqft')} inputMode="decimal" className={input} />
         </div>
         <div className="sm:col-span-2">
-          <label className={label}>Price from ({currency})</label>
+          <label className={label}>{tr('Price from ({currency})', { currency })}</label>
           <input value={d.priceFrom} onChange={set('priceFrom')} inputMode="numeric" className={input} />
         </div>
         <div className="sm:col-span-2">
-          <label className={label}>Price to (optional)</label>
+          <label className={label}>{tr('Price to (optional)')}</label>
           <input value={d.priceTo} onChange={set('priceTo')} inputMode="numeric" className={input} />
         </div>
         <div className="sm:col-span-6">
-          <label className={label}>Description</label>
+          <label className={label}>{tr('Description')}</label>
           <textarea value={d.description} onChange={set('description')} rows={3}
-            placeholder="Corner layout with a wraparound balcony, ensuite master and a DSQ."
+            placeholder={tr('Corner layout with a wraparound balcony, ensuite master and a DSQ.')}
             className={input} />
         </div>
         <div className="sm:col-span-6">
-          <label className={label}>Features (comma separated)</label>
-          <input value={d.features} onChange={set('features')} placeholder="Ensuite master, Balcony, Fitted kitchen, DSQ" className={input} />
+          <label className={label}>{tr('Features (comma separated)')}</label>
+          <input value={d.features} onChange={set('features')} placeholder={tr('Ensuite master, Balcony, Fitted kitchen, DSQ')} className={input} />
         </div>
       </div>
 
       {/* ── Inventory ── */}
       <div className="rounded-2xl border border-[#dadce0] bg-white p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-[14.5px] font-medium text-[#202124]">How many of this layout</p>
+          <p className="text-[14.5px] font-medium text-[#202124]">{tr('How many of this layout')}</p>
           <p className="text-[13px] text-[#5f6368]">
-            {linked ? `Counted from ${d.unitIds.length} linked unit${d.unitIds.length === 1 ? '' : 's'}` : `${total} in total`}
+            {linked ? tr('Counted from {unitIdsCount} linked unit{s}', { unitIdsCount: d.unitIds.length, s: d.unitIds.length === 1 ? '' : 's' }) : tr('{total} in total', { total })}
           </p>
         </div>
         {linked ? (
           <p className="mt-2 text-[13px] text-[#5f6368]">
-            Counts follow the linked units&rsquo; own status. Change a unit&rsquo;s status in the units list below, or unlink them to keep counts by hand.
+            {tr('Counts follow the linked units’ own status. Change a unit’s status in the units list below, or unlink them to keep counts by hand.')}
           </p>
         ) : (
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {(['availableCount', 'reservedCount', 'soldCount'] as const).map((k, i) => (
               <div key={k}>
                 <label className={label} style={{ color: STATE_COLOR[(['available', 'reserved', 'sold'] as InventoryState[])[i]] }}>
-                  {STATE_LABEL[(['available', 'reserved', 'sold'] as InventoryState[])[i]]}
+                  {tr(STATE_LABEL[(['available', 'reserved', 'sold'] as InventoryState[])[i]])}
                 </label>
                 <Stepper value={d[k]} onChange={(v) => setD((x) => ({ ...x, [k]: v }))} />
               </div>
@@ -474,7 +474,7 @@ function TypeForm({
           <div className="mt-3">
             <button type="button" onClick={() => setShowUnits((v) => !v)} className="inline-flex items-center gap-1 text-[13px] font-medium text-[#1a73e8]">
               <ChevronDown size={14} className={cn('transition-transform', showUnits && 'rotate-180')} />
-              Link individual units (optional)
+              {tr('Link individual units (optional)')}
             </button>
             {showUnits && (
               <div className="mt-2 flex max-h-48 flex-wrap gap-1.5 overflow-y-auto">
@@ -485,7 +485,7 @@ function TypeForm({
                       onClick={() => setD((x) => ({ ...x, unitIds: on ? x.unitIds.filter((i) => i !== u.id) : [...x.unitIds, u.id] }))}
                       className={cn('rounded-full border px-2.5 py-1 text-[12.5px]',
                         on ? 'border-[#1a73e8] bg-[#e8f0fe] text-[#1967d2]' : 'border-[#dadce0] bg-white text-[#3c4043]')}>
-                      {u.name} <span className="text-[#80868b]">· {u.status.toLowerCase()}</span>
+                      {u.name} <span className="text-[#80868b]">· {tr(u.status.toLowerCase())}</span>
                     </button>
                   );
                 })}
@@ -497,17 +497,17 @@ function TypeForm({
 
       {/* ── Tours ── */}
       <div className="rounded-2xl border border-[#dadce0] bg-white p-4">
-        <p className="text-[14.5px] font-medium text-[#202124]">Tours for this layout</p>
-        <p className="mt-0.5 text-[13px] text-[#5f6368]">Pick which of the development&rsquo;s tours buyers see on this type&rsquo;s page.</p>
+        <p className="text-[14.5px] font-medium text-[#202124]">{tr('Tours for this layout')}</p>
+        <p className="mt-0.5 text-[13px] text-[#5f6368]">{tr('Pick which of the development’s tours buyers see on this type’s page.')}</p>
         {cinematic.length + sections3D.length + vr.length === 0 ? (
-          <p className="mt-3 text-[13px] text-[#80868b]">No tours uploaded yet. Add cinematic, 3D or VR tours in Media, then link them here.</p>
+          <p className="mt-3 text-[13px] text-[#80868b]">{tr('No tours uploaded yet. Add cinematic, 3D or VR tours in Media, then link them here.')}</p>
         ) : (
           <div className="mt-3 space-y-3">
-            <TourPicker icon={<Film size={13} />} title="Cinematic" items={cinematic} selected={d.cinematicSceneIds}
+            <TourPicker icon={<Film size={13} />} title={tr('Cinematic')} items={cinematic} selected={d.cinematicSceneIds}
               onChange={(v) => setD((x) => ({ ...x, cinematicSceneIds: v }))} />
-            <TourPicker icon={<Box size={13} />} title="3D tour sections" items={sections3D} selected={d.tourSection3DIds}
+            <TourPicker icon={<Box size={13} />} title={tr('3D tour sections')} items={sections3D} selected={d.tourSection3DIds}
               onChange={(v) => setD((x) => ({ ...x, tourSection3DIds: v }))} />
-            <TourPicker icon={<View size={13} />} title="VR / 360° scenes" items={vr} selected={d.vrSceneIds}
+            <TourPicker icon={<View size={13} />} title={tr('VR / 360° scenes')} items={vr} selected={d.vrSceneIds}
               onChange={(v) => setD((x) => ({ ...x, vrSceneIds: v }))} />
           </div>
         )}
@@ -517,21 +517,21 @@ function TypeForm({
       <div className="rounded-2xl border border-[#dadce0] bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[14.5px] font-medium text-[#202124]">Photos, videos and floor plan</p>
-            <p className="text-[13px] text-[#5f6368]">{type ? 'Click a photo to make it the cover.' : 'Save the type first, then add its photos and videos.'}</p>
+            <p className="text-[14.5px] font-medium text-[#202124]">{tr('Photos, videos and floor plan')}</p>
+            <p className="text-[13px] text-[#5f6368]">{type ? tr('Click a photo to make it the cover.') : tr('Save the type first, then add its photos and videos.')}</p>
           </div>
           <div className="flex gap-2">
             <input ref={planRef} type="file" accept="image/*" hidden onChange={(e) => addPlan(e.target.files)} />
             <button type="button" onClick={() => planRef.current?.click()} disabled={uploading !== null}
               className="rounded-full border border-[#dadce0] bg-white px-3 py-1.5 text-[13px] font-medium text-[#3c4043] hover:bg-[#f8f9fa] disabled:opacity-50">
-              {uploading === 'plan' ? 'Uploading…' : d.floorPlanUrl ? 'Replace floor plan' : 'Floor plan'}
+              {uploading === 'plan' ? tr('Uploading…') : d.floorPlanUrl ? tr('Replace floor plan') : tr('Floor plan')}
             </button>
             {type && (
               <>
                 <input ref={fileRef} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => addMedia(e.target.files)} />
                 <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading !== null}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-3 py-1.5 text-[13px] font-medium text-[#1a73e8] hover:bg-[#f8f9fa] disabled:opacity-50">
-                  <ImagePlus size={14} /> {uploading === 'media' ? 'Uploading…' : 'Add photos / video'}
+                  <ImagePlus size={14} /> {uploading === 'media' ? tr('Uploading…') : tr('Add photos / video')}
                 </button>
               </>
             )}
@@ -541,8 +541,8 @@ function TypeForm({
           {d.floorPlanUrl && (
             <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-[#dadce0] bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={d.floorPlanUrl} alt="Floor plan" className="h-full w-full object-contain p-1" />
-              <span className="absolute left-1 top-1 rounded bg-white/90 px-1.5 text-[11px] text-[#3c4043]">Plan</span>
+              <img src={d.floorPlanUrl} alt={tr('Floor plan')} className="h-full w-full object-contain p-1" />
+              <span className="absolute left-1 top-1 rounded bg-white/90 px-1.5 text-[11px] text-[#3c4043]">{tr('Plan')}</span>
               <button type="button" onClick={() => setD((x) => ({ ...x, floorPlanUrl: '' }))}
                 className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-[#5f6368]"><X size={12} /></button>
             </div>
@@ -559,9 +559,9 @@ function TypeForm({
                     <img src={m.url} alt="" className="h-full w-full object-cover" />
                   </button>
                 )}
-                {isCover && <span className="absolute left-1 top-1 rounded bg-[#1a73e8] px-1.5 text-[11px] text-white">Cover</span>}
-                {m.type === 'VIDEO' && <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 text-[11px] text-white">Video</span>}
-                <button type="button" onClick={() => removeMedia.mutate(m.id)} aria-label="Remove"
+                {isCover && <span className="absolute left-1 top-1 rounded bg-[#1a73e8] px-1.5 text-[11px] text-white">{tr('Cover')}</span>}
+                {m.type === 'VIDEO' && <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 text-[11px] text-white">{tr('Video')}</span>}
+                <button type="button" onClick={() => removeMedia.mutate(m.id)} aria-label={tr('Remove')}
                   className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-[#5f6368] opacity-0 group-hover:opacity-100"><X size={12} /></button>
               </div>
             );
@@ -569,13 +569,13 @@ function TypeForm({
         </div>
       </div>
 
-      {error && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-[13.5px] text-[#c5221f]">{error}</p>}
+      {error && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-[13.5px] text-[#c5221f]">{tr(error)}</p>}
 
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-[14px] font-medium text-[#5f6368] hover:bg-[#f1f3f4]">Cancel</button>
+        <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-[14px] font-medium text-[#5f6368] hover:bg-[#f1f3f4]">{tr('Cancel')}</button>
         <button type="submit" disabled={save.isPending}
           className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-50">
-          {save.isPending && <Loader2 size={14} className="animate-spin" />} {type ? 'Save changes' : 'Add unit type'}
+          {save.isPending && <Loader2 size={14} className="animate-spin" />} {type ? tr('Save changes') : tr('Add unit type')}
         </button>
       </div>
     </form>

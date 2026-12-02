@@ -1,4 +1,5 @@
 import { AlertCircle, Clock } from 'lucide-react';
+import { dateLocale, tr } from '../../lib/i18n';
 
 /**
  * Where a development sits in the review queue, from the developer's side.
@@ -24,7 +25,7 @@ function fmtDate(iso?: string | null) {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
     ? null
-    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    : d.toLocaleDateString(dateLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /** Full-width explanation shown on a single development that is not live yet. */
@@ -47,10 +48,9 @@ export function ReviewStatusBanner({
       <div className="flex gap-3 rounded-3xl border border-[#f5c6c4] bg-[#fef7f6] p-5">
         <AlertCircle size={20} className="mt-0.5 shrink-0 text-[#c5221f]" />
         <div className="min-w-0">
-          <p className="text-[15px] font-medium text-[#202124]">Changes requested</p>
+          <p className="text-[15px] font-medium text-[#202124]">{tr('Changes requested')}</p>
           <p className="mt-1 text-[14px] leading-relaxed text-[#5f6368]">
-            Our team reviewed this development{fmtDate(reviewedAt) ? ` on ${fmtDate(reviewedAt)}` : ''} and
-            it needs a few updates before it can go live.
+            {tr('Our team reviewed this development{x} and it needs a few updates before it can go live.', { x: fmtDate(reviewedAt) ? ' ' + tr('on {reviewedAt}', { reviewedAt: fmtDate(reviewedAt) }) : '' })}
           </p>
           {reviewNotes && (
             <p className="mt-3 rounded-2xl bg-white px-4 py-3 text-[14px] leading-relaxed text-[#3c4043]">
@@ -66,11 +66,9 @@ export function ReviewStatusBanner({
     <div className="flex gap-3 rounded-3xl border border-[#fde293] bg-[#fffbeb] p-5">
       <Clock size={20} className="mt-0.5 shrink-0 text-[#b06000]" />
       <div className="min-w-0">
-        <p className="text-[15px] font-medium text-[#202124]">Pending review</p>
+        <p className="text-[15px] font-medium text-[#202124]">{tr('Pending review')}</p>
         <p className="mt-1 text-[14px] leading-relaxed text-[#5f6368]">
-          {fmtDate(createdAt) ? `Submitted ${fmtDate(createdAt)}. ` : ''}
-          Our team checks every development before it appears on the marketplace. We&apos;ll email
-          you as soon as it&apos;s approved. You can keep adding units, media and details meanwhile.
+          {tr('{x}Our team checks every development before it appears on the marketplace. We\'ll email you as soon as it\'s approved. You can keep adding units, media and details meanwhile.', { x: fmtDate(createdAt) ? tr('Submitted {createdAt}.', { createdAt: fmtDate(createdAt) }) + ' ' : '' })}
         </p>
       </div>
     </div>

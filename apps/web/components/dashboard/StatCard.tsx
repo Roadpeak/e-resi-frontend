@@ -1,5 +1,6 @@
 import { cn } from '../../lib/utils';
 import type { LucideIcon } from 'lucide-react';
+import { tr } from '../../lib/i18n';
 
 interface Props {
   label: string;
@@ -29,13 +30,13 @@ export function StatCard({ label, value, change, positive, icon: Icon, iconColor
         </div>
         {change && (
           <span className={cn('rounded-full px-3 py-1 text-[13px] font-medium', positive ? 'bg-[#e6f4ea] text-[#188038]' : 'bg-[#fce8e6] text-[#c5221f]')}>
-            {positive ? '↑' : '↓'} {change}
+            {positive ? '↑' : '↓'} {tr(change)}
           </span>
         )}
       </div>
       <div>
         <p className="text-[28px] font-normal text-[#202124]">{value}</p>
-        <p className="mt-0.5 text-[13px] text-[#5f6368]">{label}</p>
+        <p className="mt-0.5 text-[13px] text-[#5f6368]">{tr(label)}</p>
       </div>
     </div>
   );

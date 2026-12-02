@@ -13,6 +13,7 @@ import { cn } from '../../../../lib/utils';
 import { viewersApi } from '../../../../lib/api/referrals';
 import { siteFormsApi } from '../../../../lib/api/agent-site';
 import { ViewerCountries } from '../../../../components/dashboard/ViewerCountries';
+import { dateLocale, tr } from '../../../../lib/i18n';
 
 /**
  * Every lead in one place: inquiries and viewing requests collected from the
@@ -62,10 +63,10 @@ const AGENT_LABELS: Record<string, string> = { AGENT: 'Your referrals', MANUAL: 
 function relDate(iso: string) {
   const d = new Date(iso);
   const days = Math.floor((Date.now() - d.getTime()) / 86_400_000);
-  if (days <= 0) return 'Today';
-  if (days === 1) return 'Yesterday';
-  if (days < 7) return `${days} days ago`;
-  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: days > 300 ? 'numeric' : undefined });
+  if (days <= 0) return tr('Today');
+  if (days === 1) return tr('Yesterday');
+  if (days < 7) return tr('{days} days ago', { days });
+  return d.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: days > 300 ? 'numeric' : undefined });
 }
 
 function csvCell(v: unknown) {
@@ -96,7 +97,7 @@ export default function LeadsPage() {
       await viewersApi.capture(l.viewer.userId, l.viewer.propertyId);
       await qc.invalidateQueries({ queryKey: ['leads'] });
     } catch (e) {
-      setCaptureError(e instanceof Error ? e.message : 'Could not save this person as a lead.');
+      setCaptureError(e instanceof Error ? tr(e.message) : tr('Could not save this person as a lead.'));
     } finally {
       setCapturing(null);
     }
@@ -145,21 +146,21 @@ export default function LeadsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">Leads</h1>
+          <h1 className="text-[26px] font-normal text-[#202124]">{tr('Leads')}</h1>
           <p className="max-w-[70ch] text-[14px] text-[#5f6368]">
             {agentPortal
-              ? 'Everyone interested in the developments you list: forms sent from your website, buyers who opened your pages, inquiries and viewing requests, plus the clients you referred or registered elsewhere, and people you added.'
-              : 'Everyone interested in your developments: signed-in buyers who opened your pages, inquiries and viewing requests, clients agents brought you, and people your team added.'}
+              ? tr('Everyone interested in the developments you list: forms sent from your website, buyers who opened your pages, inquiries and viewing requests, plus the clients you referred or registered elsewhere, and people you added.')
+              : tr('Everyone interested in your developments: signed-in buyers who opened your pages, inquiries and viewing requests, clients agents brought you, and people your team added.')}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={exportCsv} disabled={!shown.length}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-4 py-2 text-[14px] font-medium text-[#3c4043] transition-colors hover:bg-[#f1f3f4] disabled:opacity-50">
-            <MaterialIcon name="download" size={17} /> Export
+            <MaterialIcon name="download" size={17} /> {tr('Export')}
           </button>
           <button type="button" onClick={() => setEditing('new')}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc]">
-            <MaterialIcon name="person_add" size={17} /> Add lead
+            <MaterialIcon name="person_add" size={17} /> {tr('Add lead')}
           </button>
         </div>
       </div>
@@ -167,14 +168,14 @@ export default function LeadsPage() {
       {/* Summary */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {[
-          { label: 'All leads', value: counts.ALL, icon: 'groups' },
-          { label: 'Automatic', value: counts.AUTOMATIC, icon: 'bolt' },
-          { label: 'From agents', value: counts.AGENT, icon: 'handshake' },
-          { label: 'Added by team', value: counts.MANUAL, icon: 'person_add' },
-          { label: 'Last 7 days', value: counts.week, icon: 'trending_up' },
+          { label: tr('All leads'), value: counts.ALL, icon: 'groups' },
+          { label: tr('Automatic'), value: counts.AUTOMATIC, icon: 'bolt' },
+          { label: tr('From agents'), value: counts.AGENT, icon: 'handshake' },
+          { label: tr('Added by team'), value: counts.MANUAL, icon: 'person_add' },
+          { label: tr('Last 7 days'), value: counts.week, icon: 'trending_up' },
         ].map((s) => (
           <div key={s.label} className="rounded-2xl border border-[#dadce0] bg-white px-4 py-4">
-            <div className="flex items-center gap-2 text-[13px] text-[#5f6368]"><MaterialIcon name={s.icon} size={17} />{s.label}</div>
+            <div className="flex items-center gap-2 text-[13px] text-[#5f6368]"><MaterialIcon name={s.icon} size={17} />{tr(s.label)}</div>
             <p className="mt-2 text-[28px] font-normal leading-none text-[#202124] tabular-nums">{isLoading ? '—' : s.value}</p>
           </div>
         ))}
@@ -189,43 +190,43 @@ export default function LeadsPage() {
           <button key={c.key} type="button" onClick={() => setChannel(c.key)} aria-pressed={channel === c.key}
             className={cn('cursor-pointer rounded-full border px-4 py-1.5 text-[13px] font-medium transition-colors',
               channel === c.key ? 'border-[#202124] bg-[#202124] text-white' : 'border-[#dadce0] text-[#3c4043] hover:bg-[#f1f3f4]')}>
-            {(agentPortal && AGENT_LABELS[c.key]) || c.label}<span className="ml-1.5 tabular-nums opacity-60">{counts[c.key]}</span>
+            {(agentPortal && tr(AGENT_LABELS[c.key])) || tr(c.label)}<span className="ml-1.5 tabular-nums opacity-60">{counts[c.key]}</span>
           </button>
         ))}
         <div className="ml-auto flex flex-wrap gap-2">
           {properties.length > 1 && (
-            <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)} aria-label="Filter by development"
+            <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)} aria-label={tr('Filter by development')}
               className="h-9 rounded-full border border-[#dadce0] bg-white px-3 text-[13px] text-[#3c4043] outline-none focus:border-[#1a73e8]">
-              <option value="">All developments</option>
+              <option value="">{tr('All developments')}</option>
               {properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           )}
           <label className="flex h-9 items-center gap-2 rounded-full border border-[#dadce0] bg-white px-3 focus-within:border-[#1a73e8]">
             <MaterialIcon name="search" size={17} className="text-[#80868b]" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, phone, email, agent"
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Search name, phone, email, agent')}
               className="w-56 bg-transparent text-[13px] text-[#202124] outline-none placeholder:text-[#9aa0a6]" />
           </label>
         </div>
       </div>
 
-      {captureError && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{captureError}</p>}
+      {captureError && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{tr(captureError)}</p>}
 
       {/* List */}
       <div className="overflow-hidden rounded-3xl border border-[#dadce0] bg-white">
         <div className="hidden grid-cols-[1.6fr_1.3fr_1fr_0.8fr_0.9fr] gap-4 border-b border-[#f1f3f4] bg-[#f8f9fa] px-5 py-2.5 text-[12px] font-medium text-[#5f6368] md:grid">
-          <span>Lead</span><span>Source</span><span>Development</span><span>Status</span><span className="text-right">Received</span>
+          <span>{tr('Lead')}</span><span>{tr('Source')}</span><span>{tr('Development')}</span><span>{tr('Status')}</span><span className="text-right">{tr('Received')}</span>
         </div>
         {isLoading ? (
-          <p className="px-5 py-16 text-center text-[14px] text-[#5f6368]">Loading leads…</p>
+          <p className="px-5 py-16 text-center text-[14px] text-[#5f6368]">{tr('Loading leads…')}</p>
         ) : isError ? (
-          <p className="px-5 py-16 text-center text-[14px] text-[#c5221f]">Leads couldn&apos;t be loaded. Refresh to try again.</p>
+          <p className="px-5 py-16 text-center text-[14px] text-[#c5221f]">{tr('Leads couldn\'t be loaded. Refresh to try again.')}</p>
         ) : shown.length === 0 ? (
           <div className="px-5 py-16 text-center">
             <MaterialIcon name="person_search" size={30} className="text-[#9aa0a6]" />
-            <p className="mt-2 text-[15px] text-[#202124]">{leads.length ? 'No leads match these filters.' : 'No leads yet'}</p>
+            <p className="mt-2 text-[15px] text-[#202124]">{leads.length ? tr('No leads match these filters.') : tr('No leads yet')}</p>
             {!leads.length && (
               <p className="mx-auto mt-1 max-w-md text-[13.5px] text-[#5f6368]">
-                Inquiries and viewing requests from your pages appear here automatically. Add walk-ins, calls and event contacts with Add lead.
+                {tr('Inquiries and viewing requests from your pages appear here automatically. Add walk-ins, calls and event contacts with Add lead.')}
               </p>
             )}
           </div>
@@ -242,25 +243,25 @@ export default function LeadsPage() {
                   <Row {...(isViewer ? {} : { type: 'button' as const, onClick: open })}
                     className={cn('grid w-full grid-cols-1 gap-2 px-5 py-3.5 text-left transition-colors hover:bg-[#f8f9fa] md:grid-cols-[1.6fr_1.3fr_1fr_0.8fr_0.9fr] md:items-center md:gap-4', !isViewer && 'cursor-pointer')}>
                     <span className="min-w-0">
-                      <span className="block truncate text-[14.5px] font-medium text-[#202124]">{l.name}</span>
-                      <span className="block truncate text-[12.5px] text-[#5f6368]">{[l.phone, l.email].filter(Boolean).join(' · ') || 'No contact details'}</span>
+                      <span className="block truncate text-[14.5px] font-medium text-[#202124]">{tr(l.name)}</span>
+                      <span className="block truncate text-[12.5px] text-[#5f6368]">{[l.phone, l.email].filter(Boolean).join(' · ') || tr('No contact details')}</span>
                     </span>
                     <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                       <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium', ch.cls)}>
-                        <MaterialIcon name={ch.icon} size={13} />{agentPortal && l.channel === 'AGENT' ? 'Referral' : agentPortal && l.channel === 'MANUAL' ? 'You' : ch.label}
+                        <MaterialIcon name={ch.icon} size={13} />{agentPortal && l.channel === 'AGENT' ? tr('Referral') : agentPortal && l.channel === 'MANUAL' ? tr('You') : tr(ch.label)}
                       </span>
                       <span className="truncate text-[12.5px] text-[#3c4043]">
-                        {l.sourceLabel}{l.agent ? ` · ${l.agent.displayName}` : ''}{l.addedBy ? ` · by ${l.addedBy}` : ''}
+                        {tr(l.sourceLabel)}{l.agent ? ` · ${l.agent.displayName}` : ''}{l.addedBy ? ' ' + tr('· by {addedBy}', { addedBy: l.addedBy }) : ''}
                       </span>
                     </span>
-                    <span className="truncate text-[13px] text-[#3c4043]">{l.rental ? `${l.rental.name} · rental` : l.property?.name ?? <span className="text-[#9aa0a6]">Not set</span>}</span>
-                    <span><span className={cn('inline-block rounded-full px-2.5 py-0.5 text-[12px] font-medium', statusTone(l.status))}>{STATUS_LABEL[l.status] ?? l.status}</span></span>
+                    <span className="truncate text-[13px] text-[#3c4043]">{l.rental ? tr('{name} · rental', { name: l.rental.name }) : l.property?.name ?? <span className="text-[#9aa0a6]">{tr('Not set')}</span>}</span>
+                    <span><span className={cn('inline-block rounded-full px-2.5 py-0.5 text-[12px] font-medium', statusTone(l.status))}>{tr(STATUS_LABEL[l.status]) ?? tr(l.status)}</span></span>
                     <span className="flex items-center justify-between gap-2 text-[12.5px] text-[#5f6368] md:justify-end">
                       {relDate(l.createdAt)}
                       {isViewer ? (
                         <button type="button" onClick={() => capture(l)} disabled={capturing === l.id}
                           className="cursor-pointer rounded-full border border-[#dadce0] bg-white px-3 py-1 text-[12.5px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff] disabled:opacity-50">
-                          {capturing === l.id ? 'Saving…' : 'Save as lead'}
+                          {capturing === l.id ? tr('Saving…') : tr('Save as lead')}
                         </button>
                       ) : (
                         <MaterialIcon name={href ? 'open_in_new' : l.kind === 'SITE' ? 'chevron_right' : 'edit'} size={15} className="text-[#9aa0a6]" />
@@ -324,7 +325,7 @@ function LeadDrawer({
   const save = useMutation({
     mutationFn: async () => {
       const budget = form.budget.trim() ? Number(form.budget.replace(/[,\s]/g, '')) : undefined;
-      if (budget !== undefined && (!Number.isFinite(budget) || budget < 0)) throw new Error('Budget must be a number.');
+      if (budget !== undefined && (!Number.isFinite(budget) || budget < 0)) throw new Error(tr('Budget must be a number.'));
       const body: LeadInput = {
         name: form.name.trim(),
         phone: form.phone.trim() || undefined,
@@ -339,79 +340,79 @@ function LeadDrawer({
       return lead ? leadsApi.update(lead.id, body) : leadsApi.create(body);
     },
     onSuccess: onSaved,
-    onError: (e) => setError(e instanceof ApiError || e instanceof Error ? e.message : 'Could not save the lead.'),
+    onError: (e) => setError(e instanceof ApiError || e instanceof Error ? tr(e.message) : tr('Could not save the lead.')),
   });
   const remove = useMutation({
     mutationFn: () => leadsApi.remove(lead!.id),
     onSuccess: onSaved,
-    onError: (e) => setError(e instanceof Error ? e.message : 'Could not delete the lead.'),
+    onError: (e) => setError(e instanceof Error ? tr(e.message) : tr('Could not delete the lead.')),
   });
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!form.name.trim()) return setError('Add the lead’s name.');
-    if (!form.phone.trim() && !form.email.trim()) return setError('Add a phone number or an email so the team can reach them.');
+    if (!form.name.trim()) return setError(tr('Add the lead’s name.'));
+    if (!form.phone.trim() && !form.email.trim()) return setError(tr('Add a phone number or an email so the team can reach them.'));
     save.mutate();
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={lead ? 'Edit lead' : 'Add lead'}>
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-black/30" />
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={lead ? tr('Edit lead') : tr('Add lead')}>
+      <button type="button" aria-label={tr('Close')} onClick={onClose} className="absolute inset-0 cursor-default bg-black/30" />
       <form onSubmit={submit} className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#f1f3f4] px-6 py-4">
           <div>
-            <h2 className="text-[18px] font-normal text-[#202124]">{lead ? 'Edit lead' : 'Add a lead'}</h2>
-            <p className="text-[12.5px] text-[#5f6368]">{lead?.addedBy ? `Added by ${lead.addedBy}` : 'Walk-ins, calls, events and referrals.'}</p>
+            <h2 className="text-[18px] font-normal text-[#202124]">{lead ? tr('Edit lead') : tr('Add a lead')}</h2>
+            <p className="text-[12.5px] text-[#5f6368]">{lead?.addedBy ? tr('Added by {addedBy}', { addedBy: lead.addedBy }) : tr('Walk-ins, calls, events and referrals.')}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="cursor-pointer rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]">
+          <button type="button" onClick={onClose} aria-label={tr('Close')} className="cursor-pointer rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]">
             <MaterialIcon name="close" size={20} />
           </button>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
           <div>
-            <label className={labelCls} htmlFor="lead-name">Name *</label>
+            <label className={labelCls} htmlFor="lead-name">{tr('Name *')}</label>
             <input id="lead-name" className={field} value={form.name} onChange={set('name')} maxLength={100} autoFocus />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className={labelCls} htmlFor="lead-phone">Phone</label>
+              <label className={labelCls} htmlFor="lead-phone">{tr('Phone')}</label>
               <input id="lead-phone" className={field} value={form.phone} onChange={set('phone')} placeholder="+254…" />
             </div>
             <div>
-              <label className={labelCls} htmlFor="lead-email">Email</label>
+              <label className={labelCls} htmlFor="lead-email">{tr('Email')}</label>
               <input id="lead-email" type="email" className={field} value={form.email} onChange={set('email')} />
             </div>
           </div>
           <div>
-            <label className={labelCls} htmlFor="lead-property">Development</label>
+            <label className={labelCls} htmlFor="lead-property">{tr('Development')}</label>
             <select id="lead-property" className={field} value={form.propertyId} onChange={set('propertyId')}>
-              <option value="">Not decided yet</option>
+              <option value="">{tr('Not decided yet')}</option>
               {properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className={labelCls} htmlFor="lead-source">Where from</label>
+              <label className={labelCls} htmlFor="lead-source">{tr('Where from')}</label>
               <select id="lead-source" className={field} value={form.source} onChange={set('source')}>
-                {LEAD_SOURCES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+                {LEAD_SOURCES.map((s) => <option key={s.key} value={s.key}>{tr(s.label)}</option>)}
               </select>
             </div>
             <div>
-              <label className={labelCls} htmlFor="lead-status">Status</label>
+              <label className={labelCls} htmlFor="lead-status">{tr('Status')}</label>
               <select id="lead-status" className={field} value={form.status} onChange={set('status')}>
-                {LEAD_STATUSES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+                {LEAD_STATUSES.map((s) => <option key={s.key} value={s.key}>{tr(s.label)}</option>)}
               </select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className={labelCls} htmlFor="lead-interest">Looking for</label>
-              <input id="lead-interest" className={field} value={form.interest} onChange={set('interest')} placeholder="2 bed, high floor" maxLength={200} />
+              <label className={labelCls} htmlFor="lead-interest">{tr('Looking for')}</label>
+              <input id="lead-interest" className={field} value={form.interest} onChange={set('interest')} placeholder={tr('2 bed, high floor')} maxLength={200} />
             </div>
             <div>
-              <label className={labelCls} htmlFor="lead-budget">Budget</label>
+              <label className={labelCls} htmlFor="lead-budget">{tr('Budget')}</label>
               <input id="lead-budget" inputMode="numeric" className={field} value={form.budget} onChange={set('budget')} placeholder="15,000,000" />
             </div>
           </div>
@@ -419,32 +420,32 @@ function LeadDrawer({
             <p className="-mt-2 text-[12px] text-[#5f6368]">{Number(form.budget.replace(/[,\s]/g, '')).toLocaleString()}</p>
           )}
           <div>
-            <label className={labelCls} htmlFor="lead-notes">Notes</label>
+            <label className={labelCls} htmlFor="lead-notes">{tr('Notes')}</label>
             <textarea id="lead-notes" rows={4} className={cn(field, 'resize-none')} value={form.notes} onChange={set('notes')} maxLength={2000}
-              placeholder="What they said, when to follow up…" />
+              placeholder={tr('What they said, when to follow up…')} />
           </div>
-          {error && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-[13.5px] text-[#c5221f]">{error}</p>}
+          {error && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-[13.5px] text-[#c5221f]">{tr(error)}</p>}
         </div>
 
         <div className="flex items-center justify-between gap-2 border-t border-[#f1f3f4] px-6 py-4">
           {lead ? (
             confirmDelete ? (
               <span className="flex items-center gap-2 text-[13px] text-[#5f6368]">
-                Delete this lead?
-                <button type="button" onClick={() => remove.mutate()} disabled={remove.isPending} className="cursor-pointer font-medium text-[#c5221f] hover:underline">Delete</button>
-                <button type="button" onClick={() => setConfirmDelete(false)} className="cursor-pointer hover:underline">Keep</button>
+                {tr('Delete this lead?')}
+                <button type="button" onClick={() => remove.mutate()} disabled={remove.isPending} className="cursor-pointer font-medium text-[#c5221f] hover:underline">{tr('Delete')}</button>
+                <button type="button" onClick={() => setConfirmDelete(false)} className="cursor-pointer hover:underline">{tr('Keep')}</button>
               </span>
             ) : (
               <button type="button" onClick={() => setConfirmDelete(true)} className="inline-flex cursor-pointer items-center gap-1 text-[13px] text-[#c5221f] hover:underline">
-                <MaterialIcon name="delete" size={16} /> Delete
+                <MaterialIcon name="delete" size={16} /> {tr('Delete')}
               </button>
             )
           ) : <span />}
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="cursor-pointer rounded-full px-4 py-2 text-[14px] font-medium text-[#3c4043] hover:bg-[#f1f3f4]">Cancel</button>
+            <button type="button" onClick={onClose} className="cursor-pointer rounded-full px-4 py-2 text-[14px] font-medium text-[#3c4043] hover:bg-[#f1f3f4]">{tr('Cancel')}</button>
             <button type="submit" disabled={save.isPending}
               className="cursor-pointer rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-50">
-              {save.isPending ? 'Saving…' : lead ? 'Save changes' : 'Add lead'}
+              {save.isPending ? tr('Saving…') : lead ? tr('Save changes') : tr('Add lead')}
             </button>
           </div>
         </div>
@@ -461,44 +462,44 @@ function SiteLeadDrawer({ lead, onClose, onSaved }: { lead: LeadRow; onClose: ()
   const save = useMutation({
     mutationFn: () => siteFormsApi.setLeadStatus(lead.id, status),
     onSuccess: onSaved,
-    onError: (e) => setError(e instanceof Error ? e.message : 'Could not save.'),
+    onError: (e) => setError(e instanceof Error ? tr(e.message) : tr('Could not save.')),
   });
   const remove = useMutation({
     mutationFn: () => siteFormsApi.removeLead(lead.id),
     onSuccess: onSaved,
-    onError: (e) => setError(e instanceof Error ? e.message : 'Could not delete.'),
+    onError: (e) => setError(e instanceof Error ? tr(e.message) : tr('Could not delete.')),
   });
   const wa = lead.phone ? `https://wa.me/${lead.phone.replace(/[^\d]/g, '').replace(/^0/, '254')}` : null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Website lead">
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-black/30" />
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={tr('Website lead')}>
+      <button type="button" aria-label={tr('Close')} onClick={onClose} className="absolute inset-0 cursor-default bg-black/30" />
       <div className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#f1f3f4] px-6 py-4">
           <div className="min-w-0">
             <h2 className="truncate text-[18px] font-normal text-[#202124]">{lead.name}</h2>
-            <p className="text-[12.5px] text-[#5f6368]">{lead.sourceLabel} · {new Date(lead.createdAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+            <p className="text-[12.5px] text-[#5f6368]">{tr(lead.sourceLabel)} · {new Date(lead.createdAt).toLocaleString(dateLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="cursor-pointer rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]">
+          <button type="button" onClick={onClose} aria-label={tr('Close')} className="cursor-pointer rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]">
             <MaterialIcon name="close" size={20} />
           </button>
         </div>
         <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
           <div className="flex flex-wrap gap-2">
             {lead.phone && <a href={`tel:${lead.phone}`} className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] px-3.5 py-1.5 text-[13px] font-medium text-[#1a73e8] hover:bg-[#f8fbff]"><MaterialIcon name="call" size={15} />{lead.phone}</a>}
-            {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] px-3.5 py-1.5 text-[13px] font-medium text-[#188038] hover:bg-[#f6fbf7]"><MaterialIcon name="chat" size={15} />WhatsApp</a>}
+            {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] px-3.5 py-1.5 text-[13px] font-medium text-[#188038] hover:bg-[#f6fbf7]"><MaterialIcon name="chat" size={15} />{tr('WhatsApp')}</a>}
             {lead.email && <a href={`mailto:${lead.email}`} className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] px-3.5 py-1.5 text-[13px] font-medium text-[#1a73e8] hover:bg-[#f8fbff]"><MaterialIcon name="mail" size={15} />{lead.email}</a>}
           </div>
           {lead.rental && (
-            <p className="text-[13.5px] text-[#3c4043]"><span className="text-[#5f6368]">Rental: </span>{lead.rental.name}</p>
+            <p className="text-[13.5px] text-[#3c4043]"><span className="text-[#5f6368]">{tr('Rental:')} </span>{lead.rental.name}</p>
           )}
           {lead.property && (
-            <p className="text-[13.5px] text-[#3c4043]"><span className="text-[#5f6368]">Development: </span>{lead.property.name}</p>
+            <p className="text-[13.5px] text-[#3c4043]"><span className="text-[#5f6368]">{tr('Development:')} </span>{lead.property.name}</p>
           )}
           {!!lead.details?.length && (
             <dl className="divide-y divide-[#f1f3f4] rounded-2xl border border-[#e8eaed]">
               {lead.details.map((d) => (
                 <div key={d.label} className="grid grid-cols-[7.5rem_1fr] gap-3 px-4 py-2.5 text-[13.5px]">
-                  <dt className="text-[#5f6368]">{d.label}</dt>
+                  <dt className="text-[#5f6368]">{tr(d.label)}</dt>
                   <dd className="whitespace-pre-line break-words text-[#202124]">
                     {/^https?:\/\//.test(d.value) ? <a href={d.value} target="_blank" rel="noreferrer" className="text-[#1a73e8] hover:underline">{d.value}</a> : d.value}
                   </dd>
@@ -507,29 +508,29 @@ function SiteLeadDrawer({ lead, onClose, onSaved }: { lead: LeadRow; onClose: ()
             </dl>
           )}
           <div>
-            <label className={labelCls} htmlFor="site-lead-status">Status</label>
+            <label className={labelCls} htmlFor="site-lead-status">{tr('Status')}</label>
             <select id="site-lead-status" className={field} value={status} onChange={(e) => setStatus(e.target.value)}>
-              {LEAD_STATUSES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+              {LEAD_STATUSES.map((s) => <option key={s.key} value={s.key}>{tr(s.label)}</option>)}
             </select>
-            {lead.siteType === 'VIEWING' && <p className="mt-1.5 text-[12px] text-[#5f6368]">Marking a booking Lost frees its time slot on your site.</p>}
+            {lead.siteType === 'VIEWING' && <p className="mt-1.5 text-[12px] text-[#5f6368]">{tr('Marking a booking Lost frees its time slot on your site.')}</p>}
           </div>
-          {error && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-[13.5px] text-[#c5221f]">{error}</p>}
+          {error && <p className="rounded-xl bg-[#fce8e6] px-4 py-2.5 text-[13.5px] text-[#c5221f]">{tr(error)}</p>}
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-[#f1f3f4] px-6 py-4">
           {confirmDelete ? (
             <span className="flex items-center gap-2 text-[13px] text-[#5f6368]">
-              Delete this lead?
-              <button type="button" onClick={() => remove.mutate()} disabled={remove.isPending} className="cursor-pointer font-medium text-[#c5221f] hover:underline">Delete</button>
-              <button type="button" onClick={() => setConfirmDelete(false)} className="cursor-pointer hover:underline">Keep</button>
+              {tr('Delete this lead?')}
+              <button type="button" onClick={() => remove.mutate()} disabled={remove.isPending} className="cursor-pointer font-medium text-[#c5221f] hover:underline">{tr('Delete')}</button>
+              <button type="button" onClick={() => setConfirmDelete(false)} className="cursor-pointer hover:underline">{tr('Keep')}</button>
             </span>
           ) : (
             <button type="button" onClick={() => setConfirmDelete(true)} className="inline-flex cursor-pointer items-center gap-1 text-[13px] text-[#c5221f] hover:underline">
-              <MaterialIcon name="delete" size={16} /> Delete
+              <MaterialIcon name="delete" size={16} /> {tr('Delete')}
             </button>
           )}
           <button type="button" onClick={() => save.mutate()} disabled={save.isPending || status === lead.status}
             className="cursor-pointer rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-50">
-            {save.isPending ? 'Saving…' : 'Save'}
+            {save.isPending ? tr('Saving…') : tr('Save')}
           </button>
         </div>
       </div>

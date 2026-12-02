@@ -4,14 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Loader2, Send } from 'lucide-react';
 import type { SupportMessage } from '../../lib/api/support';
 import { cn } from '../../lib/utils';
+import { dateLocale, tr } from '../../lib/i18n';
 
 export function timeOf(iso: string): string {
   const d = new Date(iso);
   const today = new Date().toDateString() === d.toDateString();
   return today
-    ? d.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' })
-    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) +
-        ' · ' + d.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
+    ? d.toLocaleTimeString(dateLocale('en-KE'), { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString(dateLocale('en-GB'), { day: 'numeric', month: 'short' }) +
+        ' · ' + d.toLocaleTimeString(dateLocale('en-KE'), { hour: '2-digit', minute: '2-digit' });
 }
 
 /**
@@ -23,7 +24,7 @@ export function SupportConversation({
   messages,
   side,
   onSend,
-  placeholder = 'Write a message…',
+  placeholder = tr('Write a message…'),
   disabledNote,
   className,
 }: {
@@ -52,7 +53,7 @@ export function SupportConversation({
       await onSend(body);
       setDraft('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send. Try again.');
+      setError(err instanceof Error ? tr(err.message) : tr('Could not send. Try again.'));
     } finally {
       setSending(false);
     }
@@ -74,7 +75,7 @@ export function SupportConversation({
                 {m.body}
               </div>
               <span className="mt-1 px-1 text-[11px] text-[#80868b]">
-                {mine ? 'You' : m.authorName} · {timeOf(m.createdAt)}
+                {mine ? tr('You') : m.authorName} · {timeOf(m.createdAt)}
               </span>
             </div>
           );
@@ -82,10 +83,10 @@ export function SupportConversation({
         <div ref={endRef} />
       </div>
 
-      {disabledNote}
+      {tr(disabledNote)}
 
       <div className="border-t border-[#f1f3f4] p-3">
-        {error && <p className="mb-2 text-[12px] text-[#c5221f]">{error}</p>}
+        {error && <p className="mb-2 text-[12px] text-[#c5221f]">{tr(error)}</p>}
         <div className="flex items-end gap-2">
           <textarea
             value={draft}
@@ -97,14 +98,14 @@ export function SupportConversation({
               }
             }}
             rows={1}
-            placeholder={placeholder}
+            placeholder={tr(placeholder)}
             className="max-h-32 min-h-[40px] flex-1 resize-none rounded-2xl border border-[#dadce0] bg-white px-3.5 py-2 text-[14px] text-[#202124] outline-none placeholder:text-[#80868b] focus:border-[#1a73e8]"
           />
           <button
             type="button"
             onClick={() => void send()}
             disabled={!draft.trim() || sending}
-            aria-label="Send"
+            aria-label={tr('Send')}
             className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#1a73e8] text-white transition-colors hover:bg-[#1765cc] disabled:cursor-default disabled:bg-[#dadce0]"
           >
             {sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}

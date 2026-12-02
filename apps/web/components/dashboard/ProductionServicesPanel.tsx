@@ -9,6 +9,7 @@ import { useCatalog } from '../../lib/onboarding/useCatalog';
 import { SERVICE_CATEGORIES, type ServiceCategory } from '../../lib/onboarding/catalog';
 import { formatMoney } from '../../lib/utils';
 import { cn } from '../../lib/utils';
+import { dateLocale, tr } from '../../lib/i18n';
 
 const STATUS_LOOK: Record<ProductionOrderRow['status'], { label: string; cls: string }> = {
   ORDERED: { label: 'Awaiting scheduling', cls: 'bg-[#fef7e0] text-[#b06000]' },
@@ -19,7 +20,7 @@ const STATUS_LOOK: Record<ProductionOrderRow['status'], { label: string; cls: st
 };
 
 const shortDate = (v?: string | null) =>
-  v ? new Date(v).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : null;
+  v ? new Date(v).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) : null;
 
 /**
  * Production services on an existing development.
@@ -79,13 +80,12 @@ export function ProductionServicesPanel({ slug }: { slug: string }) {
       queryClient.invalidateQueries({ queryKey: ['my-invoices'] });
       setError('');
       setToast(
-        `${rows.length} service${rows.length === 1 ? '' : 's'} ordered. `
-        + 'You will be invoiced once a crew date is booked.',
+        tr('{rowsCount} service{s} ordered. You will be invoiced once a crew date is booked.', { rowsCount: rows.length, s: rows.length === 1 ? '' : 's' }),
       );
       setTimeout(() => setToast(''), 8000);
       reset();
     },
-    onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not place the order'),
+    onError: (e) => setError(e instanceof ApiError ? tr(e.message) : tr('Could not place the order')),
   });
 
   const toggle = (id: string) => {
@@ -109,10 +109,9 @@ export function ProductionServicesPanel({ slug }: { slug: string }) {
     <div className="rounded-3xl border border-[#dadce0] bg-white p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-[18px] font-medium text-[#202124]">Production services</h3>
+          <h3 className="text-[18px] font-medium text-[#202124]">{tr('Production services')}</h3>
           <p className="mt-1 text-[14px] text-[#5f6368]">
-            Order photography, film or an immersive tour at any time — not only when
-            you first list.
+            {tr('Order photography, film or an immersive tour at any time — not only when you first list.')}
           </p>
         </div>
         {!picking && available.length > 0 && (
@@ -121,25 +120,25 @@ export function ProductionServicesPanel({ slug }: { slug: string }) {
             onClick={() => { setError(''); setPicking(true); }}
             className="rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc]"
           >
-            Order services
+            {tr('Order services')}
           </button>
         )}
       </div>
 
       {toast && (
-        <p className="mt-4 rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{toast}</p>
+        <p className="mt-4 rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{tr(toast)}</p>
       )}
       {error && (
-        <p className="mt-4 rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</p>
+        <p className="mt-4 rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{tr(error)}</p>
       )}
 
       {/* ── Already ordered ── */}
       <div className="mt-5">
         {isLoading ? (
-          <p className="py-6 text-center text-[14px] text-[#5f6368]">Loading…</p>
+          <p className="py-6 text-center text-[14px] text-[#5f6368]">{tr('Loading…')}</p>
         ) : placed.length === 0 ? (
           <p className="rounded-2xl bg-[#f8f9fa] px-4 py-6 text-center text-[14px] text-[#5f6368]">
-            Nothing ordered yet for this development.
+            {tr('Nothing ordered yet for this development.')}
           </p>
         ) : (
           <ul className="divide-y divide-[#f1f3f4]">
@@ -149,15 +148,15 @@ export function ProductionServicesPanel({ slug }: { slug: string }) {
               return (
                 <li key={o.id} className="flex flex-wrap items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] text-[#202124]">{o.label}</p>
+                    <p className="text-[15px] text-[#202124]">{tr(o.label)}</p>
                     {when && (
                       <p className="text-[13px] text-[#5f6368]">
-                        {o.scheduledAt ? 'Crew booked for' : 'Requested for'} {when}
+                        {o.scheduledAt ? tr('Crew booked for') : tr('Requested for')} {when}
                       </p>
                     )}
                   </div>
                   <span className={cn('rounded-full px-2.5 py-1 text-[12px]', look.cls)}>
-                    {look.label}
+                    {tr(look.label)}
                   </span>
                   <span className="whitespace-nowrap text-[15px] tabular-nums text-[#202124]">
                     {formatMoney(o.amount, o.currency)}
@@ -174,14 +173,14 @@ export function ProductionServicesPanel({ slug }: { slug: string }) {
         <div className="mt-5 border-t border-[#dadce0]/60 pt-5">
           {available.length === 0 ? (
             <p className="text-[14px] text-[#5f6368]">
-              Every available service is already in progress for this development. Services can be ordered again once delivered.
+              {tr('Every available service is already in progress for this development. Services can be ordered again once delivered.')}
             </p>
           ) : (
             <>
               {Object.entries(byCategory).map(([category, items]) => (
                 <div key={category} className="mb-5">
                   <p className="mb-2 text-[12px] font-medium uppercase tracking-[0.08em] text-[#5f6368]">
-                    {SERVICE_CATEGORIES[category as ServiceCategory] ?? category}
+                    {tr(SERVICE_CATEGORIES[category as ServiceCategory]) ?? tr(category)}
                   </p>
                   <div className="space-y-1.5">
                     {items.map((s) => (
@@ -202,14 +201,14 @@ export function ProductionServicesPanel({ slug }: { slug: string }) {
                         />
                         <span className="min-w-0 flex-1">
                           <span className="block text-[15px] text-[#202124]">
-                            {s.label}
+                            {tr(s.label)}
                             {delivered.has(s.id) && (
-                              <span className="ml-2 rounded-full bg-[#e6f4ea] px-2 py-0.5 align-middle text-[11px] font-medium text-[#188038]">Delivered before · order again</span>
+                              <span className="ml-2 rounded-full bg-[#e6f4ea] px-2 py-0.5 align-middle text-[11px] font-medium text-[#188038]">{tr('Delivered before · order again')}</span>
                             )}
                           </span>
                           {s.description && (
                             <span className="block text-[13px] leading-relaxed text-[#5f6368]">
-                              {s.description}
+                              {tr(s.description)}
                             </span>
                           )}
                         </span>
@@ -225,11 +224,11 @@ export function ProductionServicesPanel({ slug }: { slug: string }) {
               {selected.size > 0 && (
                 <div className="space-y-3 rounded-2xl bg-[#f8f9fa] p-4">
                   <p className="text-[13px] font-medium text-[#202124]">
-                    Brief for the crew <span className="font-normal text-[#5f6368]">(optional)</span>
+                    {tr('Brief for the crew')} <span className="font-normal text-[#5f6368]">{tr('(optional)')}</span>
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="flex flex-col gap-1">
-                      <span className="text-[12px] text-[#5f6368]">Preferred date</span>
+                      <span className="text-[12px] text-[#5f6368]">{tr('Preferred date')}</span>
                       <input
                         type="date"
                         value={preferredDate}
@@ -238,22 +237,22 @@ export function ProductionServicesPanel({ slug }: { slug: string }) {
                       />
                     </label>
                     <label className="flex flex-col gap-1">
-                      <span className="text-[12px] text-[#5f6368]">Site access</span>
+                      <span className="text-[12px] text-[#5f6368]">{tr('Site access')}</span>
                       <input
                         value={accessInfo}
                         onChange={(e) => setAccessInfo(e.target.value)}
-                        placeholder="Gate 3, ask for the foreman"
+                        placeholder={tr('Gate 3, ask for the foreman')}
                         className="rounded-xl border border-[#dadce0] bg-white px-3 py-2 text-[14px] text-[#202124]"
                       />
                     </label>
                   </div>
                   <label className="flex flex-col gap-1">
-                    <span className="text-[12px] text-[#5f6368]">Anything the crew should know</span>
+                    <span className="text-[12px] text-[#5f6368]">{tr('Anything the crew should know')}</span>
                     <textarea
                       value={instructions}
                       onChange={(e) => setInstructions(e.target.value)}
                       rows={2}
-                      placeholder="Shoot the rooftop first — best light before 9am."
+                      placeholder={tr('Shoot the rooftop first — best light before 9am.')}
                       className="resize-none rounded-xl border border-[#dadce0] bg-white px-3 py-2 text-[14px] text-[#202124]"
                     />
                   </label>
@@ -264,16 +263,16 @@ export function ProductionServicesPanel({ slug }: { slug: string }) {
                 <div className="text-[14px] text-[#5f6368]">
                   {selected.size > 0 ? (
                     <>
-                      {selected.size} selected ·{' '}
+                      {tr('{size} selected ·', { size: selected.size })}{' '}
                       <span className="text-[16px] font-medium text-[#202124]">
                         {formatMoney(total, 'KES')}
                       </span>
                       <span className="block text-[13px]">
-                        Invoiced once a crew date is booked, not now.
+                        {tr('Invoiced once a crew date is booked, not now.')}
                       </span>
                     </>
                   ) : (
-                    'Select the services you need.'
+                    tr('Select the services you need.')
                   )}
                 </div>
                 <div className="flex gap-2">
@@ -282,7 +281,7 @@ export function ProductionServicesPanel({ slug }: { slug: string }) {
                     onClick={reset}
                     className="rounded-full px-4 py-2 text-[14px] font-medium text-[#5f6368] transition-colors hover:bg-[#f1f3f4]"
                   >
-                    Cancel
+                    {tr('Cancel')}
                   </button>
                   <button
                     type="button"
@@ -290,7 +289,7 @@ export function ProductionServicesPanel({ slug }: { slug: string }) {
                     disabled={selected.size === 0 || order.isPending}
                     className="rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-50"
                   >
-                    {order.isPending ? 'Ordering…' : 'Place order'}
+                    {order.isPending ? tr('Ordering…') : tr('Place order')}
                   </button>
                 </div>
               </div>
@@ -302,7 +301,7 @@ export function ProductionServicesPanel({ slug }: { slug: string }) {
       {!picking && available.length === 0 && placed.length > 0 && (
         <p className="mt-4 flex items-center gap-2 text-[13px] text-[#5f6368]">
           <MaterialIcon name="check_circle" className="text-[16px] text-[#188038]" />
-          Every available service is in progress for this development. You can order again once work is delivered.
+          {tr('Every available service is in progress for this development. You can order again once work is delivered.')}
         </p>
       )}
     </div>

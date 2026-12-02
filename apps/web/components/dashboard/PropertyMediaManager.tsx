@@ -10,6 +10,7 @@ import { apiClient, ApiError } from '../../lib/api/client';
 import { uploadFile, type UploadProgress } from '../../lib/api/media';
 import { UploadProgressBar } from './UploadProgressBar';
 import { cn } from '../../lib/utils';
+import { tr } from '../../lib/i18n';
 
 /* ── Shared types ───────────────────────────────────────────────── */
 
@@ -196,8 +197,8 @@ function AreaPhotosCard({ slug }: { slug: string }) {
       }
       queryClient.invalidateQueries({ queryKey: ['property-media', slug] });
     } catch (err) {
-      const message = err instanceof ApiError || err instanceof Error ? err.message : 'Upload failed.';
-      setError(message === 'Upload cancelled' ? '' : message);
+      const message = err instanceof ApiError || err instanceof Error ? err.message : tr('Upload failed.');
+      setError(message === 'Upload cancelled' ? '' : tr(message));
       queryClient.invalidateQueries({ queryKey: ['property-media', slug] });
     } finally {
       setBusy(false);
@@ -216,10 +217,9 @@ function AreaPhotosCard({ slug }: { slug: string }) {
     <div className="rounded-3xl border border-[#dadce0] bg-white p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-[18px] font-normal text-[#202124]">Neighbourhood photos</h3>
+          <h3 className="text-[18px] font-normal text-[#202124]">{tr('Neighbourhood photos')}</h3>
           <p className="text-sm text-[#5f6368]">
-            The area around the development — the street, local shops, the park. Shown beside
-            Street View, and kept out of the main gallery.
+            {tr('The area around the development — the street, local shops, the park. Shown beside Street View, and kept out of the main gallery.')}
           </p>
         </div>
         <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFiles} />
@@ -228,7 +228,7 @@ function AreaPhotosCard({ slug }: { slug: string }) {
           disabled={busy}
           className="inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-4 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-50 cursor-pointer"
         >
-          {busy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />} Add photos
+          {busy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />} {tr('Add photos')}
         </button>
       </div>
 
@@ -236,18 +236,17 @@ function AreaPhotosCard({ slug }: { slug: string }) {
         <div className="mt-3">
           <UploadProgressBar
             progress={progress}
-            label="Uploading"
+            label={tr('Uploading')}
             onCancel={() => abortRef.current?.abort()}
           />
         </div>
       )}
 
-      {error && <p className="mt-3 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{error}</p>}
+      {error && <p className="mt-3 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{tr(error)}</p>}
 
       {photos.length === 0 ? (
         <p className="mt-4 rounded-2xl bg-[#f8f9fa] px-4 py-3 text-[13px] text-[#5f6368]">
-          None yet. Without these the Neighbourhood tab stays hidden — Street View still works
-          from the map pin.
+          {tr('None yet. Without these the Neighbourhood tab stays hidden — Street View still works from the map pin.')}
         </p>
       ) : (
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -256,7 +255,7 @@ function AreaPhotosCard({ slug }: { slug: string }) {
               <Image src={p.url} alt="" fill className="object-cover" sizes="200px" unoptimized />
               <button
                 onClick={() => remove(p.id)}
-                aria-label="Remove photo"
+                aria-label={tr('Remove photo')}
                 className="absolute right-2 top-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100"
               >
                 <Trash2 size={14} />
@@ -301,7 +300,7 @@ function GalleryCard({ slug }: { slug: string }) {
       for (const [i, file] of images.entries()) {
         // Named per file rather than as one total: a batch of thirty photos
         // reads as "3 of 30" progress, which is what the person is watching.
-        setCurrentFile(`${file.name} (${i + 1} of ${images.length})`);
+        setCurrentFile(`${file.name} (${i + 1}/${images.length})`);
         const uploaded = await uploadFile(file, 'properties', {
           onProgress: setProgress,
           signal: controller.signal,
@@ -317,10 +316,10 @@ function GalleryCard({ slug }: { slug: string }) {
     } catch (err) {
       const message = err instanceof ApiError || err instanceof Error
         ? err.message
-        : 'Upload failed.';
+        : tr('Upload failed.');
       // Photos already uploaded before a cancel are kept — they are on the
       // server and listed, so discarding them would lose real work.
-      setError(message === 'Upload cancelled' ? '' : message);
+      setError(message === 'Upload cancelled' ? '' : tr(message));
       queryClient.invalidateQueries({ queryKey: ['property-media', slug] });
     } finally {
       setProgress(null);
@@ -340,8 +339,8 @@ function GalleryCard({ slug }: { slug: string }) {
     <div className="rounded-3xl border border-[#dadce0] bg-white p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-[18px] font-normal text-[#202124]">Gallery photos</h3>
-          <p className="text-sm text-[#5f6368]">Shown on the property page, search results and unit views.</p>
+          <h3 className="text-[18px] font-normal text-[#202124]">{tr('Gallery photos')}</h3>
+          <p className="text-sm text-[#5f6368]">{tr('Shown on the property page, search results and unit views.')}</p>
         </div>
         <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFiles} />
         <button
@@ -349,7 +348,7 @@ function GalleryCard({ slug }: { slug: string }) {
           disabled={busy}
           className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-4 py-2 text-[14px] font-medium text-[#1a73e8] hover:bg-[#f8fbff] transition-colors cursor-pointer disabled:opacity-50"
         >
-          {busy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />} Add photos
+          {busy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />} {tr('Add photos')}
         </button>
       </div>
 
@@ -358,13 +357,13 @@ function GalleryCard({ slug }: { slug: string }) {
           <UploadProgressBar
             progress={progress}
             fileName={currentFile}
-            label="Uploading"
+            label={tr('Uploading')}
             onCancel={() => abortRef.current?.abort()}
           />
         </div>
       )}
 
-      {error && <p className="mt-3 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{error}</p>}
+      {error && <p className="mt-3 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{tr(error)}</p>}
 
       <div className="mt-4">
         {isLoading ? (
@@ -375,17 +374,17 @@ function GalleryCard({ slug }: { slug: string }) {
             className="flex h-32 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#dadce0] bg-[#f8f9fa] text-[#5f6368] hover:border-[#1a73e8] hover:bg-[#f8fbff] transition-colors cursor-pointer"
           >
             <ImagePlus size={20} />
-            <span className="text-[15px] font-medium text-[#1a73e8]">Upload gallery photos</span>
-            <span className="text-[13px] text-[#80868b]">Select several at once</span>
+            <span className="text-[15px] font-medium text-[#1a73e8]">{tr('Upload gallery photos')}</span>
+            <span className="text-[13px] text-[#80868b]">{tr('Select several at once')}</span>
           </button>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {photos.map((p) => (
               <div key={p.id} className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#f1f3f4]">
-                <Image src={p.url} alt={p.title ?? ''} fill className="object-cover" sizes="200px" />
+                <Image src={p.url} alt={tr(p.title) ?? ''} fill className="object-cover" sizes="200px" />
                 <button
                   onClick={() => remove(p.id)}
-                  aria-label="Remove photo"
+                  aria-label={tr('Remove photo')}
                   className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#c5221f] opacity-0 transition-opacity group-hover:opacity-100 cursor-pointer"
                 >
                   <Trash2 size={14} />
@@ -433,8 +432,8 @@ function LogoCard({ slug }: { slug: string; heroImageUrl?: string | null }) {
 
   return (
     <div className="rounded-3xl border border-[#dadce0] bg-white p-6">
-      <h3 className="text-[18px] font-normal text-[#202124]">Property logo</h3>
-      <p className="text-sm text-[#5f6368]">Branding mark for this development — shown on its dedicated page.</p>
+      <h3 className="text-[18px] font-normal text-[#202124]">{tr('Property logo')}</h3>
+      <p className="text-sm text-[#5f6368]">{tr('Branding mark for this development — shown on its dedicated page.')}</p>
 
       <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
       <div className="mt-4 flex items-center gap-4">
@@ -442,7 +441,7 @@ function LogoCard({ slug }: { slug: string; heroImageUrl?: string | null }) {
           {busy ? (
             <Loader2 size={20} className="animate-spin text-[#1a73e8]" />
           ) : logo ? (
-            <Image src={logo.url} alt="Property logo" width={160} height={96} className="h-full w-full object-contain p-3" />
+            <Image src={logo.url} alt={tr('Property logo')} width={160} height={96} className="h-full w-full object-contain p-3" />
           ) : (
             <Building2 size={22} className="text-[#80868b]" />
           )}
@@ -453,9 +452,9 @@ function LogoCard({ slug }: { slug: string; heroImageUrl?: string | null }) {
             disabled={busy}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-4 py-2 text-[14px] font-medium text-[#1a73e8] hover:bg-[#f8fbff] transition-colors cursor-pointer disabled:opacity-50"
           >
-            <ImagePlus size={14} /> {logo ? 'Replace logo' : 'Upload logo'}
+            <ImagePlus size={14} /> {logo ? tr('Replace logo') : tr('Upload logo')}
           </button>
-          <p className="mt-2 text-[13px] text-[#80868b]">PNG or SVG with transparency works best.</p>
+          <p className="mt-2 text-[13px] text-[#80868b]">{tr('PNG or SVG with transparency works best.')}</p>
         </div>
       </div>
     </div>
@@ -504,19 +503,19 @@ function ToursCard({ slug, isAdmin }: { slug: string; isAdmin: boolean }) {
   return (
     <div className="rounded-3xl border border-[#dadce0] bg-white p-6">
       <div>
-        <h3 className="text-[18px] font-normal text-[#202124]">Immersive videos</h3>
+        <h3 className="text-[18px] font-normal text-[#202124]">{tr('Immersive videos')}</h3>
         <p className="text-sm text-[#5f6368]">
           {isAdmin
-            ? 'Cinematic films and VR scenes for the property, its unit types and amenities.'
-            : 'Cinematic films for the property, its unit types and amenities.'}
+            ? tr('Cinematic films and VR scenes for the property, its unit types and amenities.')
+            : tr('Cinematic films for the property, its unit types and amenities.')}
         </p>
         {/* Said plainly, because a tab that is simply absent reads as broken.
             Both of these need a capture rig — a 360° camera, or a scanner —
             so they are produced rather than uploaded. */}
         <p className="mt-1.5 text-[13px] text-[#80868b]">
           {isAdmin
-            ? 'The walkable 3D and VR tours both come from the building model — publish one under the 3D tour tab.'
-            : '3D tours and VR scenes are captured and published by e-resi. Order them from production services below.'}
+            ? tr('The walkable 3D and VR tours both come from the building model — publish one under the 3D tour tab.')
+            : tr('3D tours and VR scenes are captured and published by e-resi. Order them from production services below.')}
         </p>
       </div>
 
@@ -531,16 +530,16 @@ function ToursCard({ slug, isAdmin }: { slug: string; isAdmin: boolean }) {
               kind === k.key ? 'bg-[#e8f0fe] text-[#1967d2]' : 'text-[#5f6368] hover:bg-[#f1f3f4]',
             )}
           >
-            {k.icon} {k.label}
+            {k.icon} {tr(k.label)}
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[13px] text-[#80868b]">{VIDEO_KINDS.find((k) => k.key === kind)?.hint}</p>
+      <p className="mt-2 text-[13px] text-[#80868b]">{tr(VIDEO_KINDS.find((k) => k.key === kind)?.hint)}</p>
 
       <div className="mt-6 space-y-6">
-        <SceneGroup slug={slug} kind={kind} scope="property" title="Property overview" />
-        <SceneGroup slug={slug} kind={kind} scope="units" title="Unit types" />
-        <SceneGroup slug={slug} kind={kind} scope="amenities" title="Amenities" />
+        <SceneGroup slug={slug} kind={kind} scope="property" title={tr('Property overview')} />
+        <SceneGroup slug={slug} kind={kind} scope="units" title={tr('Unit types')} />
+        <SceneGroup slug={slug} kind={kind} scope="amenities" title={tr('Amenities')} />
       </div>
     </div>
   );
@@ -608,7 +607,7 @@ function SceneGroup({
         : 'Property overview';
 
     if (scope === 'amenities' && !label) {
-      setError('Name the amenity first (e.g. Rooftop pool).');
+      setError(tr('Name the amenity first (e.g. Rooftop pool).'));
       if (fileRef.current) fileRef.current.value = '';
       return;
     }
@@ -627,9 +626,7 @@ function SceneGroup({
       const ratio = await equirectRatio(file);
       if (ratio && Math.abs(ratio - 2) > 0.15) {
         setError(
-          `That looks like a normal ${file.type.startsWith('video/') ? 'video' : 'photo'} `
-          + `(${ratio.toFixed(2)}:1), not a 360° capture — those are 2:1. `
-          + `Uploading anyway will wrap it around the viewer and look wrong in a headset.`,
+          tr('That looks like a normal {x} ({ratio}:1), not a 360° capture — those are 2:1. Uploading anyway will wrap it around the viewer and look wrong in a headset.', { x: file.type.startsWith('video/') ? tr('video') : tr('photo'), ratio: ratio.toFixed(2) }),
         );
         if (fileRef.current) fileRef.current.value = '';
         return;
@@ -675,8 +672,8 @@ function SceneGroup({
       // Cancelling is a deliberate action, not a failure to report back.
       const message = err instanceof ApiError || err instanceof Error
         ? err.message
-        : 'Upload failed.';
-      setError(message === 'Upload cancelled' ? '' : message);
+        : tr('Upload failed.');
+      setError(message === 'Upload cancelled' ? '' : tr(message));
     } finally {
       setBusy(false);
       setProgress(null);
@@ -696,7 +693,7 @@ function SceneGroup({
   return (
     <div className="rounded-2xl border border-[#f1f3f4] bg-[#f8f9fa] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] font-medium text-[#202124]">{title}</p>
+        <p className="text-[15px] font-medium text-[#202124]">{tr(title)}</p>
         {/* A cinematic scene is a film; a VR scene is a 360° capture, which is
             as often a still as a clip. Offering only video here is why every
             existing VR scene is a video. */}
@@ -717,7 +714,7 @@ function SceneGroup({
             className="inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-4 py-2 text-[14px] font-medium text-white hover:bg-[#1765cc] transition-colors cursor-pointer disabled:opacity-50"
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Video size={14} />}
-            Upload video
+            {tr('Upload video')}
           </button>
         )}
       </div>
@@ -726,7 +723,7 @@ function SceneGroup({
         <div className="mt-3">
           <UploadProgressBar
             progress={progress}
-            label={kind === 'vr' ? 'Uploading scene' : 'Uploading video'}
+            label={kind === 'vr' ? tr('Uploading scene') : tr('Uploading video')}
             onCancel={() => abortRef.current?.abort()}
           />
         </div>
@@ -735,7 +732,7 @@ function SceneGroup({
       {/* group-specific controls */}
       {scope === 'units' && (
         <div className="mt-3">
-          <label className={labelCls}>Unit type</label>
+          <label className={labelCls}>{tr('Unit type')}</label>
           <div className="mb-3 flex flex-wrap gap-2">
             {UNIT_TYPES.map((t) => (
               <button
@@ -746,12 +743,12 @@ function SceneGroup({
                   unitType === t ? 'bg-[#202124] text-white' : 'bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
                 )}
               >
-                {t}
+                {tr(t)}
               </button>
             ))}
           </div>
 
-          <label className={labelCls}>Space in {unitType}</label>
+          <label className={labelCls}>{tr('Space in {unitType}', { unitType: tr(unitType) })}</label>
           <div className="flex flex-wrap gap-2">
             {UNIT_SPACES.map((u) => (
               <button
@@ -762,7 +759,7 @@ function SceneGroup({
                   space === u.key ? 'bg-[#1a73e8] text-white' : 'bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
                 )}
               >
-                {u.label}
+                {tr(u.label)}
               </button>
             ))}
           </div>
@@ -770,27 +767,27 @@ function SceneGroup({
       )}
       {scope === 'amenities' && (
         <div className="mt-3">
-          <label className={labelCls}>Amenity name</label>
+          <label className={labelCls}>{tr('Amenity name')}</label>
           <input
             value={customLabel}
             onChange={(e) => setCustomLabel(e.target.value)}
-            placeholder="Rooftop pool, gym, clubhouse…"
+            placeholder={tr('Rooftop pool, gym, clubhouse…')}
             className={inputCls}
           />
           <p className="mt-1.5 text-[13px] text-[#80868b]">
-            Name it, then upload — each amenity gets its own {VIDEO_KINDS.find((k) => k.key === kind)?.label.toLowerCase()} space.
+            {tr('Name it, then upload — each amenity gets its own {label} space.', { label: tr(VIDEO_KINDS.find((k) => k.key === kind)?.label.toLowerCase()) })}
           </p>
         </div>
       )}
 
-      {error && <p className="mt-3 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{error}</p>}
+      {error && <p className="mt-3 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{tr(error)}</p>}
 
       {/* existing scenes */}
       <div className="mt-4">
         {isLoading ? (
           <div className="flex h-16 items-center justify-center"><Loader2 size={16} className="animate-spin text-[#80868b]" /></div>
         ) : mine.length === 0 ? (
-          <p className="text-[13px] text-[#80868b]">No videos yet.</p>
+          <p className="text-[13px] text-[#80868b]">{tr('No videos yet.')}</p>
         ) : scope === 'units' ? (
           // Group by unit type so each layout's videos sit together.
           <div className="space-y-4">
@@ -802,7 +799,7 @@ function SceneGroup({
               }, {}),
             ).map(([type, list]) => (
               <div key={type}>
-                <p className="mb-1.5 text-[13px] font-medium text-[#202124]">{type}</p>
+                <p className="mb-1.5 text-[13px] font-medium text-[#202124]">{tr(type)}</p>
                 <ul className="grid gap-2 sm:grid-cols-2">
                   {list.map((s) => (
                     <li key={s.id} className="flex items-center gap-3 rounded-xl bg-white px-3 py-2.5">
@@ -811,13 +808,13 @@ function SceneGroup({
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[14px] font-medium text-[#202124]">
-                          {s.label.replace(/^.*?·\s*/, '')}
+                          {tr(s.label.replace(/^.*?·\s*/, ''))}
                         </span>
-                        <span className="block truncate text-[12px] text-[#80868b]">{type}</span>
+                        <span className="block truncate text-[12px] text-[#80868b]">{tr(type)}</span>
                       </span>
                       <button
                         onClick={() => remove(s.id)}
-                        aria-label={`Remove ${s.label}`}
+                        aria-label={tr('Remove {label}', { label: tr(s.label) })}
                         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#80868b] hover:bg-[#fce8e6] hover:text-[#c5221f] transition-colors cursor-pointer"
                       >
                         <Trash2 size={14} />
@@ -836,12 +833,12 @@ function SceneGroup({
                   <Video size={15} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-medium text-[#202124]">{s.label}</span>
-                  <span className="block truncate text-[12px] text-[#80868b]">{s.sublabel ?? s.description ?? ''}</span>
+                  <span className="block truncate text-[14px] font-medium text-[#202124]">{tr(s.label)}</span>
+                  <span className="block truncate text-[12px] text-[#80868b]">{tr(s.sublabel) ?? tr(s.description) ?? ''}</span>
                 </span>
                 <button
                   onClick={() => remove(s.id)}
-                  aria-label={`Remove ${s.label}`}
+                  aria-label={tr('Remove {label}', { label: tr(s.label) })}
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#80868b] hover:bg-[#fce8e6] hover:text-[#c5221f] transition-colors cursor-pointer"
                 >
                   <Trash2 size={14} />

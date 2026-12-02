@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { dateLocale, tr } from '../i18n';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -76,7 +77,7 @@ export function getStatusLabel(status: string, completionDate?: string | null): 
   // still ahead is selling off-plan, not ready to move into.
   if (String(status).toUpperCase() === 'ACTIVE' && completionDate) {
     const d = new Date(completionDate);
-    if (!Number.isNaN(d.getTime()) && d.getTime() > Date.now()) return 'Selling off-plan';
+    if (!Number.isNaN(d.getTime()) && d.getTime() > Date.now()) return tr('Selling off-plan');
   }
   const map: Record<string, string> = {
     OFF_PLAN: 'Off Plan',
@@ -93,7 +94,7 @@ export function getStatusLabel(status: string, completionDate?: string | null): 
     active: 'Ready to Move',
     sold_out: 'Sold Out',
   };
-  return map[status] ?? map[String(status).toUpperCase()] ?? status;
+  return tr(map[status] ?? map[String(status).toUpperCase()] ?? status);
 }
 
 /**
@@ -119,7 +120,7 @@ export function getStatusColor(status: string): string {
 }
 
 export function formatDate(dateString: string): string {
-  return new Intl.DateTimeFormat('en-KE', {
+  return new Intl.DateTimeFormat(dateLocale('en-KE'), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -127,7 +128,7 @@ export function formatDate(dateString: string): string {
 }
 
 export function formatCompletionDate(dateString: string): string {
-  return new Intl.DateTimeFormat('en-KE', {
+  return new Intl.DateTimeFormat(dateLocale('en-KE'), {
     month: 'long',
     year: 'numeric',
   }).format(new Date(dateString));

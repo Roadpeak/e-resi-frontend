@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { MaterialIcon } from './MaterialIcon';
 import { MobileNav } from './MobileNav';
 import { cn } from '../../lib/utils';
+import { tr } from '../../lib/i18n';
 
 export interface SideRailItem { label: string; href: string; icon: string; group?: string }
 
@@ -24,7 +25,7 @@ function RailItem({
   return (
     <Link
       href={href}
-      aria-label={label}
+      aria-label={tr(label)}
       aria-current={active ? 'page' : undefined}
       onMouseEnter={(e) => {
         if (expanded) return;
@@ -42,7 +43,7 @@ function RailItem({
       )}
     >
       <MaterialIcon name={icon} size={20} fill={active} weight={active ? 500 : 400} />
-      {expanded && <span className={cn('min-w-0 flex-1 truncate text-[14px]', active ? 'font-semibold' : 'font-medium')}>{label}</span>}
+      {expanded && <span className={cn('min-w-0 flex-1 truncate text-[14px]', active ? 'font-semibold' : 'font-medium')}>{tr(label)}</span>}
       {showBadge && (expanded ? (
         <span className="ml-auto rounded-full bg-[#ea4335] px-1.5 text-[11px] font-bold leading-[18px] text-white">{badge! > 99 ? '99+' : badge}</span>
       ) : (
@@ -55,7 +56,7 @@ function RailItem({
           className="pointer-events-none fixed left-14 z-50 -translate-y-1/2 whitespace-nowrap rounded-md bg-[#3c4043] px-2 py-1 text-xs font-medium tracking-wide text-white shadow-md"
           style={{ top: tipY }}
         >
-          {label}
+          {tr(label)}
         </span>
       )}
     </Link>
@@ -120,7 +121,7 @@ export function SideRail({
     <>
       <MobileNav items={items} bottom={bottom} badges={badges} home={home} />
       <nav
-        aria-label={label}
+        aria-label={tr(label)}
         className={cn(
           'sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 flex-col justify-between gap-2 bg-white py-3 transition-[width] duration-200 ease-out md:flex',
           expanded ? 'w-64 items-stretch px-3' : 'w-16 items-center border-r border-gray-100',
@@ -129,9 +130,9 @@ export function SideRail({
         <button
           type="button"
           onClick={toggle}
-          aria-label={expanded ? 'Collapse menu' : 'Expand menu'}
+          aria-label={expanded ? tr('Collapse menu') : tr('Expand menu')}
           aria-expanded={expanded}
-          title={expanded ? 'Collapse menu' : 'Expand menu'}
+          title={expanded ? tr('Collapse menu') : tr('Expand menu')}
           className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#3c4043] transition-colors hover:bg-[#f1f3f4]', expanded && 'self-start')}
         >
           <MaterialIcon name={expanded ? 'menu_open' : 'menu'} size={20} />
@@ -148,7 +149,7 @@ export function SideRail({
               <Fragment key={item.href}>
                 {expanded && item.group && item.group !== items[i - 1]?.group && (
                   <div className="mt-2 border-t border-[#e8eaed] px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5f6368]">
-                    {item.group}
+                    {tr(item.group)}
                   </div>
                 )}
                 <RailItem {...item} expanded={expanded} active={item.href === activeHref} badge={badges[item.href]} />
@@ -159,7 +160,7 @@ export function SideRail({
           {/* More-to-scroll hints: a fade over the edge and an arrow that scrolls. */}
           {more.up && (
             <div className="pointer-events-none absolute inset-x-0 top-0 flex h-10 justify-center bg-gradient-to-b from-white via-white/85 to-transparent">
-              <button type="button" aria-label="Scroll menu up" onClick={() => nudge(-1)}
+              <button type="button" aria-label={tr('Scroll menu up')} onClick={() => nudge(-1)}
                 className="pointer-events-auto flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#5f6368] shadow-[0_1px_3px_rgba(60,64,67,0.3)] hover:text-[#202124]">
                 <MaterialIcon name="keyboard_arrow_up" size={18} />
               </button>
@@ -167,7 +168,7 @@ export function SideRail({
           )}
           {more.down && (
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-12 items-end justify-center bg-gradient-to-t from-white via-white/85 to-transparent pb-0.5">
-              <button type="button" aria-label="Scroll menu down — more items" onClick={() => nudge(1)}
+              <button type="button" aria-label={tr('Scroll menu down — more items')} onClick={() => nudge(1)}
                 className="pointer-events-auto flex h-6 w-6 animate-bounce items-center justify-center rounded-full bg-white text-[#5f6368] shadow-[0_1px_3px_rgba(60,64,67,0.3)] [animation-iteration-count:2] hover:text-[#202124]">
                 <MaterialIcon name="keyboard_arrow_down" size={18} />
               </button>

@@ -16,6 +16,7 @@ import { apiClient } from '../../lib/api/client';
 import {
   Field, FieldGrid, SectionCard, Select, TextArea, TextInput,
 } from './ui';
+import { tr } from '../../lib/i18n';
 
 // ── Step 1: Welcome ──────────────────────────────────────────────────────────
 
@@ -48,11 +49,10 @@ export function StepWelcome() {
       </div>
 
       <h2 className="text-[32px] font-normal leading-tight text-gray-900" style={{ textWrap: 'balance' }}>
-        Let&apos;s get your company set up
+        {tr('Let\'s get your company set up')}
       </h2>
       <p className="mt-3 text-[15px] leading-relaxed text-gray-500">
-        Once you&apos;re verified you can list as many developments as you like from your
-        dashboard.
+        {tr('Once you\'re verified you can list as many developments as you like from your dashboard.')}
       </p>
 
       <ol className="mt-10 space-y-6">
@@ -62,8 +62,8 @@ export function StepWelcome() {
               <Icon size={17} />
             </span>
             <span className="min-w-0 pt-1">
-              <span className="block text-[15px] font-medium text-gray-900">{title}</span>
-              <span className="mt-0.5 block text-[14px] leading-relaxed text-gray-500">{body}</span>
+              <span className="block text-[15px] font-medium text-gray-900">{tr(title)}</span>
+              <span className="mt-0.5 block text-[14px] leading-relaxed text-gray-500">{tr(body)}</span>
             </span>
           </li>
         ))}
@@ -71,7 +71,7 @@ export function StepWelcome() {
 
       <p className="mt-10 flex items-center gap-2 text-[13px] text-gray-500">
         <Clock3 size={14} />
-        About 10 minutes. Your progress saves as you go.
+        {tr('About 10 minutes. Your progress saves as you go.')}
       </p>
     </div>
   );
@@ -117,23 +117,23 @@ export function StepCompany() {
   return (
     <div className="grid gap-6">
       <SectionCard
-        title="Company details"
-        subtitle={company.companyName ? `Registering: ${company.companyName} — set at account creation.` : undefined}
+        title={tr('Company details')}
+        subtitle={company.companyName ? tr('Registering: {companyName} — set at account creation.', { companyName: company.companyName }) : undefined}
       >
         <FieldGrid>
-          <Field label="Registration number" hint="Optional if you verify with links">
-            <TextInput value={company.registrationNumber} onChange={(e) => patchCompany({ registrationNumber: e.target.value })} placeholder="PVT-XXXXXXX" />
+          <Field label={tr('Registration number')} hint={tr('Optional if you verify with links')}>
+            <TextInput value={company.registrationNumber} onChange={(e) => patchCompany({ registrationNumber: e.target.value })} placeholder={tr('PVT-XXXXXXX')} />
           </Field>
-          <Field label="Tax PIN" hint="Optional if you verify with links">
-            <TextInput value={company.taxPin} onChange={(e) => patchCompany({ taxPin: e.target.value })} placeholder="P0XXXXXXXXX" />
+          <Field label={tr('Tax PIN')} hint={tr('Optional if you verify with links')}>
+            <TextInput value={company.taxPin} onChange={(e) => patchCompany({ taxPin: e.target.value })} placeholder={tr('P0XXXXXXXXX')} />
           </Field>
-          <Field label="Year established">
+          <Field label={tr('Year established')}>
             <TextInput type="number" min={1900} max={2100} value={company.yearEstablished} onChange={(e) => patchCompany({ yearEstablished: e.target.value })} placeholder="2015" />
           </Field>
-          <Field label="Company type">
+          <Field label={tr('Company type')}>
             <Select options={COMPANY_TYPES} value={company.companyType} onChange={(e) => patchCompany({ companyType: e.target.value })} />
           </Field>
-          <Field label="Website">
+          <Field label={tr('Website')}>
             <TextInput type="url" value={company.website} onChange={(e) => patchCompany({ website: e.target.value })} placeholder="https://" />
           </Field>
         </FieldGrid>
@@ -144,60 +144,60 @@ export function StepCompany() {
         />
       </SectionCard>
 
-      <SectionCard title="Primary contact" subtitle="Who should buyers and the e-resi team reach out to?">
+      <SectionCard title={tr('Primary contact')} subtitle={tr('Who should buyers and the e-resi team reach out to?')}>
         <FieldGrid>
-          <Field label="Full name" required>
+          <Field label={tr('Full name')} required>
             <TextInput value={company.contactName} onChange={(e) => patchCompany({ contactName: e.target.value })} />
           </Field>
-          <Field label="Job title">
-            <TextInput value={company.contactTitle} onChange={(e) => patchCompany({ contactTitle: e.target.value })} placeholder="Sales Director" />
+          <Field label={tr('Job title')}>
+            <TextInput value={company.contactTitle} onChange={(e) => patchCompany({ contactTitle: e.target.value })} placeholder={tr('Sales Director')} />
           </Field>
-          <Field label="Email" required>
+          <Field label={tr('Email')} required>
             <TextInput type="email" value={company.contactEmail} onChange={(e) => patchCompany({ contactEmail: e.target.value })} />
           </Field>
-          <Field label="Phone number" required>
+          <Field label={tr('Phone number')} required>
             <TextInput type="tel" value={company.contactPhone} onChange={(e) => patchCompany({ contactPhone: e.target.value })} placeholder="+254…" />
           </Field>
-          <Field label="WhatsApp">
+          <Field label={tr('WhatsApp')}>
             <TextInput type="tel" value={company.contactWhatsapp} onChange={(e) => patchCompany({ contactWhatsapp: e.target.value })} placeholder="+254…" />
           </Field>
         </FieldGrid>
       </SectionCard>
 
-      <SectionCard title="Office information">
+      <SectionCard title={tr('Office information')}>
         <FieldGrid>
-          <Field label="Country" required>
+          <Field label={tr('Country')} required>
             <TextInput value={company.country} onChange={(e) => patchCompany({ country: e.target.value })} />
           </Field>
-          <Field label="City" required>
-            <TextInput value={company.city} onChange={(e) => patchCompany({ city: e.target.value })} placeholder="Nairobi" />
+          <Field label={tr('City')} required>
+            <TextInput value={company.city} onChange={(e) => patchCompany({ city: e.target.value })} placeholder={tr('Nairobi')} />
           </Field>
         </FieldGrid>
-        <Field label="Physical address">
-          <TextInput value={company.address} onChange={(e) => patchCompany({ address: e.target.value })} placeholder="Building, street, floor" />
+        <Field label={tr('Physical address')}>
+          <TextInput value={company.address} onChange={(e) => patchCompany({ address: e.target.value })} placeholder={tr('Building, street, floor')} />
         </Field>
-        <Field label="Google Maps location" hint="Paste a Google Maps share link">
+        <Field label={tr('Google Maps location')} hint={tr('Paste a Google Maps share link')}>
           <TextInput type="url" value={company.mapsUrl} onChange={(e) => patchCompany({ mapsUrl: e.target.value })} placeholder="https://maps.app.goo.gl/…" />
         </Field>
       </SectionCard>
 
-      <SectionCard title="Company profile">
-        <Field label="Short description" hint="One or two sentences, shown on your public card">
+      <SectionCard title={tr('Company profile')}>
+        <Field label={tr('Short description')} hint={tr('One or two sentences, shown on your public card')}>
           <TextInput maxLength={160} value={company.shortDescription} onChange={(e) => patchCompany({ shortDescription: e.target.value })} />
         </Field>
-        <Field label="Long description">
-          <TextArea value={company.longDescription} onChange={(e) => patchCompany({ longDescription: e.target.value })} placeholder="Your company story, track record, and what sets your developments apart…" />
+        <Field label={tr('Long description')}>
+          <TextArea value={company.longDescription} onChange={(e) => patchCompany({ longDescription: e.target.value })} placeholder={tr('Your company story, track record, and what sets your developments apart…')} />
         </Field>
         <FieldGrid>
-          <Field label="Projects completed">
+          <Field label={tr('Projects completed')}>
             <TextInput type="number" min={0} value={company.projectsCompleted} onChange={(e) => patchCompany({ projectsCompleted: e.target.value })} />
           </Field>
-          <Field label="Currently under development">
+          <Field label={tr('Currently under development')}>
             <TextInput type="number" min={0} value={company.projectsUnderDevelopment} onChange={(e) => patchCompany({ projectsUnderDevelopment: e.target.value })} />
           </Field>
         </FieldGrid>
-        <Field label="Awards / certifications">
-          <TextArea rows={2} value={company.awards} onChange={(e) => patchCompany({ awards: e.target.value })} placeholder="One per line" />
+        <Field label={tr('Awards / certifications')}>
+          <TextArea rows={2} value={company.awards} onChange={(e) => patchCompany({ awards: e.target.value })} placeholder={tr('One per line')} />
         </Field>
       </SectionCard>
     </div>
@@ -214,8 +214,8 @@ function LogoUpload({
 
   async function onFile(file?: File) {
     if (!file) return;
-    if (!file.type.startsWith('image/')) return setError('Choose an image: PNG, JPG, SVG or WebP.');
-    if (file.size > 10 * 1024 * 1024) return setError('Logos must be under 10 MB.');
+    if (!file.type.startsWith('image/')) return setError(tr('Choose an image: PNG, JPG, SVG or WebP.'));
+    if (file.size > 10 * 1024 * 1024) return setError(tr('Logos must be under 10 MB.'));
     setError('');
     setBusy(true);
     try {
@@ -225,7 +225,7 @@ function LogoUpload({
       // the dashboard even if the developer leaves the wizard part-way.
       await apiClient.patch('/users/developers/me', { logoUrl: uploaded.url }).catch(() => undefined);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed. Please try again.');
+      setError(err instanceof Error ? tr(err.message) : tr('Upload failed. Please try again.'));
     } finally {
       setBusy(false);
       if (ref.current) ref.current.value = '';
@@ -234,7 +234,7 @@ function LogoUpload({
 
   return (
     <div>
-      <span className="mb-1.5 block text-[13px] font-medium text-gray-700">Company logo</span>
+      <span className="mb-1.5 block text-[13px] font-medium text-gray-700">{tr('Company logo')}</span>
       <input ref={ref} type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
       <div className="flex items-center gap-4">
         <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
@@ -242,7 +242,7 @@ function LogoUpload({
             <Loader2 size={20} className="animate-spin text-[#4A80F5]" />
           ) : url ? (
             // eslint-disable-next-line @next/next/no-img-element -- uploaded host
-            <img src={url} alt="Company logo" className="h-full w-full object-contain p-2" />
+            <img src={url} alt={tr('Company logo')} className="h-full w-full object-contain p-2" />
           ) : (
             <Building2 size={22} className="text-gray-300" />
           )}
@@ -255,7 +255,7 @@ function LogoUpload({
               onClick={() => ref.current?.click()}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-300 bg-white px-4 py-2 text-[13px] font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-wait"
             >
-              <Upload size={14} /> {url ? 'Replace' : busy ? 'Uploading…' : 'Upload logo'}
+              <Upload size={14} /> {url ? tr('Replace') : busy ? tr('Uploading…') : tr('Upload logo')}
             </button>
             {url && !busy && (
               <button
@@ -263,12 +263,12 @@ function LogoUpload({
                 onClick={() => onChange('', '')}
                 className="cursor-pointer rounded-full px-3 py-2 text-[13px] font-medium text-[#c5221f] transition-colors hover:bg-[#fce8e6]"
               >
-                Remove
+                {tr('Remove')}
               </button>
             )}
           </div>
           <p className={cn('mt-1.5 truncate text-xs', error ? 'text-[#F0594C]' : 'text-gray-400')}>
-            {error || (url && name ? name : 'PNG or SVG, at least 512×512. Shown on your profile and listings.')}
+            {tr(error) || (url && name ? name : tr('PNG or SVG, at least 512×512. Shown on your profile and listings.'))}
           </p>
         </div>
       </div>
@@ -319,14 +319,14 @@ export function verificationStatus(state: {
   if (state.verificationMethod === 'links') {
     const count = Object.values(state.verificationLinks).filter(looksLikeUrl).length;
     return count
-      ? { ready: true, message: `${count} link${count === 1 ? '' : 's'} added` }
-      : { ready: false, message: 'Add at least one website or social media link to continue.' };
+      ? { ready: true, message: tr('{count} link{s} added', { count, s: count === 1 ? '' : 's' }) }
+      : { ready: false, message: tr('Add at least one website or social media link to continue.') };
   }
   const missing = REQUIRED_DOCS.filter((k) => !state.verificationDocs[k]).length;
   const uploaded = Object.values(state.verificationDocs).filter(Boolean).length;
   return missing
-    ? { ready: false, message: `Upload the ${missing} required document${missing === 1 ? '' : 's'} marked *, or verify with links instead.` }
-    : { ready: true, message: `${uploaded} document${uploaded === 1 ? '' : 's'} uploaded` };
+    ? { ready: false, message: tr('Upload the {missing} required document{s} marked *, or verify with links instead.', { missing, s: missing === 1 ? '' : 's' }) }
+    : { ready: true, message: tr('{uploaded} document{s} uploaded', { uploaded, s: uploaded === 1 ? '' : 's' }) };
 }
 
 const METHODS: { value: VerificationMethod; title: string; body: string; icon: typeof FileText; badge?: string }[] = [
@@ -353,10 +353,10 @@ export function StepVerification() {
   return (
     <div className="grid gap-6">
       <SectionCard
-        title="Verify your company"
-        subtitle="Choose one way to show us your company is real. Verified developers get a badge on every listing."
+        title={tr('Verify your company')}
+        subtitle={tr('Choose one way to show us your company is real. Verified developers get a badge on every listing.')}
       >
-        <div role="radiogroup" aria-label="Verification method" className="grid gap-3 sm:grid-cols-2">
+        <div role="radiogroup" aria-label={tr('Verification method')} className="grid gap-3 sm:grid-cols-2">
           {METHODS.map((m) => {
             const active = verificationMethod === m.value;
             const Icon = m.icon;
@@ -377,11 +377,11 @@ export function StepVerification() {
                     <Icon size={17} />
                   </span>
                   {m.badge && (
-                    <span className="rounded-full bg-[#E6F4EA] px-2.5 py-0.5 text-[11px] font-semibold text-[#137333]">{m.badge}</span>
+                    <span className="rounded-full bg-[#E6F4EA] px-2.5 py-0.5 text-[11px] font-semibold text-[#137333]">{tr(m.badge)}</span>
                   )}
                 </span>
-                <span className="text-[15px] font-semibold text-gray-900">{m.title}</span>
-                <span className="text-[13px] leading-relaxed text-gray-500">{m.body}</span>
+                <span className="text-[15px] font-semibold text-gray-900">{tr(m.title)}</span>
+                <span className="text-[13px] leading-relaxed text-gray-500">{tr(m.body)}</span>
               </button>
             );
           })}
@@ -392,7 +392,7 @@ export function StepVerification() {
 
       <p className={cn('flex items-center gap-2 text-[13px]', status.ready ? 'text-[#137333]' : 'text-gray-500')}>
         {status.ready ? <CheckCircle2 size={15} /> : <ShieldCheck size={15} />}
-        {status.message}
+        {tr(status.message)}
       </p>
     </div>
   );
@@ -402,15 +402,15 @@ function VerificationLinks() {
   const { verificationLinks, setVerificationLink } = useOnboardingStore();
   return (
     <SectionCard
-      title="Website & social links"
-      subtitle="Add at least one. The more you add, the faster we can confirm your company. A website is best."
+      title={tr('Website & social links')}
+      subtitle={tr('Add at least one. The more you add, the faster we can confirm your company. A website is best.')}
     >
       <div className="grid gap-4 sm:grid-cols-2">
         {LINKS.map((l) => {
           const value = verificationLinks[l.key] ?? '';
           const invalid = value.trim() !== '' && !looksLikeUrl(value);
           return (
-            <Field key={l.key} label={l.label} hint={invalid ? 'That doesn\u2019t look like a link' : undefined}>
+            <Field key={l.key} label={tr(l.label)} hint={invalid ? tr('That doesn’t look like a link') : undefined}>
               <div className="relative">
                 <Globe size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <TextInput
@@ -418,7 +418,7 @@ function VerificationLinks() {
                   inputMode="url"
                   value={value}
                   onChange={(e) => setVerificationLink(l.key, e.target.value)}
-                  placeholder={l.placeholder}
+                  placeholder={tr(l.placeholder)}
                   className={cn('pl-9', invalid && 'border-[#F0594C]')}
                 />
               </div>
@@ -433,8 +433,8 @@ function VerificationLinks() {
 function VerificationDocuments() {
   return (
     <SectionCard
-      title="Legal documents"
-      subtitle="Stored privately and reviewed only by our compliance team. Never shown publicly. PDF, JPG, PNG or ZIP, up to 15 MB each."
+      title={tr('Legal documents')}
+      subtitle={tr('Stored privately and reviewed only by our compliance team. Never shown publicly. PDF, JPG, PNG or ZIP, up to 15 MB each.')}
     >
       <div className="grid gap-5 sm:grid-cols-2">
         {DOCS.map((doc) => (
@@ -455,7 +455,7 @@ function DocUpload({ doc }: { doc: (typeof DOCS)[number] }) {
   async function onFile(file?: File) {
     if (!file) return;
     if (file.size > 15 * 1024 * 1024) {
-      setError('That file is over 15 MB.');
+      setError(tr('That file is over 15 MB.'));
       return;
     }
     setError('');
@@ -463,7 +463,7 @@ function DocUpload({ doc }: { doc: (typeof DOCS)[number] }) {
     try {
       setVerificationDoc(doc.key, await onboardingApi.uploadDoc(doc.key, file));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed. Please try again.');
+      setError(err instanceof Error ? tr(err.message) : tr('Upload failed. Please try again.'));
     } finally {
       setUploading(false);
       if (ref.current) ref.current.value = '';
@@ -473,7 +473,7 @@ function DocUpload({ doc }: { doc: (typeof DOCS)[number] }) {
   return (
     <div>
       <span className="mb-1.5 block text-[13px] font-medium text-gray-700">
-        {doc.label}
+        {tr(doc.label)}
         {doc.required && <span className="ml-0.5 text-[#F0594C]">*</span>}
       </span>
       <input ref={ref} type="file" accept=".pdf,image/*,.zip" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
@@ -486,7 +486,7 @@ function DocUpload({ doc }: { doc: (typeof DOCS)[number] }) {
           <button
             type="button"
             onClick={() => setVerificationDoc(doc.key, null)}
-            aria-label={`Remove ${doc.label}`}
+            aria-label={tr('Remove {label}', { label: tr(doc.label) })}
             className="ml-2 cursor-pointer text-[#2E5BD7]/60 hover:text-[#2E5BD7]"
           >
             <X size={15} />
@@ -500,10 +500,10 @@ function DocUpload({ doc }: { doc: (typeof DOCS)[number] }) {
           className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50 px-3.5 py-3 text-sm text-gray-500 transition-colors hover:border-[#4A80F5] hover:text-[#4A80F5] disabled:cursor-wait"
         >
           {uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
-          {uploading ? 'Uploading…' : 'Choose file'}
+          {uploading ? tr('Uploading…') : tr('Choose file')}
         </button>
       )}
-      <span className={cn('mt-1 block text-xs', error ? 'text-[#F0594C]' : 'text-gray-400')}>{error || doc.hint}</span>
+      <span className={cn('mt-1 block text-xs', error ? 'text-[#F0594C]' : 'text-gray-400')}>{tr(error) || tr(doc.hint)}</span>
     </div>
   );
 }

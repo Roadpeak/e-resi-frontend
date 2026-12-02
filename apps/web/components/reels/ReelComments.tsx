@@ -10,6 +10,7 @@ import { ApiError } from '../../lib/api/client';
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn } from '../../lib/utils';
 import { cdnImage } from '../../lib/media/cdn';
+import { tr } from '../../lib/i18n';
 
 function ago(iso: string) {
   const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -52,7 +53,7 @@ export function ReelComments({
   const post = useMutation({
     mutationFn: () => reelsApi.comment(reelId, body.trim(), replyTo?.id),
     onSuccess: () => { setBody(''); setReplyTo(null); setError(''); onCountChange?.(1); qc.invalidateQueries({ queryKey: key }); },
-    onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not post that'),
+    onError: (e) => setError(e instanceof ApiError ? tr(e.message) : tr('Could not post that')),
   });
   const del = useMutation({
     mutationFn: (c: ReelComment) => (admin ? reelsApi.adminDeleteComment(c.id) : reelsApi.deleteComment(c.id)),
@@ -73,15 +74,15 @@ export function ReelComments({
       <div className="min-w-0 flex-1">
         <p className="text-[13px] text-[#5f6368]">
           <span className="font-medium text-[#202124]">{c.author.name}</span>
-          {c.byOwner && <span className="ml-1 inline-flex items-center gap-0.5 text-[#1a73e8]"><BadgeCheck size={13} /> Author</span>}
+          {c.byOwner && <span className="ml-1 inline-flex items-center gap-0.5 text-[#1a73e8]"><BadgeCheck size={13} /> {tr('Author')}</span>}
           <span className="ml-1.5">{ago(c.createdAt)}</span>
         </p>
         <p className="mt-0.5 whitespace-pre-line break-words text-[14px] leading-snug text-[#202124]">{c.body}</p>
         <div className="mt-1 flex items-center gap-3 text-[12.5px] font-medium text-[#5f6368]">
-          {!reply && canReply && <button type="button" onClick={() => setReplyTo(c)} className="hover:text-[#202124]">Reply</button>}
+          {!reply && canReply && <button type="button" onClick={() => setReplyTo(c)} className="hover:text-[#202124]">{tr('Reply')}</button>}
           {(c.mine || canReply || admin) && (
-            <button type="button" onClick={() => del.mutate(c)} className="inline-flex items-center gap-1 hover:text-[#c5221f]" aria-label="Delete comment">
-              <Trash2 size={12} /> Delete
+            <button type="button" onClick={() => del.mutate(c)} className="inline-flex items-center gap-1 hover:text-[#c5221f]" aria-label={tr('Delete comment')}>
+              <Trash2 size={12} /> {tr('Delete')}
             </button>
           )}
         </div>
@@ -94,7 +95,7 @@ export function ReelComments({
       {isLoading ? (
         <div className="flex justify-center py-10"><Loader2 size={20} className="animate-spin text-[#9aa0a6]" /></div>
       ) : items.length === 0 ? (
-        <p className="py-10 text-center text-[14px] text-[#5f6368]">No comments yet. Start the conversation.</p>
+        <p className="py-10 text-center text-[14px] text-[#5f6368]">{tr('No comments yet. Start the conversation.')}</p>
       ) : (
         <ul className="space-y-5">
           {items.map((c) => (
@@ -112,16 +113,16 @@ export function ReelComments({
     <form onSubmit={(e) => { e.preventDefault(); if (body.trim()) post.mutate(); }} className="border-t border-[#f1f3f4] px-4 py-3">
       {replyTo && (
         <p className="mb-2 flex items-center justify-between rounded-xl bg-[#f8f9fa] px-3 py-1.5 text-[12.5px] text-[#5f6368]">
-          Replying to {replyTo.author.name}
-          <button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply"><X size={13} /></button>
+          {tr('Replying to {name}', { name: replyTo.author.name })}
+          <button type="button" onClick={() => setReplyTo(null)} aria-label={tr('Cancel reply')}><X size={13} /></button>
         </p>
       )}
-      {error && <p className="mb-2 text-[12.5px] text-[#c5221f]">{error}</p>}
+      {error && <p className="mb-2 text-[12.5px] text-[#c5221f]">{tr(error)}</p>}
       <div className="flex items-center gap-2">
         <input value={body} onChange={(e) => setBody(e.target.value)} maxLength={1000}
-          placeholder={replyTo ? 'Write a reply…' : 'Add a comment…'}
+          placeholder={replyTo ? tr('Write a reply…') : tr('Add a comment…')}
           className="min-w-0 flex-1 rounded-full border border-[#dadce0] px-4 py-2.5 text-[16px] text-[#202124] outline-none focus:border-[#1a73e8] sm:text-[14px]" />
-        <button type="submit" disabled={!body.trim() || post.isPending} aria-label="Post"
+        <button type="submit" disabled={!body.trim() || post.isPending} aria-label={tr('Post')}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1a73e8] text-white disabled:opacity-40">
           {post.isPending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
         </button>
@@ -129,7 +130,7 @@ export function ReelComments({
     </form>
   ) : (
     <div className="border-t border-[#f1f3f4] px-5 py-4 text-center text-[14px] text-[#5f6368]">
-      <Link href={`/login?redirect=${encodeURIComponent(pathname || '/reels')}`} className="font-medium text-[#1a73e8] hover:underline">Sign in</Link> to comment.
+      {tr('{link} to comment.', { link: <Link href={`/login?redirect=${encodeURIComponent(pathname || '/reels')}`} className="font-medium text-[#1a73e8] hover:underline">{tr('Sign in')}</Link> })}
     </div>
   );
 
@@ -138,12 +139,12 @@ export function ReelComments({
   }
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label="Comments">
-      <button type="button" aria-label="Close comments" onClick={onClose} className="absolute inset-0 bg-black/50" />
+    <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={tr('Comments')}>
+      <button type="button" aria-label={tr('Close comments')} onClick={onClose} className="absolute inset-0 bg-black/50" />
       <div className="relative flex h-[72dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white sm:h-[78vh] sm:rounded-3xl">
         <div className="flex items-center justify-between border-b border-[#f1f3f4] px-5 py-3.5">
-          <p className="text-[15px] font-medium text-[#202124]">Comments</p>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]"><X size={18} /></button>
+          <p className="text-[15px] font-medium text-[#202124]">{tr('Comments')}</p>
+          <button type="button" onClick={onClose} aria-label={tr('Close')} className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]"><X size={18} /></button>
         </div>
         {list}
         {composer}

@@ -9,6 +9,7 @@ import {
 } from '../../lib/api/partnerships';
 import { ApiError } from '../../lib/api/client';
 import { cn } from '../../lib/utils';
+import { tr } from '../../lib/i18n';
 
 const TABS: { key: PartnershipStatus; label: string }[] = [
   { key: 'PENDING', label: 'Requests' },
@@ -47,7 +48,7 @@ export function PartnershipsPanel({
       queryClient.invalidateQueries({ queryKey: ['partnerships'] });
       setError('');
     },
-    onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not answer that request'),
+    onError: (e) => setError(e instanceof ApiError ? tr(e.message) : tr('Could not answer that request')),
   });
 
   const end = useMutation({
@@ -56,7 +57,7 @@ export function PartnershipsPanel({
       queryClient.invalidateQueries({ queryKey: ['partnerships'] });
       queryClient.invalidateQueries({ queryKey: ['agent', 'assignments'] });
     },
-    onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not end that partnership'),
+    onError: (e) => setError(e instanceof ApiError ? tr(e.message) : tr('Could not end that partnership')),
   });
 
   const items = data?.data ?? [];
@@ -75,13 +76,13 @@ export function PartnershipsPanel({
                 : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f8f9fa]',
             )}
           >
-            {t.label}
+            {tr(t.label)}
           </button>
         ))}
       </div>
 
       {error && (
-        <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</p>
+        <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{tr(error)}</p>
       )}
 
       {isLoading ? (
@@ -93,16 +94,16 @@ export function PartnershipsPanel({
           <Handshake size={26} className="text-[#dadce0]" />
           <p className="max-w-sm text-[15px] text-[#5f6368]">
             {tab === 'PENDING'
-              ? 'No pending requests.'
+              ? tr('No pending requests.')
               : tab === 'ACTIVE'
                 ? side === 'agent'
-                  ? 'No active partnerships yet. Developers can invite you, or you can approach them.'
-                  : 'No active partnerships yet. Find an agent to sell or let your developments.'
-                : 'Nothing here yet.'}
+                  ? tr('No active partnerships yet. Developers can invite you, or you can approach them.')
+                  : tr('No active partnerships yet. Find an agent to sell or let your developments.')
+                : tr('Nothing here yet.')}
           </p>
           {tab === 'ACTIVE' && side === 'developer' && (
             <Link href="/dashboard/partners/find" className="text-[14px] font-medium text-[#1a73e8]">
-              Find agents
+              {tr('Find agents')}
             </Link>
           )}
         </div>
@@ -165,8 +166,8 @@ function PartnershipRow({
           ) : other.name}
         </p>
         <p className="text-[13px] text-[#5f6368]">
-          {p.commissionPercent != null ? `${p.commissionPercent}% default commission` : 'No default commission set'}
-          {p._count?.assignments ? ` · ${p._count.assignments} assigned` : ''}
+          {p.commissionPercent != null ? tr('{commissionPercent}% default commission', { commissionPercent: p.commissionPercent }) : tr('No default commission set')}
+          {p._count?.assignments ? ' ' + tr('· {assignments} assigned', { assignments: p._count.assignments }) : ''}
         </p>
         {p.message && p.status === 'PENDING' && (
           <p className="mt-1 line-clamp-2 text-[13px] text-[#5f6368]">“{p.message}”</p>
@@ -182,19 +183,19 @@ function PartnershipRow({
                 disabled={busy}
                 className="rounded-full bg-[#0b57d0] px-4 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#0842a0] cursor-pointer disabled:opacity-50"
               >
-                Accept
+                {tr('Accept')}
               </button>
               <button
                 onClick={() => onRespond(false)}
                 disabled={busy}
                 className="rounded-full border border-[#dadce0] px-4 py-2 text-[14px] font-medium text-[#5f6368] transition-colors hover:bg-[#f8f9fa] cursor-pointer disabled:opacity-50"
               >
-                Decline
+                {tr('Decline')}
               </button>
             </>
           ) : (
             <span className="rounded-full bg-[#fef7e0] px-3 py-1.5 text-[13px] font-medium text-[#b06000]">
-              Awaiting their answer
+              {tr('Awaiting their answer')}
             </span>
           )
         )}
@@ -204,14 +205,14 @@ function PartnershipRow({
               href={side === 'agent' ? `/agent/partners/${p.id}` : `/dashboard/partners/${p.id}`}
               className="rounded-full border border-[#dadce0] px-4 py-2 text-[14px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff]"
             >
-              Manage
+              {tr('Manage')}
             </Link>
             <button
               onClick={onEnd}
               disabled={busy}
               className="rounded-full border border-[#dadce0] px-3 py-2 text-[13px] font-medium text-[#c5221f] transition-colors hover:bg-[#fce8e6] cursor-pointer disabled:opacity-50"
             >
-              End
+              {tr('End')}
             </button>
           </>
         )}

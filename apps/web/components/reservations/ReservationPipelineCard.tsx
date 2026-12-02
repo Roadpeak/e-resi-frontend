@@ -11,6 +11,7 @@ import {
   type ManagedReservation,
   type ReservationStage,
 } from '../../lib/api/reservations';
+import { tr } from '../../lib/i18n';
 
 /**
  * One reservation as the selling side sees it — the same five-step purchase
@@ -55,7 +56,7 @@ export function ReservationPipelineCard({
       setError(null);
       qc.invalidateQueries({ queryKey });
     },
-    onError: (e: Error) => setError(e.message),
+    onError: (e: Error) => setError(tr(e.message)),
   });
 
   const currentStepIndex = PURCHASE_STEPS.findIndex((s) => s.stage === r.stage);
@@ -72,8 +73,8 @@ export function ReservationPipelineCard({
             {r.unit.name} <span className="font-normal text-[#5f6368]">· {r.unit.property.name}</span>
           </p>
           <p className="mt-0.5 text-[13px] text-[#5f6368]">
-            {formatPrice(r.unit.price, r.unit.currency)} · reserved {formatDate(r.createdAt)}
-            {!complete && <> · expires {formatDate(r.expiresAt)}</>}
+            {tr('{price} · reserved {createdAt}', { price: formatPrice(r.unit.price, r.unit.currency), createdAt: formatDate(r.createdAt) })}
+            {!complete && <> {tr('· expires {expiresAt}', { expiresAt: formatDate(r.expiresAt) })}</>}
           </p>
         </div>
         <span
@@ -82,7 +83,7 @@ export function ReservationPipelineCard({
             complete ? 'bg-[#e6f4ea] text-[#188038]' : 'bg-[#e8f0fe] text-[#1a73e8]',
           )}
         >
-          {complete ? 'Sold · title transferred' : `${progress}% complete`}
+          {complete ? tr('Sold · title transferred') : tr('{progress}% complete', { progress })}
         </span>
       </div>
 
@@ -100,7 +101,7 @@ export function ReservationPipelineCard({
           </a>
         )}
         {r.agent && (
-          <span className="text-[13px] text-[#5f6368]">via {r.agent.displayName}</span>
+          <span className="text-[13px] text-[#5f6368]">{tr('via {displayName}', { displayName: r.agent.displayName })}</span>
         )}
       </div>
 
@@ -140,14 +141,14 @@ export function ReservationPipelineCard({
                   active ? 'font-medium text-[#1a73e8]' : done ? 'text-[#5f6368]' : 'text-[#80868b]',
                 )}
               >
-                {step.label}
+                {tr(step.label)}
               </p>
             </div>
           );
         })}
       </div>
 
-      {error && <p className="mt-3 text-[13px] text-[#d93025]">{error}</p>}
+      {error && <p className="mt-3 text-[13px] text-[#d93025]">{tr(error)}</p>}
 
       {/* Purchase paperwork — only where the listing carries it (the agent
           view doesn't; theirs is a progress read, not a document channel). */}
@@ -166,7 +167,7 @@ export function ReservationPipelineCard({
           href={canAdvance ? `/dashboard/units/${r.unit.id}` : `/${r.unit.property.slug}`}
           className="text-[13px] font-medium text-[#1a73e8] hover:underline"
         >
-          {canAdvance ? 'Manage unit' : 'View property'}
+          {canAdvance ? tr('Manage unit') : tr('View property')}
         </Link>
         {canAdvance && nextStep && (
           <button
@@ -175,11 +176,11 @@ export function ReservationPipelineCard({
             className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1a73e8] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-60"
           >
             {advance.isPending ? <Loader2 size={13} className="animate-spin" /> : <ArrowRight size={13} />}
-            Mark “{nextStep.label}” done
+            {tr('Mark “{label}” done', { label: tr(nextStep.label) })}
           </button>
         )}
         {!canAdvance && nextStep && (
-          <span className="ml-auto text-[13px] text-[#5f6368]">Next: {nextStep.label} — advanced by the developer</span>
+          <span className="ml-auto text-[13px] text-[#5f6368]">{tr('Next: {label} — advanced by the developer', { label: tr(nextStep.label) })}</span>
         )}
       </div>
     </div>

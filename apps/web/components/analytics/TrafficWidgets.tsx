@@ -7,18 +7,23 @@ import { cn } from '../../lib/utils';
 /** A label with view and visitor counts — the shape every breakdown returns. */
 export type { TrafficRow } from '../../lib/api/traffic';
 import type { TrafficRow } from '../../lib/api/traffic';
+import { dateLocale, tr } from '../../lib/i18n';
 
 export const cardCls = 'rounded-3xl border border-[#dadce0] bg-white p-5';
 
 // ── Formatting ──────────────────────────────────────────────────────────────
 
-const regionNames = typeof Intl !== 'undefined' && 'DisplayNames' in Intl
-  ? new Intl.DisplayNames(['en'], { type: 'region' })
-  : null;
+// One per language: built on first use, since the language can change.
+const regionNames = new Map<string, Intl.DisplayNames>();
+function regionName(code: string) {
+  const lang = dateLocale('en')!;
+  if (!regionNames.has(lang)) regionNames.set(lang, new Intl.DisplayNames([lang], { type: 'region' }));
+  return regionNames.get(lang)!.of(code);
+}
 
 export function countryName(code?: string | null) {
-  if (!code) return 'Unknown';
-  try { return regionNames?.of(code) ?? code; } catch { return code; }
+  if (!code) return tr('Unknown');
+  try { return regionName(code) ?? code; } catch { return code; }
 }
 
 export function flag(code?: string | null) {
@@ -39,14 +44,14 @@ export function duration(ms?: number | null) {
 
 export function ago(iso: string) {
   const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  if (s < 60) return tr('{s}s ago', { s });
+  if (s < 3600) return tr('{s}m ago', { s: Math.floor(s / 60) });
+  if (s < 86400) return tr('{s}h ago', { s: Math.floor(s / 3600) });
+  return new Date(iso).toLocaleDateString(dateLocale('en-GB'), { day: 'numeric', month: 'short' });
 }
 
 export function stamp(iso: string) {
-  return new Date(iso).toLocaleString('en-GB', {
+  return new Date(iso).toLocaleString(dateLocale('en-GB'), {
     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
   });
 }
@@ -68,10 +73,10 @@ export function Stat({
         ) : (
           <MaterialIcon name={icon} size={16} />
         )}
-        {label}
+        {tr(label)}
       </div>
       <p className="mt-2 text-[24px] font-normal text-[#202124]">{value}</p>
-      {hint && <p className="mt-0.5 text-[12px] text-[#80868b]">{hint}</p>}
+      {hint && <p className="mt-0.5 text-[12px] text-[#80868b]">{tr(hint)}</p>}
     </div>
   );
 }
@@ -81,23 +86,23 @@ export function Trend({ series, hourly }: { series: { t: string; views: number; 
   return (
     <section className={cardCls}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[18px] font-normal text-[#202124]">Visits over time</h2>
+        <h2 className="text-[18px] font-normal text-[#202124]">{tr('Visits over time')}</h2>
         <div className="flex gap-4 text-[12px] text-[#5f6368]">
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#c6dafc]" />Page views</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#1a73e8]" />Visitors</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#c6dafc]" />{tr('Page views')}</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#1a73e8]" />{tr('Visitors')}</span>
         </div>
       </div>
       {series.length === 0 ? (
-        <p className="py-10 text-center text-[14px] text-[#80868b]">No visits recorded in this window yet.</p>
+        <p className="py-10 text-center text-[14px] text-[#80868b]">{tr('No visits recorded in this window yet.')}</p>
       ) : (
         <div className="flex h-44 items-end gap-[3px]">
           {series.map((s) => (
             <div
               key={s.t}
               className="group relative flex h-full min-w-0 flex-1 items-end"
-              title={`${new Date(s.t).toLocaleString('en-GB', hourly
+              title={tr('{x} — {views} views, {visitors} visitors', { x: new Date(s.t).toLocaleString(dateLocale('en-GB'), hourly
                 ? { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }
-                : { day: 'numeric', month: 'short' })} — ${s.views} views, ${s.visitors} visitors`}
+                : { day: 'numeric', month: 'short' }), views: s.views, visitors: s.visitors })}
             >
               <div className="relative w-full rounded-t bg-[#c6dafc]" style={{ height: `${(s.views / max) * 100}%` }}>
                 <div
@@ -133,11 +138,11 @@ export function BarList({
   return (
     <section className={cardCls}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-[16px] font-medium text-[#202124]">{title}</h2>
-        <span className="text-[12px] text-[#80868b]">{hint ?? 'views · visitors'}</span>
+        <h2 className="text-[16px] font-medium text-[#202124]">{tr(title)}</h2>
+        <span className="text-[12px] text-[#80868b]">{tr(hint) ?? tr('views · visitors')}</span>
       </div>
       {rows.length === 0 ? (
-        <p className="py-6 text-center text-[13px] text-[#80868b]">{empty ?? 'Nothing yet.'}</p>
+        <p className="py-6 text-center text-[13px] text-[#80868b]">{tr(empty) ?? tr('Nothing yet.')}</p>
       ) : (
         <ul className="space-y-1.5">
           {rows.map((r, i) => (
@@ -145,7 +150,7 @@ export function BarList({
               <span className="absolute inset-y-0 left-0 bg-[#e8f0fe]" style={{ width: `${(r.views / max) * 100}%` }} />
               <span className="relative flex items-center justify-between gap-3 px-2.5 py-1.5 text-[13px]">
                 <span className={cn('min-w-0 truncate text-[#202124]', mono && 'font-mono text-[12.5px]')}>
-                  {render ? render(r) : r.label ?? 'Unknown'}
+                  {render ? render(r) : tr(r.label) ?? tr('Unknown')}
                 </span>
                 <span className="shrink-0 tabular-nums text-[#5f6368]">
                   <span className="font-medium text-[#202124]">{r.views.toLocaleString()}</span>

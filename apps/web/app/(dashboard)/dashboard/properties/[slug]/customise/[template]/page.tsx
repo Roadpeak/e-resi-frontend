@@ -39,6 +39,7 @@ import {
   type PriceDisplay,
 } from '../../../../../../../lib/units/unit-types';
 import type { Unit } from '../../../../../../../lib/types';
+import { tr } from '../../../../../../../lib/i18n';
 
 /**
  * The four ways a price can be published, worded for the developer rather
@@ -128,7 +129,7 @@ export default function CustomiseMiniSite() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['property', slug] });
       setError('');
-      setToast(`Saved — ${template?.label ?? 'this template'} is now live on your mini-site`);
+      setToast(tr('Saved — {label} is now live on your mini-site', { label: tr(template?.label) ?? tr('this template') }));
       setTimeout(() => setToast(''), 4000);
       // Remount the iframe rather than calling contentWindow.location
       // .reload(): touching the frame's location throws SecurityError the
@@ -137,24 +138,24 @@ export default function CustomiseMiniSite() {
       // reaching inside.
       setPreviewNonce((n) => n + 1);
     },
-    onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not save'),
+    onError: (e) => setError(e instanceof ApiError ? tr(e.message) : tr('Could not save')),
   });
 
   if (!template) {
     return (
       <div className="py-16 text-center">
-        <p className="text-[14px] text-[#5f6368]">That template doesn&apos;t exist.</p>
+        <p className="text-[14px] text-[#5f6368]">{tr('That template doesn\'t exist.')}</p>
         <Link href={`${base}/${slug}/customise`} className="mt-3 inline-block text-[14px] font-medium text-[#1a73e8] hover:underline">
-          Browse templates
+          {tr('Browse templates')}
         </Link>
       </div>
     );
   }
   if (isLoading || !draft) {
-    return <p className="py-16 text-center text-[14px] text-[#5f6368]">Loading…</p>;
+    return <p className="py-16 text-center text-[14px] text-[#5f6368]">{tr('Loading…')}</p>;
   }
   if (!property) {
-    return <p className="py-16 text-center text-[14px] text-[#5f6368]">Development not found.</p>;
+    return <p className="py-16 text-center text-[14px] text-[#5f6368]">{tr('Development not found.')}</p>;
   }
 
   // Templates other than Classic that don't opt in keep their designed type.
@@ -211,19 +212,18 @@ export default function CustomiseMiniSite() {
             className="inline-flex items-center gap-1 text-[13px] text-[#5f6368] transition-colors hover:text-[#202124]"
           >
             <MaterialIcon name="arrow_back" className="text-[16px]" />
-            All templates
+            {tr('All templates')}
           </Link>
           <h1 className="mt-2 flex flex-wrap items-center gap-2 text-[26px] font-normal text-[#202124]">
-            Customise {template.label}
+            {tr('Customise {label}', { label: tr(template.label) })}
             {isLive ? (
-              <span className="rounded-full bg-[#e6f4ea] px-2.5 py-0.5 text-[12px] font-medium text-[#188038]">Live on your page</span>
+              <span className="rounded-full bg-[#e6f4ea] px-2.5 py-0.5 text-[12px] font-medium text-[#188038]">{tr('Live on your page')}</span>
             ) : (
-              <span className="rounded-full bg-[#f1f3f4] px-2.5 py-0.5 text-[12px] font-medium text-[#5f6368]">Not applied yet</span>
+              <span className="rounded-full bg-[#f1f3f4] px-2.5 py-0.5 text-[12px] font-medium text-[#5f6368]">{tr('Not applied yet')}</span>
             )}
           </h1>
           <p className="max-w-[70ch] text-[14px] text-[#5f6368]">
-            {template.note} The preview is the real page with your content.
-            {!isLive && ' Saving applies this template to your live page.'}
+            {tr('{note} The preview is the real page with your content.{x}', { note: tr(template.note), x: !isLive && ' ' + tr('Saving applies this template to your live page.') })}
           </p>
         </div>
 
@@ -234,7 +234,7 @@ export default function CustomiseMiniSite() {
             rel="noreferrer noopener"
             className="rounded-full border border-[#dadce0] px-4 py-2 text-[14px] font-medium text-[#202124] transition-colors hover:bg-[#f1f3f4]"
           >
-            Open live page
+            {tr('Open live page')}
           </a>
           <button
             type="button"
@@ -242,13 +242,13 @@ export default function CustomiseMiniSite() {
             disabled={save.isPending || !colourValid}
             className="rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-40"
           >
-            {save.isPending ? 'Saving…' : isLive ? 'Save changes' : 'Save & apply'}
+            {save.isPending ? tr('Saving…') : isLive ? tr('Save changes') : tr('Save & apply')}
           </button>
         </div>
       </div>
 
-      {toast && <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{toast}</p>}
-      {error && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</p>}
+      {toast && <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{tr(toast)}</p>}
+      {error && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{tr(error)}</p>}
 
       <div className="grid gap-5 lg:grid-cols-5">
         {/* ── Controls ── */}
@@ -257,9 +257,9 @@ export default function CustomiseMiniSite() {
           {/* Presets first: most developers click one and stop, which is the
               point — the default must never be embarrassing. */}
           <section className={cardCls}>
-            <h2 className="mb-1 text-[16px] font-medium text-[#202124]">Start from a look</h2>
+            <h2 className="mb-1 text-[16px] font-medium text-[#202124]">{tr('Start from a look')}</h2>
             <p className="mb-4 text-[13px] text-[#5f6368]">
-              Pick one, then fine-tune below if you want to.
+              {tr('Pick one, then fine-tune below if you want to.')}
             </p>
             <div className="grid grid-cols-2 gap-2">
               {THEME_PRESETS.map((p) => {
@@ -278,7 +278,7 @@ export default function CustomiseMiniSite() {
                       className="h-8 w-8 shrink-0 rounded-lg"
                       style={{ backgroundColor: p.color }}
                     />
-                    <span className="text-[14px] font-medium text-[#202124]">{p.label}</span>
+                    <span className="text-[14px] font-medium text-[#202124]">{tr(p.label)}</span>
                   </button>
                 );
               })}
@@ -287,13 +287,13 @@ export default function CustomiseMiniSite() {
 
           {/* Colour */}
           <section className={cardCls}>
-            <h2 className="mb-1 text-[16px] font-medium text-[#202124]">Brand colour</h2>
+            <h2 className="mb-1 text-[16px] font-medium text-[#202124]">{tr('Brand colour')}</h2>
             {template.fontsFollowBrand ? (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-[13px] text-[#5f6368]">
                   {draft.brandColor.toLowerCase() === DEFAULT_BRAND_COLOR
-                    ? `Using ${template.label}'s own colours. Pick a colour to make it yours.`
-                    : `${template.label}'s accents follow this colour.`}
+                    ? tr('Using {label}\'s own colours. Pick a colour to make it yours.', { label: tr(template.label) })
+                    : tr('{label}\'s accents follow this colour.', { label: tr(template.label) })}
                 </p>
                 {draft.brandColor.toLowerCase() !== DEFAULT_BRAND_COLOR && (
                   <button
@@ -301,7 +301,7 @@ export default function CustomiseMiniSite() {
                     onClick={() => set({ brandColor: DEFAULT_BRAND_COLOR })}
                     className="cursor-pointer text-[13px] font-medium text-[#1a73e8] hover:underline"
                   >
-                    Use {template.label}&apos;s own colours
+                    {tr('Use {label}\'s own colours', { label: tr(template.label) })}
                   </button>
                 )}
               </div>
@@ -313,7 +313,7 @@ export default function CustomiseMiniSite() {
                 type="color"
                 value={colourValid ? draft.brandColor : DEFAULT_BRAND_COLOR}
                 onChange={(e) => set({ brandColor: e.target.value })}
-                aria-label="Brand colour"
+                aria-label={tr('Brand colour')}
                 className="h-11 w-14 cursor-pointer rounded-xl border border-[#dadce0] bg-white p-1"
               />
               <input
@@ -327,29 +327,28 @@ export default function CustomiseMiniSite() {
               />
             </div>
             {!colourValid && (
-              <p className="mt-2 text-[12px] text-[#c5221f]">Enter a hex colour like #1a73e8.</p>
+              <p className="mt-2 text-[12px] text-[#c5221f]">{tr('Enter a hex colour like #1a73e8.')}</p>
             )}
             {lowContrast && (
               <p className="mt-2 text-[12px] text-[#b06000]">
-                This colour is very light. Buttons will still be readable — we darken text
-                automatically — but a deeper shade usually looks better.
+                {tr('This colour is very light. Buttons will still be readable — we darken text automatically — but a deeper shade usually looks better.')}
               </p>
             )}
 
             {/* Derived palette, so the single input visibly produces a set. */}
             <div className="mt-4 flex gap-2">
               {[
-                { label: 'Buttons', c: theme.color },
-                { label: 'Hover', c: theme.hover },
-                { label: 'Text', c: theme.text },
-                { label: 'Tint', c: theme.subtle },
+                { label: tr('Buttons'), c: theme.color },
+                { label: tr('Hover'), c: theme.hover },
+                { label: tr('Text'), c: theme.text },
+                { label: tr('Tint'), c: theme.subtle },
               ].map((s) => (
                 <div key={s.label} className="flex-1">
                   <div
                     className="h-9 rounded-lg border border-black/5"
                     style={{ backgroundColor: s.c }}
                   />
-                  <p className="mt-1 text-center text-[11px] text-[#5f6368]">{s.label}</p>
+                  <p className="mt-1 text-center text-[11px] text-[#5f6368]">{tr(s.label)}</p>
                 </div>
               ))}
             </div>
@@ -357,13 +356,13 @@ export default function CustomiseMiniSite() {
 
           {/* Typeface */}
           <section className={cardCls}>
-            <h2 className="mb-1 text-[16px] font-medium text-[#202124]">Typeface</h2>
+            <h2 className="mb-1 text-[16px] font-medium text-[#202124]">{tr('Typeface')}</h2>
             <p className="mb-4 text-[13px] text-[#5f6368]">
               {fontsLocked
-                ? `${template.label} is designed around its own typefaces, so this setting doesn't change it.`
+                ? tr('{label} is designed around its own typefaces, so this setting doesn\'t change it.', { label: tr(template.label) })
                 : template.fontsFollowBrand
-                  ? `${template.label} uses its own type until you choose another.`
-                  : 'A short curated set — each pairing is tested against real tours.'}
+                  ? tr('{label} uses its own type until you choose another.', { label: tr(template.label) })
+                  : tr('A short curated set — each pairing is tested against real tours.')}
             </p>
             {!fontsLocked && (
             <div className="space-y-2">
@@ -382,16 +381,16 @@ export default function CustomiseMiniSite() {
                   {template.fontsFollowBrand && f.key === 'MODERN' ? (
                     <>
                       <p className="text-[15px] text-[#202124]" style={{ fontFamily: template.fonts.display ?? template.fonts.heading }}>
-                        {template.label}&apos;s own type
+                        {tr('{label}\'s own type', { label: tr(template.label) })}
                       </p>
-                      <p className="text-[12px] text-[#5f6368]">The typefaces this template was designed with.</p>
+                      <p className="text-[12px] text-[#5f6368]">{tr('The typefaces this template was designed with.')}</p>
                     </>
                   ) : (
                     <>
                       <p className="text-[15px] text-[#202124]" style={{ fontFamily: f.heading }}>
-                        {f.label}
+                        {tr(f.label)}
                       </p>
-                      <p className="text-[12px] text-[#5f6368]">{f.note}</p>
+                      <p className="text-[12px] text-[#5f6368]">{tr(f.note)}</p>
                     </>
                   )}
                 </button>
@@ -402,17 +401,15 @@ export default function CustomiseMiniSite() {
 
           {/* Navbar */}
           <section className={cardCls}>
-            <h2 className="mb-1 text-[16px] font-medium text-[#202124]">Navigation bar</h2>
+            <h2 className="mb-1 text-[16px] font-medium text-[#202124]">{tr('Navigation bar')}</h2>
             {template.ownsNav ? (
               <p className="text-[13px] leading-relaxed text-[#5f6368]">
-                {template.label} has its own navigation, designed with the rest of the page. It
-                follows your brand colour where the design uses an accent, and lists only the
-                sections you show.
+                {tr('{label} has its own navigation, designed with the rest of the page. It follows your brand colour where the design uses an accent, and lists only the sections you show.', { label: tr(template.label) })}
               </p>
             ) : (
             <>
             <p className="mb-4 text-[13px] text-[#5f6368]">
-              How the bar at the top of your page looks.
+              {tr('How the bar at the top of your page looks.')}
             </p>
 
             <div className="space-y-2">
@@ -428,14 +425,14 @@ export default function CustomiseMiniSite() {
                       : 'border-[#dadce0] hover:bg-[#f8f9fa]',
                   )}
                 >
-                  <p className="text-[14px] font-medium text-[#202124]">{n.label}</p>
-                  <p className="text-[12px] text-[#5f6368]">{n.note}</p>
+                  <p className="text-[14px] font-medium text-[#202124]">{tr(n.label)}</p>
+                  <p className="text-[12px] text-[#5f6368]">{tr(n.note)}</p>
                 </button>
               ))}
             </div>
 
             <p className="mt-4 mb-2 text-[12px] uppercase tracking-wide text-[#5f6368]">
-              Bar colour
+              {tr('Bar colour')}
             </p>
             <div className="grid grid-cols-3 gap-2">
               {NAVBAR_THEMES.map((t) => {
@@ -447,7 +444,7 @@ export default function CustomiseMiniSite() {
                     key={t.key}
                     type="button"
                     onClick={() => set({ navbarTheme: t.key })}
-                    title={t.note}
+                    title={tr(t.note)}
                     className={cn(
                       'rounded-2xl border p-2 text-left transition-colors cursor-pointer',
                       draft.navbarTheme === t.key
@@ -463,9 +460,9 @@ export default function CustomiseMiniSite() {
                         border: `1px solid ${pal.border}`,
                       }}
                     >
-                      Aa
+                      {tr('Aa')}
                     </span>
-                    <span className="block text-[12px] font-medium text-[#202124]">{t.label}</span>
+                    <span className="block text-[12px] font-medium text-[#202124]">{tr(t.label)}</span>
                   </button>
                 );
               })}
@@ -476,7 +473,7 @@ export default function CustomiseMiniSite() {
 
           {/* Hero + CTA */}
           <section className={cardCls}>
-            <h2 className="mb-4 text-[16px] font-medium text-[#202124]">Opening &amp; call to action</h2>
+            <h2 className="mb-4 text-[16px] font-medium text-[#202124]">{tr('Opening & call to action')}</h2>
             {/*
               Templates with a signature opening render their own hero, so
               these three would do nothing. Saying so beats leaving a developer
@@ -484,9 +481,7 @@ export default function CustomiseMiniSite() {
             */}
             {template.ownsHero && (
               <p className="mb-3 rounded-xl bg-[#f1f3f4] px-3 py-2.5 text-[12px] leading-relaxed text-[#5f6368]">
-                The <span className="font-medium">{template.label}</span> template
-                brings its own opening — {template.heroNote.toLowerCase()} The fade and
-                button wording below still apply.
+                {tr('The {label} template brings its own opening — {heroNote} The fade and button wording below still apply.', { label: <span className="font-medium">{tr(template.label)}</span>, heroNote: tr(template.heroNote.toLowerCase()) })}
               </p>
             )}
             {!template.ownsHero && (
@@ -503,8 +498,8 @@ export default function CustomiseMiniSite() {
                       : 'border-[#dadce0] hover:bg-[#f8f9fa]',
                   )}
                 >
-                  <p className="text-[14px] font-medium text-[#202124]">{h.label}</p>
-                  <p className="text-[12px] text-[#5f6368]">{h.note}</p>
+                  <p className="text-[14px] font-medium text-[#202124]">{tr(h.label)}</p>
+                  <p className="text-[12px] text-[#5f6368]">{tr(h.note)}</p>
                 </button>
               ))}
             </div>
@@ -523,36 +518,34 @@ export default function CustomiseMiniSite() {
               />
               <span>
                 <span className="block text-[14px] font-medium text-[#202124]">
-                  Fade the hero image into the page
+                  {tr('Fade the hero image into the page')}
                 </span>
                 <span className="block text-[12px] text-[#5f6368]">
-                  Softens the top and bottom of the image. Turn it off to show the
-                  render exactly as shot — the status chips then sit directly on the
-                  photograph.
+                  {tr('Softens the top and bottom of the image. Turn it off to show the render exactly as shot — the status chips then sit directly on the photograph.')}
                 </span>
               </span>
             </label>
 
             <label className="mt-4 block text-[12px] uppercase tracking-wide text-[#5f6368]">
-              Button wording
+              {tr('Button wording')}
             </label>
             <input
               value={draft.ctaLabel}
               onChange={(e) => set({ ctaLabel: e.target.value })}
               maxLength={40}
-              placeholder={DEFAULT_CTA_LABEL}
+              placeholder={tr(DEFAULT_CTA_LABEL)}
               className="mt-1 h-11 w-full rounded-xl border border-[#dadce0] px-3 text-[14px] outline-none focus:border-[#1a73e8]"
             />
             <p className="mt-1 text-[12px] text-[#5f6368]">
-              e.g. “Request price list”, “Join the pre-launch”.
+              {tr('e.g. “Request price list”, “Join the pre-launch”.')}
             </p>
           </section>
 
           {/* Sections */}
           <section className={cardCls}>
-            <h2 className="mb-1 text-[16px] font-medium text-[#202124]">Sections</h2>
+            <h2 className="mb-1 text-[16px] font-medium text-[#202124]">{tr('Sections')}</h2>
             <p className="mb-4 text-[13px] text-[#5f6368]">
-              Reorder or hide. Some developments lead with units, others with location.
+              {tr('Reorder or hide. Some developments lead with units, others with location.')}
             </p>
             <ul className="space-y-1.5">
               {draft.sectionOrder.map((id, i) => {
@@ -570,7 +563,7 @@ export default function CustomiseMiniSite() {
                         type="button"
                         onClick={() => move(id, -1)}
                         disabled={i === 0}
-                        aria-label={`Move ${meta.label} up`}
+                        aria-label={tr('Move {label} up', { label: tr(meta.label) })}
                         className="text-[#5f6368] disabled:opacity-25 cursor-pointer"
                       >
                         <MaterialIcon name="keyboard_arrow_up" className="text-[16px]" />
@@ -579,7 +572,7 @@ export default function CustomiseMiniSite() {
                         type="button"
                         onClick={() => move(id, 1)}
                         disabled={i === draft.sectionOrder.length - 1}
-                        aria-label={`Move ${meta.label} down`}
+                        aria-label={tr('Move {label} down', { label: tr(meta.label) })}
                         className="text-[#5f6368] disabled:opacity-25 cursor-pointer"
                       >
                         <MaterialIcon name="keyboard_arrow_down" className="text-[16px]" />
@@ -591,7 +584,7 @@ export default function CustomiseMiniSite() {
                         hidden ? 'text-[#80868b] line-through' : 'text-[#202124]',
                       )}
                     >
-                      {meta.label}
+                      {tr(meta.label)}
                     </span>
                     {/* Only offered on visible sections: editing wording for
                         something nobody will see is a trap, not a feature. */}
@@ -603,21 +596,21 @@ export default function CustomiseMiniSite() {
                           'cursor-pointer',
                           customised ? 'text-[#1a73e8]' : 'text-[#5f6368] hover:text-[#202124]',
                         )}
-                        aria-label={`Edit wording for ${meta.label}`}
+                        aria-label={tr('Edit wording for {label}', { label: tr(meta.label) })}
                         aria-expanded={editingCopy === id}
-                        title={customised ? 'Custom wording set' : 'Edit wording'}
+                        title={customised ? tr('Custom wording set') : tr('Edit wording')}
                       >
                         <MaterialIcon name="edit_note" className="text-[19px]" />
                       </button>
                     )}
                     {locked ? (
-                      <span className="text-[11px] text-[#5f6368]">always shown</span>
+                      <span className="text-[11px] text-[#5f6368]">{tr('always shown')}</span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => toggleSection(id)}
                         className="text-[#5f6368] hover:text-[#202124] cursor-pointer"
-                        aria-label={hidden ? `Show ${meta.label}` : `Hide ${meta.label}`}
+                        aria-label={hidden ? tr('Show {label}', { label: tr(meta.label) }) : tr('Hide {label}', { label: tr(meta.label) })}
                       >
                         <MaterialIcon
                           name={hidden ? 'visibility_off' : 'visibility'}
@@ -630,14 +623,14 @@ export default function CustomiseMiniSite() {
                   {editingCopy === id && (
                     <li className="rounded-xl border border-[#dadce0] bg-[#f8f9fa] p-3">
                       <p className="mb-3 text-[12px] leading-relaxed text-[#5f6368]">
-                        Leave a field blank to keep the wording your template already uses.
+                        {tr('Leave a field blank to keep the wording your template already uses.')}
                       </p>
                       <div className="space-y-2.5">
                         <input
                           value={copy.heading ?? ''}
                           onChange={(e) => setCopy(id, 'heading', e.target.value)}
                           maxLength={80}
-                          placeholder="Heading"
+                          placeholder={tr('Heading')}
                           className={copyFieldCls}
                         />
                         <textarea
@@ -645,7 +638,7 @@ export default function CustomiseMiniSite() {
                           onChange={(e) => setCopy(id, 'body', e.target.value)}
                           maxLength={300}
                           rows={2}
-                          placeholder="Short intro (optional)"
+                          placeholder={tr('Short intro (optional)')}
                           className={cn(copyFieldCls, 'resize-none')}
                         />
                         <div className="grid grid-cols-2 gap-2">
@@ -653,7 +646,7 @@ export default function CustomiseMiniSite() {
                             value={copy.ctaLabel ?? ''}
                             onChange={(e) => setCopy(id, 'ctaLabel', e.target.value)}
                             maxLength={40}
-                            placeholder="Button label"
+                            placeholder={tr('Button label')}
                             className={copyFieldCls}
                           />
                           <input
@@ -668,7 +661,7 @@ export default function CustomiseMiniSite() {
                             say why rather than letting it silently vanish. */}
                         {!!copy.ctaLabel?.trim() !== !!copy.ctaHref?.trim() && (
                           <p className="text-[12px] text-[#b06000]">
-                            A button needs both a label and a link to appear.
+                            {tr('A button needs both a label and a link to appear.')}
                           </p>
                         )}
                       </div>
@@ -683,10 +676,9 @@ export default function CustomiseMiniSite() {
           {/* Unit type pricing */}
           {unitTypes.length > 0 && (
             <section className={cardCls}>
-              <h2 className="mb-1 text-[16px] font-medium text-[#202124]">Unit pricing</h2>
+              <h2 className="mb-1 text-[16px] font-medium text-[#202124]">{tr('Unit pricing')}</h2>
               <p className="mb-4 text-[13px] text-[#5f6368]">
-                How each layout’s price appears to buyers. This changes what is
-                shown, never what a unit costs.
+                {tr('How each layout’s price appears to buyers. This changes what is shown, never what a unit costs.')}
               </p>
 
               <ul className="space-y-3">
@@ -696,10 +688,10 @@ export default function CustomiseMiniSite() {
                     <li key={type.key} className="rounded-xl border border-[#dadce0] p-3">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <span className="text-[14px] font-medium text-[#202124]">
-                          {type.label}
+                          {tr(type.label)}
                         </span>
                         <span className="text-[12px] text-[#5f6368]">
-                          {type.units.length} {type.units.length === 1 ? 'unit' : 'units'}
+                          {type.units.length} {type.units.length === 1 ? tr('unit') : tr('units')}
                           {typeSizeLabel(type) ? ` · ${typeSizeLabel(type)}` : ''}
                         </span>
                       </div>
@@ -724,7 +716,7 @@ export default function CustomiseMiniSite() {
                                 : 'border-[#dadce0] text-[#5f6368] hover:border-[#9aa0a6]',
                             )}
                           >
-                            {opt.label}
+                            {tr(opt.label)}
                           </button>
                         ))}
                       </div>
@@ -732,9 +724,9 @@ export default function CustomiseMiniSite() {
                       {/* The actual string a buyer will read, so the choice is
                           judged on its result rather than on its name. */}
                       <p className="mt-2 text-[12px] text-[#5f6368]">
-                        Buyers see:{' '}
+                        {tr('Buyers see:')}{' '}
                         <span className="font-medium text-[#202124]">
-                          {typePriceLabel(type, mode) ?? 'Price on request'}
+                          {typePriceLabel(type, mode) ?? tr('Price on request')}
                         </span>
                       </p>
                     </li>
@@ -751,14 +743,14 @@ export default function CustomiseMiniSite() {
         <div className="lg:col-span-3">
           <div className="sticky top-6">
             <div className="mb-2 flex items-center justify-between">
-              <p className="text-[13px] font-medium text-[#5f6368]">Live preview</p>
+              <p className="text-[13px] font-medium text-[#5f6368]">{tr('Live preview')}</p>
               <button
                 type="button"
                 onClick={() => setPreviewNonce((n) => n + 1)}
                 className="flex items-center gap-1 text-[13px] text-[#1a73e8] hover:underline cursor-pointer"
               >
                 <MaterialIcon name="refresh" className="text-[15px]" />
-                Refresh
+                {tr('Refresh')}
               </button>
             </div>
 
@@ -770,7 +762,7 @@ export default function CustomiseMiniSite() {
               <div className="rounded-3xl border border-[#dadce0] bg-white px-6 py-16 text-center">
                 <MaterialIcon name="visibility_off" size={26} className="text-[#80868b]" />
                 <p className="mt-2 text-[15px] text-[#5f6368]">
-                  The preview can&apos;t be shown inline here.
+                  {tr('The preview can\'t be shown inline here.')}
                 </p>
                 <a
                   href={previewSrc}
@@ -778,14 +770,14 @@ export default function CustomiseMiniSite() {
                   rel="noreferrer noopener"
                   className="mt-4 inline-block rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc]"
                 >
-                  Open preview in a new tab
+                  {tr('Open preview in a new tab')}
                 </a>
               </div>
             ) : (
             <div className="overflow-hidden rounded-3xl border border-[#dadce0] bg-white">
               <iframe
                 key={previewNonce}
-                title="Mini-site preview"
+                title={tr('Mini-site preview')}
                 src={previewSrc}
                 className="h-[76vh] w-full"
                 onError={() => setPreviewBlocked(true)}
@@ -793,7 +785,7 @@ export default function CustomiseMiniSite() {
             </div>
             )}
             <p className="mt-2 text-[12px] text-[#5f6368]">
-              Unsaved changes appear here immediately. Buyers see them once you save.
+              {tr('Unsaved changes appear here immediately. Buyers see them once you save.')}
             </p>
           </div>
         </div>

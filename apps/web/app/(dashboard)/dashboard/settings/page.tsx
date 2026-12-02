@@ -1,17 +1,20 @@
 'use client';
 
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { User, Loader2, Check } from 'lucide-react';
 import { Button } from '../../../../components/ui/Button';
 import { useAuthStore } from '../../../../lib/stores/auth.store';
 import { authApi } from '../../../../lib/api/auth';
+import { tr } from '../../../../lib/i18n';
+import { usePortalLanguage } from '../../../../lib/i18n/PortalLanguage';
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
     <div className="rounded-3xl border border-[#dadce0] bg-white">
       <div className="border-b border-[#dadce0] px-6 py-4">
-        <h3 className="text-[18px] font-normal text-[#202124]">{title}</h3>
-        {description && <p className="text-sm text-[#5f6368] mt-0.5">{description}</p>}
+        <h3 className="text-[18px] font-normal text-[#202124]">{tr(title)}</h3>
+        {description && <p className="text-sm text-[#5f6368] mt-0.5">{tr(description)}</p>}
       </div>
       <div className="p-6">{children}</div>
     </div>
@@ -21,7 +24,7 @@ function Section({ title, description, children }: { title: string; description?
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3 sm:items-center">
-      <label className="text-[13px] font-medium text-[#5f6368]">{label}</label>
+      <label className="text-[13px] font-medium text-[#5f6368]">{tr(label)}</label>
       <div className="sm:col-span-2">{children}</div>
     </div>
   );
@@ -37,6 +40,8 @@ function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
 }
 
 export default function DashboardSettings() {
+  const pathname = usePathname() ?? '';
+  const { language, choose } = usePortalLanguage();
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const accessToken = useAuthStore((s) => s.accessToken);
@@ -59,7 +64,7 @@ export default function DashboardSettings() {
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err: any) {
-      setError(err?.message ?? 'Failed to save profile.');
+      setError(tr(err?.message) ?? tr('Failed to save profile.'));
     } finally {
       setSaving(false);
     }
@@ -68,12 +73,12 @@ export default function DashboardSettings() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">Settings</h2>
-        <p className="text-base text-[#5f6368] mt-1">Manage your account preferences.</p>
+        <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">{tr('Settings')}</h2>
+        <p className="text-base text-[#5f6368] mt-1">{tr('Manage your account preferences.')}</p>
       </div>
 
       {/* Profile */}
-      <Section title="Profile" description="Update your personal information.">
+      <Section title={tr('Profile')} description={tr('Update your personal information.')}>
         <form onSubmit={saveProfile} className="space-y-4">
           <div className="flex items-center gap-4 pb-4 border-b border-[#dadce0]">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#e8f0fe] text-[#1a73e8] text-lg font-medium shrink-0">
@@ -83,30 +88,30 @@ export default function DashboardSettings() {
               <p className="text-[15px] font-medium text-[#202124]">{user?.firstName} {user?.lastName}</p>
               <p className="text-[13px] text-[#5f6368]">{user?.email}</p>
               <span className="mt-1 inline-block rounded-full bg-[#e8f0fe] px-3 py-1 text-[13px] font-medium text-[#1967d2] capitalize">
-                {user?.role?.toLowerCase()}
+                {tr(user?.role?.toLowerCase())}
               </span>
             </div>
           </div>
 
-          <Field label="First name">
-            <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="First name" required />
+          <Field label={tr('First name')}>
+            <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder={tr('First name')} required />
           </Field>
-          <Field label="Last name">
-            <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Last name" required />
+          <Field label={tr('Last name')}>
+            <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder={tr('Last name')} required />
           </Field>
-          <Field label="Email">
+          <Field label={tr('Email')}>
             <Input value={user?.email ?? ''} disabled />
           </Field>
-          <Field label="Phone">
+          <Field label={tr('Phone')}>
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+254 700 000 000" />
           </Field>
 
-          {error && <p className="text-[13px] text-[#c5221f]">{error}</p>}
+          {error && <p className="text-[13px] text-[#c5221f]">{tr(error)}</p>}
 
           <div className="flex items-center justify-end gap-3 pt-2">
             {saved && (
               <span className="flex items-center gap-1.5 text-[13px] font-medium text-[#188038]">
-                <Check size={12} /> Saved
+                <Check size={12} /> {tr('Saved')}
               </span>
             )}
             <Button
@@ -115,36 +120,54 @@ export default function DashboardSettings() {
               className="rounded-full bg-[#1a73e8] hover:bg-[#1765cc] text-[15px] font-medium"
               icon={saving ? <Loader2 size={14} className="animate-spin" /> : <User size={14} />}
             >
-              {saving ? 'Saving…' : 'Save Changes'}
+              {saving ? tr('Saving…') : tr('Save Changes')}
             </Button>
           </div>
         </form>
       </Section>
 
+      {/* Only the developer dashboard is translated; this page also serves the agent portal. */}
+      {!pathname.startsWith('/agent') && (
+        <Section title={tr('Language')} description={tr('The language of your dashboard on this device. What buyers see does not change.')}>
+          <div className="flex gap-2">
+            {([['en', 'English'], ['zh', '中文']] as const).map(([code, name]) => (
+              <button
+                key={code}
+                type="button"
+                lang={code === 'zh' ? 'zh-CN' : 'en'}
+                aria-pressed={language === code}
+                onClick={() => choose(code)}
+                className={`cursor-pointer rounded-full px-5 py-2 text-[15px] font-medium transition-colors ${language === code ? 'bg-[#1a73e8] text-white' : 'border border-[#dadce0] bg-white text-[#3c4043] hover:bg-[#f1f3f4]'}`}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </Section>
+      )}
+
       {/* Password */}
-      <Section title="Password & Security" description="Use the forgot password flow to reset your password.">
+      <Section title={tr('Password & Security')} description={tr('Use the forgot password flow to reset your password.')}>
         <p className="text-[15px] text-[#5f6368]">
-          To change your password, use the{' '}
-          <a href="/auth/forgot-password" className="text-[15px] font-medium text-[#1a73e8] hover:text-[#1765cc] underline-offset-2 underline">
-            forgot password
-          </a>{' '}
-          flow — a reset link will be sent to your email address.
+          {tr('To change your password, use the {link} flow — a reset link will be sent to your email address.', { link: <a href="/auth/forgot-password" className="text-[15px] font-medium text-[#1a73e8] hover:text-[#1765cc] underline-offset-2 underline">
+            {tr('forgot password')}
+          </a> })}
         </p>
       </Section>
 
       {/* Notifications (static UI) */}
-      <Section title="Notifications" description="Choose what updates you receive.">
+      <Section title={tr('Notifications')} description={tr('Choose what updates you receive.')}>
         <div className="space-y-3">
           {[
-            { label: 'New inquiries', description: 'Get notified when a buyer submits an inquiry on your property.', on: true },
-            { label: 'Booking requests', description: 'Alerts for new tour or viewing bookings.', on: true },
-            { label: 'Reservation updates', description: 'Status changes on unit reservations.', on: true },
-            { label: 'Weekly analytics digest', description: 'A summary of your property performance each week.', on: false },
+            { label: tr('New inquiries'), description: tr('Get notified when a buyer submits an inquiry on your property.'), on: true },
+            { label: tr('Booking requests'), description: tr('Alerts for new tour or viewing bookings.'), on: true },
+            { label: tr('Reservation updates'), description: tr('Status changes on unit reservations.'), on: true },
+            { label: tr('Weekly analytics digest'), description: tr('A summary of your property performance each week.'), on: false },
           ].map(({ label, description, on }) => (
             <div key={label} className="flex items-start justify-between gap-4 py-2 border-b border-[#dadce0] last:border-0">
               <div>
-                <p className="text-[15px] text-[#202124]">{label}</p>
-                <p className="text-[13px] text-[#5f6368] mt-0.5">{description}</p>
+                <p className="text-[15px] text-[#202124]">{tr(label)}</p>
+                <p className="text-[13px] text-[#5f6368] mt-0.5">{tr(description)}</p>
               </div>
               <div
                 role="switch"
@@ -156,21 +179,21 @@ export default function DashboardSettings() {
             </div>
           ))}
         </div>
-        <p className="mt-4 text-[13px] text-[#80868b]">Notification preferences coming soon.</p>
+        <p className="mt-4 text-[13px] text-[#80868b]">{tr('Notification preferences coming soon.')}</p>
       </Section>
 
       {/* Danger zone */}
-      <Section title="Account">
+      <Section title={tr('Account')}>
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-[15px] text-[#202124]">Delete account</p>
-            <p className="text-[13px] text-[#5f6368] mt-0.5">Permanently remove your account and all associated data. This cannot be undone.</p>
+            <p className="text-[15px] text-[#202124]">{tr('Delete account')}</p>
+            <p className="text-[13px] text-[#5f6368] mt-0.5">{tr('Permanently remove your account and all associated data. This cannot be undone.')}</p>
           </div>
           <button
             type="button"
             className="shrink-0 rounded-full bg-[#fce8e6] px-5 py-2.5 text-[15px] font-medium text-[#c5221f] hover:bg-[#fad2cf] transition-colors"
           >
-            Delete Account
+            {tr('Delete Account')}
           </button>
         </div>
       </Section>

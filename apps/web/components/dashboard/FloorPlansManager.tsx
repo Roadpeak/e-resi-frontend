@@ -9,6 +9,7 @@ import { uploadFile, type UploadProgress } from '../../lib/api/media';
 import { ApiError } from '../../lib/api/client';
 import { UploadProgressBar } from './UploadProgressBar';
 import { cn } from '../../lib/utils';
+import { tr } from '../../lib/i18n';
 
 /**
  * Floor plans for a development.
@@ -51,7 +52,7 @@ export function FloorPlansManager({ slug }: { slug: string }) {
   };
 
   const onError = (e: unknown) =>
-    setError(e instanceof ApiError || e instanceof Error ? e.message : 'Something went wrong.');
+    setError(e instanceof ApiError || e instanceof Error ? tr(e.message) : tr('Something went wrong.'));
 
   const reset = () => {
     setForm(EMPTY);
@@ -92,7 +93,7 @@ export function FloorPlansManager({ slug }: { slug: string }) {
   async function pickImage(file: File) {
     setError('');
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      setError('Floor plans upload as an image or a PDF.');
+      setError(tr('Floor plans upload as an image or a PDF.'));
       return;
     }
     setBusy(true);
@@ -108,8 +109,8 @@ export function FloorPlansManager({ slug }: { slug: string }) {
       // are already called "Type B 2 Bed", which is the name anyway.
       setForm((f) => f.name ? f : { ...f, name: file.name.replace(/\.[^.]+$/, '') });
     } catch (e) {
-      const message = e instanceof Error ? e.message : 'Upload failed.';
-      if (message !== 'Upload cancelled') setError(message);
+      const message = e instanceof Error ? e.message : tr('Upload failed.');
+      if (message !== 'Upload cancelled') setError(tr(message));
     } finally {
       setBusy(false);
       setProgress(null);
@@ -127,17 +128,16 @@ export function FloorPlansManager({ slug }: { slug: string }) {
     <div className={card}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f1f3f4] px-6 py-5">
         <div>
-          <h2 className="text-[18px] font-normal text-[#202124]">Floor plans</h2>
+          <h2 className="text-[18px] font-normal text-[#202124]">{tr('Floor plans')}</h2>
           <p className="mt-0.5 text-[13px] text-[#5f6368]">
-            One drawing per layout. Units show the plan matching their bedroom count, and every
-            plan appears on the property page.
+            {tr('One drawing per layout. Units show the plan matching their bedroom count, and every plan appears on the property page.')}
           </p>
         </div>
         <button
           onClick={() => (adding ? reset() : setAdding(true))}
           className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] px-4 py-2 text-[14px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff] cursor-pointer"
         >
-          {adding ? <X size={14} /> : <Plus size={14} />} {adding ? 'Cancel' : 'Add floor plan'}
+          {adding ? <X size={14} /> : <Plus size={14} />} {adding ? tr('Cancel') : tr('Add floor plan')}
         </button>
       </div>
 
@@ -152,7 +152,7 @@ export function FloorPlansManager({ slug }: { slug: string }) {
                 ) : (
                   <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-[#9aa0a6]">
                     <Ruler size={20} />
-                    <span className="text-[11px]">No drawing yet</span>
+                    <span className="text-[11px]">{tr('No drawing yet')}</span>
                   </span>
                 )}
                 {busy && (
@@ -173,7 +173,7 @@ export function FloorPlansManager({ slug }: { slug: string }) {
                 disabled={busy}
                 className="mt-2 w-[160px] rounded-xl border border-[#dadce0] bg-white py-2 text-[13px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff] disabled:opacity-40 cursor-pointer"
               >
-                {imageUrl ? 'Replace drawing' : 'Upload drawing'}
+                {imageUrl ? tr('Replace drawing') : tr('Upload drawing')}
               </button>
             </div>
 
@@ -181,31 +181,30 @@ export function FloorPlansManager({ slug }: { slug: string }) {
             <div className="min-w-[260px] flex-1">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className={labelCls}>Name</label>
+                  <label className={labelCls}>{tr('Name')}</label>
                   <input
                     value={form.name}
                     onChange={set('name')}
-                    placeholder="Type B — 2 Bedroom"
+                    placeholder={tr('Type B — 2 Bedroom')}
                     className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className={labelCls}>Bedrooms</label>
+                  <label className={labelCls}>{tr('Bedrooms')}</label>
                   <input value={form.bedrooms} onChange={set('bedrooms')} inputMode="numeric" placeholder="2" className={inputCls} />
                 </div>
                 <div>
-                  <label className={labelCls}>Bathrooms</label>
+                  <label className={labelCls}>{tr('Bathrooms')}</label>
                   <input value={form.bathrooms} onChange={set('bathrooms')} inputMode="numeric" placeholder="2" className={inputCls} />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className={labelCls}>Size (m²)</label>
+                  <label className={labelCls}>{tr('Size (m²)')}</label>
                   <input value={form.sqm} onChange={set('sqm')} inputMode="numeric" placeholder="95" className={inputCls} />
                 </div>
               </div>
 
               <p className="mt-2 text-[12px] text-[#80868b]">
-                Bedrooms is what links this plan to its units — a unit with no plan of its own shows
-                the one matching its bedroom count.
+                {tr('Bedrooms is what links this plan to its units — a unit with no plan of its own shows the one matching its bedroom count.')}
               </p>
 
               <button
@@ -214,10 +213,10 @@ export function FloorPlansManager({ slug }: { slug: string }) {
                 className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-40 cursor-pointer"
               >
                 {create.isPending ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
-                Add floor plan
+                {tr('Add floor plan')}
               </button>
               {!imageUrl && (
-                <span className="ml-3 text-[12.5px] text-[#80868b]">Upload a drawing first.</span>
+                <span className="ml-3 text-[12.5px] text-[#80868b]">{tr('Upload a drawing first.')}</span>
               )}
             </div>
           </div>
@@ -226,7 +225,7 @@ export function FloorPlansManager({ slug }: { slug: string }) {
             <div className="mt-4">
               <UploadProgressBar
                 progress={progress}
-                label="Uploading drawing"
+                label={tr('Uploading drawing')}
                 onCancel={() => abortRef.current?.abort()}
               />
             </div>
@@ -234,7 +233,7 @@ export function FloorPlansManager({ slug }: { slug: string }) {
         </div>
       )}
 
-      {error && <p className="mx-6 mt-4 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{error}</p>}
+      {error && <p className="mx-6 mt-4 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{tr(error)}</p>}
 
       {isLoading ? (
         <div className="flex h-28 items-center justify-center">
@@ -243,9 +242,9 @@ export function FloorPlansManager({ slug }: { slug: string }) {
       ) : plans.length === 0 && !adding ? (
         <div className="px-6 py-10 text-center">
           <Ruler size={22} className="mx-auto text-[#9aa0a6]" />
-          <p className="mt-2 text-[15px] text-[#5f6368]">No floor plans yet.</p>
+          <p className="mt-2 text-[15px] text-[#5f6368]">{tr('No floor plans yet.')}</p>
           <p className="text-[13px] text-[#80868b]">
-            Buyers ask for these first — one drawing per layout is usually enough.
+            {tr('Buyers ask for these first — one drawing per layout is usually enough.')}
           </p>
         </div>
       ) : (
@@ -262,19 +261,19 @@ export function FloorPlansManager({ slug }: { slug: string }) {
                     {[
                       plan.bedrooms == null
                         ? null
-                        : plan.bedrooms === 0 ? 'Studio' : `${plan.bedrooms} bed`,
-                      plan.bathrooms == null ? null : `${plan.bathrooms} bath`,
+                        : plan.bedrooms === 0 ? tr('Studio') : tr('{bedrooms} bed', { bedrooms: plan.bedrooms }),
+                      plan.bathrooms == null ? null : tr('{bathrooms} bath', { bathrooms: plan.bathrooms }),
                       plan.sqm == null ? null : `${plan.sqm} m²`,
-                    ].filter(Boolean).join(' · ') || 'No measurements'}
+                    ].filter(Boolean).join(' · ') || tr('No measurements')}
                   </p>
                 </div>
                 <button
                   onClick={() => {
-                    if (window.confirm(`Remove “${plan.name}”? Units using it fall back to matching by bedroom count.`)) {
+                    if (window.confirm(tr('Remove “{plan}”? Units using it fall back to matching by bedroom count.', { plan: plan.name }))) {
                       remove.mutate(plan.id);
                     }
                   }}
-                  aria-label={`Remove ${plan.name}`}
+                  aria-label={tr('Remove {plan}', { plan: plan.name })}
                   className={cn(
                     'shrink-0 rounded-lg p-1.5 text-[#80868b] transition-colors hover:bg-[#fce8e6] hover:text-[#c5221f] cursor-pointer',
                     remove.isPending && 'opacity-40',

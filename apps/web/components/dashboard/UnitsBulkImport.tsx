@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Download, FileUp, Loader2, X } from 'lucide-react';
 import { apiClient, ApiError } from '../../lib/api/client';
 import { formatPrice } from '../../lib/utils';
+import { tr } from '../../lib/i18n';
 
 /**
  * Bulk unit import for a development: download a CSV template, fill it in
@@ -129,14 +130,14 @@ export function UnitsBulkImport({
     setError(''); setDone(''); setRows(null); setSkipped(0);
     setFileName(file.name);
     if (!/\.(csv|txt|tsv)$/i.test(file.name)) {
-      setError('Upload the template saved as CSV. In Excel: File › Save As › CSV UTF-8.');
+      setError(tr('Upload the template saved as CSV. In Excel: File › Save As › CSV UTF-8.'));
       return;
     }
     const table = parseCsv(await file.text());
-    if (table.length < 2) { setError('The file has no unit rows under the header.'); return; }
+    if (table.length < 2) { setError(tr('The file has no unit rows under the header.')); return; }
     const fields = table[0].map(fieldFor);
     if (!fields.includes('name') || !fields.includes('price')) {
-      setError('The first row must be the template header, with at least "Unit name" and "Price" columns.');
+      setError(tr('The first row must be the template header, with at least "Unit name" and "Price" columns.'));
       return;
     }
 
@@ -157,17 +158,17 @@ export function UnitsBulkImport({
 
       const errors: string[] = [];
       const r: ParsedRow = { line, name, status: 'AVAILABLE', features: [], errors };
-      if (!name) errors.push('Unit name is missing');
-      else if (name.length > 60) errors.push('Unit name is longer than 60 characters');
+      if (!name) errors.push(tr('Unit name is missing'));
+      else if (name.length > 60) errors.push(tr('Unit name is longer than 60 characters'));
       const key = name.toLowerCase();
-      if (name && seen.has(key)) errors.push(`Same name as row ${seen.get(key)}`);
-      if (name && existing.has(key)) errors.push('A unit with this name already exists');
+      if (name && seen.has(key)) errors.push(tr('Same name as row {key}', { key: seen.get(key) }));
+      if (name && existing.has(key)) errors.push(tr('A unit with this name already exists'));
       if (name) seen.set(key, line);
 
       const intField = (f: 'floor' | 'bedrooms' | 'bathrooms', label: string, min?: number) => {
         const v = num(get(f));
         if (v === undefined) return;
-        if (!Number.isInteger(v) || (min !== undefined && v < min)) errors.push(`${label} must be a whole number${min !== undefined ? ` of ${min} or more` : ''}`);
+        if (!Number.isInteger(v) || (min !== undefined && v < min)) errors.push(tr('{label} must be a whole number{x}', { label: tr(label), x: min !== undefined ? ' ' + tr('of {min} or more', { min }) : '' }));
         else r[f] = v;
       };
       intField('floor', 'Floor');
@@ -175,21 +176,21 @@ export function UnitsBulkImport({
       intField('bathrooms', 'Bathrooms', 0);
 
       const sqm = num(get('sqm'));
-      if (sqm !== undefined) { if (!Number.isFinite(sqm) || sqm < 1) errors.push('Size must be a number of 1 or more'); else r.sqm = sqm; }
+      if (sqm !== undefined) { if (!Number.isFinite(sqm) || sqm < 1) errors.push(tr('Size must be a number of 1 or more')); else r.sqm = sqm; }
 
       const price = num(get('price'));
-      if (price === undefined) errors.push('Price is missing');
-      else if (!Number.isFinite(price) || price < 0) errors.push('Price must be a number');
+      if (price === undefined) errors.push(tr('Price is missing'));
+      else if (!Number.isFinite(price) || price < 0) errors.push(tr('Price must be a number'));
       else r.price = price;
 
       const status = get('status').toUpperCase();
-      if (status) { if (STATUSES.includes(status)) r.status = status; else errors.push('Status must be AVAILABLE, RESERVED or SOLD'); }
+      if (status) { if (STATUSES.includes(status)) r.status = status; else errors.push(tr('Status must be AVAILABLE, RESERVED or SOLD')); }
 
       const planName = get('planName');
       if (planName) {
         const plan = planByName.get(planName.toLowerCase());
         if (plan) { r.floorPlanId = plan.id; r.planName = plan.name; }
-        else errors.push(`No floor plan called "${planName}"`);
+        else errors.push(tr('No floor plan called "{planName}"', { planName }));
       }
 
       r.features = get('features').split(/[;|]/).map((f) => f.trim()).filter(Boolean);
@@ -197,8 +198,8 @@ export function UnitsBulkImport({
     });
 
     setSkipped(examples);
-    if (!parsed.length) { setError('Only example rows were found. Add your units below the header and upload again.'); return; }
-    if (parsed.length > 500) { setError('Import up to 500 units at a time. Split the sheet and upload each part.'); return; }
+    if (!parsed.length) { setError(tr('Only example rows were found. Add your units below the header and upload again.')); return; }
+    if (parsed.length > 500) { setError(tr('Import up to 500 units at a time. Split the sheet and upload each part.')); return; }
     setRows(parsed);
   }
 
@@ -214,11 +215,11 @@ export function UnitsBulkImport({
           price: r.price, status: r.status, floorPlanId: r.floorPlanId, features: r.features,
         })),
       });
-      setDone(`Imported ${res.created} unit${res.created === 1 ? '' : 's'}.`);
+      setDone(tr('Imported {created} unit{s}.', { created: res.created, s: res.created === 1 ? '' : 's' }));
       setRows(null);
       onImported();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'The import failed. Nothing was saved; try again.');
+      setError(e instanceof ApiError ? tr(e.message) : tr('The import failed. Nothing was saved; try again.'));
     } finally {
       setImporting(false);
     }
@@ -229,11 +230,11 @@ export function UnitsBulkImport({
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={downloadTemplate}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-4 py-2 text-[14px] font-medium text-[#3c4043] transition-colors hover:bg-[#f1f3f4]">
-          <Download size={14} /> Download template
+          <Download size={14} /> {tr('Download template')}
         </button>
         <button type="button" onClick={() => inputRef.current?.click()}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-4 py-2 text-[14px] font-medium text-[#3c4043] transition-colors hover:bg-[#f1f3f4]">
-          <FileUp size={14} /> Import units
+          <FileUp size={14} /> {tr('Import units')}
         </button>
         <input ref={inputRef} type="file" accept=".csv,.tsv,.txt,text/csv" className="hidden"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ''; }} />
@@ -244,20 +245,19 @@ export function UnitsBulkImport({
         <div className="-mx-6 -mb-4 mt-1 basis-full border-t border-[#f1f3f4] bg-[#f8f9fa] px-6 py-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[15px] font-medium text-[#202124]">{done ? 'Import complete' : `Importing from ${fileName || 'file'}`}</p>
+              <p className="text-[15px] font-medium text-[#202124]">{done ? tr('Import complete') : tr('Importing from {fileName}', { fileName: fileName || tr('file') })}</p>
               {rows && (
                 <p className="mt-0.5 text-[13px] text-[#5f6368]">
-                  {valid.length} ready{invalid.length ? ` · ${invalid.length} with problems` : ''}
-                  {skipped ? ` · ${skipped} example row${skipped === 1 ? '' : 's'} skipped` : ''}
+                  {tr('{validCount} ready{x}{x2}', { validCount: valid.length, x: invalid.length ? ' ' + tr('· {invalidCount} with problems', { invalidCount: invalid.length }) : '', x2: skipped ? ' ' + tr('· {skipped} example row{s} skipped', { skipped, s: skipped === 1 ? '' : 's' }) : '' })}
                 </p>
               )}
             </div>
-            <button type="button" aria-label="Close import" onClick={() => { setRows(null); setError(''); setDone(''); }}
+            <button type="button" aria-label={tr('Close import')} onClick={() => { setRows(null); setError(''); setDone(''); }}
               className="cursor-pointer rounded-full p-1 text-[#5f6368] hover:bg-[#e8eaed]"><X size={16} /></button>
           </div>
 
-          {done && <p className="mt-3 rounded-xl bg-[#e6f4ea] px-4 py-2.5 text-[14px] text-[#188038]">{done}</p>}
-          {error && <p className="mt-3 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-[14px] text-[#c5221f]">{error}</p>}
+          {done && <p className="mt-3 rounded-xl bg-[#e6f4ea] px-4 py-2.5 text-[14px] text-[#188038]">{tr(done)}</p>}
+          {error && <p className="mt-3 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-[14px] text-[#c5221f]">{tr(error)}</p>}
 
           {rows && (
             <>
@@ -266,7 +266,7 @@ export function UnitsBulkImport({
                   <thead className="sticky top-0 bg-[#f8f9fa] text-[12px] text-[#5f6368]">
                     <tr>
                       {['Row', 'Unit', 'Floor', 'Beds', 'Baths', 'Size', 'Price', 'Status', 'Plan', ''].map((h) => (
-                        <th key={h} className="px-3 py-2 font-medium">{h}</th>
+                        <th key={h} className="px-3 py-2 font-medium">{tr(h)}</th>
                       ))}
                     </tr>
                   </thead>
@@ -280,7 +280,7 @@ export function UnitsBulkImport({
                         <td className="px-3 py-2 tabular-nums">{r.bathrooms ?? 1}</td>
                         <td className="px-3 py-2 tabular-nums">{r.sqm ? `${r.sqm} m²` : '—'}</td>
                         <td className="px-3 py-2 tabular-nums">{r.price !== undefined ? formatPrice(r.price, currency) : '—'}</td>
-                        <td className="px-3 py-2">{r.status}</td>
+                        <td className="px-3 py-2">{tr(r.status)}</td>
                         <td className="px-3 py-2 text-[#5f6368]">{r.planName ?? '—'}</td>
                         <td className="px-3 py-2 text-[12px] text-[#c5221f]">{r.errors.join(' · ')}</td>
                       </tr>
@@ -292,15 +292,15 @@ export function UnitsBulkImport({
                 {invalid.length === 0 ? (
                   <button type="button" disabled={importing} onClick={() => runImport(valid)}
                     className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-50">
-                    {importing && <Loader2 size={14} className="animate-spin" />} Import {valid.length} unit{valid.length === 1 ? '' : 's'}
+                    {importing && <Loader2 size={14} className="animate-spin" />} {tr('Import {validCount} unit{s}', { validCount: valid.length, s: valid.length === 1 ? '' : 's' })}
                   </button>
                 ) : (
                   <>
-                    <p className="text-[13px] text-[#5f6368]">Fix the highlighted rows in your sheet and upload it again, or import only the rows without problems.</p>
+                    <p className="text-[13px] text-[#5f6368]">{tr('Fix the highlighted rows in your sheet and upload it again, or import only the rows without problems.')}</p>
                     {valid.length > 0 && (
                       <button type="button" disabled={importing} onClick={() => runImport(valid)}
                         className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#dadce0] bg-white px-4 py-2 text-[14px] font-medium text-[#1a73e8] hover:bg-[#f8fbff] disabled:opacity-50">
-                        {importing && <Loader2 size={14} className="animate-spin" />} Import the {valid.length} valid row{valid.length === 1 ? '' : 's'}
+                        {importing && <Loader2 size={14} className="animate-spin" />} {tr('Import the {validCount} valid row{s}', { validCount: valid.length, s: valid.length === 1 ? '' : 's' })}
                       </button>
                     )}
                   </>

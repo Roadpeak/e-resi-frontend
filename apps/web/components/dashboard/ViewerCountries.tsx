@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '../../lib/api/client';
 import { MaterialIcon } from './MaterialIcon';
 import { cn } from '../../lib/utils';
+import { dateLocale, tr } from '../../lib/i18n';
 
 interface CountryRow { country: string; views: number; visitors: number; signedViews: number; guestViews: number }
 interface CountriesResponse {
@@ -25,7 +26,7 @@ function Flag({ code, name }: { code: string; name: string }) {
       srcSet={`https://flagcdn.com/w80/${cc}.png 2x`}
       width={24}
       height={18}
-      alt={`${name} flag`}
+      alt={tr('{name} flag', { name })}
       loading="lazy"
       className="h-[18px] w-6 shrink-0 rounded-[3px] object-cover shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
     />
@@ -47,7 +48,7 @@ export function ViewerCountries() {
   });
 
   const names = useMemo(() => {
-    try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; }
+    try { return new Intl.DisplayNames([dateLocale('en')!], { type: 'region' }); } catch { return null; }
   }, []);
   const nameOf = (cc: string) => names?.of(cc.toUpperCase()) ?? cc.toUpperCase();
 
@@ -61,17 +62,17 @@ export function ViewerCountries() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-[16px] font-medium text-[#202124]">
-            <MaterialIcon name="public" size={19} className="text-[#1a73e8]" /> Where your listings are viewed from
+            <MaterialIcon name="public" size={19} className="text-[#1a73e8]" /> {tr('Where your listings are viewed from')}
           </h2>
           <p className="mt-0.5 text-[13px] text-[#5f6368]">
-            Countries opening your developments, rentals and website — signed-in visitors and guests.
+            {tr('Countries opening your developments, rentals and website — signed-in visitors and guests.')}
           </p>
         </div>
-        <div className="flex rounded-full border border-[#dadce0] p-0.5" role="tablist" aria-label="Period">
+        <div className="flex rounded-full border border-[#dadce0] p-0.5" role="tablist" aria-label={tr('Period')}>
           {PERIODS.map((d) => (
             <button key={d} type="button" role="tab" aria-selected={days === d} onClick={() => { setDays(d); setShowAll(false); }}
               className={cn('rounded-full px-3 py-1 text-[12.5px] font-medium', days === d ? 'bg-[#e8f0fe] text-[#1967d2]' : 'text-[#5f6368] hover:bg-[#f1f3f4]')}>
-              {d} days
+              {tr('{d} days', { d })}
             </button>
           ))}
         </div>
@@ -79,18 +80,15 @@ export function ViewerCountries() {
 
       {totals && totals.views > 0 && (
         <p className="mt-3 text-[13px] text-[#3c4043]">
-          <span className="font-medium tabular-nums">{totals.views.toLocaleString()}</span> views from{' '}
-          <span className="font-medium tabular-nums">{totals.visitors.toLocaleString()}</span> people ·{' '}
-          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#1a73e8]" />{totals.signedViews.toLocaleString()} signed in</span>{' '}·{' '}
-          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#9ec2fa]" />{totals.guestViews.toLocaleString()} guests</span>
+          {tr('{views} views from {visitors} people · {el} · {el2}', { views: <span className="font-medium tabular-nums">{totals.views.toLocaleString()}</span>, visitors: <span className="font-medium tabular-nums">{totals.visitors.toLocaleString()}</span>, el: <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#1a73e8]" />{tr('{signedViews} signed in', { signedViews: totals.signedViews.toLocaleString() })}</span>, el2: <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#9ec2fa]" />{tr('{guestViews} guests', { guestViews: totals.guestViews.toLocaleString() })}</span> })}
         </p>
       )}
 
       <div className="mt-4">
-        {isLoading && <p className="py-6 text-center text-[13px] text-[#5f6368]">Loading…</p>}
-        {isError && <p className="py-6 text-center text-[13px] text-[#5f6368]">Couldn’t load viewer countries right now.</p>}
+        {isLoading && <p className="py-6 text-center text-[13px] text-[#5f6368]">{tr('Loading…')}</p>}
+        {isError && <p className="py-6 text-center text-[13px] text-[#5f6368]">{tr('Couldn’t load viewer countries right now.')}</p>}
         {!isLoading && !isError && rows.length === 0 && (
-          <p className="py-6 text-center text-[13px] text-[#5f6368]">No views with a known country in the last {days} days yet.</p>
+          <p className="py-6 text-center text-[13px] text-[#5f6368]">{tr('No views with a known country in the last {days} days yet.', { days })}</p>
         )}
         <ul className="space-y-2.5">
           {shown.map((r) => {
@@ -104,7 +102,7 @@ export function ViewerCountries() {
                     <span className="truncate text-[14px] text-[#202124]">{name}</span>
                     <span className="shrink-0 text-[13px] tabular-nums text-[#3c4043]">
                       <span className="font-medium">{r.views.toLocaleString()}</span>
-                      <span className="text-[#5f6368]"> views · {r.signedViews} signed in · {r.guestViews} guests</span>
+                      <span className="text-[#5f6368]"> {tr('views · {signedViews} signed in · {guestViews} guests', { signedViews: r.signedViews, guestViews: r.guestViews })}</span>
                     </span>
                   </div>
                   {/* Bar: length = share of the top country; dark part = signed-in views. */}
@@ -121,11 +119,11 @@ export function ViewerCountries() {
         </ul>
         {rows.length > 8 && (
           <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-3 text-[13px] font-medium text-[#1a73e8] hover:underline">
-            {showAll ? 'Show fewer' : `Show all ${rows.length} countries`}
+            {showAll ? tr('Show fewer') : tr('Show all {rowsCount} countries', { rowsCount: rows.length })}
           </button>
         )}
         {totals && totals.unknownViews > 0 && (
-          <p className="mt-3 text-[12px] text-[#80868b]">{totals.unknownViews.toLocaleString()} views came from an unknown location and aren’t listed.</p>
+          <p className="mt-3 text-[12px] text-[#80868b]">{tr('{unknownViews} views came from an unknown location and aren’t listed.', { unknownViews: totals.unknownViews.toLocaleString() })}</p>
         )}
       </div>
     </section>

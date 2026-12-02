@@ -8,6 +8,7 @@ import { Button } from '../../../../components/ui/Button';
 import { useDeveloperInquiries, useReplyInquiry } from '../../../../lib/api/queries';
 import type { Inquiry } from '../../../../lib/api/inquiries';
 import Link from 'next/link';
+import { tr } from '../../../../lib/i18n';
 
 type StatusFilter = 'all' | 'new' | 'read' | 'replied';
 
@@ -46,8 +47,8 @@ export default function DashboardInquiries() {
     <div className="max-w-7xl">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">Inquiries</h2>
-          <p className="text-base text-[#5f6368] mt-1">{newCount} new inquiries awaiting response</p>
+          <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">{tr('Inquiries')}</h2>
+          <p className="text-base text-[#5f6368] mt-1">{tr('{newCount} new inquiries awaiting response', { newCount })}</p>
         </div>
       </div>
 
@@ -64,7 +65,7 @@ export default function DashboardInquiries() {
                 filter === s ? 'bg-[#e8f0fe] text-[#1967d2] font-medium' : 'text-[#5f6368] hover:bg-[#f1f3f4]',
               )}
             >
-              {s}
+              {tr(s)}
               <span className={cn('text-[13px] rounded-full px-1.5 py-0.5 font-medium', filter === s ? 'text-[#1967d2]' : 'text-[#80868b]')}>
                 {count}
               </span>
@@ -83,7 +84,7 @@ export default function DashboardInquiries() {
           ) : inquiries.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center px-6">
               <MessageSquare size={28} className="mb-3 text-[#dadce0]" />
-              <p className="text-base text-[#5f6368]">No inquiries yet</p>
+              <p className="text-base text-[#5f6368]">{tr('No inquiries yet')}</p>
             </div>
           ) : inquiries.map((inq) => (
             <motion.button
@@ -111,7 +112,7 @@ export default function DashboardInquiries() {
               </div>
               <div className="mt-2 flex items-center justify-between">
                 <span className={cn('rounded-full px-3 py-1 text-[13px] font-medium capitalize', statusColors[inq.status] ?? 'bg-[#f1f3f4] text-[#5f6368]')}>
-                  {inq.status.toLowerCase()}
+                  {tr(inq.status.toLowerCase())}
                 </span>
                 <span className="text-[13px] text-[#80868b]">{formatDate(inq.createdAt)}</span>
               </div>
@@ -166,7 +167,7 @@ export default function DashboardInquiries() {
                 </div>
                 {selected.reply && (
                   <div className="rounded-2xl bg-[#e6f4ea] p-5">
-                    <p className="text-xs font-medium uppercase tracking-[0.08em] text-[#188038] mb-2">Your Reply</p>
+                    <p className="text-xs font-medium uppercase tracking-[0.08em] text-[#188038] mb-2">{tr('Your Reply')}</p>
                     <p className="text-[15px] leading-relaxed text-[#3c4043]">{selected.reply}</p>
                   </div>
                 )}
@@ -180,10 +181,10 @@ export default function DashboardInquiries() {
                     href={`/dashboard/messages?c=${selected.conversationId}`}
                     className="inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc]"
                   >
-                    <MessageSquare size={14} /> Continue in chat
+                    <MessageSquare size={14} /> {tr('Continue in chat')}
                   </Link>
                   <p className="mt-2 text-[13px] text-[#5f6368]">
-                    {selected.name} can reply here too — they have an account.
+                    {tr('{selected} can reply here too — they have an account.', { selected: selected.name })}
                   </p>
                 </div>
               )}
@@ -191,8 +192,7 @@ export default function DashboardInquiries() {
               {selected.status === 'REPLIED' && !selected.conversationId && (
                 <div className="border-t border-[#f1f3f4] p-5">
                   <p className="text-[13px] text-[#5f6368]">
-                    Replied by email. {selected.name} enquired as a guest, so there is no
-                    chat thread — they will answer to your reply directly.
+                    {tr('Replied by email. {selected} enquired as a guest, so there is no chat thread — they will answer to your reply directly.', { selected: selected.name })}
                   </p>
                 </div>
               )}
@@ -204,7 +204,7 @@ export default function DashboardInquiries() {
                     rows={3}
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
-                    placeholder="Type your reply..."
+                    placeholder={tr('Type your reply...')}
                     className="w-full resize-none rounded-2xl border border-[#dadce0] bg-white px-4 py-3 text-[15px] text-[#202124] placeholder:text-[#80868b] focus:border-[#1a73e8] focus:outline-none focus:ring-2 focus:ring-[#1a73e8]/20 transition-colors"
                   />
                   <div className="mt-3 flex items-center gap-2">
@@ -216,7 +216,7 @@ export default function DashboardInquiries() {
                       onClick={handleReply}
                       className="rounded-full bg-[#1a73e8] hover:bg-[#1765cc] text-[15px] font-medium text-white shadow-none h-10 px-5"
                     >
-                      Send Reply
+                      {tr('Send Reply')}
                     </Button>
                   </div>
                 </div>
@@ -229,7 +229,7 @@ export default function DashboardInquiries() {
               className="flex-1 flex flex-col items-center justify-center text-center rounded-3xl border border-dashed border-[#dadce0]"
             >
               <MessageSquare size={32} className="mb-3 text-[#dadce0]" />
-              <p className="text-base text-[#5f6368]">Select an inquiry to view details</p>
+              <p className="text-base text-[#5f6368]">{tr('Select an inquiry to view details')}</p>
             </motion.div>
           )}
         </AnimatePresence>

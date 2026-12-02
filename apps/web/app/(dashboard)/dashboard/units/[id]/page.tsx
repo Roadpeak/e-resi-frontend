@@ -10,6 +10,7 @@ import { MaterialIcon } from '../../../../../components/dashboard/MaterialIcon';
 import { unitsApi, type UnitStatus } from '../../../../../lib/api/units';
 import { ownershipsApi } from '../../../../../lib/api/ownerships';
 import { uploadFile } from '../../../../../lib/api/media';
+import { dateLocale, tr } from '../../../../../lib/i18n';
 
 /**
  * One unit, fully managed.
@@ -76,14 +77,14 @@ export default function UnitManagePage() {
       }
       refresh();
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : 'Upload failed.');
+      setUploadError(err instanceof Error ? tr(err.message) : tr('Upload failed.'));
     } finally {
       setUploading(false);
     }
   }
 
   if (isLoading || !unit) {
-    return <div className={cn(card, 'text-center text-[14px] text-[#5f6368]')}>Loading…</div>;
+    return <div className={cn(card, 'text-center text-[14px] text-[#5f6368]')}>{tr('Loading…')}</div>;
   }
 
   // The pipeline owns the status while a live deal or reservation holds the
@@ -106,19 +107,17 @@ export default function UnitManagePage() {
             <span className="ml-2 text-[15px] text-[#5f6368]">{unit.property.name}</span>
           </h1>
           <p className="text-[13.5px] text-[#5f6368]">
-            {unit.bedrooms === 0 ? 'Studio' : `${unit.bedrooms} bed`} · {unit.bathrooms} bath
-            {unit.sqm ? ` · ${unit.sqm}sqm` : ''}{unit.floor != null ? ` · floor ${unit.floor}` : ''}
-            {' · '}{formatPrice(unit.price, unit.currency)}
+            {tr('{x} · {bathrooms} bath{x2}{x3} · {price}', { x: unit.bedrooms === 0 ? tr('Studio') : tr('{bedrooms} bed', { bedrooms: unit.bedrooms }), bathrooms: unit.bathrooms, x2: unit.sqm ? ' ' + tr('· {sqm}sqm', { sqm: unit.sqm }) : '', x3: unit.floor != null ? ' ' + tr('· floor {floor}', { floor: unit.floor }) : '', price: formatPrice(unit.price, unit.currency) })}
           </p>
         </div>
         {heldByPipeline ? (
           <span className={cn('rounded-full px-3.5 py-1.5 text-[13.5px] font-medium', STATUS_TONES[unit.status])}
             title={heldByDeal
-              ? 'Managed by its deal — move the deal to change it'
+              ? tr('Managed by its deal — move the deal to change it')
               : unit.reservations.length > 0
-                ? 'Managed by its reservation — advance or cancel it from Reservations'
-                : 'This unit has a recorded owner — its status follows the completed sale'}>
-            {unit.status.toLowerCase()}
+                ? tr('Managed by its reservation — advance or cancel it from Reservations')
+                : tr('This unit has a recorded owner — its status follows the completed sale')}>
+            {tr(unit.status.toLowerCase())}
           </span>
         ) : (
           <select
@@ -127,9 +126,9 @@ export default function UnitManagePage() {
             onChange={(e) => setStatus.mutate(e.target.value as UnitStatus)}
             className={cn('cursor-pointer rounded-full border-0 px-3.5 py-1.5 text-[13.5px] font-medium outline-none', STATUS_TONES[unit.status])}
           >
-            <option value="AVAILABLE">Available</option>
-            <option value="RESERVED">Reserved</option>
-            <option value="SOLD">Sold</option>
+            <option value="AVAILABLE">{tr('Available')}</option>
+            <option value="RESERVED">{tr('Reserved')}</option>
+            <option value="SOLD">{tr('Sold')}</option>
           </select>
         )}
       </div>
@@ -137,11 +136,10 @@ export default function UnitManagePage() {
       <div className="grid gap-4 lg:grid-cols-2">
         {/* ── Sales pipeline ── */}
         <div className={card}>
-          <h2 className="text-[15px] font-medium text-[#202124]">Sale</h2>
+          <h2 className="text-[15px] font-medium text-[#202124]">{tr('Sale')}</h2>
           {unit.deals.length === 0 && unit.reservations.length === 0 ? (
             <p className="mt-2 text-[13.5px] text-[#5f6368]">
-              No live deal or reservation on this unit. Deals opened by your
-              partner agents appear here the moment they pick this unit.
+              {tr('No live deal or reservation on this unit. Deals opened by your partner agents appear here the moment they pick this unit.')}
             </p>
           ) : (
             <ul className="mt-3 space-y-2">
@@ -151,10 +149,10 @@ export default function UnitManagePage() {
                     className="flex items-center gap-3 rounded-2xl border border-[#e8eaed] px-4 py-3 transition-colors hover:bg-[#f8f9fa]">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium text-[#202124]">{d.clientName}</span>
-                      <span className="block text-[12.5px] text-[#5f6368]">via {d.agent.displayName}</span>
+                      <span className="block text-[12.5px] text-[#5f6368]">{tr('via {displayName}', { displayName: d.agent.displayName })}</span>
                     </span>
                     <span className="rounded-full bg-[#e8f0fe] px-2.5 py-0.5 text-[12px] font-medium text-[#1967d2]">
-                      {d.stage.toLowerCase().replace('_', ' ')}
+                      {tr(d.stage.toLowerCase().replace('_', ' '))}
                     </span>
                   </Link>
                 </li>
@@ -165,10 +163,10 @@ export default function UnitManagePage() {
                     <span className="block truncate text-[14px] font-medium text-[#202124]">
                       {r.user.firstName} {r.user.lastName}
                     </span>
-                    <span className="block text-[12.5px] text-[#5f6368]">platform reservation · {r.user.email}</span>
+                    <span className="block text-[12.5px] text-[#5f6368]">{tr('platform reservation · {email}', { email: r.user.email })}</span>
                   </span>
                   <span className="rounded-full bg-[#fef7e0] px-2.5 py-0.5 text-[12px] font-medium text-[#b06000]">
-                    {r.stage.toLowerCase().replace(/_/g, ' ')}
+                    {tr(r.stage.toLowerCase().replace(/_/g, ' '))}
                   </span>
                 </li>
               ))}
@@ -178,7 +176,7 @@ export default function UnitManagePage() {
 
         {/* ── Ownership ── */}
         <div className={card}>
-          <h2 className="text-[15px] font-medium text-[#202124]">Ownership</h2>
+          <h2 className="text-[15px] font-medium text-[#202124]">{tr('Ownership')}</h2>
           {unit.ownership ? (
             <div className="mt-3 space-y-3">
               <div className="rounded-2xl bg-[#f8f9fa] px-4 py-3">
@@ -186,9 +184,7 @@ export default function UnitManagePage() {
                   {unit.ownership.owner.firstName} {unit.ownership.owner.lastName}
                 </p>
                 <p className="text-[12.5px] text-[#5f6368]">
-                  {unit.ownership.owner.email}
-                  {unit.ownership.owner.phone ? ` · ${unit.ownership.owner.phone}` : ''}
-                  {' · owner since '}{new Date(unit.ownership.createdAt).toLocaleDateString()}
+                  {tr('{email}{x} · owner since {x2}', { email: unit.ownership.owner.email, x: unit.ownership.owner.phone ? ` · ${unit.ownership.owner.phone}` : '', x2: new Date(unit.ownership.createdAt).toLocaleDateString(dateLocale()) })}
                 </p>
               </div>
               {unit.ownership.rentListing ? (
@@ -199,38 +195,36 @@ export default function UnitManagePage() {
                   </Link>
                   <span className="rounded-full bg-[#f1f3f4] px-2.5 py-0.5 text-[12px] text-[#5f6368]">
                     {unit.ownership.rentListing.managerKind === 'AGENT' && unit.ownership.rentListing.managingAgent
-                      ? `let by ${unit.ownership.rentListing.managingAgent.displayName}`
+                      ? tr('let by {displayName}', { displayName: unit.ownership.rentListing.managingAgent.displayName })
                       : unit.ownership.rentListing.managerKind === 'DEVELOPER'
-                        ? 'you manage the letting'
-                        : 'owner manages the letting'}
+                        ? tr('you manage the letting')
+                        : tr('owner manages the letting')}
                   </span>
                 </div>
               ) : (
                 <p className="text-[13px] text-[#5f6368]">
-                  Not listed for rent — that is the owner&rsquo;s call, from their account.
+                  {tr('Not listed for rent — that is the owner’s call, from their account.')}
                 </p>
               )}
             </div>
           ) : (
             <div className="mt-3">
               <p className="text-[13.5px] text-[#5f6368]">
-                No recorded owner. When a purchase completes on-platform this
-                fills itself; for a sale that happened outside, record the
-                buyer here — they need an e-resi account first.
+                {tr('No recorded owner. When a purchase completes on-platform this fills itself; for a sale that happened outside, record the buyer here — they need an e-resi account first.')}
               </p>
               <div className="mt-3 flex gap-2">
                 <input value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)}
-                  placeholder="Buyer's account email" type="email" className={field} />
+                  placeholder={tr('Buyer\'s account email')} type="email" className={field} />
                 <button
                   onClick={() => recordOwner.mutate()}
                   disabled={recordOwner.isPending || !ownerEmail.includes('@')}
                   className="h-10 shrink-0 cursor-pointer rounded-xl bg-[#1a73e8] px-4 text-[14px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-40"
                 >
-                  {recordOwner.isPending ? 'Recording…' : 'Record owner'}
+                  {recordOwner.isPending ? tr('Recording…') : tr('Record owner')}
                 </button>
               </div>
               {recordOwner.isError && (
-                <p className="mt-2 text-[13px] text-[#c5221f]">{(recordOwner.error as Error).message}</p>
+                <p className="mt-2 text-[13px] text-[#c5221f]">{tr((recordOwner.error as Error).message)}</p>
               )}
             </div>
           )}
@@ -240,7 +234,7 @@ export default function UnitManagePage() {
       {/* ── Rentals this unit appears in ── */}
       {unit.rentUnits.length > 0 && (
         <div className={card}>
-          <h2 className="text-[15px] font-medium text-[#202124]">Rental listings</h2>
+          <h2 className="text-[15px] font-medium text-[#202124]">{tr('Rental listings')}</h2>
           <ul className="mt-3 space-y-2">
             {unit.rentUnits.map((ru) => (
               <li key={ru.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#e8eaed] px-4 py-3 text-[13.5px]">
@@ -249,14 +243,14 @@ export default function UnitManagePage() {
                   {ru.rentListing.name}
                 </Link>
                 <span className="rounded-full bg-[#f1f3f4] px-2.5 py-0.5 text-[12px] text-[#5f6368]">
-                  {ru.rentListing.status.toLowerCase()}
+                  {tr(ru.rentListing.status.toLowerCase())}
                 </span>
                 <span className="rounded-full bg-[#f1f3f4] px-2.5 py-0.5 text-[12px] text-[#5f6368]">
                   {ru.rentListing.managerKind === 'AGENT' && ru.rentListing.managingAgent
-                    ? `managed by ${ru.rentListing.managingAgent.displayName}`
+                    ? tr('managed by {displayName}', { displayName: ru.rentListing.managingAgent.displayName })
                     : ru.rentListing.managerKind === 'OWNER'
-                      ? 'owner-managed'
-                      : 'developer-managed'}
+                      ? tr('owner-managed')
+                      : tr('developer-managed')}
                 </span>
               </li>
             ))}
@@ -268,25 +262,23 @@ export default function UnitManagePage() {
       <div className={card}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-[15px] font-medium text-[#202124]">Unit photos & videos</h2>
+            <h2 className="text-[15px] font-medium text-[#202124]">{tr('Unit photos & videos')}</h2>
             <p className="text-[13px] text-[#5f6368]">
-              This unit&rsquo;s own interiors and walkthroughs — distinct from
-              the building&rsquo;s shared gallery.
+              {tr('This unit’s own interiors and walkthroughs — distinct from the building’s shared gallery.')}
             </p>
           </div>
           <input ref={fileRef} type="file" accept="image/*,video/*" multiple hidden
             onChange={(e) => onUpload(e.target.files)} />
           <button onClick={() => fileRef.current?.click()} disabled={uploading}
             className="cursor-pointer rounded-full bg-[#1a73e8] px-4 py-2 text-[13.5px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-50">
-            {uploading ? 'Uploading…' : 'Add media'}
+            {uploading ? tr('Uploading…') : tr('Add media')}
           </button>
         </div>
-        {uploadError && <p className="mt-2 text-[13px] text-[#c5221f]">{uploadError}</p>}
+        {uploadError && <p className="mt-2 text-[13px] text-[#c5221f]">{tr(uploadError)}</p>}
 
         {unit.media.length === 0 ? (
           <p className="mt-4 rounded-2xl bg-[#f8f9fa] p-5 text-center text-[13.5px] text-[#5f6368]">
-            Nothing yet. Photos and videos of this specific unit help buyers
-            and renters see exactly what they are getting.
+            {tr('Nothing yet. Photos and videos of this specific unit help buyers and renters see exactly what they are getting.')}
           </p>
         ) : (
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -295,16 +287,16 @@ export default function UnitManagePage() {
                 {m.type === 'VIDEO' ? (
                   <video src={m.url} className="h-full w-full object-cover" muted playsInline />
                 ) : (
-                  <Image src={m.url} alt={m.title ?? ''} fill className="object-cover" sizes="20vw" />
+                  <Image src={m.url} alt={tr(m.title) ?? ''} fill className="object-cover" sizes="20vw" />
                 )}
                 {m.type === 'VIDEO' && (
                   <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white">
-                    video
+                    {tr('video')}
                   </span>
                 )}
                 <button
                   onClick={() => removeMedia.mutate(m.id)}
-                  aria-label="Remove"
+                  aria-label={tr('Remove')}
                   className="absolute right-2 top-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white opacity-0 transition-opacity hover:bg-black/75 group-hover:opacity-100"
                 >
                   <MaterialIcon name="close" size={14} />

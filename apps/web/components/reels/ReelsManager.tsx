@@ -14,6 +14,7 @@ import { captureFrame, trimVideo } from '../../lib/media/trimVideo';
 import { ApiError } from '../../lib/api/client';
 import { cn } from '../../lib/utils';
 import { ReelComments } from './ReelComments';
+import { dateLocale, tr } from '../../lib/i18n';
 
 const card = 'rounded-3xl border border-[#dadce0] bg-white p-5 sm:p-6';
 const input = 'w-full rounded-xl border border-[#dadce0] bg-white px-3.5 py-2.5 text-[15px] text-[#202124] outline-none focus:border-[#1a73e8]';
@@ -42,20 +43,20 @@ export function ReelsManager() {
     { views: 0, likes: 0, comments: 0 },
   );
   const stats = [
-    { label: 'Views', n: totals.views, Icon: Eye },
-    { label: 'Likes', n: totals.likes, Icon: Heart },
-    { label: 'Comments', n: totals.comments, Icon: MessageCircle },
+    { label: tr('Views'), n: totals.views, Icon: Eye },
+    { label: tr('Likes'), n: totals.likes, Icon: Heart },
+    { label: tr('Comments'), n: totals.comments, Icon: MessageCircle },
   ];
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">Property reels</h1>
-          <p className="text-[14px] text-[#5f6368]">Short vertical videos of your homes, shown to buyers and tenants browsing e-resi.</p>
+          <h1 className="text-[26px] font-normal text-[#202124]">{tr('Property reels')}</h1>
+          <p className="text-[14px] text-[#5f6368]">{tr('Short vertical videos of your homes, shown to buyers and tenants browsing e-resi.')}</p>
         </div>
         {st.unlocked && !creating && (
-          <button type="button" onClick={() => setCreating(true)} className={btn}><Plus size={16} /> Create reel</button>
+          <button type="button" onClick={() => setCreating(true)} className={btn}><Plus size={16} /> {tr('Create reel')}</button>
         )}
       </div>
 
@@ -73,7 +74,7 @@ export function ReelsManager() {
           <div className="grid grid-cols-3 gap-3">
             {stats.map(({ label, n, Icon }) => (
               <div key={label} className="rounded-2xl border border-[#dadce0] bg-white p-4">
-                <p className="flex items-center gap-1.5 text-[13px] text-[#5f6368]"><Icon size={14} /> {label}</p>
+                <p className="flex items-center gap-1.5 text-[13px] text-[#5f6368]"><Icon size={14} /> {tr(label)}</p>
                 <p className="mt-1 text-[22px] tabular-nums text-[#202124]">{compactCount(n)}</p>
               </div>
             ))}
@@ -82,9 +83,9 @@ export function ReelsManager() {
           {reels.length === 0 && !creating ? (
             <div className="rounded-3xl border border-dashed border-[#dadce0] bg-white p-10 text-center">
               <Clapperboard size={30} className="mx-auto text-[#dadce0]" />
-              <p className="mt-3 text-[16px] font-medium text-[#202124]">No reels yet</p>
-              <p className="mt-1 text-[14px] text-[#5f6368]">Film a 15 to 60 second walkthrough on your phone, held upright, and link it to the listing.</p>
-              <button type="button" onClick={() => setCreating(true)} className={cn(btn, 'mt-5')}><Plus size={16} /> Create your first reel</button>
+              <p className="mt-3 text-[16px] font-medium text-[#202124]">{tr('No reels yet')}</p>
+              <p className="mt-1 text-[14px] text-[#5f6368]">{tr('Film a 15 to 60 second walkthrough on your phone, held upright, and link it to the listing.')}</p>
+              <button type="button" onClick={() => setCreating(true)} className={cn(btn, 'mt-5')}><Plus size={16} /> {tr('Create your first reel')}</button>
             </div>
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -111,7 +112,7 @@ function UnlockCard({ state, base, onDone }: { state: ReelsState; base: string; 
   const unlock = useMutation({
     mutationFn: reelsApi.unlock,
     onSuccess: onDone,
-    onError: (e) => setErr(e instanceof ApiError ? e.message : 'Could not start the unlock'),
+    onError: (e) => setErr(e instanceof ApiError ? tr(e.message) : tr('Could not start the unlock')),
   });
 
   async function pay(id: string) {
@@ -122,7 +123,7 @@ function UnlockCard({ state, base, onDone }: { state: ReelsState; base: string; 
       if (r.paid) onDone();
       else window.location.href = r.authorizationUrl;
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : 'Payment could not be started');
+      setErr(e instanceof ApiError ? tr(e.message) : tr('Payment could not be started'));
     } finally {
       setPaying(false);
     }
@@ -132,32 +133,32 @@ function UnlockCard({ state, base, onDone }: { state: ReelsState; base: string; 
     <section className={card}>
       <div className="grid gap-6 md:grid-cols-[1fr_200px] md:items-center">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef7e0] px-3 py-1 text-[12.5px] font-medium text-[#b06000]"><Lock size={12} /> Premium feature</span>
-          <h2 className="mt-3 text-[22px] font-normal text-[#202124]">Unlock property reels</h2>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef7e0] px-3 py-1 text-[12.5px] font-medium text-[#b06000]"><Lock size={12} /> {tr('Premium feature')}</span>
+          <h2 className="mt-3 text-[22px] font-normal text-[#202124]">{tr('Unlock property reels')}</h2>
           <ul className="mt-3 space-y-2 text-[14.5px] text-[#3c4043]">
             {[
               'Post vertical video walkthroughs of your homes',
               'Each reel links straight to the listing, for sale or to rent',
               'Shown in the reels feed and on the sale and rent pages, to people interested in that area',
               'See views, likes and comments, and reply to buyers and tenants',
-            ].map((t) => <li key={t} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-[#188038]" /> {t}</li>)}
+            ].map((t) => <li key={t} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-[#188038]" /> {tr(t)}</li>)}
           </ul>
-          {err && <p className="mt-3 text-[13px] text-[#c5221f]">{err}</p>}
+          {err && <p className="mt-3 text-[13px] text-[#c5221f]">{tr(err)}</p>}
           <div className="mt-5 flex flex-wrap items-center gap-2">
             {state.invoice ? (
               <>
-                <span className="text-[14px] text-[#b06000]">Invoice {state.invoice.number} · {state.invoice.currency} {state.invoice.total.toLocaleString()} due</span>
-                <button type="button" onClick={() => pay(state.invoice!.id)} disabled={paying} className={btn}>{paying ? 'Starting…' : 'Pay by card'}</button>
-                <Link href={`${base}/billing`} className={ghost}>M-Pesa / invoice</Link>
+                <span className="text-[14px] text-[#b06000]">{tr('Invoice {number} · {currency} {invoice} due', { number: state.invoice.number, currency: state.invoice.currency, invoice: state.invoice.total.toLocaleString() })}</span>
+                <button type="button" onClick={() => pay(state.invoice!.id)} disabled={paying} className={btn}>{paying ? tr('Starting…') : tr('Pay by card')}</button>
+                <Link href={`${base}/billing`} className={ghost}>{tr('M-Pesa / invoice')}</Link>
               </>
             ) : (
               <button type="button" onClick={() => unlock.mutate()} disabled={unlock.isPending} className={btn}>
                 {unlock.isPending ? <Loader2 size={15} className="animate-spin" /> : <Lock size={15} />}
-                {state.price > 0 ? `Unlock for ${state.currency} ${state.price.toLocaleString()}` : 'Unlock free'}
+                {state.price > 0 ? tr('Unlock for {currency} {price}', { currency: state.currency, price: state.price.toLocaleString() }) : tr('Unlock free')}
               </button>
             )}
           </div>
-          {state.price > 0 && <p className="mt-2 text-[12.5px] text-[#80868b]">One-time payment. No monthly charge.</p>}
+          {state.price > 0 && <p className="mt-2 text-[12.5px] text-[#80868b]">{tr('One-time payment. No monthly charge.')}</p>}
         </div>
         <div className="mx-auto hidden aspect-[9/16] w-36 items-center justify-center rounded-2xl bg-[#18181b] md:flex">
           <Clapperboard size={34} className="text-[#f9ab00]" />
@@ -188,8 +189,8 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
 
   function pick(f?: File | null) {
     if (!f) return;
-    if (!f.type.startsWith('video/')) { setErr('Choose a video file.'); return; }
-    if (f.size > 1024 * 1024 * 1024) { setErr('That video is over 1 GB. Trim it on your phone first, or export at 1080p.'); return; }
+    if (!f.type.startsWith('video/')) { setErr(tr('Choose a video file.')); return; }
+    if (f.size > 1024 * 1024 * 1024) { setErr(tr('That video is over 1 GB. Trim it on your phone first, or export at 1080p.')); return; }
     setErr('');
     setFile(f);
     if (preview) URL.revokeObjectURL(preview);
@@ -197,7 +198,7 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
   }
 
   async function publish() {
-    if (!file) { setErr('Choose a video first.'); return; }
+    if (!file) { setErr(tr('Choose a video first.')); return; }
     setErr('');
     setProgress(0);
     abort.current = new AbortController();
@@ -207,14 +208,14 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
       let toSend: File = file;
       let trimmedHere = false;
       if (long) {
-        const cut = await trimVideo(file, trimStart, 45, (s) => setStage(s === 'loading' ? 'Preparing the trimmer…' : 'Trimming to 45 seconds…'));
+        const cut = await trimVideo(file, trimStart, 45, (s) => setStage(s === 'loading' ? tr('Preparing the trimmer…') : tr('Trimming to 45 seconds…')));
         if (cut) { toSend = cut; trimmedHere = true; }
       }
       if (toSend.size > 500 * 1024 * 1024) {
-        throw new Error('This video is too large to upload without trimming. Trim it to 45 seconds on your phone, then try again.');
+        throw new Error(tr('This video is too large to upload without trimming. Trim it to 45 seconds on your phone, then try again.'));
       }
       // A still for the thumbnail, taken from inside the reel.
-      setStage('Making the thumbnail…');
+      setStage(tr('Making the thumbnail…'));
       let thumbnailUrl: string | undefined;
       const still = await captureFrame(preview, (long ? trimStart : 0) + 1);
       if (still) {
@@ -237,7 +238,7 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
       });
       onCreated();
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Upload failed');
+      setErr(e instanceof ApiError ? tr(e.message) : e instanceof Error ? tr(e.message) : tr('Upload failed'));
       setProgress(null);
       setStage('');
     }
@@ -251,8 +252,8 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
   return (
     <section className={card}>
       <div className="flex items-center justify-between">
-        <h2 className="text-[18px] font-normal text-[#202124]">New reel</h2>
-        <button type="button" onClick={() => { abort.current?.abort(); onClose(); }} aria-label="Close" className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]"><X size={18} /></button>
+        <h2 className="text-[18px] font-normal text-[#202124]">{tr('New reel')}</h2>
+        <button type="button" onClick={() => { abort.current?.abort(); onClose(); }} aria-label={tr('Close')} className="rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]"><X size={18} /></button>
       </div>
       <div className="mt-4 grid gap-5 md:grid-cols-[200px_1fr]">
         <div className="mx-auto w-44 md:w-auto">
@@ -274,7 +275,7 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
                 }}
               />
               {!busy && (
-                <button type="button" onClick={() => fileRef.current?.click()} className="absolute left-2 top-2 rounded-full bg-white/90 px-3 py-1 text-[12px] font-medium text-[#202124]">Change</button>
+                <button type="button" onClick={() => fileRef.current?.click()} className="absolute left-2 top-2 rounded-full bg-white/90 px-3 py-1 text-[12px] font-medium text-[#202124]">{tr('Change')}</button>
               )}
             </div>
           ) : (
@@ -284,40 +285,40 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
               className="flex aspect-[9/16] w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#dadce0] text-[#5f6368] hover:bg-[#f8f9fa]"
             >
               <Upload size={22} />
-              <span className="text-[13.5px] font-medium">Choose video</span>
-              <span className="px-4 text-center text-[12px] text-[#80868b]">Up to 45 seconds. Longer videos are trimmed to the part you choose.</span>
+              <span className="text-[13.5px] font-medium">{tr('Choose video')}</span>
+              <span className="px-4 text-center text-[12px] text-[#80868b]">{tr('Up to 45 seconds. Longer videos are trimmed to the part you choose.')}</span>
             </button>
           )}
         </div>
         <div className="space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-[13px] font-medium text-[#5f6368]">Caption</span>
+            <span className="mb-1.5 block text-[13px] font-medium text-[#5f6368]">{tr('Caption')}</span>
             <textarea
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               maxLength={600}
               rows={3}
-              placeholder="3 bed duplex in Kilimani with a rooftop terrace. Viewings this weekend."
+              placeholder={tr('3 bed duplex in Kilimani with a rooftop terrace. Viewings this weekend.')}
               className={input}
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 flex items-center gap-1.5 text-[13px] font-medium text-[#5f6368]"><Link2 size={13} /> Link a listing</span>
+            <span className="mb-1.5 flex items-center gap-1.5 text-[13px] font-medium text-[#5f6368]"><Link2 size={13} /> {tr('Link a listing')}</span>
             <select value={link} onChange={(e) => setLink(e.target.value)} className={input}>
-              <option value="">No listing, just the video</option>
+              <option value="">{tr('No listing, just the video')}</option>
               {sale.length > 0 && (
-                <optgroup label="For sale">{sale.map((l) => <option key={l.id} value={`SALE:${l.id}`}>{l.name}{where(l)}</option>)}</optgroup>
+                <optgroup label={tr('For sale')}>{sale.map((l) => <option key={l.id} value={`SALE:${l.id}`}>{tr(l.name)}{where(l)}</option>)}</optgroup>
               )}
               {rent.length > 0 && (
-                <optgroup label="For rent">{rent.map((l) => <option key={l.id} value={`RENT:${l.id}`}>{l.name}{where(l)}</option>)}</optgroup>
+                <optgroup label={tr('For rent')}>{rent.map((l) => <option key={l.id} value={`RENT:${l.id}`}>{tr(l.name)}{where(l)}</option>)}</optgroup>
               )}
             </select>
-            <span className="mt-1 block text-[12px] text-[#80868b]">Viewers get a button that opens the listing straight from the reel.</span>
+            <span className="mt-1 block text-[12px] text-[#80868b]">{tr('Viewers get a button that opens the listing straight from the reel.')}</span>
           </label>
           {duration !== undefined && duration > 45 && (
             <div className="rounded-2xl bg-[#fef7e0] px-4 py-3">
               <p className="text-[13px] font-medium text-[#b06000]">
-                This video is {clock(duration)}. Reels are up to 45 seconds — choose which part to use.
+                {tr('This video is {duration}. Reels are up to 45 seconds — choose which part to use.', { duration: clock(duration) })}
               </p>
               <input
                 type="range"
@@ -330,32 +331,32 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
                   setTrimStart(v);
                   if (previewRef.current) previewRef.current.currentTime = v;
                 }}
-                aria-label="Start of the 45-second reel"
+                aria-label={tr('Start of the 45-second reel')}
                 className="mt-2 w-full accent-[#1a73e8]"
               />
-              <p className="mt-1 text-[12.5px] tabular-nums text-[#3c4043]">Using {clock(trimStart)} – {clock(trimStart + 45)}</p>
+              <p className="mt-1 text-[12.5px] tabular-nums text-[#3c4043]">{tr('Using {trimStart} – {trimStart2}', { trimStart: clock(trimStart), trimStart2: clock(trimStart + 45) })}</p>
             </div>
           )}
           {!link && (
             <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium text-[#5f6368]">Area</span>
-              <input value={area} onChange={(e) => setArea(e.target.value)} placeholder="e.g. Kilimani" className={input} />
+              <span className="mb-1.5 block text-[13px] font-medium text-[#5f6368]">{tr('Area')}</span>
+              <input value={area} onChange={(e) => setArea(e.target.value)} placeholder={tr('e.g. Kilimani')} className={input} />
             </label>
           )}
-          {err && <p className="text-[13px] text-[#c5221f]">{err}</p>}
+          {err && <p className="text-[13px] text-[#c5221f]">{tr(err)}</p>}
           {busy && (
             <div>
               <div className="h-1.5 overflow-hidden rounded-full bg-[#f1f3f4]">
                 <div className="h-full rounded-full bg-[#1a73e8] transition-all" style={{ width: `${progress}%` }} />
               </div>
-              <p className="mt-1 text-[12.5px] text-[#5f6368]">{stage || ((progress ?? 0) < 100 ? `Uploading ${progress}%` : 'Publishing…')}</p>
+              <p className="mt-1 text-[12.5px] text-[#5f6368]">{tr(stage) || ((progress ?? 0) < 100 ? tr('Uploading {progress}%', { progress }) : tr('Publishing…'))}</p>
             </div>
           )}
           <div className="flex gap-2">
             <button type="button" onClick={publish} disabled={busy || !file} className={btn}>
-              {busy ? <Loader2 size={15} className="animate-spin" /> : <Clapperboard size={15} />} Publish reel
+              {busy ? <Loader2 size={15} className="animate-spin" /> : <Clapperboard size={15} />} {tr('Publish reel')}
             </button>
-            <button type="button" onClick={() => { abort.current?.abort(); onClose(); }} className={ghost}>Cancel</button>
+            <button type="button" onClick={() => { abort.current?.abort(); onClose(); }} className={ghost}>{tr('Cancel')}</button>
           </div>
         </div>
       </div>
@@ -390,30 +391,30 @@ function ReelRow({ reel: r, onComments }: { reel: Reel; onComments: () => void }
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-2">
           <span className={cn('rounded-full px-2.5 py-0.5 text-[11.5px] font-medium', pill)}>
-            {r.status === 'PUBLISHED' ? 'Live' : r.status === 'HIDDEN' ? 'Hidden' : 'Removed by e-resi'}
+            {r.status === 'PUBLISHED' ? tr('Live') : r.status === 'HIDDEN' ? tr('Hidden') : tr('Removed by e-resi')}
           </span>
-          <span className="text-[12px] text-[#80868b]">{new Date(r.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
+          <span className="text-[12px] text-[#80868b]">{new Date(r.createdAt).toLocaleDateString(dateLocale('en-GB'), { day: 'numeric', month: 'short' })}</span>
         </div>
         {editing ? (
           <div className="mt-2 space-y-2">
             <textarea value={caption} onChange={(e) => setCaption(e.target.value)} rows={3} maxLength={600} className={cn(input, 'text-[14px]')} />
             <div className="flex gap-2">
-              <button type="button" onClick={() => update.mutate({ caption })} className="rounded-full bg-[#1a73e8] px-3 py-1 text-[12.5px] font-medium text-white">Save</button>
-              <button type="button" onClick={() => setEditing(false)} className="rounded-full px-3 py-1 text-[12.5px] font-medium text-[#5f6368] hover:bg-[#f1f3f4]">Cancel</button>
+              <button type="button" onClick={() => update.mutate({ caption })} className="rounded-full bg-[#1a73e8] px-3 py-1 text-[12.5px] font-medium text-white">{tr('Save')}</button>
+              <button type="button" onClick={() => setEditing(false)} className="rounded-full px-3 py-1 text-[12.5px] font-medium text-[#5f6368] hover:bg-[#f1f3f4]">{tr('Cancel')}</button>
             </div>
           </div>
         ) : (
           <button type="button" onClick={() => setEditing(true)} className="mt-2 line-clamp-3 text-left text-[14px] text-[#202124] hover:text-[#1a73e8]">
-            {r.caption || <span className="text-[#80868b]">Add a caption</span>}
+            {r.caption || <span className="text-[#80868b]">{tr('Add a caption')}</span>}
           </button>
         )}
-        {r.link && <p className="mt-1 truncate text-[12.5px] text-[#5f6368]">{r.link.deal === 'RENT' ? 'Rent' : 'Sale'} · {r.link.name}</p>}
+        {r.link && <p className="mt-1 truncate text-[12.5px] text-[#5f6368]">{r.link.deal === 'RENT' ? tr('Rent') : tr('Sale')} · {r.link.name}</p>}
         {r.status === 'REMOVED' && r.removedReason && <p className="mt-1 text-[12.5px] text-[#c5221f]">{r.removedReason}</p>}
         <p className="mt-auto flex flex-wrap items-center gap-3 pt-2 text-[12.5px] text-[#5f6368]">
           <span className="inline-flex items-center gap-1"><Eye size={12} /> {compactCount(r.viewCount)}</span>
           <span className="inline-flex items-center gap-1"><Heart size={12} /> {compactCount(r.likeCount)}</span>
           <button type="button" onClick={onComments} className="inline-flex items-center gap-1 font-medium text-[#1a73e8] hover:underline">
-            <MessageCircle size={12} /> {r.commentCount} · Reply
+            <MessageCircle size={12} /> {tr('{commentCount} · Reply', { commentCount: r.commentCount })}
           </button>
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -424,17 +425,17 @@ function ReelRow({ reel: r, onComments }: { reel: Reel; onComments: () => void }
               disabled={update.isPending}
               className="inline-flex items-center gap-1 rounded-full border border-[#dadce0] px-2.5 py-1 text-[12px] font-medium text-[#202124] hover:bg-[#f8f9fa]"
             >
-              {r.status === 'PUBLISHED' ? <><EyeOff size={12} /> Hide</> : <><Eye size={12} /> Publish</>}
+              {r.status === 'PUBLISHED' ? <><EyeOff size={12} /> {tr('Hide')}</> : <><Eye size={12} /> {tr('Publish')}</>}
             </button>
           )}
           {confirmDel ? (
             <>
-              <button type="button" onClick={() => remove.mutate()} disabled={remove.isPending} className="rounded-full bg-[#c5221f] px-2.5 py-1 text-[12px] font-medium text-white">Delete for good</button>
-              <button type="button" onClick={() => setConfirmDel(false)} className="rounded-full px-2.5 py-1 text-[12px] font-medium text-[#5f6368] hover:bg-[#f1f3f4]">Keep</button>
+              <button type="button" onClick={() => remove.mutate()} disabled={remove.isPending} className="rounded-full bg-[#c5221f] px-2.5 py-1 text-[12px] font-medium text-white">{tr('Delete for good')}</button>
+              <button type="button" onClick={() => setConfirmDel(false)} className="rounded-full px-2.5 py-1 text-[12px] font-medium text-[#5f6368] hover:bg-[#f1f3f4]">{tr('Keep')}</button>
             </>
           ) : (
             <button type="button" onClick={() => setConfirmDel(true)} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium text-[#c5221f] hover:bg-[#fce8e6]">
-              <Trash2 size={12} /> Delete
+              <Trash2 size={12} /> {tr('Delete')}
             </button>
           )}
         </div>

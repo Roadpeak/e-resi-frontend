@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { fmtMoney, propertiesApi } from '../../lib/api/properties';
 import { ApiError } from '../../lib/api/client';
 import { useBillingHref } from '../../lib/hooks/useBillingHref';
+import { tr } from '../../lib/i18n';
 
 const RESERVED = new Set([
   'www', 'app', 'api', 'admin', 'dashboard', 'mail', 'email', 'smtp', 'imap', 'pop', 'ftp', 'cdn',
@@ -20,9 +21,9 @@ const RESERVED = new Set([
 function labelProblem(label: string) {
   if (!label) return null;
   if (!/^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$/.test(label)) {
-    return 'Use 3–63 letters, numbers or hyphens, not starting or ending with a hyphen.';
+    return tr('Use 3–63 letters, numbers or hyphens, not starting or ending with a hyphen.');
   }
-  if (RESERVED.has(label)) return 'That address is reserved.';
+  if (RESERVED.has(label)) return tr('That address is reserved.');
   return null;
 }
 
@@ -67,7 +68,7 @@ export function EresiAddressCard({
       await queryClient.invalidateQueries({ queryKey: ['dash-property', slug] });
       setEditing(false);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not save the address');
+      setError(e instanceof ApiError ? tr(e.message) : tr('Could not save the address'));
     } finally {
       setSaving(false);
     }
@@ -98,7 +99,7 @@ export function EresiAddressCard({
       await propertiesApi.activateSubdomain(slug);
       await queryClient.invalidateQueries({ queryKey: ['domain-status', slug] });
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not activate the address');
+      setError(e instanceof ApiError ? tr(e.message) : tr('Could not activate the address'));
     } finally {
       setActivating(false);
     }
@@ -109,9 +110,9 @@ export function EresiAddressCard({
       <div className="flex items-start gap-3">
         <Link2 size={18} className="mt-1 shrink-0 text-[#5f6368]" />
         <div className="min-w-0 flex-1">
-          <h3 className="text-[18px] font-normal text-[#202124]">e-resi address</h3>
+          <h3 className="text-[18px] font-normal text-[#202124]">{tr('e-resi address')}</h3>
           <p className="text-sm text-[#5f6368]">
-            A short address for this development on e-resi — easy to share with buyers and agents.
+            {tr('A short address for this development on e-resi — easy to share with buyers and agents.')}
           </p>
         </div>
       </div>
@@ -120,15 +121,15 @@ export function EresiAddressCard({
         <div className="mt-5 space-y-3">
           <div className="flex flex-wrap gap-2">
             <div className="flex h-11 min-w-[260px] flex-1 items-center overflow-hidden rounded-xl border border-[#dadce0] focus-within:border-[#1a73e8]">
-              <span className="pl-4 text-[15px] text-[#80868b]">https://</span>
+              <span className="pl-4 text-[15px] text-[#80868b]">{tr('https://')}</span>
               <input
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 className="h-full min-w-0 flex-1 px-1 text-[15px] text-[#202124] outline-none"
-                placeholder="yourdevelopment"
+                placeholder={tr('yourdevelopment')}
                 spellCheck={false}
               />
-              <span className="pr-4 text-[15px] text-[#80868b]">.e-resi.com</span>
+              <span className="pr-4 text-[15px] text-[#80868b]">{tr('.e-resi.com')}</span>
             </div>
             <button
               type="button"
@@ -136,7 +137,7 @@ export function EresiAddressCard({
               disabled={!label || !!problem || saving || label === current}
               className="inline-flex h-11 items-center gap-2 rounded-full bg-[#1a73e8] px-6 text-[14px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-50 cursor-pointer"
             >
-              {saving && <Loader2 size={14} className="animate-spin" />} Save address
+              {saving && <Loader2 size={14} className="animate-spin" />} {tr('Save address')}
             </button>
             {current && (
               <button
@@ -144,14 +145,14 @@ export function EresiAddressCard({
                 onClick={() => { setEditing(false); setValue(current); setError(''); }}
                 className="h-11 rounded-full border border-[#dadce0] px-5 text-[14px] text-[#5f6368] hover:bg-[#f1f3f4] cursor-pointer"
               >
-                Cancel
+                {tr('Cancel')}
               </button>
             )}
           </div>
-          {problem && <p className="text-[13px] text-[#c5221f]">{problem}</p>}
+          {problem && <p className="text-[13px] text-[#c5221f]">{tr(problem)}</p>}
           {current && (
             <p className="text-[13px] text-[#5f6368]">
-              Changing it stops the old address working, so update any links you have already shared.
+              {tr('Changing it stops the old address working, so update any links you have already shared.')}
             </p>
           )}
         </div>
@@ -162,23 +163,23 @@ export function EresiAddressCard({
           </a>
           {status.data && !active ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f3f4] px-3 py-1 text-[12px] font-medium text-[#5f6368]">
-              {openInvoice ? 'Awaiting payment' : 'Not active'}
+              {openInvoice ? tr('Awaiting payment') : tr('Not active')}
             </span>
           ) : !published ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef7e0] px-3 py-1 text-[12px] font-medium text-[#b06000]">
-              <Clock size={12} /> Opens once approved
+              <Clock size={12} /> {tr('Opens once approved')}
             </span>
           ) : status.isLoading || status.isFetching ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f3f4] px-3 py-1 text-[12px] text-[#5f6368]">
-              <Loader2 size={12} className="animate-spin" /> Checking
+              <Loader2 size={12} className="animate-spin" /> {tr('Checking')}
             </span>
           ) : live ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f4ea] px-3 py-1 text-[12px] font-medium text-[#188038]">
-              <CheckCircle2 size={12} /> Live
+              <CheckCircle2 size={12} /> {tr('Live')}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef7e0] px-3 py-1 text-[12px] font-medium text-[#b06000]">
-              <Clock size={12} /> Not reachable yet
+              <Clock size={12} /> {tr('Not reachable yet')}
             </span>
           )}
           <div className="ml-auto flex gap-2">
@@ -187,14 +188,14 @@ export function EresiAddressCard({
               onClick={copy}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] px-4 py-2 text-[13px] text-[#5f6368] hover:bg-[#f1f3f4] cursor-pointer"
             >
-              <Copy size={13} /> {copied ? 'Copied' : 'Copy link'}
+              <Copy size={13} /> {copied ? tr('Copied') : tr('Copy link')}
             </button>
             <button
               type="button"
               onClick={() => setEditing(true)}
               className="rounded-full border border-[#dadce0] px-4 py-2 text-[13px] text-[#5f6368] hover:bg-[#f1f3f4] cursor-pointer"
             >
-              Change
+              {tr('Change')}
             </button>
           </div>
         </div>
@@ -205,18 +206,17 @@ export function EresiAddressCard({
           {openInvoice ? (
             <>
               <p>
-                Invoice {openInvoice.number} for <b>{fmtMoney(openInvoice.total, openInvoice.currency)}</b> (incl. VAT)
-                is waiting. {host} switches on as soon as it&apos;s paid.
+                {tr('Invoice {number} for {openInvoice} (incl. VAT) is waiting. {host} switches on as soon as it\'s paid.', { number: openInvoice.number, openInvoice: <b>{fmtMoney(openInvoice.total, openInvoice.currency)}</b>, host })}
               </p>
               <Link href={`${billingHref}#invoices`} className="mt-3 inline-flex rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white hover:bg-[#1765cc]">
-                Pay now
+                {tr('Pay now')}
               </Link>
             </>
           ) : (
             <>
               <p>
-                Get {host} for this development
-                {fee > 0 ? <> — <b>{fmtMoney(fee, currency)}</b> one-time + VAT.</> : ' — free.'}
+                {tr('Get {host} for this development', { host })}
+                {fee > 0 ? <> {tr('— {fee} one-time + VAT.', { fee: <b>{fmtMoney(fee, currency)}</b> })}</> : ' ' + tr('— free.')}
               </p>
               <button
                 type="button"
@@ -225,7 +225,7 @@ export function EresiAddressCard({
                 className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-50 cursor-pointer"
               >
                 {activating && <Loader2 size={14} className="animate-spin" />}
-                {fee > 0 ? 'Get this address' : 'Activate address'}
+                {fee > 0 ? tr('Get this address') : tr('Activate address')}
               </button>
             </>
           )}
@@ -233,9 +233,9 @@ export function EresiAddressCard({
       )}
 
       <p className="mt-4 text-[13px] text-[#80868b]">
-        The standard link <span className="text-[#5f6368]">e-resi.com/{slug}</span> keeps working too.
+        {tr('The standard link {el} keeps working too.', { el: <span className="text-[#5f6368]">{tr('e-resi.com/{slug}', { slug })}</span> })}
       </p>
-      {error && <p className="mt-3 text-[13px] text-[#c5221f]">{error}</p>}
+      {error && <p className="mt-3 text-[13px] text-[#c5221f]">{tr(error)}</p>}
     </div>
   );
 }

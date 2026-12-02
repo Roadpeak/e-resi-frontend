@@ -12,6 +12,7 @@ import { cn } from '../../../../lib/utils';
 import { useMyRentListings } from '../../../../lib/api/queries';
 import { rentListingsApi } from '../../../../lib/api/rent-listings';
 import { ApiError } from '../../../../lib/api/client';
+import { tr, trIn } from '../../../../lib/i18n';
 
 const STATUS_STYLES: Record<string, string> = {
   AVAILABLE: 'bg-[#e6f4ea] text-[#188038]',
@@ -28,8 +29,8 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 function formatRent(price: number) {
-  if (price >= 1_000_000) return `KES ${(price / 1_000_000).toFixed(1)}M`;
-  if (price >= 1_000) return `KES ${(price / 1_000).toFixed(0)}K`;
+  if (price >= 1_000_000) return tr('KES {price}M', { price: (price / 1_000_000).toFixed(1) });
+  if (price >= 1_000) return tr('KES {price}K', { price: (price / 1_000).toFixed(0) });
   return `KES ${price.toLocaleString()}`;
 }
 
@@ -49,7 +50,7 @@ export default function DashboardRentals() {
       setActionError('');
     },
     onError: (e) =>
-      setActionError(e instanceof ApiError ? e.message : 'Could not archive that listing'),
+      setActionError(e instanceof ApiError ? tr(e.message) : tr('Could not archive that listing')),
   });
   const { data, isLoading } = useMyRentListings({ limit: 50 });
   const listings = data?.items ?? [];
@@ -67,13 +68,13 @@ export default function DashboardRentals() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">Rent listings</h2>
-          <p className="text-base text-[#5f6368] mt-0.5">{listings.length} active listing{listings.length !== 1 ? 's' : ''}</p>
+          <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">{tr('Rent listings')}</h2>
+          <p className="text-base text-[#5f6368] mt-0.5">{tr('{listingsCount} active listing{s}', { listingsCount: listings.length, s: listings.length !== 1 ? 's' : '' })}</p>
         </div>
         <div className="flex items-center gap-2">
           <Link href={`${base}/rentals/new`}>
             <Button icon={<Plus size={15} />} className="rounded-full bg-[#1a73e8] hover:bg-[#1765cc] text-[15px] font-medium shadow-none">
-              New Listing
+              {tr('New Listing')}
             </Button>
           </Link>
         </div>
@@ -82,11 +83,11 @@ export default function DashboardRentals() {
       {listings.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[#dadce0] bg-white p-16 text-center">
           <Home size={32} className="mx-auto mb-3 text-[#dadce0]" />
-          <p className="text-base font-medium text-[#202124]">No rent listings yet</p>
-          <p className="text-base text-[#5f6368] mt-1">Create a rent listing and connect it to your property with available unit types.</p>
+          <p className="text-base font-medium text-[#202124]">{tr('No rent listings yet')}</p>
+          <p className="text-base text-[#5f6368] mt-1">{tr('Create a rent listing and connect it to your property with available unit types.')}</p>
           <Link href={`${base}/rentals/new`}>
             <Button className="mt-5 rounded-full bg-[#1a73e8] hover:bg-[#1765cc] text-[15px] font-medium shadow-none" icon={<Plus size={14} />}>
-              New Listing
+              {tr('New Listing')}
             </Button>
           </Link>
         </div>
@@ -95,7 +96,7 @@ export default function DashboardRentals() {
           {/* Table */}
           {actionError && (
           <p className="mb-4 rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">
-            {actionError}
+            {tr(actionError)}
           </p>
         )}
 
@@ -124,35 +125,35 @@ export default function DashboardRentals() {
                           </p>
                         </div>
                         <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-medium', STATUS_STYLES[statusKey] ?? STATUS_STYLES.AVAILABLE)}>
-                          {STATUS_LABELS[statusKey] ?? listing.status}
+                          {STATUS_LABELS[statusKey] ? trIn('rent', STATUS_LABELS[statusKey]) : tr(listing.status)}
                         </span>
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-[#3c4043]">
-                        <span><span className="font-medium text-[#202124]">{formatRent(listing.priceFrom)}</span> <span className="text-[#80868b]">/mo</span></span>
-                        <span><span className="font-medium text-[#202124]">{totalAvailable}</span> <span className="text-[#80868b]">of {totalUnits} available</span></span>
+                        <span><span className="font-medium text-[#202124]">{formatRent(listing.priceFrom)}</span> <span className="text-[#80868b]">{tr('/mo')}</span></span>
+                        <span><span className="font-medium text-[#202124]">{totalAvailable}</span> <span className="text-[#80868b]">{tr('of {totalUnits} available', { totalUnits })}</span></span>
                         {listing.stats && (
-                          <span className="inline-flex items-center gap-1 text-[#5f6368]"><Eye size={12} /> {listing.stats.views30d} visits · {listing.stats.leads} lead{listing.stats.leads === 1 ? '' : 's'}</span>
+                          <span className="inline-flex items-center gap-1 text-[#5f6368]"><Eye size={12} /> {tr('{views30d} visits · {leads} lead{s}', { views30d: listing.stats.views30d, leads: listing.stats.leads, s: listing.stats.leads === 1 ? '' : 's' })}</span>
                         )}
                       </div>
                       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                         {listing.showCinematicTour && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#fef7e0] px-2.5 py-0.5 text-xs font-medium text-[#b06000]"><Film size={10} /> Cinematic</span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#fef7e0] px-2.5 py-0.5 text-xs font-medium text-[#b06000]"><Film size={10} /> {tr('Cinematic')}</span>
                         )}
                         {listing.show3DTour && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f0fe] px-2.5 py-0.5 text-xs font-medium text-[#1967d2]"><Box size={10} /> 3D</span>
                         )}
                         <span className="ml-auto flex items-center gap-1">
-                          <Link href={`${base}/rentals/${listing.slug}`} title="Open and edit" aria-label={`Open and edit ${listing.name}`}
+                          <Link href={`${base}/rentals/${listing.slug}`} title={tr('Open and edit')} aria-label={tr('Open and edit {listing}', { listing: listing.name })}
                             className="flex h-8 w-8 items-center justify-center rounded-full text-[#5f6368] transition-colors hover:bg-[#f1f3f4] hover:text-[#202124]">
                             <Eye size={14} />
                           </Link>
-                          <a href={`/rent/${listing.slug}`} target="_blank" rel="noreferrer noopener" title="View live page" aria-label={`View ${listing.name} live`}
+                          <a href={`/rent/${listing.slug}`} target="_blank" rel="noreferrer noopener" title={tr('View live page')} aria-label={tr('View {listing} live', { listing: listing.name })}
                             className="flex h-8 w-8 items-center justify-center rounded-full text-[#5f6368] transition-colors hover:bg-[#f1f3f4] hover:text-[#202124]">
                             <Globe size={14} />
                           </a>
-                          <button type="button" onClick={() => archive.mutate(listing.id)} disabled={archive.isPending} title="Archive"
+                          <button type="button" onClick={() => archive.mutate(listing.id)} disabled={archive.isPending} title={tr('Archive')}
                             className="flex h-8 items-center rounded-full px-2.5 text-[12.5px] font-medium text-[#c5221f] transition-colors hover:bg-[#fce8e6] disabled:opacity-40">
-                            Archive
+                            {tr('Archive')}
                           </button>
                         </span>
                       </div>
@@ -165,10 +166,10 @@ export default function DashboardRentals() {
           {/* Add more CTA */}
           <div className="rounded-3xl border border-dashed border-[#dadce0] bg-white p-10 text-center">
             <Home size={32} className="mx-auto mb-3 text-[#dadce0]" />
-            <p className="text-base font-medium text-[#202124]">Ready to add another listing?</p>
+            <p className="text-base font-medium text-[#202124]">{tr('Ready to add another listing?')}</p>
             <Link href={`${base}/rentals/new`}>
               <Button className="mt-5 rounded-full bg-[#1a73e8] hover:bg-[#1765cc] text-[15px] font-medium shadow-none" icon={<Plus size={14} />}>
-                New Listing
+                {tr('New Listing')}
               </Button>
             </Link>
           </div>

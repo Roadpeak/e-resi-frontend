@@ -8,6 +8,7 @@ import {
 } from '../../lib/api/chat';
 import { cn } from '../../lib/utils';
 import { ChatThread } from './ChatThread';
+import { tr } from '../../lib/i18n';
 
 function timeAgo(iso: string): string {
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -97,8 +98,8 @@ export function ChatInbox({
         <MessagesSquare size={24} className="text-[#dadce0]" />
         <p className="max-w-sm text-[15px] leading-relaxed text-[#5f6368]">
           {perspective === 'developer'
-            ? 'No conversations yet — buyers and tenants can message you from any of your listings.'
-            : 'No conversations yet — open any property or rental and tap “Chat with developer”.'}
+            ? tr('No conversations yet — buyers and tenants can message you from any of your listings.')
+            : tr('No conversations yet — open any property or rental and tap “Chat with developer”.')}
         </p>
       </div>
     );
@@ -130,7 +131,7 @@ export function ChatInbox({
                 </span>
                 <span className="flex items-center justify-between gap-2">
                   <span className={cn('truncate text-[13px]', unread > 0 ? 'font-medium text-[#202124]' : 'text-[#5f6368]')}>
-                    {c.lastMessage?.body ?? sub}
+                    {c.lastMessage?.body ?? tr(sub)}
                   </span>
                   {unread > 0 && (
                     <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#1a73e8] px-1.5 text-[11px] font-bold text-white">
@@ -153,21 +154,21 @@ export function ChatInbox({
                 onClick={() => setActiveId(null)}
                 className="lg:hidden text-[13px] font-medium text-[#1a73e8] cursor-pointer"
               >
-                ← Back
+                {tr('← Back')}
               </button>
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e8f0fe] text-[#1967d2]">
                 <Building2 size={15} />
               </span>
               <div className="min-w-0">
                 <p className="truncate text-[15px] font-medium text-[#202124]">{labelFor(active).name}</p>
-                <p className="truncate text-[13px] text-[#5f6368]">{labelFor(active).sub}</p>
+                <p className="truncate text-[13px] text-[#5f6368]">{tr(labelFor(active).sub)}</p>
               </div>
             </div>
             <ChatThread conversation={active} />
           </>
         ) : (
           <div className="flex flex-1 items-center justify-center text-[15px] text-[#5f6368]">
-            Select a conversation
+            {tr('Select a conversation')}
           </div>
         )}
       </div>

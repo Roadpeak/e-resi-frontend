@@ -6,6 +6,7 @@ import { Loader2, MapPin, Plus, Search, Trash2 } from 'lucide-react';
 import { propertiesApi } from '../../lib/api/properties';
 import { ApiError } from '../../lib/api/client';
 import { cn } from '../../lib/utils';
+import { tr } from '../../lib/i18n';
 
 /**
  * The "Nearby" landmarks on a published development.
@@ -91,9 +92,9 @@ export function NearbyPlacesManager({
       // rest are opt-in, because OSM returns the occasional junk entry.
       const closest = fresh.slice(0, 6);
       if (closest.length) setPlaces((cur) => [...cur, ...closest.map((x) => ({ name: x.name, type: x.type, distance: x.distance }))]);
-      if (!fresh.length) setError('No new places found around this point.');
+      if (!fresh.length) setError(tr('No new places found around this point.'));
     } catch {
-      setError('Could not fetch suggestions. Add places by hand below.');
+      setError(tr('Could not fetch suggestions. Add places by hand below.'));
     } finally {
       setFinding(false);
     }
@@ -114,7 +115,7 @@ export function NearbyPlacesManager({
       setTimeout(() => setSaved(false), 2500);
     },
     onError: (e) =>
-      setError(e instanceof ApiError || e instanceof Error ? e.message : 'Could not save.'),
+      setError(e instanceof ApiError || e instanceof Error ? tr(e.message) : tr('Could not save.')),
   });
 
   const inList = (name: string) => places.some((p) => p.name.trim().toLowerCase() === name.toLowerCase());
@@ -130,10 +131,9 @@ export function NearbyPlacesManager({
     <div className={cn(card, 'p-6')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-[18px] font-normal text-[#202124]">Nearby places</h2>
+          <h2 className="text-[18px] font-normal text-[#202124]">{tr('Nearby places')}</h2>
           <p className="mt-0.5 max-w-2xl text-[13px] text-[#5f6368]">
-            Landmarks around the development that it does not own — schools, hospitals, malls,
-            transport. Shown on your property page under &ldquo;Around&rdquo; with their distance.
+            {tr('Landmarks around the development that it does not own — schools, hospitals, malls, transport. Shown on your property page under “Around” with their distance.')}
           </p>
         </div>
         <button
@@ -142,14 +142,13 @@ export function NearbyPlacesManager({
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#dadce0] px-4 py-2 text-[14px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff] disabled:opacity-40 cursor-pointer"
         >
           {finding ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
-          {finding ? 'Searching…' : 'Find nearby amenities'}
+          {finding ? tr('Searching…') : tr('Find nearby amenities')}
         </button>
       </div>
 
       {!hasPoint && (
         <p className="mt-4 rounded-2xl bg-[#fef7e0] px-4 py-3 text-[13px] text-[#b06000]">
-          Set the development&apos;s coordinates above first — detection searches outward from that
-          point.
+          {tr('Set the development\'s coordinates above first — detection searches outward from that point.')}
         </p>
       )}
 
@@ -157,7 +156,7 @@ export function NearbyPlacesManager({
       {suggestions && suggestions.length > 0 && (
         <div className="mt-5 rounded-2xl border border-[#dadce0] bg-[#f8f9fa] p-4">
           <p className="text-[14px] font-medium text-[#202124]">
-            Found {suggestions.length} nearby — the closest are added to the list below; tick or untick to change it, then save
+            {tr('Found {suggestionsCount} nearby — the closest are added to the list below; tick or untick to change it, then save', { suggestionsCount: suggestions.length })}
           </p>
           <div className="mt-3 max-h-64 space-y-1 overflow-y-auto">
             {suggestions.map((s) => (
@@ -173,9 +172,9 @@ export function NearbyPlacesManager({
                 />
                 <span className="min-w-0 flex-1 truncate text-[14px] text-[#202124]">{s.name}</span>
                 <span className="shrink-0 text-[12px] uppercase tracking-wide text-[#80868b]">
-                  {s.type.toLowerCase()}
+                  {tr(s.type.toLowerCase())}
                 </span>
-                <span className="shrink-0 text-[13px] text-[#5f6368]">{s.distance}</span>
+                <span className="shrink-0 text-[13px] text-[#5f6368]">{tr(s.distance)}</span>
               </label>
             ))}
           </div>
@@ -184,18 +183,18 @@ export function NearbyPlacesManager({
               onClick={() => setSuggestions(null)}
               className="rounded-full bg-[#1a73e8] px-4 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] cursor-pointer"
             >
-              Done
+              {tr('Done')}
             </button>
           </div>
         </div>
       )}
 
-      {error && <p className="mt-4 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{error}</p>}
+      {error && <p className="mt-4 rounded-xl bg-[#fce8e6] px-4 py-2.5 text-sm text-[#c5221f]">{tr(error)}</p>}
 
       {/* ── The list ── */}
       {places.length === 0 ? (
         <p className="mt-4 rounded-2xl bg-[#f8f9fa] px-4 py-3 text-[13px] text-[#5f6368]">
-          None listed yet. Detection is the quickest way to start.
+          {tr('None listed yet. Detection is the quickest way to start.')}
         </p>
       ) : (
         <div className="mt-5 space-y-2">
@@ -204,7 +203,7 @@ export function NearbyPlacesManager({
               <input
                 value={p.name}
                 onChange={(e) => update(i, { name: e.target.value })}
-                placeholder="Sarit Centre"
+                placeholder={tr('Sarit Centre')}
                 className={inputCls}
               />
               <select
@@ -213,18 +212,18 @@ export function NearbyPlacesManager({
                 className={inputCls}
               >
                 {NEARBY_TYPES.map((t) => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
+                  <option key={t.value} value={t.value}>{tr(t.label)}</option>
                 ))}
               </select>
               <input
                 value={p.distance ?? ''}
                 onChange={(e) => update(i, { distance: e.target.value })}
-                placeholder="1.2 km"
+                placeholder={tr('1.2 km')}
                 className={inputCls}
               />
               <button
                 onClick={() => setPlaces(places.filter((_, idx) => idx !== i))}
-                aria-label={`Remove ${p.name || 'place'}`}
+                aria-label={tr('Remove {p}', { p: p.name || tr('place') })}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#80868b] transition-colors hover:bg-[#fce8e6] hover:text-[#c5221f] cursor-pointer"
               >
                 <Trash2 size={15} />
@@ -239,18 +238,18 @@ export function NearbyPlacesManager({
           onClick={() => setPlaces([...places, { name: '', type: 'SCHOOL', distance: '' }])}
           className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] px-4 py-2 text-[14px] font-medium text-[#5f6368] transition-colors hover:bg-[#f8f9fa] cursor-pointer"
         >
-          <Plus size={14} /> Add by hand
+          <Plus size={14} /> {tr('Add by hand')}
         </button>
         <button
           onClick={() => save.mutate()}
           disabled={save.isPending}
           className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-40 cursor-pointer"
         >
-          {save.isPending && <Loader2 size={14} className="animate-spin" />} Save nearby places
+          {save.isPending && <Loader2 size={14} className="animate-spin" />} {tr('Save nearby places')}
         </button>
         {saved && (
           <span className="inline-flex items-center gap-1.5 text-[13px] text-[#188038]">
-            <MapPin size={13} /> Saved
+            <MapPin size={13} /> {tr('Saved')}
           </span>
         )}
       </div>

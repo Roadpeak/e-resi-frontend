@@ -12,6 +12,7 @@ import { PICKER_TEMPLATES, DEFAULT_TEMPLATE, type MiniSiteTemplate } from '../..
 import { draftFromProperty, previewSrcFor, type MiniSiteDraft } from '../../../../../../lib/branding/mini-site-draft';
 import { revalidateMiniSite } from '../../../../../../lib/actions/revalidate-mini-site';
 import { cn } from '../../../../../../lib/utils';
+import { tr } from '../../../../../../lib/i18n';
 
 /**
  * Template gallery, laid out like a template marketplace: each template sits
@@ -102,11 +103,11 @@ export default function TemplateGallery() {
       queryClient.invalidateQueries({ queryKey: ['property', slug] });
       setError('');
       const label = PICKER_TEMPLATES.find((t) => t.key === templateKey)?.label ?? 'Template';
-      setToast(`${label} is now live on your mini-site`);
+      setToast(tr('{label} is now live on your mini-site', { label: tr(label) }));
       setTimeout(() => setToast(''), 4000);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not apply the template'),
+    onError: (e) => setError(e instanceof ApiError ? tr(e.message) : tr('Could not apply the template')),
     onSettled: () => setApplying(null),
   });
 
@@ -126,10 +127,10 @@ export default function TemplateGallery() {
   }, [property, saved?.templateKey]);
 
   if (isLoading) {
-    return <p className="py-16 text-center text-[14px] text-[#5f6368]">Loading…</p>;
+    return <p className="py-16 text-center text-[14px] text-[#5f6368]">{tr('Loading…')}</p>;
   }
   if (!property || !saved) {
-    return <p className="py-16 text-center text-[14px] text-[#5f6368]">Development not found.</p>;
+    return <p className="py-16 text-center text-[14px] text-[#5f6368]">{tr('Development not found.')}</p>;
   }
 
   const counts = {
@@ -148,12 +149,11 @@ export default function TemplateGallery() {
             className="inline-flex items-center gap-1 text-[13px] text-[#5f6368] transition-colors hover:text-[#202124]"
           >
             <MaterialIcon name="arrow_back" className="text-[16px]" />
-            Back to development
+            {tr('Back to development')}
           </Link>
-          <h1 className="mt-2 text-[26px] font-normal text-[#202124]">Mini-site templates</h1>
+          <h1 className="mt-2 text-[26px] font-normal text-[#202124]">{tr('Mini-site templates')}</h1>
           <p className="max-w-[70ch] text-[14px] text-[#5f6368]">
-            Every template below is your real page, with your photos, units and sections, scrolling
-            through on its own. Apply one as it is, or open it to explore and customise first.
+            {tr('Every template below is your real page, with your photos, units and sections, scrolling through on its own. Apply one as it is, or open it to explore and customise first.')}
           </p>
         </div>
         <a
@@ -162,7 +162,7 @@ export default function TemplateGallery() {
           rel="noreferrer noopener"
           className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] px-4 py-2 text-[14px] font-medium text-[#202124] transition-colors hover:bg-[#f1f3f4]"
         >
-          Open live page
+          {tr('Open live page')}
           <MaterialIcon name="open_in_new" className="text-[16px]" />
         </a>
       </div>
@@ -181,14 +181,14 @@ export default function TemplateGallery() {
                 : 'border-[#dadce0] text-[#3c4043] hover:bg-[#f1f3f4]',
             )}
           >
-            {k === 'all' ? 'All' : k === 'new' ? 'New' : k === 'light' ? 'Light' : 'Dark'}
+            {k === 'all' ? tr('All') : k === 'new' ? tr('New') : k === 'light' ? tr('Light') : tr('Dark')}
             <span className="ml-1.5 tabular-nums opacity-60">{counts[k]}</span>
           </button>
         ))}
       </div>
 
-      {toast && <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{toast}</p>}
-      {error && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</p>}
+      {toast && <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{tr(toast)}</p>}
+      {error && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{tr(error)}</p>}
 
       <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {ordered.map((t) => (
@@ -223,7 +223,7 @@ function TemplateTile({
   busy: boolean;
 }) {
   const mat = MATS[template.key] ?? '#d9dde3';
-  const tags = [template.isNew && 'New', template.surface === 'DARK' ? 'Dark' : 'Light'].filter(Boolean).join(' · ');
+  const tags = [template.isNew && tr('New'), template.surface === 'DARK' ? tr('Dark') : tr('Light')].filter(Boolean).join(' · ');
 
   return (
     <article>
@@ -237,31 +237,31 @@ function TemplateTile({
         {/* The page, inset on its backdrop: margin at the top and sides,
             running off the bottom edge like a browser window. */}
         <div className="absolute inset-x-[7%] bottom-0 top-[8%] overflow-hidden rounded-t-[10px] shadow-[0_10px_40px_rgba(0,0,0,0.22)]">
-          <LiveFrame src={src} title={`${template.label} template preview`} />
+          <LiveFrame src={src} title={tr('{label} template preview', { label: tr(template.label) })} />
         </div>
 
         {live && (
           <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-[#111]/80 px-2.5 py-1 text-[11.5px] font-medium text-[#81c995] shadow-sm">
-            <MaterialIcon name="check_circle" size={13} fill /> Live
+            <MaterialIcon name="check_circle" size={13} fill /> {tr('Live')}
           </span>
         )}
 
         {/* Covers the frame: wheel and touch scroll the dashboard, not the
             preview, and a click opens this template's customise page. */}
-        <Link href={customiseHref} aria-label={`Customise ${template.label}`} className="absolute inset-0 z-[5] flex items-end justify-center pb-5">
+        <Link href={customiseHref} aria-label={tr('Customise {label}', { label: tr(template.label) })} className="absolute inset-0 z-[5] flex items-end justify-center pb-5">
           <span className="translate-y-2 rounded-full bg-[#111]/85 px-4 py-2 text-[13px] font-medium text-white opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
-            Customise &amp; explore
+            {tr('Customise & explore')}
           </span>
         </Link>
       </div>
 
       <div className="mt-3.5 flex items-start justify-between gap-3 px-0.5">
         <div className="min-w-0">
-          <h2 className="truncate text-[17px] font-medium text-[#202124]">{template.label}</h2>
-          <p className="truncate text-[14px] text-[#80868b]" title={template.note}>{tags}</p>
+          <h2 className="truncate text-[17px] font-medium text-[#202124]">{tr(template.label)}</h2>
+          <p className="truncate text-[14px] text-[#80868b]" title={tr(template.note)}>{tags}</p>
         </div>
         {live ? (
-          <span className="shrink-0 rounded-[10px] bg-[#e6f4ea] px-3.5 py-2 text-[14px] font-medium text-[#188038]">Applied</span>
+          <span className="shrink-0 rounded-[10px] bg-[#e6f4ea] px-3.5 py-2 text-[14px] font-medium text-[#188038]">{tr('Applied')}</span>
         ) : (
           <button
             type="button"
@@ -269,7 +269,7 @@ function TemplateTile({
             disabled={busy}
             className="shrink-0 cursor-pointer rounded-[10px] bg-[#f1f3f4] px-3.5 py-2 text-[14px] font-medium text-[#202124] transition-colors hover:bg-[#1a73e8] hover:text-white disabled:opacity-50"
           >
-            {applying ? 'Applying…' : 'Apply'}
+            {applying ? tr('Applying…') : tr('Apply')}
           </button>
         )}
       </div>
@@ -361,7 +361,7 @@ function LiveFrame({ src, title }: { src: string; title: string }) {
       {mounted && scale > 0 && (
         <iframe
           ref={frameRef}
-          title={title}
+          title={tr(title)}
           src={src}
           tabIndex={-1}
           aria-hidden="true"
