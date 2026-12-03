@@ -29,7 +29,7 @@ const OWN_SECTIONS = new Set([
 ]);
 
 /** Listing pages whose map button already sits bottom-right. */
-const MAP_BUTTON_PAGE = /^\/(properties|villas|commercial|apartments|rent)(\/(villas|commercial|apartments))?\/?$/;
+const MAP_BUTTON_PAGE = /^\/(properties|villas|commercial|apartments)\/?$/;
 
 function isOwnHost(host: string) {
   return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)
@@ -106,7 +106,9 @@ export function SupportWidget() {
   const lifted = MAP_BUTTON_PAGE.test(pathname);
   // On phones the portals' menu sheet has "Contact e-resi", so the button stays out of the way.
   const portal = section === 'agent' || section === 'dashboard';
-  const launcherAt = cn(lifted ? 'bottom-24' : 'bottom-5 sm:bottom-6', portal && 'max-md:hidden');
+  // These pages have their own bottom bar, and a Help link in their footer.
+  const social = section === 'rent';
+  const launcherAt = cn(lifted ? 'bottom-24' : 'bottom-5 sm:bottom-6', portal && 'max-md:hidden', social && 'max-lg:hidden');
   const badge = unread?.count ?? 0;
 
   return (

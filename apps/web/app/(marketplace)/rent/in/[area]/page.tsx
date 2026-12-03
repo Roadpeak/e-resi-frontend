@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { RentHeader, RentShell } from '../../../../../components/rent/RentShell';
+import { RentShell } from '../../../../../components/rent/RentShell';
 import { RentCard } from '../../../../../components/rent/RentCard';
 import { AreaAbout, AreaLinks } from '../../../../../components/seo/AreaSections';
 import { JsonLd, SITE_URL, breadcrumbs, itemList } from '../../../../../components/seo/JsonLd';
@@ -69,11 +69,11 @@ export default async function RentArea({ params }: Props) {
       {list.length > 0 && <JsonLd data={itemList(`Rentals in ${area.name}`, list.map((l) => ({ url: `/rent/${l.slug}`, name: l.name, image: l.heroImageUrl })))} />}
       <Suspense>
         <RentShell>
-          <RentHeader title={`Houses and apartments for rent in ${area.name}, ${area.city}`} />
-          <p className="-mt-4 mb-8 max-w-2xl text-[16px] text-[#52525b]">{summary}</p>
+          <h1 className="pt-5 text-[28px] font-extrabold leading-[34px] tracking-[-0.02em] lg:pt-9 lg:text-[40px] lg:leading-[46px]">Homes to rent in {area.name}, {area.city}</h1>
+          <p className="mb-8 mt-1.5 max-w-2xl text-[16px] text-[var(--s-muted)]">{summary}</p>
 
           {list.length > 0 && (
-            <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-12">
               {list.map((l) => <RentCard key={l.id} listing={l} />)}
             </div>
           )}

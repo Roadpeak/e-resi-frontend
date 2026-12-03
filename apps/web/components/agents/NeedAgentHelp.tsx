@@ -37,10 +37,12 @@ export function NeedAgentHelp({
   category,
   deal,
   className,
+  label = 'Need agent help to find the right property?',
 }: {
   category?: string;
   deal: 'RENT' | 'BUY';
   className?: string;
+  label?: string;
 }) {
   const [open, setOpen] = useState(false);
   const specialty = specialtyFor(category, deal);
@@ -55,7 +57,7 @@ export function NeedAgentHelp({
         }
       >
         <UserSearch size={16} />
-        Need agent help to find the right property?
+        {label}
       </button>
 
       <FindAgentModal open={open} onClose={() => setOpen(false)} specialty={specialty} />

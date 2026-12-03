@@ -344,6 +344,8 @@ export interface RentListing {
   updatedAt: string;
   /** Owner's list only: visits and leads. */
   stats?: { views: number; views30d: number; leads: number };
+  /** Who the home is from, as its post shows it. */
+  postedBy?: { name: string; role: string; imageUrl: string | null; href: string | null } | null;
   /** Public contact of whoever runs the letting, for call / WhatsApp buttons. */
   contact?: { phone?: string | null; whatsapp?: string | null; agentId?: string | null };
 }

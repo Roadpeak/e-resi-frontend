@@ -52,9 +52,6 @@ export const manrope = localFont({
 export const unbounded = localFont({
   src: '../fonts/unbounded.woff2', weight: '200 900', variable: '--font-unbounded', display: 'swap', preload: false, adjustFontFallback: 'Arial',
 });
-export const interTight = localFont({
-  src: '../fonts/inter-tight.woff2', weight: '400 600', variable: '--font-inter-tight', display: 'swap', preload: false, adjustFontFallback: 'Arial',
-});
 
 /** Agent portal overview and analytics (SIL Open Font License). */
 export const tiktokSans = localFont({

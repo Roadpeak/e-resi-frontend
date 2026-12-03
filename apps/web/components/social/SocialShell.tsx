@@ -1,0 +1,118 @@
+'use client';
+
+import Link from 'next/link';
+import { Clapperboard, Heart, House, Search, UserRound } from 'lucide-react';
+import { Logo } from '../brand/Logo';
+import { UserAvatar } from '../account/UserAvatar';
+import { NotificationBell } from '../notifications/NotificationBell';
+import { SocialLinks } from '../layout/SocialLinks';
+import { homeLabelFor, homePathFor } from '../../lib/auth/role-home';
+import { useAuthStore } from '../../lib/stores/auth.store';
+import { cn } from '../../lib/utils';
+
+export type SocialTab = 'home' | 'search' | 'saved';
+
+/**
+ * The frame of e-resi's public browsing pages: an app-like top bar, and on
+ * phones a bottom bar with Reels in the middle. Made for rent first; the sale
+ * pages can pass their own links.
+ */
+export function SocialShell({
+  section, links, tab, saved = 0, search, bottomBar = true, children,
+}: {
+  section: 'rent' | 'buy';
+  links: { home: string; search: string; saved: string; reels: string };
+  tab?: SocialTab;
+  /** How many homes are saved, for the badge. */
+  saved?: number;
+  /** The search box in the desktop bar. */
+  search?: React.ReactNode;
+  /** Off where the page has its own bottom bar, such as Book a viewing. */
+  bottomBar?: boolean;
+  children: React.ReactNode;
+}) {
+  const { isAuthenticated, user } = useAuthStore();
+  const signedIn = isAuthenticated && user;
+  const account = signedIn ? homePathFor(user.role) : `/login?redirect=${encodeURIComponent(links.home)}`;
+  const kinds = [{ key: 'rent', label: 'Rent', href: '/rent' }, { key: 'buy', label: 'Buy', href: '/properties' }];
+
+  return (
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-40 border-b border-[var(--s-hair)] bg-white">
+        <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-4 px-4 sm:px-6 lg:h-[72px] lg:gap-8">
+          <Link href="/" aria-label="e-resi home" className="shrink-0"><Logo markSize={28} textClassName="text-black text-[1.2rem] max-[374px]:hidden" /></Link>
+
+          {/* Phones switch between renting and buying here. */}
+          <nav aria-label="Rent or buy" className="flex rounded-full bg-[var(--s-fill)] p-1 lg:hidden">
+            {kinds.map((k) => (
+              <Link key={k.key} href={k.href} aria-current={k.key === section ? 'page' : undefined}
+                className={cn('flex h-8 items-center rounded-full px-3.5 text-[14px] font-bold', k.key === section ? 'bg-black text-white' : 'text-[var(--s-muted)]')}>{k.label}</Link>
+            ))}
+          </nav>
+
+          <nav aria-label="Main" className="hidden h-full items-center gap-7 lg:flex">
+            {[...kinds, { key: 'reels', label: 'Reels', href: links.reels }, { key: 'agents', label: 'Agents', href: '/agents' }].map((k) => (
+              <Link key={k.key} href={k.href} aria-current={k.key === section ? 'page' : undefined}
+                className={cn('flex h-full items-center border-b-[3px] pt-[3px] text-[16px] font-bold transition-colors', k.key === section ? 'border-black text-black' : 'border-transparent text-[var(--s-faint)] hover:text-black')}>{k.label}</Link>
+            ))}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-2 lg:flex-1 lg:justify-end lg:gap-3">
+            <div className="hidden min-w-0 max-w-[360px] flex-1 lg:block">{search}</div>
+            <Link href={links.saved} aria-label={saved ? `Saved homes, ${saved}` : 'Saved homes'} className="relative hidden h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-[var(--s-fill)] lg:flex">
+              <Heart size={23} className={tab === 'saved' ? 'fill-black' : ''} aria-hidden /><Dot n={saved} />
+            </Link>
+            {signedIn ? (
+              <>
+                <NotificationBell size={40} />
+                <Link href={account} aria-label={homeLabelFor(user.role)} className="shrink-0"><UserAvatar user={user} size={38} /></Link>
+              </>
+            ) : (
+              <Link href={account} className="flex h-9 shrink-0 items-center rounded-full bg-[var(--s-red)] px-4 text-[14.5px] font-bold text-white transition-colors hover:bg-[var(--s-red-hover)] lg:h-11 lg:px-6 lg:text-[15.5px]">Log in</Link>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className={cn('mx-auto max-w-[1280px] px-4 sm:px-6', bottomBar ? 'pb-10' : 'pb-8')}>{children}</main>
+
+      <footer className="border-t border-[var(--s-hair)]">
+        <div className={cn('mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-6 gap-y-4 px-4 pt-7 text-[14px] text-[var(--s-muted)] sm:px-6 lg:pb-8', bottomBar ? 'pb-24' : 'pb-32')}>
+          <span className="flex items-center gap-4">© {new Date().getFullYear()} e-resi <SocialLinks tone="light" /></span>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 font-medium">
+            {[['/contact', 'Help and contact'], ['/agents', 'Agents'], ['/list-agency', 'List your homes'], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([href, label]) => (
+              <Link key={href} href={href} className="hover:text-black">{label}</Link>
+            ))}
+          </nav>
+        </div>
+      </footer>
+
+      {bottomBar && (
+        <nav aria-label="Browse" className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--s-hair)] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+          <div className="mx-auto flex h-14 max-w-lg items-stretch px-1">
+            <Tab href={links.home} label="Home" on={tab === 'home'} icon={<House size={25} strokeWidth={tab === 'home' ? 2.6 : 2} className={tab === 'home' ? 'fill-black' : ''} />} />
+            <Tab href={links.search} label="Search" on={tab === 'search'} icon={<Search size={25} strokeWidth={tab === 'search' ? 3 : 2} />} />
+            <Link href={links.reels} aria-label="Reels" className="flex flex-1 items-center justify-center">
+              <span className="flex h-9 w-[50px] items-center justify-center rounded-xl bg-[var(--s-red)] text-white"><Clapperboard size={22} strokeWidth={2.3} /></span>
+            </Link>
+            <Tab href={links.saved} label="Saved" on={tab === 'saved'} badge={saved} icon={<Heart size={25} strokeWidth={tab === 'saved' ? 2.6 : 2} className={tab === 'saved' ? 'fill-black' : ''} />} />
+            <Tab href={account} label={signedIn ? 'Me' : 'Log in'} icon={signedIn ? <UserAvatar user={user} size={25} /> : <UserRound size={25} />} />
+          </div>
+        </nav>
+      )}
+    </div>
+  );
+}
+
+function Dot({ n }: { n: number }) {
+  if (!n) return null;
+  return <span aria-hidden className="absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--s-red)] px-1 text-[11px] font-bold text-white ring-2 ring-white">{n > 99 ? '99+' : n}</span>;
+}
+
+function Tab({ href, label, icon, on = false, badge = 0 }: { href: string; label: string; icon: React.ReactNode; on?: boolean; badge?: number }) {
+  return (
+    <Link href={href} aria-current={on ? 'page' : undefined} className={cn('flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] leading-[14px]', on ? 'font-bold text-black' : 'font-medium text-[var(--s-faint)]')}>
+      <span className="relative">{icon}{badge > 0 && <span className="absolute -right-2.5 -top-1"><Dot n={badge} /></span>}</span>{label}
+    </Link>
+  );
+}

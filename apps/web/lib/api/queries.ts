@@ -1,7 +1,7 @@
 /**
  * TanStack Query hooks for e-resi data
  */
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from './client';
 import { propertiesApi, type PropertiesQuery } from './properties';
 import { neighborhoodsApi } from './neighborhoods';
@@ -318,6 +318,8 @@ export function useRentListings(params: { page?: number; limit?: number; city?: 
       const res = await rentListingsApi.list(params);
       return { items: res.data.map(toRentListing), total: res.meta.total };
     },
+    // Keep the homes on screen while a new search loads.
+    placeholderData: keepPreviousData,
   });
 }
 
