@@ -12,7 +12,7 @@ import { agentsApi } from '../../lib/api/agents';
  * be hidden by an unpaid fee — so a single "pending" message would be
  * misleading. Each case says what is wrong and what to do about it.
  */
-export function AgentStatusBanner() {
+export function AgentStatusBanner({ onlyIssues = false }: { /** Say nothing when all is well. */ onlyIssues?: boolean }) {
   const { data: me } = useQuery({
     queryKey: ['agent', 'me'],
     queryFn: () => agentsApi.me(),
@@ -68,6 +68,8 @@ export function AgentStatusBanner() {
       />
     );
   }
+
+  if (onlyIssues) return null;
 
   return (
     <Banner

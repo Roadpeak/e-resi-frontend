@@ -1,0 +1,36 @@
+/* The agent portal's studio look: grey ground, plain white cards, black type. */
+.studio {
+  --s-ground: #f5f5f5;
+  --s-card: #ffffff;
+  --s-ink: #000000;
+  --s-text: #2b2c31;
+  --s-muted: #5c5d63;
+  --s-faint: #6f7076;
+  --s-fill: #f2f2f2;
+  --s-fill-hover: #e9e9ea;
+  --s-tile: #f8f8f8;
+  --s-line: #d8d8da;
+  --s-hair: #ebebec;
+  --s-red: #fe2c55;
+  --s-red-hover: #e9274d;
+  --s-red-text: #d81e45;
+  --s-up: #0070d2;
+}
+html.dash-dark .studio {
+  --s-ground: #131314;
+  --s-card: #1e1f22;
+  --s-ink: #ffffff;
+  --s-text: #e3e3e6;
+  --s-muted: #b4b5ba;
+  --s-faint: #9b9ca2;
+  --s-fill: #2c2d31;
+  --s-fill-hover: #37383d;
+  --s-tile: #26272b;
+  --s-line: #404147;
+  --s-hair: #2f3035;
+  --s-red-text: #ff6b87;
+  --s-up: #4aa3f0;
+}
+.studio-type { font-family: var(--font-tiktok), Arial, sans-serif; color: var(--s-ink); }
+/* Panels shared with the developer dashboard, seated in the studio look. */
+.studio-panels > div { border: 0; border-radius: 16px; }

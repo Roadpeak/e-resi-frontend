@@ -56,7 +56,12 @@ export const interTight = localFont({
   src: '../fonts/inter-tight.woff2', weight: '400 600', variable: '--font-inter-tight', display: 'swap', preload: false, adjustFontFallback: 'Arial',
 });
 
+/** Agent portal overview and analytics (SIL Open Font License). */
+export const tiktokSans = localFont({
+  src: '../fonts/tiktok-sans.woff2', weight: '300 900', variable: '--font-tiktok', display: 'swap', preload: false, adjustFontFallback: 'Arial',
+});
+
 /** Variables the whole site can use (applied on <html>). */
 export const ROOT_FONT_VARIABLES = [
-  geist, geistMono, cormorant, roboto, jakarta, playfair, inter, archivo, marcellus, manrope, unbounded,
+  geist, geistMono, cormorant, roboto, jakarta, playfair, inter, archivo, marcellus, manrope, unbounded, tiktokSans,
 ].map((f) => f.variable).join(' ');
