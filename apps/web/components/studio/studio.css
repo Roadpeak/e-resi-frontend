@@ -1,4 +1,4 @@
-/* The agent portal's studio look: grey ground, plain white cards, black type. */
+/* The agent and developer portals' studio look: grey ground, plain white cards, black type. */
 .studio {
   --s-ground: #f5f5f5;
   --s-card: #ffffff;
@@ -31,7 +31,7 @@ html.dash-dark .studio {
   --s-red-text: #ff6b87;
   --s-up: #4aa3f0;
 }
-.studio-type { font-family: var(--font-tiktok), Arial, sans-serif; color: var(--s-ink); }
+.studio-type { font-family: var(--font-tiktok), Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; color: var(--s-ink); }
 /* Panels shared with the developer dashboard, seated in the studio look. */
 .studio-panels > div { border: 0; border-radius: 16px; }
 .studio .studio-panels h2 { font-size: 17px; font-weight: 700; color: var(--s-ink); }

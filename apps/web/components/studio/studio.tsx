@@ -6,6 +6,7 @@ import { ChevronRight } from 'lucide-react';
 import { useDeveloperEngagement } from '../../lib/api/queries';
 import { compactCount } from '../../lib/api/reels';
 import { useAuthStore } from '../../lib/stores/auth.store';
+import { tr } from '../../lib/i18n';
 import { cn } from '../../lib/utils';
 
 /** Building blocks of the studio look. Colours come from studio.css. */
@@ -19,13 +20,13 @@ export function useCanOpen() {
 }
 
 /** Overview | Analytics, the two halves of the home screen. */
-export function StudioTabs() {
+export function StudioTabs({ base }: { base: '/agent' | '/dashboard' }) {
   const pathname = usePathname();
   const can = useCanOpen();
   if (!can('analytics')) return null;
   return (
-    <nav aria-label="Overview and analytics" className="-mx-3 flex border-b border-[var(--s-line)] px-2 sm:mx-0 sm:px-0">
-      {[{ href: '/agent', label: 'Overview' }, { href: '/agent/analytics', label: 'Analytics' }].map((t) => {
+    <nav aria-label={tr('Overview and analytics')} className="-mx-3 flex border-b border-[var(--s-line)] px-2 sm:mx-0 sm:px-0">
+      {[{ href: base, label: tr('Overview') }, { href: `${base}/analytics`, label: tr('Analytics') }].map((t) => {
         const active = pathname === t.href;
         return (
           <Link
@@ -95,7 +96,7 @@ export function StudioMore({ href, children }: { href: string; children: React.R
 
 export const METRICS = [
   { key: 'views', label: 'Listing views' },
-  { key: 'inquiries', label: 'Enquiries' },
+  { key: 'inquiries', label: 'Inquiries' },
   { key: 'bookings', label: 'Viewings' },
 ] as const;
 export type MetricKey = (typeof METRICS)[number]['key'];
@@ -118,15 +119,15 @@ export function useStudioNumbers(days: number) {
 export function StudioMetric({ label, now, before, days, ready }: { label: string; now: number; before: number; days: number; ready: boolean }) {
   const up = now >= before;
   // Growth from nothing has no percentage, so it is said in words.
-  const change = before === 0 ? (now === 0 ? '0%' : 'New') : `${Math.round((Math.abs(now - before) / before) * 100)}%`;
+  const change = before === 0 ? (now === 0 ? '0%' : tr('New')) : `${Math.round((Math.abs(now - before) / before) * 100)}%`;
   return (
     <span className="block min-w-0">
       <span className="block truncate text-[13.5px] font-medium text-[var(--s-ink)]">{label}</span>
       <span className="mt-0.5 block text-[24px] font-bold leading-8 tabular-nums text-[var(--s-ink)]">{ready ? compactCount(now) : '–'}</span>
       <span className={cn('mt-1 flex items-center gap-1.5 text-[13px] font-semibold tabular-nums', !ready && 'invisible')}>
         <svg width="8" height="6" viewBox="0 0 8 6" aria-hidden className={up ? 'text-[var(--s-up)]' : 'rotate-180 text-[var(--s-faint)]'}><path d="M4 0l4 6H0z" fill="currentColor" /></svg>
-        <span className={up ? 'text-[var(--s-up)]' : 'text-[var(--s-faint)]'}><span className="sr-only">{up ? 'Up ' : 'Down '}</span>{change}</span>
-        <span className="font-normal text-[var(--s-faint)]">{days}d</span>
+        <span className={up ? 'text-[var(--s-up)]' : 'text-[var(--s-faint)]'}><span className="sr-only">{up ? tr('Up') : tr('Down')} </span>{change}</span>
+        <span className="font-normal text-[var(--s-faint)]">{tr('{days}d', { days })}</span>
       </span>
     </span>
   );

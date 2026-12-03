@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { dateLocale, tr } from '../../lib/i18n';
 
 const H = 190;
 const PAD = { top: 12, right: 10, bottom: 24, left: 34 };
 
 const day = (iso: string, long = false) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString('en-KE', long ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' });
+  new Date(`${iso}T00:00:00`).toLocaleDateString(dateLocale('en-KE'), long ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' });
 
 /** The smallest round top that fits, in whole numbers: these are counts. */
 function niceMax(max: number) {
@@ -49,7 +50,7 @@ export function StudioLineChart({ points, label }: { points: { date: string; val
       ref={box}
       tabIndex={0}
       role="group"
-      aria-label={`${label} by day. Use the left and right arrow keys to read each day.`}
+      aria-label={tr('{label} by day. Use the left and right arrow keys to read each day.', { label })}
       className="relative touch-pan-y rounded-lg outline-offset-4"
       style={{ height: H }}
       onPointerMove={(e) => pick(e.clientX)}
@@ -93,7 +94,7 @@ export function StudioLineChart({ points, label }: { points: { date: string; val
         </div>
       )}
       <table className="sr-only">
-        <caption>{label} by day</caption>
+        <caption>{tr('{label} by day', { label })}</caption>
         <tbody>{points.map((q) => <tr key={q.date}><th scope="row">{day(q.date, true)}</th><td>{q.value}</td></tr>)}</tbody>
       </table>
     </div>

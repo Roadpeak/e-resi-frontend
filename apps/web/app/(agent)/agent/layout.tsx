@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { AgentFrame } from '../../../components/agent/AgentFrame';
+import { AgentIconRail } from '../../../components/agent/AgentIconRail';
+import { PortalFrame } from '../../../components/studio/PortalFrame';
 import { DashboardThemeSync } from '../../../components/dashboard/DashboardTheme';
 import { RequireAuth } from '../../../components/auth/RequireAuth';
 import { StaffPageGuard } from '../../../components/dashboard/StaffPageGuard';
@@ -16,9 +17,9 @@ export default function AgentLayout({ children }: { children: React.ReactNode })
     // with a verification or billing problem.
     <RequireAuth roles={['AGENT', 'ADMIN']}>
       <DashboardThemeSync />
-      <AgentFrame>
+      <PortalFrame rail={<AgentIconRail />}>
         <StaffPageGuard>{children}</StaffPageGuard>
-      </AgentFrame>
+      </PortalFrame>
     </RequireAuth>
   );
 }

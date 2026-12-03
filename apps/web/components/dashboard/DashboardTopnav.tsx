@@ -127,8 +127,8 @@ export function DashboardTopnav() {
           <Search size={15} />
         </button>
 
-        {/* The agent overview carries its own, larger one. */}
-        {pathname !== '/agent' && <Link
+        {/* The overview carries its own, larger one. */}
+        {pathname !== base && <Link
           href={isAgent ? '/agent/listings/new' : '/dashboard/developments/new'}
           className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gray-900 px-4 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-gray-700 transition-colors"
         >
