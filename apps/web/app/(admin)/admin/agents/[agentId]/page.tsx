@@ -13,6 +13,7 @@ import {
   type AgentSpecialty,
 } from '../../../../../lib/api/agents';
 import { ApiError } from '../../../../../lib/api/client';
+import { InviteAgentCard } from '../../../../../components/admin/InviteAgentCard';
 import { cn } from '../../../../../lib/utils';
 
 const cardCls = 'rounded-3xl border border-[#dadce0] bg-white p-5';
@@ -281,6 +282,8 @@ export default function AdminAgentDetail() {
 
         {/* ── Right column ── */}
         <div className="space-y-5">
+          {agent.kybStatus === 'NOT_SUBMITTED' && <InviteAgentCard key={agent.id} agent={agent} />}
+
           {/* Account owner */}
           <section className={cardCls}>
             <h2 className="mb-4 text-[16px] font-medium text-[#202124]">Account owner</h2>

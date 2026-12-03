@@ -95,6 +95,8 @@ export interface AgentSelf extends Agent {
 export interface AdminAgent extends AgentSelf {
   kybReviewedAt: string | null;
   kybReviewedBy: string | null;
+  /** When an admin last emailed them to finish verification (detail only). */
+  lastInvitedAt?: string | null;
   user: {
     firstName: string | null;
     lastName: string | null;
@@ -356,6 +358,10 @@ export const agentsApi = {
   },
 
   adminGet: (id: string) => apiClient.get<AdminAgent>(`/agents/admin/${id}`),
+
+  /** Email them an invitation to finish verification. */
+  adminInvite: (id: string, subject: string, message: string) =>
+    apiClient.post<{ sentTo: string; lastInvitedAt: string }>(`/agents/admin/${id}/invite`, { subject, message }),
 
   /** Approve or reject. The API requires a reason on rejection. */
   adminReview: (id: string, status: 'APPROVED' | 'REJECTED', rejectionReason?: string) =>
