@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { notFound } from 'next/navigation';
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
 import { propertiesApi, type PropertiesQuery } from '../../lib/api/properties';
 import { toProperty } from '../../lib/api/queries';
@@ -25,7 +26,11 @@ export async function SaleServerPage({ category, heading, path, label, directory
       return { items: (res.data ?? []).map(toProperty), total: res.meta?.total ?? 0, near: res.meta?.near ?? null };
     },
   });
-  await Promise.all([load({ ...saleQuery({ sortBy: 'featured', ...filters }, category), page, limit: BROWSE_PAGE_SIZE }), load({ limit: 100 })]);
+  const first = { ...saleQuery({ sortBy: 'featured', ...filters }, category), page, limit: BROWSE_PAGE_SIZE };
+  await Promise.all([load(first), load({ limit: 100 })]);
+  // A page past the end is not a page. Decided here, before anything is sent, so the answer is a real 404.
+  const found = qc.getQueryData<{ total: number }>(['properties', first]);
+  if (page > 1 && found && page > Math.ceil(found.total / BROWSE_PAGE_SIZE)) notFound();
 
   return (
     <HydrationBoundary state={dehydrate(qc)}>
