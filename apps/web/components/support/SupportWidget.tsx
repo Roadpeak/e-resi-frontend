@@ -125,6 +125,7 @@ export function SupportWidget() {
               lifted ? 'bottom-[9.5rem] sm:bottom-[9.5rem]' : portal ? 'bottom-[calc(8.75rem+env(safe-area-inset-bottom))] md:bottom-24' : 'bottom-20 sm:bottom-24',
               'h-[min(600px,calc(100dvh-7rem))]',
               lifted && 'h-[min(560px,calc(100dvh-11rem))]',
+              portal && 'h-[min(600px,calc(100dvh-10rem-env(safe-area-inset-bottom)))]',
             )}
           >
             <Panel view={view} setView={setView} onClose={close} />
