@@ -2781,6 +2781,7 @@ export const zh: Dictionary = {
   'unread': '未读',
   'Signed in as {name} · {today}': '以 {name} 的身份登录 · {today}',
   'No developments yet. Add your first one to give it its own page.': '还没有项目。添加第一个项目，为它建立专属页面。',
+  '{n} of {total} left': '剩余 {n}/{total} 套',
   '{n} of {total} homes available': '{total} 套中 {n} 套可售',
   'From {price}': '{price} 起',
   'To let': '出租',

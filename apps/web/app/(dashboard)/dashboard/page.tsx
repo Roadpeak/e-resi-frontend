@@ -178,7 +178,7 @@ export default function DashboardOverview() {
                 rows: properties.slice(0, 10).map((p) => ({
                   id: p.id, href: `/dashboard/properties/${p.slug}`, image: p.heroImageUrl, name: p.name,
                   price: p.totalUnits
-                    ? tr('{n} of {total} homes available', { n: p.availableUnits ?? 0, total: p.totalUnits })
+                    ? tr('{n} of {total} left', { n: p.availableUnits ?? 0, total: p.totalUnits })
                     : p.priceFrom ? tr('From {price}', { price: formatPrice(p.priceFrom, p.currency) }) : tr('Price on request'),
                   tag: SALE_STATUS[p.status] && tr(SALE_STATUS[p.status]!),
                 })),
