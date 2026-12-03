@@ -164,7 +164,7 @@ export function ToolGrid({ tools }: { tools: Tool[] }) {
         const inner = (
           <>
             <Icon size={20} strokeWidth={2} className="shrink-0" aria-hidden />
-            <span className="min-w-0 truncate">{label}</span>
+            <span className="line-clamp-2 min-w-0 leading-[18px]">{label}</span>
             {!!badge && <span className="ml-auto shrink-0 rounded-full bg-[var(--s-red)] px-1.5 text-[11.5px] font-bold leading-[18px] text-white">{badge > 99 ? '99+' : badge}<span className="sr-only"> {badgeLabel}</span></span>}
           </>
         );
