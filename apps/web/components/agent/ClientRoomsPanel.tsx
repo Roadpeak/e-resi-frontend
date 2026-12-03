@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from '../../lib/utils';
 import { MaterialIcon } from '../dashboard/MaterialIcon';
 import { clientRoomsApi, type ClientRoom } from '../../lib/api/client-rooms';
-import { propertiesApi } from '../../lib/api/properties';
 
 /**
  * Client rooms — where the diaspora sales motion lives.
@@ -48,7 +47,7 @@ function ShareRow({ room }: { room: ClientRoom }) {
   );
 }
 
-/** Pick live listings for a room, strongest first. */
+/** Pick from the developments the agent lists or has been assigned, strongest first. */
 function PropertyPicker({
   selected,
   onChange,
@@ -57,15 +56,21 @@ function PropertyPicker({
   onChange: (ids: string[]) => void;
 }) {
   const [q, setQ] = useState('');
-  const { data } = useQuery({
-    queryKey: ['room-property-pick', q],
-    queryFn: () => propertiesApi.list({ limit: 20, search: q || undefined }),
-  });
-  const options = data?.data ?? [];
+  const { data, isLoading } = useQuery({ queryKey: ['client-rooms', 'choices'], queryFn: clientRoomsApi.choices });
+  const term = q.trim().toLowerCase();
+  const options = (data ?? []).filter((p) => !term || [p.name, p.neighborhood, p.city].some((v) => v?.toLowerCase().includes(term)));
+
+  if (!isLoading && data?.length === 0) {
+    return (
+      <p className="rounded-2xl bg-[#f8f9fa] px-4 py-3 text-[14px] text-[#5f6368]">
+        You have no live developments yet. List one, or partner with a developer and they can assign theirs to you.
+      </p>
+    );
+  }
 
   return (
     <div>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search live developments…" className={field} />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your developments…" className={field} />
       <ul className="mt-2 max-h-56 space-y-1 overflow-y-auto">
         {options.map((p) => {
           const on = selected.includes(p.id);
@@ -80,7 +85,7 @@ function PropertyPicker({
               >
                 <MaterialIcon name={on ? 'check_circle' : 'radio_button_unchecked'} size={16} />
                 <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                <span className="text-[12px] text-[#80868b]">{p.address?.city ?? ''}</span>
+                <span className="text-[12px] text-[#80868b]">{p.neighborhood ?? p.city}</span>
               </button>
             </li>
           );

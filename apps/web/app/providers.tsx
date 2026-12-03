@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { SmoothScroll } from '../components/layout/SmoothScroll';
 import { PageTransition } from '../components/layout/PageTransition';
 import { useAuthStore } from '../lib/stores/auth.store';
+import { AccountSwitch } from '../components/auth/AccountSwitch';
 import { SiteTracker } from '../components/analytics/SiteTracker';
 import { SupportWidget } from '../components/support/SupportWidget';
 import { PageTransitions } from '../components/transitions/PageTransitions';
@@ -30,6 +31,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <AccountSwitch />
       <AuthHydrator />
       <SiteTracker />
       <SmoothScroll>

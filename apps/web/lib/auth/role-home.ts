@@ -12,8 +12,10 @@ import type { UserRole } from '../types';
 export function homePathFor(role?: UserRole | null): string {
   switch (role) {
     case 'DEVELOPER':
-    case 'ADMIN':
       return '/dashboard';
+    // Not the developer portal: there the team would see every listing e-resi runs as if it were theirs.
+    case 'ADMIN':
+      return '/admin';
     case 'AGENT':
       return '/agent';
     default:
@@ -25,8 +27,9 @@ export function homePathFor(role?: UserRole | null): string {
 export function homeLabelFor(role?: UserRole | null): string {
   switch (role) {
     case 'DEVELOPER':
-    case 'ADMIN':
       return 'Dashboard';
+    case 'ADMIN':
+      return 'Admin';
     case 'AGENT':
       return 'Agent dashboard';
     default:

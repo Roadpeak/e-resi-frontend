@@ -2848,4 +2848,7 @@ export const zh: Dictionary = {
   'Show more': '显示更多',
   'Remove notification': '删除通知',
   'Log in': '登录',
+  'This is not one of your listings': '这不是您的房源',
+  'Only the account that manages it can open it here.': '只有管理该房源的账户才能在此打开。',
+  'See my listings': '查看我的房源',
 };

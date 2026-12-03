@@ -61,6 +61,8 @@ export interface PublicClientRoom extends Omit<ClientRoom, '_count' | 'opens' | 
 }
 
 export const clientRoomsApi = {
+  /** Developments I can put in a room: mine, and those assigned to me. */
+  choices: () => apiClient.get<{ id: string; name: string; city: string; neighborhood: string | null }[]>('/client-rooms/choices'),
   list: () => apiClient.get<ClientRoom[]>('/client-rooms'),
 
   create: (body: { title: string; clientName?: string; note?: string; propertyIds?: string[] }) =>
