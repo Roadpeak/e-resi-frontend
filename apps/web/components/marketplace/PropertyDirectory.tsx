@@ -62,21 +62,21 @@ export async function PropertyDirectory({
       <JsonLd data={itemList(label, rows.map((r) => ({ url: `/${r.slug}`, name: r.name, image: r.heroImageUrl })))} />
       <JsonLd data={breadcrumbs(trail)} />
       {rows.length > 0 && (
-        <section className="border-t border-gray-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-            <h2 className="text-[18px] font-semibold text-gray-900">
+        <section className="mt-14 border-t border-[var(--s-hair)]">
+          <div className="pt-8">
+            <h2 className="text-[18px] font-semibold text-black">
               {title}
-              {totalPages && totalPages > 1 && <span className="ml-2 text-[14px] font-normal text-gray-500">Page {page} of {totalPages}</span>}
+              {totalPages && totalPages > 1 && <span className="ml-2 text-[14px] font-normal text-[var(--s-muted)]">Page {page} of {totalPages}</span>}
             </h2>
             <div className="mt-5 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {[...byCity.entries()].map(([city, list]) => (
                 <div key={city}>
-                  <h3 className="mb-2 text-[13px] font-medium uppercase tracking-wide text-gray-500">{city}</h3>
+                  <h3 className="mb-2 text-[13px] font-medium uppercase tracking-wide text-[var(--s-muted)]">{city}</h3>
                   <ul className="space-y-1.5">
                     {list.map((r) => (
                       <li key={r.slug} className="text-[14px] leading-snug">
-                        <Link href={`/${r.slug}`} className="text-gray-900 hover:underline">{r.name}</Link>
-                        <span className="text-gray-500">
+                        <Link href={`/${r.slug}`} className="text-black hover:underline">{r.name}</Link>
+                        <span className="text-[var(--s-muted)]">
                           {[r.neighborhood, price(r)].filter(Boolean).map((t) => ` · ${t}`).join('')}
                         </span>
                       </li>
@@ -88,13 +88,13 @@ export async function PropertyDirectory({
             {/* Plain page links, rendered on the server: how a crawler reaches every development. */}
             {totalPages && totalPages > 1 && (
               <nav aria-label="Directory pages" className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px]">
-                {page > 1 && <Link href={pageHref(path, page - 1)} rel="prev" className="font-medium text-gray-900 hover:underline">← Previous</Link>}
+                {page > 1 && <Link href={pageHref(path, page - 1)} rel="prev" className="font-medium text-black hover:underline">← Previous</Link>}
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
                   n === page
-                    ? <span key={n} aria-current="page" className="font-semibold text-gray-900">{n}</span>
-                    : <Link key={n} href={pageHref(path, n)} className="text-gray-600 hover:text-gray-900 hover:underline">{n}</Link>
+                    ? <span key={n} aria-current="page" className="font-semibold text-black">{n}</span>
+                    : <Link key={n} href={pageHref(path, n)} className="text-[var(--s-muted)] hover:text-black hover:underline">{n}</Link>
                 ))}
-                {page < totalPages && <Link href={pageHref(path, page + 1)} rel="next" className="font-medium text-gray-900 hover:underline">Next →</Link>}
+                {page < totalPages && <Link href={pageHref(path, page + 1)} rel="next" className="font-medium text-black hover:underline">Next →</Link>}
               </nav>
             )}
             <AreaLinks areas={areas} kind="buy" />

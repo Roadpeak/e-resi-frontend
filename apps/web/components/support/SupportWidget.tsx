@@ -29,7 +29,7 @@ const OWN_SECTIONS = new Set([
 ]);
 
 /** Listing pages whose map button already sits bottom-right. */
-const MAP_BUTTON_PAGE = /^\/(properties|villas|commercial|apartments)\/?$/;
+const SOCIAL = new Set(['rent', 'agents', 'properties', 'apartments', 'villas', 'commercial']);
 
 function isOwnHost(host: string) {
   return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)
@@ -103,12 +103,11 @@ export function SupportWidget() {
   }, [open, close]);
 
   if (!visible || user?.role === 'ADMIN') return null;
-  const lifted = MAP_BUTTON_PAGE.test(pathname);
   // On phones the portals' menu sheet has "Contact e-resi", so the button stays out of the way.
   const portal = section === 'agent' || section === 'dashboard';
   // These pages have their own bottom bar, and a Help link in their footer.
-  const social = section === 'rent' || section === 'agents';
-  const launcherAt = cn(lifted ? 'bottom-24' : 'bottom-5 sm:bottom-6', portal && 'max-md:hidden', social && 'max-lg:hidden');
+  const social = SOCIAL.has(section);
+  const launcherAt = cn('bottom-5 sm:bottom-6', portal && 'max-md:hidden', social && 'max-lg:hidden');
   const badge = unread?.count ?? 0;
 
   return (
@@ -124,9 +123,8 @@ export function SupportWidget() {
             transition={{ duration: 0.2 }}
             className={cn(
               'fixed inset-x-3 z-[70] flex flex-col overflow-hidden rounded-3xl border border-[#dadce0] bg-white shadow-[0_12px_48px_rgba(32,33,36,0.22)] sm:inset-x-auto sm:right-6 sm:w-[380px]',
-              lifted ? 'bottom-[9.5rem] sm:bottom-[9.5rem]' : portal ? 'bottom-[calc(8.75rem+env(safe-area-inset-bottom))] md:bottom-24' : 'bottom-20 sm:bottom-24',
+              portal ? 'bottom-[calc(8.75rem+env(safe-area-inset-bottom))] md:bottom-24' : 'bottom-20 sm:bottom-24',
               'h-[min(600px,calc(100dvh-7rem))]',
-              lifted && 'h-[min(560px,calc(100dvh-11rem))]',
               portal && 'h-[min(600px,calc(100dvh-10rem-env(safe-area-inset-bottom)))]',
             )}
           >

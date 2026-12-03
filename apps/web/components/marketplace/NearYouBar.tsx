@@ -19,16 +19,16 @@ export function NearYouBar({ near, sorted, onShowNearest }: {
   onShowNearest: () => void;
 }) {
   const { position, locating, problem, locate, stop } = useVisitorLocation();
-  const pill = 'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 text-[13px] font-medium text-gray-700 transition-colors hover:border-gray-300 hover:text-gray-900 disabled:cursor-default disabled:text-gray-400';
+  const pill = 'inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full text-[15px] font-bold text-black hover:opacity-70 disabled:cursor-default disabled:opacity-50';
 
   if (!sorted && near?.exact) {
     return (
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] text-gray-600">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-[var(--s-muted)]">
         <span className="inline-flex items-center gap-1.5">
-          <MapPin size={14} className="shrink-0 text-brand-600" />
+          <MapPin size={16} className="shrink-0 text-black" />
           {near.area ? `Nearest first, around ${near.area}` : 'Nearest to you first'}
         </span>
-        <button type="button" onClick={stop} className="cursor-pointer py-1 text-gray-500 underline underline-offset-2 hover:text-gray-900">
+        <button type="button" onClick={stop} className="cursor-pointer py-1 font-bold text-black hover:opacity-70">
           Stop using my location
         </button>
       </p>
@@ -49,10 +49,10 @@ export function NearYouBar({ near, sorted, onShowNearest }: {
         className={pill}
         onClick={() => { onShowNearest(); if (!position?.exact || !sorted) locate(); }}
       >
-        {locating ? <Loader2 size={14} className="animate-spin" /> : <LocateFixed size={14} />}
-        {locating ? 'Finding homes near you' : 'Show homes near me'}
+        {locating ? <Loader2 size={17} className="animate-spin" /> : <LocateFixed size={17} />}
+        {locating ? 'Finding homes near you' : 'Near me'}
       </button>
-      {text && <p role="status" className="text-[13.5px] text-gray-500">{text}</p>}
+      {text && <p role="status" className="text-[14.5px] text-[var(--s-muted)]">{text}</p>}
     </div>
   );
 }

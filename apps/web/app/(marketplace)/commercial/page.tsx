@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { pageFrom, pagedMetadata } from '../../../lib/seo/paging';
-import { PropertiesNavbar } from '../../../components/marketplace/PropertiesNavbar';
-import { PropertiesPage } from '../../../components/marketplace/PropertiesPage';
-import { PropertyDirectory } from '../../../components/marketplace/PropertyDirectory';
+import { SaleServerPage } from '../../../components/sale/SaleServerPage';
 
 const BASE: Metadata = {
   title: 'Buy Commercial Property in Kenya',
@@ -30,11 +28,5 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function Commercial({ searchParams }: Props) {
   const page = pageFrom(await searchParams);
   if (page === null) notFound();
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <PropertiesNavbar />
-      <PropertiesPage lockedCategory="COMMERCIAL" heading="Commercial property for sale" initialPage={page} basePath="/commercial" />
-      <PropertyDirectory page={page} title="All commercial developments in Kenya" path="/commercial" label="Commercial property for sale in Kenya" category="COMMERCIAL" />
-    </div>
-  );
+  return <SaleServerPage category="COMMERCIAL" heading="Commercial property for sale" path="/commercial" label="Commercial property for sale in Kenya" directoryTitle="All commercial developments in Kenya" page={page} />;
 }

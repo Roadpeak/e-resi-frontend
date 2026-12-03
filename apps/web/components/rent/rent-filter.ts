@@ -44,7 +44,7 @@ export function filterRentals(listings: RentListing[], f: RentFilters): RentList
 }
 
 /** Areas with homes in them, the fullest first, each with a photo of one. */
-export function areasOf(listings: RentListing[]) {
+export function areasOf(listings: { address: { neighborhood?: string; city: string }; heroImageUrl: string }[]) {
   const found = new Map<string, { name: string; count: number; image: string }>();
   for (const l of listings) {
     const name = l.address.neighborhood || l.address.city;

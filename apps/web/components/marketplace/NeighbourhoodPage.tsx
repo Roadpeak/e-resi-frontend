@@ -11,7 +11,8 @@ import {
 import { cn } from '../../lib/utils';
 import { neighborhoodsApi, type AreaAmenities } from '../../lib/api/neighborhoods';
 import { useNeighborhoodProperties } from '../../lib/api/queries';
-import { PropertyListCard } from './PropertyListCard';
+import '../social/social.css';
+import { SaleCard } from '../sale/SaleCard';
 import type { Property } from '../../lib/types';
 
 /**
@@ -249,9 +250,9 @@ export function NeighbourhoodPage({ slug }: { slug: string }) {
               Nothing listed here right now — check back soon.
             </p>
           ) : (
-            <div className="mt-5 flex max-w-5xl flex-col gap-4">
-              {properties.map((p, i) => (
-                <PropertyListCard key={p.id} property={p} index={i} />
+            <div className="social mt-5 grid grid-cols-1 gap-x-7 gap-y-10 !bg-transparent sm:grid-cols-2 lg:grid-cols-3">
+              {properties.map((p) => (
+                <SaleCard key={p.id} property={p} />
               ))}
             </div>
           )}

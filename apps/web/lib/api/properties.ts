@@ -8,6 +8,8 @@ export interface PropertiesQuery {
   search?: string;
   category?: string;
   status?: string;
+  /** Only finished homes. */
+  ready?: boolean;
   city?: string;
   neighborhood?: string;
   bedrooms?: number;

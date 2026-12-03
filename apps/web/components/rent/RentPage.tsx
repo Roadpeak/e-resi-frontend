@@ -3,18 +3,16 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Clapperboard, Heart, MapPin, Play, SearchX, SlidersHorizontal, UserSearch } from 'lucide-react';
+import { ArrowRight, Clapperboard, Heart, MapPin, SearchX, SlidersHorizontal, UserSearch } from 'lucide-react';
 import { NeedAgentHelp } from '../agents/NeedAgentHelp';
-import { ReelsStrip } from '../reels/ReelsStrip';
 import { Pagination } from '../ui/Pagination';
-import { reelPoster, reelsApi } from '../../lib/api/reels';
 import { useRentListings } from '../../lib/api/queries';
 import { cdnImage } from '../../lib/media/cdn';
 import { BROWSE_PAGE_SIZE as PAGE_SIZE } from '../../lib/seo/paging';
 import { useRentFiltersStore } from '../../lib/stores/rent-filters.store';
 import type { RentListing } from '../../lib/types';
 import { cn } from '../../lib/utils';
+import { Bright, Empty, PhoneReels, ReelsStory, ReelsTile, Story, grid, pill, quiet, solid, storyRow, useDealReels, white } from '../social/feed';
 import { RentCard, RentCardSkeleton } from './RentCard';
 import { RentFilterSheet } from './RentFilterSheet';
 import { RentSearch } from './RentSearch';
@@ -27,8 +25,6 @@ const KINDS = [
   { href: '/rent/villas', label: 'Villas', category: 'VILLA' },
   { href: '/rent/commercial', label: 'Commercial', category: 'COMMERCIAL' },
 ];
-
-const grid = 'grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-12';
 
 /**
  * Homes to rent as a feed: areas to tap along the top, filters that stay in
@@ -134,8 +130,8 @@ function Feed({ all, loading, searching, heading, category, initialPage, basePat
             {shown.map((l, i) => (
               <Fragment key={l.id}>
                 <RentCard listing={l} priority={i === 0} />
-                {i === 0 && <PhoneReels />}
-                {i === Math.min(1, shown.length - 1) && <ReelsTile />}
+                {i === 0 && <PhoneReels deal="RENT" />}
+                {i === Math.min(1, shown.length - 1) && <ReelsTile deal="RENT" />}
               </Fragment>
             ))}
           </div>
@@ -158,98 +154,26 @@ function Feed({ all, loading, searching, heading, category, initialPage, basePat
   );
 }
 
-const pill = 'flex h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[14.5px] font-bold transition-colors';
-const quiet = 'bg-[var(--s-fill)] text-black hover:bg-[var(--s-fill-hover)]';
-const solid = 'flex h-12 cursor-pointer items-center rounded-full bg-[var(--s-red)] px-6 text-[15.5px] font-bold text-white hover:bg-[var(--s-red-hover)]';
-const white = 'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-white px-5 text-[15px] font-bold text-black transition-opacity hover:opacity-85';
-
-/** Round pictures to tap, like stories: reels first, then each area with homes in it. */
+/** Round pictures to tap: reels first, then each area with homes in it. */
 function Stories({ all, chosen, onPick }: { all: RentListing[]; chosen?: string; onPick: (area?: string) => void }) {
-  const { data: reels } = useReels();
+  const { data: reels } = useDealReels('RENT');
   const areas = useMemo(() => areasOf(all), [all]);
-  const reel = reels?.items[0];
-  const poster = reel && reelPoster(reel);
-  if (!reel && areas.length === 0) return null;
-  const label = 'mt-1.5 block w-full truncate text-center text-[13px] leading-4';
+  if (!reels?.items.length && areas.length === 0) return null;
   return (
-    <div role="group" aria-label="Reels and areas" className="scrollbar-hide relative -mx-4 mt-5 flex gap-4 overflow-x-auto px-4 pb-2 pt-1 sm:-mx-6 sm:px-6 lg:mt-7 lg:gap-6">
-      {reel && (
-        <Link href="/reels?deal=RENT" className="w-[76px] shrink-0 lg:w-[88px]">
-          <Ring tone="red">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {poster && <img src={poster} alt="" className="h-full w-full object-cover" />}
-            <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white"><Play size={24} className="ml-0.5 fill-current" aria-hidden /></span>
-          </Ring>
-          <span className={cn(label, 'font-bold')}>Reels</span>
-        </Link>
-      )}
+    <div role="group" aria-label="Reels and areas" className={storyRow}>
+      <ReelsStory deal="RENT" />
       {areas.map((a) => {
         const on = chosen === a.name;
         return (
-          <button key={a.name} type="button" aria-pressed={on} onClick={() => onPick(on ? undefined : a.name)} className="w-[76px] shrink-0 cursor-pointer lg:w-[88px]">
-            <Ring tone={on ? 'black' : 'grey'}>
-              {a.image
-                // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={cdnImage(a.image, 88)} alt="" className="h-full w-full object-cover" />
-                : <span className="flex h-full w-full items-center justify-center"><MapPin size={24} aria-hidden /></span>}
-            </Ring>
-            <span className={cn(label, on ? 'font-bold' : 'font-medium text-[var(--s-text)]')}>{a.name}</span>
-            <span className="sr-only">{a.count} home{a.count === 1 ? '' : 's'}</span>
-          </button>
+          <Story key={a.name} label={a.name} tone={on ? 'black' : 'grey'} strong={on} pressed={on} onClick={() => onPick(on ? undefined : a.name)} note={`${a.count} home${a.count === 1 ? '' : 's'}`}>
+            {a.image
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={cdnImage(a.image, 88)} alt="" className="h-full w-full object-cover" />
+              : <span className="flex h-full w-full items-center justify-center"><MapPin size={24} aria-hidden /></span>}
+          </Story>
         );
       })}
     </div>
-  );
-}
-
-function Ring({ tone, children }: { tone: 'red' | 'black' | 'grey'; children: React.ReactNode }) {
-  return (
-    <span className={cn('block aspect-square w-full rounded-full border-[3px] p-[3px] transition-colors', tone === 'red' ? 'border-[var(--s-red)]' : tone === 'black' ? 'border-black' : 'border-[var(--s-line)]')}>
-      <span className="relative block h-full w-full overflow-hidden rounded-full bg-[var(--s-fill)]">{children}</span>
-    </span>
-  );
-}
-
-/** Same query as the reels strip, so it is asked for once. */
-function useReels() {
-  return useQuery({ queryKey: ['reels-strip', 'RENT', ''], queryFn: () => reelsApi.feed({ deal: 'RENT', limit: 12 }), staleTime: 2 * 60_000, refetchOnWindowFocus: false });
-}
-
-/** Reels to swipe sideways, between two posts. */
-function PhoneReels() {
-  const { data } = useReels();
-  return data?.items.length ? <div className="sm:hidden"><ReelsStrip deal="RENT" title="Reels" tone="plain" /></div> : null;
-}
-
-/** A reel standing in the feed beside the homes. Phones get the swipeable row instead. */
-function ReelsTile() {
-  const { data } = useReels();
-  const reel = data?.items[0];
-  const poster = reel && reelPoster(reel);
-  if (!poster) return null;
-  return (
-    <Link href={`/reels?start=${reel.id}&deal=RENT`} className="group relative hidden min-h-[420px] overflow-hidden rounded-2xl bg-black text-white sm:flex">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={poster} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-[1.03]" />
-      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-      <span className="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-[var(--s-red)] px-3.5 py-2 text-[14px] font-bold"><Clapperboard size={17} aria-hidden /> Reels</span>
-      <span className="relative mt-auto block p-6">
-        <span className="block text-[24px] font-extrabold leading-7">Watch homes like stories</span>
-        <span className="mt-1.5 block text-[15px] text-white/85">Short videos from agents and developers.</span>
-        <span className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-bold text-black"><Play size={16} className="fill-current" aria-hidden /> Watch now</span>
-      </span>
-    </Link>
-  );
-}
-
-function Bright({ tint, icon: Icon, title, body, children }: { tint: string; icon: typeof Clapperboard; title: string; body: string; children: React.ReactNode }) {
-  return (
-    <section className="relative overflow-hidden rounded-3xl p-6 lg:p-8" style={{ background: tint }}>
-      <Icon size={190} strokeWidth={2.3} aria-hidden className="pointer-events-none absolute -bottom-8 -right-10 opacity-[0.07]" />
-      <h2 className="text-[22px] leading-7 lg:text-[26px] lg:leading-8">{title}</h2>
-      <p className="mb-5 mt-1.5 max-w-[34ch] text-[15.5px] leading-[22px]">{body}</p>
-      <div className="relative">{children}</div>
-    </section>
   );
 }
 
@@ -265,17 +189,6 @@ function Saved() {
       {isLoading || !ready ? <div className={grid}>{[0, 1, 2].map((i) => <RentCardSkeleton key={i} />)}</div>
         : saved.length === 0 ? <Empty icon={Heart} title="Nothing saved yet" body="Tap the heart on a home and it waits for you here." action={<Link href="/rent" className={solid}>Find homes</Link>} />
           : <div className={grid}>{saved.map((l) => <RentCard key={l.id} listing={l} />)}</div>}
-    </div>
-  );
-}
-
-function Empty({ icon: Icon, title, body, action }: { icon: typeof Heart; title: string; body: string; action: React.ReactNode }) {
-  return (
-    <div className="flex flex-col items-center px-6 py-16 text-center">
-      <span className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--s-fill)]"><Icon size={34} aria-hidden /></span>
-      <p className="text-[20px] font-bold">{title}</p>
-      <p className="mb-6 mt-1 text-[15.5px] text-[var(--s-muted)]">{body}</p>
-      {action}
     </div>
   );
 }

@@ -21,7 +21,7 @@ export interface SavedPropertiesResponse {
 }
 
 export const savedApi = {
-  list: () => apiClient.get<SavedPropertiesResponse>('/saved-properties'),
+  list: () => apiClient.get<SavedPropertiesResponse>('/saved-properties?limit=100'),
   save: (slug: string) => apiClient.post<SavedPropertyItem>(`/saved-properties/${slug}`),
   remove: (slug: string) => apiClient.delete<void>(`/saved-properties/${slug}`),
   isSaved: (slug: string) => apiClient.get<{ saved: boolean }>(`/saved-properties/${slug}/status`),

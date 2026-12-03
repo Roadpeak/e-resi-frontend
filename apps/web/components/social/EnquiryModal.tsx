@@ -11,15 +11,19 @@ import { cn } from '../../lib/utils';
 
 interface Props {
   mode: 'VIEWING' | 'ENQUIRY';
-  listingId: string;
   listingName: string;
-  /** The development this rental sits in — bookings are keyed to it. */
+  /** The rental being asked about; leave out for a home that is for sale. */
+  listingId?: string;
+  /** The development for sale, or the one this rental sits in. */
   propertySlug?: string;
+  /** For sale only: counts the request in that development's figures. */
+  propertyId?: string;
   onClose: () => void;
 }
 
 const TIMES = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
-const QUICK = ['Is it still available?', 'What is the deposit?', 'When can I move in?', 'Are pets allowed?'];
+const QUICK_SALE = ['What is the payment plan?', 'Which homes are left?', 'Can I visit the site?', 'Please send the brochure.'];
+const QUICK_RENT = ['Is it still available?', 'What is the deposit?', 'When can I move in?', 'Are pets allowed?'];
 
 const two = (n: number) => String(n).padStart(2, '0');
 const iso = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
@@ -29,7 +33,8 @@ const input = 'h-12 w-full rounded-xl border-2 border-transparent bg-[var(--s-fi
 const label = 'mb-1.5 block text-[14px] font-bold';
 
 /** Book a viewing by tapping a day and a time, or send the agent a message. */
-export function RentEnquiryModal({ mode, listingId, listingName, propertySlug, onClose }: Props) {
+export function EnquiryModal({ mode, listingId, listingName, propertySlug, propertyId, onClose }: Props) {
+  const QUICK = listingId ? QUICK_RENT : QUICK_SALE;
   const user = useAuthStore((s) => s.user);
   const viewing = mode === 'VIEWING';
   const [form, setForm] = useState({
@@ -69,13 +74,13 @@ export function RentEnquiryModal({ mode, listingId, listingName, propertySlug, o
           // A standalone rental has no development; the booking is keyed to the rental alone.
           ...(propertySlug && { propertySlug }),
           // Routes the request to whoever runs this rental.
-          rentListingId: listingId, ...person, date: form.date, time: form.time, type: form.type,
-          message: form.message.trim() ? `${form.message.trim()}\n\n(Rental: ${listingName})` : `Viewing request for ${listingName}`,
+          ...(listingId && { rentListingId: listingId }), ...person, date: form.date, time: form.time, type: form.type,
+          message: !form.message.trim() ? `Viewing request for ${listingName}` : listingId ? `${form.message.trim()}\n\n(Rental: ${listingName})` : form.message.trim(),
         });
       } else {
-        await apiClient.post('/inquiries', { ...referralPayload(), rentListingId: listingId, ...person, message: form.message.trim() || `I'm interested in ${listingName}.` });
+        await apiClient.post('/inquiries', { ...referralPayload(), ...(listingId ? { rentListingId: listingId } : { propertySlug }), ...person, message: form.message.trim() || `I'm interested in ${listingName}.` });
       }
-      track({ type: viewing ? 'BOOKING_SUBMITTED' : 'INQUIRY_SUBMITTED', rentListingId: listingId });
+      track({ type: viewing ? 'BOOKING_SUBMITTED' : 'INQUIRY_SUBMITTED', ...(listingId ? { rentListingId: listingId } : { propertyId }) });
       setDone(true);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
@@ -90,11 +95,11 @@ export function RentEnquiryModal({ mode, listingId, listingName, propertySlug, o
   return createPortal(
     <div className="social fixed inset-0 z-[80] flex items-end justify-center !bg-transparent lg:items-center" onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
       <button type="button" tabIndex={-1} aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-black/50" />
-      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="rent-ask-title" data-lenis-prevent
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="ask-title" data-lenis-prevent
         className="relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-5 outline-none lg:max-w-[480px] lg:rounded-3xl lg:p-7">
         <div className="mb-5 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="rent-ask-title" className="text-[22px] leading-7">{viewing ? 'Book a viewing' : 'Send a message'}</h2>
+            <h2 id="ask-title" className="text-[22px] leading-7">{viewing ? 'Book a viewing' : 'Send a message'}</h2>
             <p className="truncate text-[14.5px] text-[var(--s-muted)]">{listingName}</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--s-fill)]"><X size={22} /></button>
@@ -143,8 +148,8 @@ export function RentEnquiryModal({ mode, listingId, listingName, propertySlug, o
 
             {!viewing && (
               <div>
-                <label className={label} htmlFor="rent-ask-message">Your message</label>
-                <textarea id="rent-ask-message" rows={3} value={form.message} onChange={(e) => set({ message: e.target.value })} placeholder="Ask anything about this home" className={cn(input, 'h-auto resize-none py-3')} />
+                <label className={label} htmlFor="ask-message">Your message</label>
+                <textarea id="ask-message" rows={3} value={form.message} onChange={(e) => set({ message: e.target.value })} placeholder="Ask anything about this home" className={cn(input, 'h-auto resize-none py-3')} />
                 <div className={cn(row, 'mt-2')}>
                   {QUICK.map((q) => <button key={q} type="button" onClick={() => set({ message: form.message.includes(q) ? form.message : [form.message.trim(), q].filter(Boolean).join(' ') })} className={cn(tile(false), 'h-10 rounded-full px-4 text-[14px]')}>{q}</button>)}
                 </div>
@@ -152,10 +157,10 @@ export function RentEnquiryModal({ mode, listingId, listingName, propertySlug, o
             )}
 
             <div className="space-y-3">
-              <div><label className={label} htmlFor="rent-ask-name">Your name</label><input id="rent-ask-name" required autoComplete="name" value={form.name} onChange={(e) => set({ name: e.target.value })} className={input} /></div>
-              <div><label className={label} htmlFor="rent-ask-email">Email</label><input id="rent-ask-email" required type="email" autoComplete="email" value={form.email} onChange={(e) => set({ email: e.target.value })} className={input} /></div>
-              <div><label className={label} htmlFor="rent-ask-phone">Phone <span className="font-normal text-[var(--s-muted)]">(optional)</span></label><input id="rent-ask-phone" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => set({ phone: e.target.value })} className={input} /></div>
-              {viewing && <div><label className={label} htmlFor="rent-ask-note">Note <span className="font-normal text-[var(--s-muted)]">(optional)</span></label><textarea id="rent-ask-note" rows={2} value={form.message} onChange={(e) => set({ message: e.target.value })} className={cn(input, 'h-auto resize-none py-3')} /></div>}
+              <div><label className={label} htmlFor="ask-name">Your name</label><input id="ask-name" required autoComplete="name" value={form.name} onChange={(e) => set({ name: e.target.value })} className={input} /></div>
+              <div><label className={label} htmlFor="ask-email">Email</label><input id="ask-email" required type="email" autoComplete="email" value={form.email} onChange={(e) => set({ email: e.target.value })} className={input} /></div>
+              <div><label className={label} htmlFor="ask-phone">Phone <span className="font-normal text-[var(--s-muted)]">(optional)</span></label><input id="ask-phone" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => set({ phone: e.target.value })} className={input} /></div>
+              {viewing && <div><label className={label} htmlFor="ask-note">Note <span className="font-normal text-[var(--s-muted)]">(optional)</span></label><textarea id="ask-note" rows={2} value={form.message} onChange={(e) => set({ message: e.target.value })} className={cn(input, 'h-auto resize-none py-3')} /></div>}
             </div>
 
             {error && <p role="alert" className="rounded-xl bg-[#ffe9ed] px-4 py-3 text-[14.5px] font-medium text-[#b3122f]">{error}</p>}

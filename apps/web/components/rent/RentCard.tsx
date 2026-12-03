@@ -10,7 +10,7 @@ import { track } from '../../lib/analytics/track';
 import { avatarImage } from '../../lib/media/cdn';
 import type { RentListing } from '../../lib/types';
 import { cn } from '../../lib/utils';
-import { RentEnquiryModal } from './RentEnquiryModal';
+import { EnquiryModal } from '../social/EnquiryModal';
 import { useSavedRentals } from './RentShell';
 import { FURNISHING, countOf, formatRent, rangeOf } from './rent-filter';
 
@@ -91,7 +91,7 @@ export function RentCard({ listing: l, priority = false }: { listing: RentListin
       </Link>
 
       {agentId && <PhoneGate open={gate} onClose={() => setGate(false)} agentId={agentId} context={{ rentListingId: l.id, label: l.name }} />}
-      {ask && <RentEnquiryModal mode="ENQUIRY" listingId={l.id} listingName={l.name} propertySlug={l.propertySlug || undefined} onClose={() => setAsk(false)} />}
+      {ask && <EnquiryModal mode="ENQUIRY" listingId={l.id} listingName={l.name} propertySlug={l.propertySlug || undefined} onClose={() => setAsk(false)} />}
     </article>
   );
 }

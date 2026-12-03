@@ -26,7 +26,7 @@ import { avatarImage } from '../../lib/media/cdn';
 import type { RentListing, RentUnit } from '../../lib/types';
 import { cn } from '../../lib/utils';
 import { RentCard } from './RentCard';
-import { RentEnquiryModal } from './RentEnquiryModal';
+import { EnquiryModal } from '../social/EnquiryModal';
 import { useSavedRentals } from './RentShell';
 import { FURNISHING, countOf, formatRent, rangeOf } from './rent-filter';
 
@@ -347,7 +347,7 @@ function Home({ raw: r, listing }: { raw: Raw; listing: RentListing }) {
           <video src={playing} controls autoPlay playsInline className="max-h-full w-full max-w-5xl rounded-2xl" onClick={(e) => e.stopPropagation()} />
         </div>
       )}
-      {modal && <RentEnquiryModal mode={modal} listingId={listing.id} listingName={listing.name} propertySlug={listing.propertySlug || undefined} onClose={() => setModal(null)} />}
+      {modal && <EnquiryModal mode={modal} listingId={listing.id} listingName={listing.name} propertySlug={listing.propertySlug || undefined} onClose={() => setModal(null)} />}
     </div>
   );
 }

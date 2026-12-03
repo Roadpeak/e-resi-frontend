@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
-import { BROWSE_RETURN_KEY } from '../marketplace/BrowseBreadcrumbs';
+
+/** Where a property page can send the visitor back to. Kept for the session: a
+ *  shared link opened in a fresh tab has no browsing to return to. */
+export const BROWSE_RETURN_KEY = 'e-resi-browse-return';
 
 /**
  * "Back to all properties", shown only when the visitor actually came through

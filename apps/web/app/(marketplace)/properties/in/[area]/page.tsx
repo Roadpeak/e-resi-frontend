@@ -1,8 +1,8 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { PropertiesNavbar } from '../../../../../components/marketplace/PropertiesNavbar';
-import { PropertyListCard } from '../../../../../components/marketplace/PropertyListCard';
+import { SaleCard } from '../../../../../components/sale/SaleCard';
+import { SaleShell } from '../../../../../components/sale/SaleShell';
 import { AreaAbout, AreaLinks } from '../../../../../components/seo/AreaSections';
 import { JsonLd, PUBLIC_API, SITE_URL, breadcrumbs, itemList } from '../../../../../components/seo/JsonLd';
 import { toProperty } from '../../../../../lib/api/queries';
@@ -65,33 +65,27 @@ export default async function PropertiesArea({ params }: Props) {
 
   const path = `/properties/in/${slug}`;
   return (
-    <div className="min-h-screen bg-white">
+    <>
       <JsonLd data={breadcrumbs([
         { name: 'Home', path: '/' }, { name: 'Properties', path: '/properties' }, { name: area.name, path },
       ])} />
       <JsonLd data={placeSchema(area, `${SITE_URL}${path}`)} />
       {list.length > 0 && <JsonLd data={itemList(`Property for sale in ${area.name}`, list.map((p) => ({ url: `/${p.slug}`, name: p.name, image: p.heroImageUrl })))} />}
-      <PropertiesNavbar />
-      <main className="mx-auto max-w-[1100px] px-4 pb-20 pt-24 sm:px-6">
-        <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-[13.5px] text-[#6b6b70]">
-          <Link href="/" className="hover:text-[#111112]">Home</Link><span>/</span>
-          <Link href="/properties" className="hover:text-[#111112]">Properties</Link><span>/</span>
-          <span className="text-[#111112]">{area.name}</span>
-        </nav>
-        <h1 className="text-[30px] font-semibold tracking-[-0.02em] text-[#18181b] sm:text-[36px]">
-          Property for sale in {area.name}, {area.city}
-        </h1>
-        <p className="mt-2 max-w-2xl text-[16px] text-[#52525b]">{summary}</p>
+      <Suspense>
+        <SaleShell>
+          <h1 className="pt-5 text-[28px] font-extrabold leading-[34px] tracking-[-0.02em] lg:pt-9 lg:text-[40px] lg:leading-[46px]">Property for sale in {area.name}, {area.city}</h1>
+          <p className="mb-8 mt-1.5 max-w-2xl text-[16px] text-[var(--s-muted)]">{summary}</p>
 
-        {list.length > 0 && (
-          <div className="mt-8 flex flex-col gap-4">
-            {list.map((p, i) => <PropertyListCard key={p.id} property={p} index={i} />)}
-          </div>
-        )}
+          {list.length > 0 && (
+            <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-12">
+              {list.map((p, i) => <SaleCard key={p.id} property={p} priority={i === 0} />)}
+            </div>
+          )}
 
-        <AreaAbout area={area} />
-        <AreaLinks area={area} areas={areas} kind="buy" />
-      </main>
-    </div>
+          <AreaAbout area={area} />
+          <AreaLinks area={area} areas={areas} kind="buy" />
+        </SaleShell>
+      </Suspense>
+    </>
   );
 }

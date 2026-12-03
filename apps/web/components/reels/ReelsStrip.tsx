@@ -76,20 +76,3 @@ export function ReelsStrip({
     </section>
   );
 }
-
-/** A compact call to action that opens the reels viewer. */
-export function WatchReelsButton({ deal, className }: { deal?: 'SALE' | 'RENT'; className?: string }) {
-  return (
-    <Link href={deal ? `/reels?deal=${deal}` : '/reels'}
-      className={cn('flex items-center justify-between gap-3 rounded-2xl bg-[#18181b] px-4 py-3 text-white hover:bg-black', className)}>
-      <span className="flex items-center gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f9ab00] text-[#18181b]"><Clapperboard size={17} /></span>
-        <span>
-          <span className="block text-[14.5px] font-semibold">Watch property reels</span>
-          <span className="block text-[12.5px] text-white/70">Short videos of homes, straight from agents</span>
-        </span>
-      </span>
-      <ChevronRight size={18} className="text-white/70" />
-    </Link>
-  );
-}

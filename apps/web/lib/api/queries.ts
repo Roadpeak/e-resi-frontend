@@ -63,9 +63,10 @@ export function toProperty(raw: any) {
   };
 }
 
-export function useProperties(query: PropertiesQuery = {}) {
+export function useProperties(query: PropertiesQuery = {}, { keep = false, enabled = true }: { /** Show the last list while the next one loads. */ keep?: boolean; enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ['properties', query],
+    enabled,
     queryFn: async () => {
       const res = await propertiesApi.list(query);
       return { items: (res.data ?? []).map(toProperty), total: res.meta?.total ?? 0, near: res.meta?.near ?? null };
@@ -73,7 +74,7 @@ export function useProperties(query: PropertiesQuery = {}) {
     // Learning where the visitor is only reorders the list, so keep showing it meanwhile.
     placeholderData: (previous, previousQuery) => {
       const before = previousQuery?.queryKey[1] as PropertiesQuery | undefined;
-      return before && sameButForPlace(before, query) ? previous : undefined;
+      return before && (keep || sameButForPlace(before, query)) ? previous : undefined;
     },
   });
 }

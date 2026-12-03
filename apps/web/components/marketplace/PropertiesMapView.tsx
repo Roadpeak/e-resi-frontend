@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import L from 'leaflet';
-import { X, BedDouble, Bath, Maximize2, Star } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { Property } from '../../lib/types';
-import { formatPrice, cn } from '../../lib/utils';
+import { countOf, rangeOf } from '../rent/rent-filter';
+import { handover, homesOf, salePrice } from '../sale/sale-filter';
 import 'leaflet/dist/leaflet.css';
 
 interface Props {
@@ -19,28 +19,6 @@ interface Props {
 /** Nairobi — the fallback view when nothing has coordinates yet. */
 const DEFAULT_CENTER: [number, number] = [-1.2864, 36.8172];
 const DEFAULT_ZOOM = 11;
-
-// Keyed to the backend PropertyStatus enum. These were lowercase before,
-// so every marker fell through to the default blue.
-/**
- * Marker colours.
- *
- * Deliberately only two: the map previously ran four (green / orange / red /
- * amber), which read as a legend the page never explains and made a screen of
- * pins look noisy. Blue is the default for anything on the market — it is the
- * brand's own accent, so pins sit with the rest of the UI instead of competing
- * with it. Sold-out is the single exception worth calling out, and it is muted
- * rather than red: those pins are context, not warnings.
- */
-const MARKER_DEFAULT = '#1a73e8';
-const MARKER_SOLD_OUT = '#80868b';
-
-const statusColors: Record<string, string> = {
-  ACTIVE: MARKER_DEFAULT,
-  OFF_PLAN: MARKER_DEFAULT,
-  DRAFT: MARKER_DEFAULT,
-  SOLD_OUT: MARKER_SOLD_OUT,
-};
 
 /**
  * The marker is built as an HTML string, so a development name containing
@@ -54,15 +32,11 @@ function escapeHtml(v: string) {
     .replace(/"/g, '&quot;');
 }
 
-/** Long names would make a pin wider than a phone screen. */
-function shortName(name: string, max = 22) {
-  return name.length <= max ? name : `${name.slice(0, max - 1).trimEnd()}…`;
-}
-
-function priceLabel(p: Property) {
+/** "9.2M", "$175K": short enough to sit on a pin. Shillings go without saying. */
+function pinLabel(p: Property) {
   if (!p.priceFrom) return 'Ask';
-  const m = p.priceFrom / 1_000_000;
-  return m >= 1 ? `${Number.isInteger(m) ? m : m.toFixed(1)}M` : `${Math.round(p.priceFrom / 1000)}K`;
+  const n = p.priceFrom >= 1e6 ? `${Number((p.priceFrom / 1e6).toFixed(1))}M` : `${Math.round(p.priceFrom / 1e3)}K`;
+  return p.currency === 'USD' ? `$${n}` : p.currency && p.currency !== 'KES' ? `${p.currency} ${n}` : n;
 }
 
 export function PropertiesMapView({ properties, focusPropertyId }: Props) {
@@ -71,6 +45,7 @@ export function PropertiesMapView({ properties, focusPropertyId }: Props) {
   const layerRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
   const [selected, setSelected] = useState<Property | null>(null);
+  const selectedId = selected?.id;
 
   // Only properties with real coordinates can be plotted.
   const located = useMemo(
@@ -92,8 +67,7 @@ export function PropertiesMapView({ properties, focusPropertyId }: Props) {
     const map = L.map(containerRef.current, {
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
-      // Let the page keep its scroll; users zoom with the +/- controls.
-      scrollWheelZoom: false,
+      scrollWheelZoom: true,
       zoomControl: true,
       attributionControl: true,
     });
@@ -140,17 +114,13 @@ export function PropertiesMapView({ properties, focusPropertyId }: Props) {
     markersRef.current.clear();
 
     located.forEach((property) => {
-      const color = statusColors[property.status] ?? MARKER_DEFAULT;
+      const on = property.id === selectedId;
       const icon = L.divIcon({
         className: '',
-        html: `<span style="
-          display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
-          border:2px solid #fff;background:${color};color:#fff;
-          font:600 12px/1 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.28);
-          white-space:nowrap;cursor:pointer;transform:translate(-50%,-50%);"
-          ><span style="font-weight:600">${escapeHtml(shortName(property.name))}</span
-          ><span style="opacity:.55">|</span
-          ><span style="font-weight:700">${priceLabel(property)}</span></span>`,
+        html: `<span style="display:inline-flex;align-items:center;height:34px;padding:0 13px;border-radius:999px;
+          background:${on ? '#fe2c55' : property.status === 'SOLD_OUT' ? '#6f7076' : '#000'};color:#fff;border:2px solid #fff;
+          font:700 14px/1 var(--font-tiktok),Arial,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3);
+          white-space:nowrap;cursor:pointer;transform:translate(-50%,-50%);">${escapeHtml(pinLabel(property))}</span>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0],
       });
@@ -158,14 +128,20 @@ export function PropertiesMapView({ properties, focusPropertyId }: Props) {
       const marker = L.marker([property.address.coordinates.lat, property.address.coordinates.lng], {
         icon,
         title: property.name,
+        alt: `${property.name}, ${pinLabel(property)}`,
+        zIndexOffset: on ? 1000 : 0,
       })
         .on('click', () => setSelected(property))
         .addTo(layer);
 
       markersRef.current.set(property.id, marker);
     });
+  }, [located, selectedId]);
 
-    // Frame the results: fit to all pins, or centre on a lone one.
+  // Frame the results: fit to all pins, or centre on a lone one.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
     if (located.length > 1) {
       const bounds = L.latLngBounds(
         located.map(
@@ -234,74 +210,23 @@ export function PropertiesMapView({ properties, focusPropertyId }: Props) {
         </div>
       )}
 
-      {/* Selected popup */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.97 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute bottom-5 left-5 z-[500] w-64"
-          >
-            <div className="overflow-hidden rounded-2xl bg-white shadow-2xl shadow-gray-300/60">
-              <div className="relative h-36">
-                {selected.heroImageUrl && (
-                  <Image
-                    src={selected.heroImageUrl}
-                    alt={selected.name}
-                    fill
-                    className="object-cover"
-                    sizes="256px"
-                  />
-                )}
-                <button
-                  onClick={() => setSelected(null)}
-                  aria-label="Close"
-                  className="absolute right-2 top-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/90 text-gray-500 shadow-sm transition-colors hover:text-gray-800"
-                >
-                  <X size={11} />
-                </button>
-                <div className="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 shadow-sm">
-                  <Star size={11} className="fill-red-400 text-red-400" />
-                </div>
-              </div>
-
-              <div className="p-3.5">
-                <h3 className="text-sm font-semibold leading-tight text-gray-900">{selected.name}</h3>
-                <div className="mb-2.5 mt-1.5 flex items-center justify-between">
-                  <div>
-                    <span className="text-base font-bold text-gray-900">
-                      {formatPrice(selected.priceFrom, selected.currency)}
-                    </span>
-                    <span className="ml-1 text-xs text-gray-400">from</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 text-xs text-gray-400">
-                  <span className="flex items-center gap-1">
-                    <BedDouble size={11} /> {selected.floorPlans[0]?.bedrooms ?? 0}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Bath size={11} /> {selected.floorPlans[0]?.bathrooms ?? 1}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Maximize2 size={11} /> {selected.floorPlans[0]?.sqm ?? 0}m²
-                  </span>
-                </div>
-                <Link
-                  href={`/${selected.slug}`}
-                  className={cn(
-                    'mt-3 block rounded-xl bg-gray-900 py-2 text-center text-xs font-medium',
-                    'text-white transition-colors hover:bg-gray-700',
-                  )}
-                >
-                  View property →
-                </Link>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {selected && (
+        <div className="absolute inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-[500] mx-auto max-w-[420px] rounded-2xl bg-white p-2.5 shadow-[0_8px_28px_rgba(0,0,0,0.25)]">
+          <Link href={`/${selected.slug}`} className="flex items-center gap-3.5 pr-9">
+            <span className="relative h-[92px] w-[92px] shrink-0 overflow-hidden rounded-xl bg-[var(--s-fill)]">
+              {selected.heroImageUrl && <Image src={selected.heroImageUrl} alt="" fill className="object-cover" sizes="92px" />}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[17px] font-bold leading-6">{selected.priceFrom ? `From ${salePrice(selected.priceFrom, selected.currency)}` : 'Price on request'}</span>
+              <span className="block truncate text-[15px] font-semibold">{selected.name}</span>
+              <span className="block truncate text-[14px] text-[var(--s-muted)]">
+                {[selected.address.neighborhood || selected.address.city, countOf(rangeOf(homesOf(selected).map((h) => h.bedrooms), true), 'bed'), handover(selected)].filter(Boolean).join(' · ')}
+              </span>
+            </span>
+          </Link>
+          <button type="button" onClick={() => setSelected(null)} aria-label="Close" className="absolute right-1.5 top-1.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--s-fill)]"><X size={18} /></button>
+        </div>
+      )}
     </div>
   );
 }

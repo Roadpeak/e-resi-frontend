@@ -234,6 +234,8 @@ export interface Property {
   units: Unit[];
   /** Declared layouts with how many of each are left. */
   unitTypes?: import('../api/unit-types').PublicUnitType[];
+  /** On lists: the sizes there are, without the rest of each home's details. */
+  homes?: { bedrooms: number; bathrooms: number; sqm: number | null }[];
   amenities: Amenity[];
   constructionUpdates: ConstructionUpdate[];
   totalUnits: number;
