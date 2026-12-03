@@ -4,8 +4,7 @@ import { UserAvatar } from './UserAvatar';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
-import { notificationsApi } from '../../lib/api/notifications';
+import { useUnreadNotificationCount } from '../../lib/api/queries';
 import { Logo } from '../brand/Logo';
 import { MaterialIcon } from '../dashboard/MaterialIcon';
 import { cn } from '../../lib/utils';
@@ -35,12 +34,8 @@ export function AccountNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const { data: notifMeta } = useQuery({
-    queryKey: ['notifications', 'unread-count'],
-    queryFn: () => notificationsApi.list(1),
-    refetchInterval: 60_000,
-  });
-  const unreadCount = notifMeta?.unreadCount ?? 0;
+  const { data: unread } = useUnreadNotificationCount();
+  const unreadCount = unread?.count ?? 0;
 
   useEffect(() => {
     function onClick(e: MouseEvent) {
@@ -87,11 +82,11 @@ export function AccountNav() {
           {/* Notifications — the badge polls so a purchase update or shared
               document surfaces without the person hunting for it. */}
           <Link
-            href="/account/notifications"
+            href="/notifications"
             aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
             className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#5f6368] transition-colors hover:bg-[#f1f3f4]"
           >
-            <MaterialIcon name="notifications" size={22} fill={pathname.startsWith('/account/notifications')} />
+            <MaterialIcon name="notifications" size={22} fill={pathname.startsWith('/notifications')} />
             {unreadCount > 0 && (
               <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#d93025] px-1 text-[9px] font-bold text-white">
                 {unreadCount > 9 ? '9+' : unreadCount}
@@ -184,15 +179,15 @@ export function AccountNav() {
             })}
             <div className="mt-2 border-t border-[#f1f3f4] pt-2">
               <Link
-                href="/account/notifications"
+                href="/notifications"
                 className={cn(
                   'flex items-center gap-3 rounded-xl px-4 py-3 text-[15px] font-medium transition-colors',
-                  pathname.startsWith('/account/notifications')
+                  pathname.startsWith('/notifications')
                     ? 'bg-[#e8f0fe] text-[#1a73e8]'
                     : 'text-[#3c4043] hover:bg-[#f1f3f4]',
                 )}
               >
-                <MaterialIcon name="notifications" size={20} fill={pathname.startsWith('/account/notifications')} />
+                <MaterialIcon name="notifications" size={20} fill={pathname.startsWith('/notifications')} />
                 Notifications
                 {unreadCount > 0 && (
                   <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d93025] px-1.5 text-[11px] font-bold text-white">

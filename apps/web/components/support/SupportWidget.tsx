@@ -22,14 +22,14 @@ import { SupportForm } from './SupportForm';
  */
 const OWN_SECTIONS = new Set([
   '', 'agents', 'apartments', 'commercial', 'developers', 'list-agency', 'list-development',
-  'map', 'neighbourhoods', 'properties', 'rent', 'villas',
+  'map', 'neighbourhoods', 'notifications', 'properties', 'rent', 'villas',
   'about', 'careers', 'contact', 'for-developers', 'for-investors', 'pricing', 'privacy', 'terms',
   'login', 'register', 'forgot-password', 'reset-password', 'verify-email', 'staff-invite', 'google',
   'onboarding', 'dashboard', 'agent', 'account',
 ]);
 
 /** Listing pages whose map button already sits bottom-right. */
-const SOCIAL = new Set(['rent', 'agents', 'properties', 'apartments', 'villas', 'commercial']);
+const SOCIAL = new Set(['rent', 'agents', 'developers', 'neighbourhoods', 'notifications', 'properties', 'apartments', 'villas', 'commercial']);
 
 function isOwnHost(host: string) {
   return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)

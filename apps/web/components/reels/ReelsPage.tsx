@@ -9,13 +9,14 @@ const dealOf = (v: string | null): Deal | undefined => (v === 'RENT' || v === 'S
 const priceOf = (v: string | null) => { const n = Number(v); return v && Number.isFinite(n) && n >= 0 ? n : undefined; };
 
 /** The filters live in the address, so a narrowed feed can be shared and reopened. */
-export function reelsHref(f: ReelFilterState, agentId?: string) {
+export function reelsHref(f: ReelFilterState, agentId?: string, developerId?: string) {
   const p = new URLSearchParams();
   if (f.only) p.set('only', f.only);
   if (f.areas.length) p.set('area', f.areas.join('|'));
   if (f.min !== undefined) p.set('min', String(f.min));
   if (f.max !== undefined) p.set('max', String(f.max));
   if (agentId) p.set('agent', agentId);
+  if (developerId) p.set('developer', developerId);
   const s = p.toString();
   return `/reels${s ? `?${s}` : ''}`;
 }
@@ -24,13 +25,14 @@ function Inner() {
   const sp = useSearchParams();
   const deal = dealOf(sp.get('deal'));
   const agentId = sp.get('agent') ?? undefined;
+  const developerId = sp.get('developer') ?? undefined;
   const filters: ReelFilterState = {
     only: dealOf(sp.get('only')),
     areas: (sp.get('area') ?? '').split('|').map((a) => a.trim()).filter(Boolean),
     min: priceOf(sp.get('min')), max: priceOf(sp.get('max')),
   };
   const params = {
-    deal, only: filters.only, agentId, start: sp.get('start') ?? undefined,
+    deal, only: filters.only, agentId, developerId, start: sp.get('start') ?? undefined,
     areas: filters.areas.join('|') || undefined, minPrice: filters.min, maxPrice: filters.max,
   };
   const rent = (filters.only ?? deal) === 'RENT';
@@ -42,9 +44,9 @@ function Inner() {
       filters={filters}
       filtered={isFiltered(filters)}
       // Same page, new address: no need to wait for the server.
-      onFilters={(next) => window.history.replaceState(null, '', reelsHref(next, agentId))}
-      hrefFor={(next) => reelsHref(next, agentId)}
-      backHref={rent ? '/rent' : agentId ? `/agents/${agentId}` : '/properties'}
+      onFilters={(next) => window.history.replaceState(null, '', reelsHref(next, agentId, developerId))}
+      hrefFor={(next) => reelsHref(next, agentId, developerId)}
+      backHref={rent ? '/rent' : agentId ? `/agents/${agentId}` : developerId ? `/developers/${developerId}` : '/properties'}
     />
   );
 }

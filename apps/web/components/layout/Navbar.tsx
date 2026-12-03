@@ -18,6 +18,7 @@ const links = [
   { href: '/developers', label: 'Developers' },
   { href: '/rent', label: 'Rent' },
   { href: '/agents', label: 'Agents' },
+  { href: '/neighbourhoods', label: 'Neighbourhoods' },
   { href: '/reels', label: 'Reels' },
   // Rendered as a small yellow-outlined pill: the live 3D demo.
   { href: '/3d-demo', label: '360-3D Demo' },
@@ -91,7 +92,7 @@ export function Navbar() {
             : 'bg-transparent',
         )}
       >
-        <div className="flex h-16 sm:h-18 items-center justify-between px-6 sm:px-10 lg:px-16">
+        <div className="flex h-16 sm:h-18 items-center justify-between px-6 sm:px-10 xl:px-16">
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 group">
@@ -99,13 +100,15 @@ export function Navbar() {
           </Link>
 
           {/* Desktop links */}
-          <div className="hidden lg:flex items-center gap-6 xl:gap-8">
+          <div className="hidden lg:flex items-center gap-5 min-[1440px]:gap-7">
             {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 className={cn(
-                  'text-xs tracking-[0.15em] uppercase transition-colors duration-300',
+                  'whitespace-nowrap text-xs tracking-[0.1em] uppercase transition-colors duration-300',
+                  // Both are in the page below too, so they give way on narrower screens.
+                  (l.href === '/3d-demo' || l.label === 'Off-Plan') && 'hidden min-[1400px]:block',
                   l.href === '/3d-demo'
                     ? 'rounded-full border border-[#FFE345] px-3.5 py-1.5 text-[#FFE345] hover:bg-[#FFE345] hover:text-[#14120a]'
                     : pathname === l.href ? 'text-chalk' : 'text-chalk/80 hover:text-chalk',
@@ -117,7 +120,7 @@ export function Navbar() {
           </div>
 
           {/* Right actions */}
-          <div className="hidden lg:flex items-center gap-5">
+          <div className="hidden lg:flex items-center gap-5 whitespace-nowrap">
             {isAuthenticated && user ? (
               <>
                 <Link

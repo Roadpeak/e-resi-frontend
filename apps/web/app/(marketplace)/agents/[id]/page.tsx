@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
 import { AgentProfile } from '../../../../components/agents/AgentProfile';
-import { AgentsShell } from '../../../../components/agents/AgentsShell';
+import { ExploreShell } from '../../../../components/social/ExploreShell';
 import { JsonLd, SITE_URL, breadcrumbs } from '../../../../components/seo/JsonLd';
 import { apiGet, snippet } from '../../../../lib/seo/server-fetch';
 import type { Agent } from '../../../../lib/api/agents';
@@ -82,7 +82,7 @@ export default async function AgentDetailRoute({ params }: Props) {
   }
 
   return (
-    <AgentsShell>
+    <ExploreShell section="agents">
       {r.status === 'ok' && (
         <>
           <JsonLd data={agentSchema(r.data, id)} />
@@ -96,6 +96,6 @@ export default async function AgentDetailRoute({ params }: Props) {
       <HydrationBoundary state={dehydrate(qc)}>
         <AgentProfile agentId={id} />
       </HydrationBoundary>
-    </AgentsShell>
+    </ExploreShell>
   );
 }

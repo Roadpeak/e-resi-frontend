@@ -8,7 +8,7 @@ export interface AppNotification {
     | 'RESERVATION_UPDATED' | 'RESERVATION_EXPIRING' | 'PAYMENT_RECEIVED'
     | 'INVOICE_ISSUED' | 'INVOICE_REMINDER' | 'RECEIPT_ISSUED' | 'PAYMENT_METHOD_UPDATED'
     | 'KYB_APPROVED' | 'KYB_REJECTED' | 'PROPERTY_PUBLISHED'
-    | 'UNIT_OWNERSHIP_GRANTED' | 'DOCUMENT_SHARED' | 'DEAL_UPDATED' | 'MANDATE_UPDATED' | 'GENERAL';
+    | 'UNIT_OWNERSHIP_GRANTED' | 'DOCUMENT_SHARED' | 'DEAL_UPDATED' | 'MANDATE_UPDATED' | 'SERVICE_REQUEST_UPDATED' | 'GENERAL';
   title: string;
   body: string;
   read: boolean;
@@ -33,5 +33,6 @@ export const notificationsApi = {
     return apiClient.get<NotificationsResponse>(`/notifications?${qs}`);
   },
   markRead: (id: string) => apiClient.patch<AppNotification>(`/notifications/${id}/read`),
+  remove: (id: string) => apiClient.delete<unknown>(`/notifications/${id}`),
   markAllRead: () => apiClient.patch<{ message: string }>('/notifications/read-all'),
 };

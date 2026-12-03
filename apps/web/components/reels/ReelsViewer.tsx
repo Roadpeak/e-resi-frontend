@@ -238,7 +238,7 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
     if (activeReel) setOverrides((o) => ({ ...o, [activeReel.id]: { ...o[activeReel.id], commentCount: Math.max(0, activeReel.commentCount + d) } }));
   };
   const sideComments = desktop && commentsOpen && !!activeReel;
-  const feed = params.agentId ? 'other' as const : params.only ?? params.deal ?? 'all' as const;
+  const feed = params.agentId || params.developerId ? 'other' as const : params.only ?? params.deal ?? 'all' as const;
 
   return (
     <div className="fixed inset-0 z-[70] bg-black font-google text-white lg:flex">

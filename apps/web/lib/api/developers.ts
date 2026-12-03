@@ -18,6 +18,12 @@ export interface DeveloperCard {
   whatsapp: string | null;
   establishedYear: number | null;
   completedProjects: number;
+  /** Their own account, checked by e-resi. Others only have listings e-resi runs for them. */
+  verified: boolean;
+  description: string | null;
+  photos: string[];
+  areas: string[];
+  reels: number;
   /** Hero of their newest live development — the card's cover. */
   coverImageUrl: string | null;
   _count: { properties: number };
@@ -41,6 +47,7 @@ export interface DeveloperPropertyPreview {
 
 export interface DeveloperProfileDetail {
   id: string;
+  verified: boolean;
   companyName: string;
   logoUrl: string | null;
   description: string | null;
@@ -62,11 +69,12 @@ interface Paged<T> {
 }
 
 export const developersApi = {
-  /** Public directory — KYB-approved developers with at least one live listing. */
-  list: (params: { page?: number; limit?: number } = {}) => {
+  /** Public directory — every developer with at least one live listing. */
+  list: (params: { page?: number; limit?: number; q?: string } = {}) => {
     const qs = new URLSearchParams();
     if (params.page) qs.set('page', String(params.page));
     if (params.limit) qs.set('limit', String(params.limit));
+    if (params.q) qs.set('q', params.q);
     return apiClient.get<Paged<DeveloperCard>>(`/users/developers${qs.toString() ? `?${qs}` : ''}`);
   },
   /** Public profile by developer profile id, with their active properties. */

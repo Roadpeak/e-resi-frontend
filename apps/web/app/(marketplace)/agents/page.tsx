@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
 import { agentsApi } from '../../../lib/api/agents';
 import { AgentsPage } from '../../../components/agents/AgentsPage';
-import { AgentsShell } from '../../../components/agents/AgentsShell';
+import { ExploreShell } from '../../../components/social/ExploreShell';
 
 /** Regenerated from live data every 5 minutes, not frozen at build time. */
 export const revalidate = 300;
@@ -33,10 +33,10 @@ export default async function AgentsRoute() {
     queryFn: () => agentsApi.list({ page: 1, limit: 12, kind: undefined, specialty: undefined, q: undefined }),
   }).catch(() => undefined);
   return (
-    <AgentsShell>
+    <ExploreShell section="agents">
       <HydrationBoundary state={dehydrate(qc)}>
         <AgentsPage />
       </HydrationBoundary>
-    </AgentsShell>
+    </ExploreShell>
   );
 }

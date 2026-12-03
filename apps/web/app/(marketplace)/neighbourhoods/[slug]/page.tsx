@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
 import { apiGet } from '../../../../lib/seo/server-fetch';
-import { PropertiesNavbar } from '../../../../components/marketplace/PropertiesNavbar';
-import { NeighbourhoodPage } from '../../../../components/marketplace/NeighbourhoodPage';
+import { AreaGuide } from '../../../../components/areas/AreaGuide';
+import { ExploreShell } from '../../../../components/social/ExploreShell';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -38,11 +38,10 @@ export default async function NeighbourhoodRoute({ params }: Props) {
   const qc = new QueryClient();
   if (r.status === 'ok') qc.setQueryData(['neighborhood', slug], r.data);
   return (
-    <div className="min-h-screen bg-gray-50">
-      <PropertiesNavbar />
+    <ExploreShell section="areas">
       <HydrationBoundary state={dehydrate(qc)}>
-        <NeighbourhoodPage slug={slug} />
+        <AreaGuide slug={slug} />
       </HydrationBoundary>
-    </div>
+    </ExploreShell>
   );
 }

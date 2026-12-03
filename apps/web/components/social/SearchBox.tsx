@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 
 /** The search field of a feed. Where the feed is on screen (`live`) it narrows as you type; elsewhere Enter opens it. */
-export function SearchBox({ query, onQuery, live, onGo, focus = false, label }: {
-  query?: string; onQuery: (q?: string) => void; live: boolean; onGo: () => void; focus?: boolean; label: string;
+export function SearchBox({ query, onQuery, live, onGo, focus = false, label, placeholder = 'Search an area or building' }: {
+  query?: string; onQuery: (q?: string) => void; live: boolean; onGo: () => void; focus?: boolean; label: string; placeholder?: string;
 }) {
   const [q, setQ] = useState(query ?? '');
   const input = useRef<HTMLInputElement>(null);
@@ -27,7 +27,7 @@ export function SearchBox({ query, onQuery, live, onGo, focus = false, label }: 
       if (live) input.current?.blur(); else onGo();
     }}>
       <Search size={19} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--s-faint)]" />
-      <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" placeholder="Search an area or building" aria-label={label}
+      <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" placeholder={placeholder} aria-label={label}
         className="h-12 w-full rounded-full border-2 border-transparent bg-[var(--s-fill)] pl-11 pr-11 text-[16px] font-medium text-black outline-none placeholder:font-normal placeholder:text-[var(--s-faint)] focus:border-black focus:bg-white lg:h-11 lg:text-[15px]" />
       {q && (
         <button type="button" aria-label="Clear search" onClick={() => { setQ(''); onQuery(undefined); input.current?.focus(); }}

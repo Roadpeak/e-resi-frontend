@@ -18,6 +18,8 @@ interface Props {
   propertySlug?: string;
   /** For sale only: counts the request in that development's figures. */
   propertyId?: string;
+  /** Asked from a developer's page: which of their developments it is about. */
+  choices?: { id: string; slug: string; name: string }[];
   onClose: () => void;
 }
 
@@ -33,7 +35,12 @@ const input = 'h-12 w-full rounded-xl border-2 border-transparent bg-[var(--s-fi
 const label = 'mb-1.5 block text-[14px] font-bold';
 
 /** Book a viewing by tapping a day and a time, or send the agent a message. */
-export function EnquiryModal({ mode, listingId, listingName, propertySlug, propertyId, onClose }: Props) {
+export function EnquiryModal({ mode, listingId, onClose, choices, ...given }: Props) {
+  const [about, setAbout] = useState(0);
+  const chosen = choices?.[about];
+  const listingName = chosen?.name ?? given.listingName;
+  const propertySlug = chosen?.slug ?? given.propertySlug;
+  const propertyId = chosen?.id ?? given.propertyId;
   const QUICK = listingId ? QUICK_RENT : QUICK_SALE;
   const user = useAuthStore((s) => s.user);
   const viewing = mode === 'VIEWING';
@@ -114,6 +121,12 @@ export function EnquiryModal({ mode, listingId, listingName, propertySlug, prope
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-5">
+            {choices && choices.length > 1 && (
+              <div role="group" aria-label="Which development">
+                <span className={label}>About</span>
+                <div className={row}>{choices.map((c, i) => <button key={c.id} type="button" aria-pressed={i === about} onClick={() => setAbout(i)} className={cn(tile(i === about), 'h-11 whitespace-nowrap rounded-full px-4 text-[15px]')}>{c.name}</button>)}</div>
+              </div>
+            )}
             {viewing && (
               <>
                 <div role="group" aria-label="How you want to see it" className="grid grid-cols-2 gap-2">

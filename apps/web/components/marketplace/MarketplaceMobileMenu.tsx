@@ -8,7 +8,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight, Building2, ChevronRight, HardHat, Home, KeyRound, LayoutGrid, LogOut,
-  Map, Menu, Store, Users, X, type LucideIcon, Briefcase, Building, Clapperboard } from 'lucide-react';
+  Map, Menu, Store, Users, MapPinned, X, type LucideIcon, Briefcase, Building, Clapperboard } from 'lucide-react';
 import { Logo } from '../brand/Logo';
 import { cn } from '../../lib/utils';
 import { useAuthStore } from '../../lib/stores/auth.store';
@@ -47,6 +47,7 @@ const SECTIONS: { heading: string; links: { href: string; label: string; icon: L
     links: [
       { href: '/developers', label: 'Developers', icon: HardHat },
       { href: '/agents', label: 'Agents', icon: Users },
+      { href: '/neighbourhoods', label: 'Neighbourhoods', icon: MapPinned },
       { href: '/map/locations', label: 'Map', icon: Map },
     ],
   },

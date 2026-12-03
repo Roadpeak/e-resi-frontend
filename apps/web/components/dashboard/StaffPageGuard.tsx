@@ -17,7 +17,7 @@ export function StaffPageGuard({ children }: { children: React.ReactNode }) {
   // Works for /dashboard/* and /agent/*: the first segment is the portal.
   const [, portal, key = ''] = pathname.split('/');
   const home = `/${portal}`;
-  const blocked = !!user?.isStaff && key !== '' && key !== 'support' && key !== 'my-profile' && !(user.staffPages ?? []).includes(key);
+  const blocked = !!user?.isStaff && key !== '' && key !== 'support' && key !== 'my-profile' && key !== 'notifications' && !(user.staffPages ?? []).includes(key);
 
   useEffect(() => {
     if (blocked) router.replace(home);

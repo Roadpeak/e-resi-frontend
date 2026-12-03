@@ -37,6 +37,7 @@ const GROUPS = [
 const TRAILING_LINKS = [
   { href: '/developers', label: 'Developers' },
   { href: '/agents', label: 'Agents' },
+  { href: '/neighbourhoods', label: 'Neighbourhoods' },
 ];
 
 const itemClass = (active: boolean) =>
@@ -107,7 +108,7 @@ export function MarketplaceNavLinks() {
   const pathname = usePathname();
 
   return (
-    <nav className="hidden shrink-0 items-center gap-1 xl:flex">
+    <nav className="hidden shrink-0 items-center xl:flex 2xl:gap-1">
       {GROUPS.map((g) => (
         <NavDropdown key={g.label} label={g.label} links={g.links} />
       ))}
@@ -125,7 +126,7 @@ export function MarketplaceNavLinks() {
           key={l.href}
           href={l.href}
           className={cn(
-            'ml-1 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[14px] font-semibold transition-colors',
+            'ml-1 hidden whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[14px] font-semibold transition-colors min-[1680px]:block',
             pathname === l.href
               ? 'border-gray-900 bg-gray-900 text-white'
               : 'border-gray-300 text-gray-900 hover:border-gray-900',

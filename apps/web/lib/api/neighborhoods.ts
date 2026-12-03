@@ -26,6 +26,8 @@ export interface AreaAmenities {
   total: number;
   categories: { key: string; label: string; count: number; names: string[] }[];
   unavailable?: boolean;
+  /** Places named on listings here rather than everything on the map, so counts are not totals. */
+  partial?: boolean;
 }
 
 export interface NeighborhoodInput {
