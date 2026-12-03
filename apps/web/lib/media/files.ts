@@ -1,5 +1,5 @@
 /** A file in our storage, as asked for through the site. See app/files/[...path]/route.ts. */
-const STORED = /^https:\/\/[^/]+\.digitaloceanspaces\.com\/(e-resi\/(?:tours|properties|rentals)\/[a-f0-9]{16,40}(?:\.web(?:-720)?)?\.(?:glb|mp4|m4v|mov|webm|jpg|jpeg|png|webp))$/;
+const STORED = /^https:\/\/[^/]+\.digitaloceanspaces\.com\/(e-resi\/(?:tours|properties|rentals)\/[a-f0-9]{16,40}(?:(?:\.s)?\.web(?:-scroll)?(?:-720)?)?\.(?:glb|mp4|m4v|mov|webm|jpg|jpeg|png|webp))$/;
 
 /**
  * The address to load a stored file from. Anything not in our storage, such as

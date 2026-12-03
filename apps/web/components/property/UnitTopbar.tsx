@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
+import { BrandLogo } from './BrandLogo';
 import { ArrowLeft } from 'lucide-react';
 import { useArrivedFromMarketplace } from '../../lib/branding/use-arrived-from-marketplace';
 
@@ -44,9 +44,7 @@ export function UnitTopbar({
               to our home page. */}
           <Link href={`/${propertySlug}`} className="group flex min-w-0 items-center gap-3">
             {logoUrl ? (
-              <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-1 ring-black/[0.06]">
-                <Image src={logoUrl} alt="" fill className="object-cover" sizes="36px" />
-              </span>
+              <BrandLogo name={propertyName} logoUrl={logoUrl} size={34} />
             ) : (
               <span
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-[15px] font-light text-white"

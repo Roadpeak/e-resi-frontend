@@ -5,7 +5,7 @@ import type { KitStyle } from '../kit';
 import { StudioNav } from './StudioNav';
 import { standardBlocks, StudioSections, type StudioTemplateProps } from './blocks';
 import {
-  FooterColumns, Marquee, MediaFill, ParallaxImage, Rise,
+  FooterColumns, MediaFill, ParallaxImage, Rise,
   imagePool, pick, placeOf, videoPool, shortLine, heroLede,
 } from './primitives';
 
@@ -136,28 +136,6 @@ export function AtelierTemplate(p: StudioTemplateProps) {
     </section>
   ) : null;
 
-  const places = (property.amenities ?? []).slice(0, 10);
-  const reach = places.length ? (
-    <section className="py-24" style={{ background: '#f4f4f4' }}>
-      <div className="text-center">
-        <Label>Around you</Label>
-        <h3 className="mt-4 text-[40px] text-neutral-900"><Turn text="Close to everything." /></h3>
-      </div>
-      <Marquee
-        className="mt-14"
-        items={places.map((a) => a.name)}
-        speed={44}
-        gap="gap-16"
-        render={(name, i) => (
-          <div className="text-center">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-neutral-400">{places[i]?.distance ?? placeOf(property)}</p>
-            <p className="mt-2 text-[26px] uppercase tracking-[0.18em] text-neutral-700">{name}</p>
-          </div>
-        )}
-      />
-    </section>
-  ) : null;
-
   const privateCircle = (
     <section className="relative flex min-h-[100vh] items-center justify-center overflow-hidden px-6 py-24">
       <MediaFill video={videos[0]} image={pick(pool, 8)} grayscale />
@@ -234,10 +212,11 @@ export function AtelierTemplate(p: StudioTemplateProps) {
       </header>
 
       <StudioSections
+        templateKey={p.templateKey}
         sections={p.sections}
         blocks={blocks}
         wrapClass={() => 'px-5 py-24 sm:px-10 sm:py-28'}
-        after={{ overview: pinnedQuote, gallery: materialBlock, units: promo, location: reach, tours: privateCircle, floorplans: benefits }}
+        after={{ overview: pinnedQuote, gallery: materialBlock, units: promo, tours: privateCircle, floorplans: benefits }}
       />
 
       <footer className="px-6 pb-10 pt-16 sm:px-10" style={{ background: '#0f0f0f' }}>

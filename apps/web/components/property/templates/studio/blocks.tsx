@@ -3,17 +3,19 @@
 import type { ReactNode } from 'react';
 import type { Property, RentListing } from '../../../../lib/types';
 import type { SectionCopy } from '../../../../lib/branding/theme';
-import { PropertyInsights } from '../../PropertyInsights';
 import { StreetViewButtons } from '../../StreetViewButtons';
-import { PropertyTours } from '../../PropertyTours';
+import { sharedSections, WIDE_SECTIONS } from '../../sections';
+import { brandVars, skinFor } from '../../sections/skins';
 import { PropertyRentListings } from '../../PropertyRentListings';
 import {
-  KitBooking, KitConstruction, KitFloorPlans, KitGallery, KitLocation, KitUnits, type KitStyle,
+  KitConstruction, KitFloorPlans, KitGallery, KitUnits, type KitStyle,
 } from '../kit';
 
 /** Props every studio template receives from the page. */
 export interface StudioTemplateProps {
   property: Property;
+  /** Which template this is, for the sections all of them share. */
+  templateKey?: string;
   ctaLabel?: string;
   overlay?: boolean;
   /** Section ids to render, in the developer's order. */
@@ -52,18 +54,6 @@ export function standardBlocks(
         />
       </div>
     ) : null,
-    tours: (
-      <PropertyTours
-        propertySlug={property.slug}
-        propertyName={property.name}
-        has3D={property.has3DTour}
-        hasVR={property.hasVRTour}
-        hasCinematic={property.hasCinematicTour}
-        backdropUrl={property.galleryImages?.[0] ?? property.heroImageUrl}
-        latitude={property.address?.coordinates?.lat}
-        longitude={property.address?.coordinates?.lng}
-      />
-    ),
     units: property.units?.length || property.unitTypes?.length ? (
       <KitUnits
         units={property.units}
@@ -78,28 +68,19 @@ export function standardBlocks(
     floorplans: property.floorPlans?.length
       ? <KitFloorPlans floorPlans={property.floorPlans} style={style} copy={copy('floorplans')} />
       : null,
-    location: (
-      <KitLocation
-        address={property.address}
-        amenities={property.amenities}
-        style={style}
-        copy={copy('location')}
-        image={property.areaPhotos?.[0]?.url ?? property.galleryImages?.[1] ?? property.heroImageUrl}
-      />
-    ),
-    insights: <PropertyInsights property={property as never} tone={style.onDark ? 'dark' : 'light'} />,
     construction: property.constructionUpdates?.length
       ? <KitConstruction updates={property.constructionUpdates} style={style} copy={copy('construction')} />
       : null,
     rentals: p.rentListings?.length ? <PropertyRentListings listings={p.rentListings} /> : null,
-    booking: <KitBooking property={property} style={style} copy={copy('booking')} />,
+    ...sharedSections({ property, template: p.templateKey ?? 'CLASSIC', copy, ctaLabel: p.ctaLabel }),
   };
   return { ...base, ...overrides };
 }
 
 /** Sections that render their own <section id> or span the viewport. */
-const SELF_ANCHORED = new Set(['rentals', 'tours']);
-const FULL_BLEED = new Set(['tours']);
+const SELF_ANCHORED = new Set(['rentals']);
+const WIDE = new Set<string>(WIDE_SECTIONS);
+const FULL_BLEED = WIDE;
 
 /**
  * Lays out the developer's sections in their order, each wrapped in the
@@ -108,12 +89,14 @@ const FULL_BLEED = new Set(['tours']);
  * section does, so hiding "Location" also hides what hangs off it.
  */
 export function StudioSections({
+  templateKey,
   sections,
   blocks,
   after = {},
   wrapClass,
   bleed = [],
 }: {
+  templateKey?: string;
   sections: string[];
   blocks: Record<string, ReactNode>;
   after?: Partial<Record<string, ReactNode>>;
@@ -122,13 +105,14 @@ export function StudioSections({
   /** Extra ids this template renders full-width without the wrapper. */
   bleed?: string[];
 }) {
-  const visible = sections.filter((id) => blocks[id]);
+  const visible = sections.filter((id) => blocks[id] || after[id]);
   const fullBleed = new Set([...FULL_BLEED, ...bleed]);
+  const brand = brandVars(skinFor(templateKey));
   return (
     <>
       {visible.map((id, i) => (
-        <div key={id}>
-          {fullBleed.has(id) ? (
+        <div key={id} style={WIDE.has(id) ? undefined : brand}>
+          {!blocks[id] ? null : fullBleed.has(id) ? (
             <div id={SELF_ANCHORED.has(id) ? undefined : id} className="scroll-mt-24">{blocks[id]}</div>
           ) : (
             <section id={SELF_ANCHORED.has(id) ? undefined : id} className={`scroll-mt-24 ${wrapClass(id, i)}`}>

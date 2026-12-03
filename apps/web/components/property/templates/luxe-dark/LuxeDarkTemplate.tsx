@@ -4,22 +4,21 @@ import { MarketedBy } from '../../MarketedBy';
 import type { Property } from '../../../../lib/types';
 import type { RentListing } from '../../../../lib/types';
 import type { SectionCopy } from '../../../../lib/branding/theme';
-import { PropertyInsights } from '../../PropertyInsights';
 import { StreetViewButtons } from '../../StreetViewButtons';
-import { PropertyTours } from '../../PropertyTours';
+import { sharedSections, WIDE_SECTIONS } from '../../sections';
+import { brandVars, skinFor } from '../../sections/skins';
 import { PropertyRentListings } from '../../PropertyRentListings';
 import { TemplateHero } from '../TemplateHero';
 import { KitNav } from '../KitTemplate';
 import type { KitStyle } from '../kit';
 import { templateFor } from '../../../../lib/branding/templates';
 import { SECTIONS } from '../../../../lib/branding/theme';
+import { Brand } from '../../BrandLogo';
 import { PropertyMonogram } from '../../PropertyMonogram';
 import {
-  LuxeBooking,
   LuxeConstruction,
   LuxeFloorPlans,
   LuxeGallery,
-  LuxeLocation,
   LuxeOverview,
   LuxeUnits,
 } from './sections';
@@ -38,7 +37,7 @@ import {
  * Sections whose component renders its own <section id="…">; the wrapper must
  * not repeat the id, or anchor navigation and scroll-spy break.
  */
-const SELF_ANCHORED = new Set(['rentals', 'tours']);
+const SELF_ANCHORED = new Set(['rentals']);
 
 /**
  * What the shared bar and footer need to know about this template.
@@ -59,13 +58,13 @@ const LUXE_STYLE: KitStyle = {
 const LUXE_TEMPLATE = templateFor('LUXE_DARK');
 
 /** Sections that span the viewport and bring their own padding. */
-const FULL_BLEED = new Set(['tours']);
+const FULL_BLEED = new Set<string>(WIDE_SECTIONS);
 
 function Section({ id, children }: { id: string; children: React.ReactNode }) {
   // A full-bleed section is returned bare: wrapping it in this padded, centred
   // shell is exactly what it needs to escape, and no margin trick can undo a
   // max-width it is nested inside.
-  if (FULL_BLEED.has(id)) return <>{children}</>;
+  if (FULL_BLEED.has(id)) return <div id={id} className="scroll-mt-20">{children}</div>;
   return (
     <section id={SELF_ANCHORED.has(id) ? undefined : id} className="scroll-mt-28 px-6 py-24 sm:px-10 sm:py-32">
       <div className="mx-auto max-w-[1200px]">{children}</div>
@@ -84,6 +83,7 @@ export function LuxeDarkTemplate({
   rentListings,
 }: {
   property: Property;
+  templateKey?: string;
   ctaLabel?: string;
   overlay?: boolean;
   /** Section ids to render, in order — the developer's own arrangement. */
@@ -115,18 +115,6 @@ export function LuxeDarkTemplate({
         />
       </div>
     ) : null,
-    tours: (
-      <PropertyTours
-        propertySlug={property.slug}
-        propertyName={property.name}
-        has3D={property.has3DTour}
-        hasVR={property.hasVRTour}
-        hasCinematic={property.hasCinematicTour}
-        backdropUrl={property.galleryImages?.[0] ?? property.heroImageUrl}
-        latitude={property.address?.coordinates?.lat}
-        longitude={property.address?.coordinates?.lng}
-      />
-    ),
     units: property.units?.length || property.unitTypes?.length ? (
       <LuxeUnits
         units={property.units}
@@ -140,19 +128,15 @@ export function LuxeDarkTemplate({
     floorplans: property.floorPlans?.length
       ? <LuxeFloorPlans floorPlans={property.floorPlans} copy={copy('floorplans')} />
       : null,
-    location: (
-      <LuxeLocation address={property.address} amenities={property.amenities} copy={copy('location')} />
-    ),
-    insights: <PropertyInsights property={property as never} tone="dark" />,
     construction: property.constructionUpdates?.length
       ? <LuxeConstruction updates={property.constructionUpdates} copy={copy('construction')} />
       : null,
     rentals: rentListings?.length ? <PropertyRentListings listings={rentListings} /> : null,
-    booking: <LuxeBooking property={property} copy={copy('booking')} />,
+    ...sharedSections({ property, template: 'LUXE_DARK', copy, ctaLabel }),
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0b0c]">
+    <div className="min-h-screen bg-[#0b0b0c]" style={brandVars(skinFor('LUXE_DARK'))}>
       {/*
         The shared bar, not a private copy.
 
@@ -195,15 +179,9 @@ export function LuxeDarkTemplate({
           <div className="grid grid-cols-1 gap-12 md:grid-cols-3">
             <div>
               <div className="flex items-center gap-3">
-                <PropertyMonogram
-                  name={property.name}
-                  logoUrl={property.logoUrl}
-                  size={42}
-                  onDark
-                />
-                <p className="text-[15px] font-light uppercase tracking-[0.2em] text-white">
-                  {property.name}
-                </p>
+                <Brand name={property.name} logoUrl={property.logoUrl} size={48} onDark
+                  fallback={<PropertyMonogram name={property.name} size={42} onDark />}
+                  className="text-[15px] font-light uppercase tracking-[0.2em] text-white" />
               </div>
               {property.tagline && (
                 <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-white/45">

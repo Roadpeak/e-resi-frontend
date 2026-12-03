@@ -163,7 +163,7 @@ export function FilmsCard({ slug }: { slug: string }) {
   return (
     <div className={card}>
       <h3 className="flex items-center gap-2 text-[18px] text-[#202124]"><Film size={19} aria-hidden /> {tr('Films')}</h3>
-      <p className="mt-1 text-sm text-[#5f6368]">{tr('Any film from a camera, drone or phone, up to 3 GB. It goes live straight away, and a version that plays smoothly on every phone replaces it a few minutes later.')}</p>
+      <p className="mt-1 text-sm text-[#5f6368]">{tr('Visitors move through these by scrolling, at their own pace. Use one slow, steady walk with no cuts. Any film up to 3 GB works: it goes live straight away, and a version that scrolls smoothly replaces it a few minutes later.')}</p>
 
       <div className="mt-4 grid gap-3 rounded-2xl bg-[#f8f9fa] p-4 sm:grid-cols-2">
         <label className="text-[13px] font-medium text-[#5f6368]">{tr('What it shows')}

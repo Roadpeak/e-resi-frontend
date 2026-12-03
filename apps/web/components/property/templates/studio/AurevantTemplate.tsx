@@ -216,6 +216,7 @@ export function AurevantTemplate(p: StudioTemplateProps) {
       </header>
 
       <StudioSections
+        templateKey={p.templateKey}
         sections={p.sections}
         blocks={blocks}
         wrapClass={() => 'px-5 py-20 sm:px-10 sm:py-28'}

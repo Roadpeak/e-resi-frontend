@@ -49,11 +49,3 @@
 .home-tag:focus-visible { outline: 3px solid #0075dc; outline-offset: 2px; border-radius: 999px; }
 .social .maplibregl-ctrl-group { border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgb(0 0 0 / 0.18); }
 .social .maplibregl-ctrl-group button { width: 42px; height: 42px; }
-
-/* The film's seek bar: our own line underneath, the browser's handle on top. */
-.film-bar { appearance: none; background: transparent; }
-.film-bar::-webkit-slider-runnable-track { background: transparent; }
-.film-bar::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 999px; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.4); }
-.film-bar::-moz-range-track { background: transparent; }
-.film-bar::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 999px; background: #fff; }
-.film-bar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 999px; }

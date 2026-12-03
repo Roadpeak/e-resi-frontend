@@ -3,8 +3,8 @@ import { fileUrl } from './files';
 /**
  * Addresses for the films.
  *
- * Films in our own storage are prepared when they are uploaded: <id>.web.mp4 for
- * computers and <id>.web-720.mp4 for phones. Older ones are on Cloudinary, which
+ * Films in our own storage are prepared when they are uploaded: <id>.s.web.mp4 for
+ * computers, and copies named after it for phones and for the scroll-through. Older ones are on Cloudinary, which
  * converts as it sends.
  */
 
@@ -55,10 +55,15 @@ export function videoPosterUrl(url: string): string | undefined {
   return transformed.replace(/\.(mp4|mov|webm|m4v)(\?|$)/i, '.jpg$2');
 }
 
-/** A whole film, to be watched. `light` is for phones and slow connections. */
-export function filmUrl(url: string, light = false): string {
-  if (isCloudinaryVideo(url)) return withTransform(url, light ? 'f_mp4,vc_h264,q_auto:eco,w_1280,c_limit' : 'f_mp4,vc_h264,q_auto:good,w_1920,c_limit');
-  return fileUrl(light ? url.replace(/\.web\.mp4$/, '.web-720.mp4') : url);
+/**
+ * The film to scroll through, best first. The later ones are for films that are
+ * not prepared yet: they still work, only less smoothly.
+ */
+export function scrollFilmUrls(url: string, light: boolean): string[] {
+  // ki_0.2: a frame it can stop on every fifth of a second.
+  if (isCloudinaryVideo(url)) return [withTransform(url, `f_mp4,vc_h264,q_auto:${light ? 'eco' : 'good'},ki_0.2,w_${light ? 1280 : 1920},c_limit`), url];
+  if (!/\.s\.web\.mp4$/.test(url)) return [fileUrl(url)];
+  return [fileUrl(url.replace(/\.web\.mp4$/, light ? '.web-scroll-720.mp4' : '.web-scroll.mp4')), fileUrl(url)];
 }
 
 /** The still shown before a film plays. */

@@ -23,8 +23,6 @@ const STYLE: KitStyle = {
 };
 const GROUND = '#f3f4f1';
 const INK = '#1d1d1b';
-/** The dark band stays charcoal: its white text must stay readable whatever brand colour is picked. */
-const DARK = '#2d2a29';
 
 function Heading({ title, sub, light = false }: { title: string; sub?: string; light?: boolean }) {
   return (
@@ -126,36 +124,6 @@ export function FrameTemplate(p: StudioTemplateProps) {
     </section>
   );
 
-  const rows = [
-    property.hasCinematicTour && { title: 'Cinematic tour', body: 'A film of the development, scene by scene.', href: '#tours' },
-    property.has3DTour && { title: '3D walkthrough', body: 'Move room to room at your own pace.', href: '#tours' },
-    property.hasVRTour && { title: 'VR experience', body: 'Stand inside the home with a headset.', href: '#tours' },
-    property.floorPlans?.length && { title: 'Floor plans', body: 'Every layout, measured and drawn.', href: '#floorplans' },
-    { title: 'Available units', body: 'Prices and availability, kept current.', href: '#units' },
-  ].filter(Boolean) as { title: string; body: string; href: string }[];
-
-  const darkRows = (
-    <section className="px-5 py-24 sm:px-8 sm:py-28" style={{ background: DARK }}>
-      <div className="mx-auto max-w-[1240px]">
-        <Heading light title="Everything you need to decide" sub="See it, measure it, choose it — before it is built." />
-        <div className="border-t border-white/10">
-          {rows.map((r, i) => (
-            <Rise key={r.title} delay={i * 0.05}>
-              <div className="grid items-center gap-6 border-b border-white/10 py-10 text-white sm:grid-cols-[80px_1fr_1fr]">
-                <p className="text-[24px] text-white/80">{String(i + 1).padStart(2, '0')}</p>
-                <p className="text-[32px] font-medium leading-tight sm:text-[40px]" style={{ fontFamily: 'var(--tpl-font-heading)' }}>{r.title}</p>
-                <div>
-                  <p className="text-[15px] text-white/70">{r.body}</p>
-                  <a href={r.href} className="mt-4 inline-flex rounded-full bg-white px-5 py-2 text-[13px] font-medium text-neutral-900">Explore</a>
-                </div>
-              </div>
-            </Rise>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-
   const faqBlock = (
     <section className="px-5 py-24 sm:px-8 sm:py-28" style={{ background: GROUND }}>
       <div className="mx-auto max-w-[1240px]">
@@ -208,10 +176,11 @@ export function FrameTemplate(p: StudioTemplateProps) {
       </header>
 
       <StudioSections
+        templateKey={p.templateKey}
         sections={p.sections}
         blocks={blocks}
         wrapClass={() => 'px-5 py-24 sm:px-8 sm:py-28'}
-        after={{ overview: statsBand, units: stepsBlock, tours: darkRows, location: faqBlock }}
+        after={{ overview: statsBand, units: stepsBlock, location: faqBlock }}
       />
 
       {/* Closing band */}

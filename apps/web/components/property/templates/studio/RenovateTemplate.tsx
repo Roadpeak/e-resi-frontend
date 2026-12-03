@@ -290,6 +290,7 @@ export function RenovateTemplate(p: StudioTemplateProps) {
       </div>
 
       <StudioSections
+        templateKey={p.templateKey}
         sections={p.sections}
         blocks={blocks}
         wrapClass={() => 'px-5 py-16 sm:py-20'}

@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { BrandLogo } from './BrandLogo';
 import { cn } from '../../lib/utils';
 
 /**
@@ -50,7 +50,7 @@ export function PropertyMonogram({
 }: {
   name: string;
   logoUrl?: string | null;
-  /** Rendered square, in px. */
+  /** The monogram's side, and about the space a logo takes, in px. */
   size?: number;
   /** Dark grounds invert the rule and the letterforms. */
   onDark?: boolean;
@@ -58,22 +58,7 @@ export function PropertyMonogram({
 }) {
   const radius = Math.round(size * 0.28);
 
-  if (logoUrl) {
-    return (
-      <span
-        className={cn('relative shrink-0 overflow-hidden bg-white ring-1 ring-black/5', className)}
-        style={{ width: size, height: size, borderRadius: radius }}
-      >
-        <Image
-          src={logoUrl}
-          alt={`${name} logo`}
-          fill
-          className="object-contain p-[8%]"
-          sizes={`${size}px`}
-        />
-      </span>
-    );
-  }
+  if (logoUrl) return <BrandLogo name={name} logoUrl={logoUrl} size={size} onDark={onDark} className={className} />;
 
   const initials = initialsOf(name);
 

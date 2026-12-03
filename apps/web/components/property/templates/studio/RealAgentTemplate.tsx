@@ -180,6 +180,7 @@ export function RealAgentTemplate(p: StudioTemplateProps) {
       </header>
 
       <StudioSections
+        templateKey={p.templateKey}
         sections={p.sections}
         blocks={blocks}
         wrapClass={() => 'px-4 py-20 sm:px-8 sm:py-24'}

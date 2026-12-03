@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import type { Property } from '../../lib/types';
+import { Brand } from './BrandLogo';
 import { PropertyMonogram } from './PropertyMonogram';
 import { Button } from '../ui/Button';
 import { useAuthStore } from '../../lib/stores/auth.store';
@@ -238,18 +239,10 @@ export function PropertyTopbar({
               site; our attribution lives in the footer instead. */}
           <div className="flex items-center gap-3 shrink-0">
             <Link href={homeHref} className="flex items-center gap-2.5 min-w-0" aria-label={property.name}>
-              <PropertyMonogram
-                name={property.name}
-                logoUrl={logoUrl}
-                size={36}
-                onDark={navbar.onDark}
-              />
-              <span
-                className="text-[15px] font-semibold truncate max-w-[10rem] sm:max-w-xs"
-                style={{ fontFamily: 'var(--brand-font-heading)', color: navbar.foreground }}
-              >
-                {property.name}
-              </span>
+              <Brand name={property.name} logoUrl={logoUrl} size={36} onDark={navbar.onDark}
+                fallback={<PropertyMonogram name={property.name} size={36} onDark={navbar.onDark} />}
+                className="max-w-[10rem] text-[15px] font-semibold sm:max-w-xs"
+                style={{ fontFamily: 'var(--brand-font-heading)', color: navbar.foreground }} />
             </Link>
 
             {/* Back to the marketplace only for visitors who came from it. A

@@ -261,6 +261,7 @@ export function PrestigeTemplate(p: StudioTemplateProps) {
       </header>
 
       <StudioSections
+        templateKey={p.templateKey}
         sections={p.sections}
         blocks={blocks}
         wrapClass={() => 'px-5 py-24 sm:px-8'}

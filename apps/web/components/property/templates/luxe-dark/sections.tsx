@@ -4,11 +4,10 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Check, MapPin } from 'lucide-react';
-import { googleMapsUrl } from '../../../../lib/maps/google';
-import type { Property, Unit, FloorPlan, Amenity, ConstructionUpdate } from '../../../../lib/types';
+import { ArrowUpRight, Check } from 'lucide-react';
+import type { Property, Unit, FloorPlan, ConstructionUpdate } from '../../../../lib/types';
 import { formatPrice, formatCompletionDate } from '../../../../lib/utils';
-import { useBooking, useLightbox, useUnits, unitStatus } from '../hooks';
+import { useLightbox, useUnits, unitStatus } from '../hooks';
 import type { SectionCopy } from '../../../../lib/branding/theme';
 import { UnitTypeList } from '../../UnitTypeList';
 import { unitCurrency } from '../../../../lib/units/unit-types';
@@ -379,59 +378,6 @@ export function LuxeFloorPlans({ floorPlans, copy }: { floorPlans: FloorPlan[]; 
   );
 }
 
-// ─── Location ───────────────────────────────────────────────────────────────
-
-export function LuxeLocation({
-  address,
-  amenities,
-  copy,
-}: {
-  address: Property['address'];
-  amenities: Amenity[];
-  copy?: SectionCopy;
-}) {
-  return (
-    <div>
-      <Heading index="05" eyebrow="Location" title="Where it stands." copy={copy} />
-      <div className="grid gap-14 lg:grid-cols-2">
-        <Reveal>
-          <p className="flex items-start gap-3 text-[17px] leading-relaxed text-white/70">
-            <MapPin size={18} className="mt-1 shrink-0" style={{ color: 'var(--brand)' }} />
-            <span>
-              {[address?.street, address?.neighborhood, address?.city, address?.county]
-                .filter(Boolean)
-                .join(', ')}
-            </span>
-          </p>
-
-          <a
-            href={googleMapsUrl(address)}
-            target="_blank"
-            rel="noreferrer noopener"
-            className={"mt-6 inline-flex items-center gap-2 border border-white/25 px-5 py-2.5 text-[13px] text-white transition-colors hover:bg-white/10"}
-          >
-            <MapPin size={15} /> View on Google Maps <ArrowUpRight size={14} />
-          </a>
-        </Reveal>
-
-        {amenities?.length > 0 && (
-          <Reveal delay={0.08}>
-            <p className="mb-5 text-[11px] uppercase tracking-[0.2em] text-white/40">Nearby</p>
-            <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-              {amenities.slice(0, 10).map((a) => (
-                <p key={a.id ?? a.name} className="text-[15px] text-white/65">
-                  {a.name}
-                  {a.distance ? <span className="text-white/35"> · {a.distance}</span> : null}
-                </p>
-              ))}
-            </div>
-          </Reveal>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ─── Construction ───────────────────────────────────────────────────────────
 
 export function LuxeConstruction({ updates, copy }: { updates: ConstructionUpdate[]; copy?: SectionCopy }) {
@@ -469,101 +415,3 @@ export function LuxeConstruction({ updates, copy }: { updates: ConstructionUpdat
   );
 }
 
-// ─── Booking ────────────────────────────────────────────────────────────────
-
-export function LuxeBooking({ property, copy }: { property: Property; copy?: SectionCopy }) {
-  const b = useBooking(property);
-
-  const fieldCls =
-    'w-full border-b border-white/20 bg-transparent py-3.5 text-[16px] text-white placeholder:text-white/30 outline-none transition-colors focus:border-white/60';
-
-  if (b.submitted) {
-    return (
-      <div className="border border-white/15 px-8 py-20 text-center">
-        <p className="text-[26px] font-light text-white">Request received.</p>
-        <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-white/55">
-          The team at {property.developer?.name || 'this development'} will confirm your viewing
-          shortly.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <Heading index="07" eyebrow="Enquire" title="Arrange a viewing." copy={copy} />
-
-      <form onSubmit={b.onSubmit} className="grid gap-14 lg:grid-cols-[1fr_1.1fr]">
-        <div>
-          <p className="max-w-sm text-[16px] leading-relaxed text-white/60">
-            Tell us when suits you. A member of the team will confirm and, if you prefer, walk you
-            through the residence remotely.
-          </p>
-
-          <div className="mt-9 flex gap-2">
-            {(['virtual', 'physical'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => b.setViewType(t)}
-                className="cursor-pointer border px-5 py-2.5 text-[12px] uppercase tracking-[0.14em] transition-colors"
-                style={
-                  b.viewType === t
-                    ? { borderColor: 'var(--brand)', color: 'var(--brand)' }
-                    : { borderColor: 'rgba(255,255,255,0.2)', color: 'rgba(255,255,255,0.5)' }
-                }
-              >
-                {t === 'virtual' ? 'Virtual' : 'In person'}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <input {...b.register('name')} placeholder="Full name" className={fieldCls} />
-            {b.errors.name && <p className="mt-2 text-[12px] text-red-400">{b.errors.name.message}</p>}
-          </div>
-          <div>
-            <input {...b.register('email')} placeholder="Email" className={fieldCls} />
-            {b.errors.email && <p className="mt-2 text-[12px] text-red-400">{b.errors.email.message}</p>}
-          </div>
-          <div>
-            <input {...b.register('phone')} placeholder="Phone" className={fieldCls} />
-            {b.errors.phone && <p className="mt-2 text-[12px] text-red-400">{b.errors.phone.message}</p>}
-          </div>
-          <div>
-            <input type="date" {...b.register('preferredDate')} className={fieldCls} />
-            {b.errors.preferredDate && (
-              <p className="mt-2 text-[12px] text-red-400">{b.errors.preferredDate.message}</p>
-            )}
-          </div>
-          <div>
-            <input type="time" {...b.register('preferredTime')} className={fieldCls} />
-          </div>
-          <div className="sm:col-span-2">
-            <textarea
-              {...b.register('message')}
-              rows={2}
-              placeholder="Anything we should know? (optional)"
-              className={`${fieldCls} resize-none`}
-            />
-          </div>
-
-          {b.serverError && (
-            <p className="text-[13px] text-red-400 sm:col-span-2">{b.serverError}</p>
-          )}
-
-          <button
-            type="submit"
-            disabled={b.isSubmitting}
-            className="mt-2 cursor-pointer justify-self-start px-9 py-4 text-[13px] uppercase tracking-[0.16em] transition-opacity hover:opacity-90 disabled:opacity-50 sm:col-span-2"
-            style={{ background: 'var(--brand)', color: 'var(--brand-on)' }}
-          >
-            {b.isSubmitting ? 'Sending…' : 'Request viewing'}
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-}

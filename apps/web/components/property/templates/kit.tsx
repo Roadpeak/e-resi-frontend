@@ -4,14 +4,13 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Check, MapPin } from 'lucide-react';
-import { googleMapsUrl } from '../../../lib/maps/google';
+import { ArrowUpRight, Check } from 'lucide-react';
 import type {
-  Property, Unit, FloorPlan, Amenity, ConstructionUpdate,
+  Property, Unit, FloorPlan, ConstructionUpdate,
 } from '../../../lib/types';
 import { formatPrice, formatCompletionDate } from '../../../lib/utils';
 import type { SectionCopy } from '../../../lib/branding/theme';
-import { useBooking, useLightbox, useUnits, unitStatus } from './hooks';
+import { useLightbox, useUnits, unitStatus } from './hooks';
 import { UnitTypeList } from '../UnitTypeList';
 import { unitCurrency } from '../../../lib/units/unit-types';
 import { ChatWithDeveloper } from '../../chat/ChatWithDeveloper';
@@ -558,70 +557,6 @@ export function KitFloorPlans({ floorPlans, style, copy }: { floorPlans: FloorPl
   );
 }
 
-// ─── Location ───────────────────────────────────────────────────────────────
-
-export function KitLocation({
-  address,
-  amenities,
-  style,
-  copy,
-  image,
-}: {
-  address: Property['address'];
-  amenities: Amenity[];
-  style: KitStyle;
-  copy?: SectionCopy;
-  /** Shown beside the address when there are no nearby places to list. */
-  image?: string;
-}) {
-  const t = tone(style);
-  return (
-    <div>
-      <KitHeading style={style} index="05" eyebrow="Location" title="Where it stands."
-        copy={copy} />
-      <div className="grid gap-12 lg:grid-cols-2">
-        <Reveal>
-          <p className={`flex items-start gap-3 text-[17px] leading-relaxed ${t.body}`}>
-            <MapPin size={18} className="mt-1 shrink-0" style={{ color: 'var(--brand)' }} />
-            <span>{[address?.street, address?.neighborhood, address?.city, address?.county].filter(Boolean).join(', ')}</span>
-          </p>
-
-          {/* A link out to Google Maps rather than an embedded map: the
-              embedded tiles clashed with every template around them. */}
-          <a
-            href={googleMapsUrl(address)}
-            target="_blank"
-            rel="noreferrer noopener"
-            className={`mt-6 inline-flex items-center gap-2 ${style.radius} border ${t.borderStrong} px-5 py-2.5 text-[13px] ${t.text} transition-opacity hover:opacity-70`}
-          >
-            <MapPin size={15} /> View on Google Maps <ArrowUpRight size={14} />
-          </a>
-        </Reveal>
-        {!amenities?.length && image && (
-          <Reveal delay={0.08}>
-            <div className={`relative aspect-[16/10] overflow-hidden ${style.radius}`}>
-              <Image src={image} alt="" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
-            </div>
-          </Reveal>
-        )}
-        {amenities?.length > 0 && (
-          <Reveal delay={0.08}>
-            <p className={`mb-5 text-[11px] uppercase tracking-[0.18em] ${t.faint}`}>Nearby</p>
-            <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-              {amenities.slice(0, 10).map((a) => (
-                <p key={a.id ?? a.name} className={`text-[15px] ${t.body}`}>
-                  {a.name}
-                  {a.distance ? <span className={t.faint}> · {a.distance}</span> : null}
-                </p>
-              ))}
-            </div>
-          </Reveal>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ─── Construction ───────────────────────────────────────────────────────────
 
 export function KitConstruction({ updates, style, copy }: { updates: ConstructionUpdate[]; style: KitStyle; copy?: SectionCopy }) {
@@ -659,94 +594,3 @@ export function KitConstruction({ updates, style, copy }: { updates: Constructio
   );
 }
 
-// ─── Booking ────────────────────────────────────────────────────────────────
-
-export function KitBooking({ property, style, copy }: { property: Property; style: KitStyle; copy?: SectionCopy }) {
-  const t = tone(style);
-  const b = useBooking(property);
-
-  const boxed = style.unitsAs === 'cards';
-  const fieldCls = boxed
-    ? `w-full ${style.radius} border ${t.field} bg-transparent px-4 py-3 text-[15px] outline-none transition-colors`
-    : `w-full border-b ${t.field} bg-transparent py-3.5 text-[16px] outline-none transition-colors`;
-
-  if (b.submitted) {
-    return (
-      <div className={`${style.radius} border ${t.border} ${t.panel} px-8 py-20 text-center`}>
-        <p className={`text-[24px] ${t.heading}`}>Request received.</p>
-        <p className={`mx-auto mt-4 max-w-md text-[15px] leading-relaxed ${t.body}`}>
-          The team at {property.developer?.name || 'this development'} will confirm your viewing shortly.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <KitHeading style={style} index="07" eyebrow="Enquire" title="Arrange a viewing."
-        copy={copy} />
-
-      <form onSubmit={b.onSubmit} className="grid gap-12 lg:grid-cols-[1fr_1.1fr]">
-        <div>
-          <p className={`max-w-sm text-[16px] leading-relaxed ${t.body}`}>
-            Tell us when suits you. A member of the team will confirm and, if you prefer, walk you
-            through the property remotely.
-          </p>
-          <div className="mt-8 flex gap-2">
-            {(['virtual', 'physical'] as const).map((tp) => (
-              <button
-                key={tp}
-                type="button"
-                onClick={() => b.setViewType(tp)}
-                className={`cursor-pointer border ${style.radius} px-5 py-2.5 text-[12px] uppercase tracking-[0.12em] transition-colors`}
-                style={
-                  b.viewType === tp
-                    ? { borderColor: 'var(--brand)', color: 'var(--brand)' }
-                    : undefined
-                }
-              >
-                <span className={b.viewType === tp ? '' : t.muted}>
-                  {tp === 'virtual' ? 'Virtual' : 'In person'}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <input {...b.register('name')} placeholder="Full name" className={fieldCls} />
-            {b.errors.name && <p className="mt-2 text-[12px] text-red-500">{b.errors.name.message}</p>}
-          </div>
-          <div>
-            <input {...b.register('email')} placeholder="Email" className={fieldCls} />
-            {b.errors.email && <p className="mt-2 text-[12px] text-red-500">{b.errors.email.message}</p>}
-          </div>
-          <div>
-            <input {...b.register('phone')} placeholder="Phone" className={fieldCls} />
-            {b.errors.phone && <p className="mt-2 text-[12px] text-red-500">{b.errors.phone.message}</p>}
-          </div>
-          <div>
-            <input type="date" {...b.register('preferredDate')} className={fieldCls} />
-            {b.errors.preferredDate && <p className="mt-2 text-[12px] text-red-500">{b.errors.preferredDate.message}</p>}
-          </div>
-          <div>
-            <input type="time" {...b.register('preferredTime')} className={fieldCls} />
-          </div>
-          <div className="sm:col-span-2">
-            <textarea {...b.register('message')} rows={2} placeholder="Anything we should know? (optional)" className={`${fieldCls} resize-none`} />
-          </div>
-          {b.serverError && <p className="text-[13px] text-red-500 sm:col-span-2">{b.serverError}</p>}
-          <button
-            type="submit"
-            disabled={b.isSubmitting}
-            className={`mt-1 cursor-pointer justify-self-start ${style.radius} px-9 py-4 text-[13px] uppercase tracking-[0.14em] transition-opacity hover:opacity-90 disabled:opacity-50 sm:col-span-2`}
-            style={{ background: 'var(--brand)', color: 'var(--brand-on)' }}
-          >
-            {b.isSubmitting ? 'Sending…' : 'Request viewing'}
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-}

@@ -4,13 +4,12 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { KitStyle } from '../kit';
-import { KitBooking } from '../kit';
 import { formatPrice } from '../../../../lib/utils';
 import { ChatWithDeveloper } from '../../../chat/ChatWithDeveloper';
 import { StudioNav } from './StudioNav';
 import { standardBlocks, StudioSections, type StudioTemplateProps } from './blocks';
 import {
-  Accordion, CountUp, EASE, FooterColumns, HeroSlides, Marquee, MediaFill, Rise,
+  Accordion, CountUp, EASE, FooterColumns, HeroSlides, MediaFill, Rise,
   imagePool, pick, placeOf, propertyFaq, shortLine, heroLede, studioStats, videoPool,
 } from './primitives';
 
@@ -28,18 +27,6 @@ const STYLE: KitStyle = {
 const GROUND = '#f2f2f2';
 /** Signature gold, or the developer's colour once chosen. */
 const GOLD = 'var(--tpl-accent)';
-
-function BigTitle({ eyebrow, title, aside }: { eyebrow: string; title: string; aside?: string }) {
-  return (
-    <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-      <Rise>
-        <p className="text-[14px] text-neutral-500">{eyebrow}</p>
-        <h2 className="mt-2 text-[44px] leading-[1] tracking-[-0.03em] text-neutral-900 sm:text-[84px]" style={{ fontFamily: 'var(--tpl-font-heading)' }}>{title}</h2>
-      </Rise>
-      {aside && <p className="max-w-xs text-[14px] leading-relaxed text-neutral-500">{aside}</p>}
-    </div>
-  );
-}
 
 function GoldButton({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -118,48 +105,6 @@ export function GalleryTemplate(p: StudioTemplateProps) {
     </section>
   ) : null;
 
-  const formats = [
-    property.hasCinematicTour && 'Cinematic tour', property.has3DTour && '3D walkthrough', property.hasVRTour && 'Virtual reality',
-    property.floorPlans?.length && 'Floor plans', 'Live guided tours', 'Drone views',
-  ].filter(Boolean) as string[];
-  const formatsBand = (
-    <section className="px-2 py-6 sm:px-3">
-      <div className="relative overflow-hidden rounded-[24px] px-6 py-14 sm:px-12">
-        <MediaFill image={pick(pool, 3)} />
-        <div className="absolute inset-0 bg-black/55" />
-        <div className="relative text-white">
-          <p className="text-[14px] text-white/70">See it your way</p>
-          <h2 className="mt-2 text-[34px] sm:text-[52px]" style={{ fontFamily: 'var(--tpl-font-heading)' }}>Every way to explore</h2>
-          <div className="mt-10 border-t border-white/25 pt-10">
-            <Marquee items={formats} speed={28} render={(w) => <span className="text-[26px] font-light text-white/90 sm:text-[34px]">{w} <span className="px-6 text-white/40">·</span></span>} />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-
-  const tiles = (property.areaPhotos?.length
-    ? property.areaPhotos.map((a, i) => ({ label: a.title || property.amenities?.[i]?.name || placeOf(property), image: a.url }))
-    : (property.amenities ?? []).map((a, i) => ({ label: a.name, image: pick(pool, i + 4) }))
-  ).slice(0, 6);
-  const neighbourhood = tiles.length ? (
-    <section className="px-5 py-24 sm:px-8">
-      <div className="mx-auto max-w-[1240px]">
-        <BigTitle eyebrow="The area" title="The neighbourhood" aside={property.areaDescription || undefined} />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {tiles.map((t, i) => (
-            <Rise key={`${t.label}-${i}`} delay={(i % 3) * 0.06}>
-              <div className="group relative aspect-[4/3] overflow-hidden rounded-2xl">
-                <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105"><MediaFill image={t.image} /></div>
-                <div className="absolute inset-0 bg-black/30" />
-                <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-[20px] text-white">{t.label}</p>
-              </div>
-            </Rise>
-          ))}
-        </div>
-      </div>
-    </section>
-  ) : null;
 
   const faqBlock = (
     <section className="px-5 py-24 sm:px-8">
@@ -173,30 +118,7 @@ export function GalleryTemplate(p: StudioTemplateProps) {
     </section>
   );
 
-  const booking = (
-    <div className="relative overflow-hidden rounded-[24px]">
-      <MediaFill image={pick(pool, 5)} />
-      <div className="absolute inset-0 bg-black/35" />
-      <div className="relative grid gap-8 p-5 sm:p-8 lg:grid-cols-[0.8fr_1.2fr]">
-        <div className="flex flex-col justify-between gap-8 text-white">
-          <div>
-            <h2 className="text-[44px] sm:text-[60px]" style={{ fontFamily: 'var(--tpl-font-heading)' }}>Let’s talk</h2>
-            <p className="mt-3 max-w-xs text-[15px] text-white/85">Ready when you are. Book a visit or a live guided tour.</p>
-          </div>
-          <div className="hidden gap-2 sm:flex">
-            {[6, 7, 8].map((n) => (
-              <div key={n} className="relative h-20 w-28 overflow-hidden rounded-xl border-2 border-white/40"><MediaFill image={pick(pool, n)} /></div>
-            ))}
-          </div>
-        </div>
-        <div className="rounded-2xl bg-white p-6 sm:p-8">
-          <KitBooking property={property} style={STYLE} copy={copy('booking')} />
-        </div>
-      </div>
-    </div>
-  );
-
-  const blocks = standardBlocks(p, STYLE, { overview, booking });
+  const blocks = standardBlocks(p, STYLE, { overview });
 
   return (
     <div className="tpl-headings min-h-screen" style={{ background: GROUND, '--tpl-accent': 'var(--brand-custom, #c4a46d)', '--tpl-accent-on': 'var(--brand-custom-on, #ffffff)' } as React.CSSProperties}>
@@ -240,12 +162,13 @@ export function GalleryTemplate(p: StudioTemplateProps) {
       </header>
 
       <StudioSections
+        templateKey={p.templateKey}
         sections={p.sections}
         blocks={blocks}
         wrapClass={(id) => (id === 'units' || id === 'gallery'
           ? 'mx-2 my-6 rounded-[24px] bg-white px-5 py-20 sm:mx-3 sm:px-8'
           : 'px-5 py-24 sm:px-8')}
-        after={{ overview: statsCard, tours: formatsBand, location: neighbourhood, floorplans: faqBlock }}
+        after={{ overview: statsCard, floorplans: faqBlock }}
       />
 
       <footer className="px-2 pb-2 sm:px-3">

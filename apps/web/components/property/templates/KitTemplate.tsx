@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Share2, Menu, X } from 'lucide-react';
+import { Brand } from '../BrandLogo';
 import { PropertyMonogram } from '../PropertyMonogram';
 import { useAuthStore } from '../../../lib/stores/auth.store';
 import {
@@ -19,13 +20,13 @@ import type { Property } from '../../../lib/types';
 import type { MiniSiteTemplate } from '../../../lib/branding/templates';
 import type { RentListing } from '../../../lib/types';
 import type { SectionCopy } from '../../../lib/branding/theme';
-import { PropertyInsights } from '../PropertyInsights';
 import { StreetViewButtons } from '../StreetViewButtons';
-import { PropertyTours } from '../PropertyTours';
+import { hasTours, sharedSections, WIDE_SECTIONS } from '../sections';
+import { brandVars, skinFor } from '../sections/skins';
 import { PropertyRentListings } from '../PropertyRentListings';
 import { TemplateHero } from './TemplateHero';
 import {
-  KitBooking, KitConstruction, KitFloorPlans, KitGallery, KitLocation, KitOverview, KitUnits,
+  KitConstruction, KitFloorPlans, KitGallery, KitOverview, KitUnits,
   type KitStyle,
 } from './kit';
 
@@ -45,10 +46,10 @@ import {
  * silently break getElementById scroll targets and the nav's scroll-spy, which
  * is exactly what happened when the shared tour players were added.
  */
-const SELF_ANCHORED = new Set(['rentals', 'tours']);
+const SELF_ANCHORED = new Set(['rentals']);
 
 /** Sections that span the viewport rather than the centred column. */
-const FULL_BLEED = new Set(['tours']);
+const FULL_BLEED = new Set<string>(WIDE_SECTIONS);
 
 export const KIT_STYLES: Record<string, KitStyle> = {
   EDITORIAL: {
@@ -211,11 +212,7 @@ export function KitNav({
     {
       id: 'tours',
       label: 'Tours',
-      show:
-        !!property.hasCinematicTour ||
-        !!property.has3DTour ||
-        !!property.hasVRTour ||
-        typeof property.address?.coordinates?.lat === 'number',
+      show: hasTours(property),
     },
     { id: 'units', label: 'Units', show: !!property.units?.length },
     { id: 'location', label: 'Location', show: true },
@@ -281,18 +278,10 @@ export function KitNav({
             highest-status corner. The monogram stands in when no logo was
             uploaded, which is most developments. */}
         <Link href={`/${property.slug}`} className="flex min-w-0 items-center gap-2.5">
-          <PropertyMonogram
-            name={property.name}
-            logoUrl={property.logoUrl}
-            size={34}
-            onDark={onDarkBar}
-          />
-          <span
-            className={`truncate text-[16px] ${template.fonts.upperLabels ? 'uppercase tracking-[0.2em]' : 'font-semibold tracking-tight'}`}
-            style={{ color: fg, fontFamily: 'var(--tpl-font-heading)' }}
-          >
-            {property.name}
-          </span>
+          <Brand name={property.name} logoUrl={property.logoUrl} size={38} onDark={onDarkBar}
+            fallback={<PropertyMonogram name={property.name} size={34} onDark={onDarkBar} />}
+            className={`text-[16px] ${template.fonts.upperLabels ? 'uppercase tracking-[0.2em]' : 'font-semibold tracking-tight'}`}
+            style={{ color: fg, fontFamily: 'var(--tpl-font-heading)' }} />
         </Link>
 
         <div className={`hidden items-center lg:flex ${pill ? 'gap-1 rounded-full px-1.5 py-1.5' : 'gap-8'}`}
@@ -335,7 +324,7 @@ export function KitNav({
             <Heart size={15} className={saved ? 'fill-current' : undefined} />
           </button>
 
-          <div className="relative">
+          <div className="relative hidden sm:block">
             <button
               type="button"
               onClick={handleShare}
@@ -484,18 +473,6 @@ export function KitTemplate({
         />
       </div>
     ) : null,
-    tours: (
-      <PropertyTours
-        propertySlug={property.slug}
-        propertyName={property.name}
-        has3D={property.has3DTour}
-        hasVR={property.hasVRTour}
-        hasCinematic={property.hasCinematicTour}
-        backdropUrl={property.galleryImages?.[0] ?? property.heroImageUrl}
-        latitude={property.address?.coordinates?.lat}
-        longitude={property.address?.coordinates?.lng}
-      />
-    ),
     units: property.units?.length || property.unitTypes?.length ? (
       <KitUnits
         units={property.units}
@@ -510,24 +487,11 @@ export function KitTemplate({
     floorplans: property.floorPlans?.length ? (
       <KitFloorPlans floorPlans={property.floorPlans} style={style} copy={copy('floorplans')} />
     ) : null,
-    location: (
-      <KitLocation
-        address={property.address}
-        amenities={property.amenities}
-        style={style}
-        copy={copy('location')}
-        image={property.areaPhotos?.[0]?.url ?? property.galleryImages?.[1] ?? property.heroImageUrl}
-      />
-    ),
-    // tone is load-bearing on the dark templates. Without it this renders its
-    // default near-black text, which on Statement's #0b0b0c ground is
-    // invisible — an entire reference section a buyer simply could not read.
-    insights: <PropertyInsights property={property as never} tone={style.onDark ? 'dark' : 'light'} />,
     construction: property.constructionUpdates?.length ? (
       <KitConstruction updates={property.constructionUpdates} style={style} copy={copy('construction')} />
     ) : null,
     rentals: rentListings?.length ? <PropertyRentListings listings={rentListings} /> : null,
-    booking: <KitBooking property={property} style={style} copy={copy('booking')} />,
+    ...sharedSections({ property, template: template.key, copy, ctaLabel }),
   };
 
   const pad = template.airy ? 'py-24 sm:py-32' : 'py-16 sm:py-20';
@@ -535,7 +499,7 @@ export function KitTemplate({
   const muted = style.onDark ? 'rgba(255,255,255,0.50)' : 'rgba(24,25,26,0.55)';
 
   return (
-    <div className="min-h-screen" style={{ background: ground }}>
+    <div className="min-h-screen" style={{ background: ground, ...brandVars(skinFor(template.key)) }}>
       <KitNav property={property} ctaLabel={ctaLabel} style={style} template={template} />
 
       <TemplateHero
@@ -556,7 +520,7 @@ export function KitTemplate({
           // not be nested in the centred, padded shell below — that max-width
           // is precisely what it needs to escape.
           FULL_BLEED.has(id) ? (
-            <div key={id}>{blocks[id]}</div>
+            <div key={id} id={id} className="scroll-mt-20">{blocks[id]}</div>
           ) : (
             <section
               key={id}
@@ -592,18 +556,10 @@ export function KitTemplate({
             {/* The development */}
             <div>
               <div className="flex items-center gap-3">
-                <PropertyMonogram
-                  name={property.name}
-                  logoUrl={property.logoUrl}
-                  size={42}
-                  onDark={style.onDark}
-                />
-                <p
+                <Brand name={property.name} logoUrl={property.logoUrl} size={48} onDark={style.onDark}
+                  fallback={<PropertyMonogram name={property.name} size={42} onDark={style.onDark} />}
                   className={`text-[15px] ${template.fonts.upperLabels ? 'uppercase tracking-[0.18em]' : 'font-semibold'}`}
-                  style={{ color: style.onDark ? '#fff' : '#18191a', fontFamily: 'var(--tpl-font-heading)' }}
-                >
-                  {property.name}
-                </p>
+                  style={{ color: style.onDark ? '#fff' : '#18191a', fontFamily: 'var(--tpl-font-heading)' }} />
               </div>
               {property.tagline && (
                 <p className="mt-4 max-w-xs text-[13px] leading-relaxed" style={{ color: muted }}>

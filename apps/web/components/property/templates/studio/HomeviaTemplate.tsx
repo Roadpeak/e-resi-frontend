@@ -162,7 +162,7 @@ export function HomeviaTemplate(p: StudioTemplateProps) {
   const blocks = standardBlocks(p, STYLE, { overview });
 
   return (
-    <div className="tpl-headings min-h-screen bg-white" style={{ '--tpl-accent': 'var(--brand-custom, #b08968)', '--tpl-accent-on': 'var(--brand-custom-on, #ffffff)', '--tpl-cta': 'var(--brand-custom, #ffffff)', '--tpl-cta-on': 'var(--brand-custom-on, #171717)' } as React.CSSProperties}>
+    <div className="tpl-headings min-h-screen overflow-x-clip bg-white" style={{ '--tpl-accent': 'var(--brand-custom, #b08968)', '--tpl-accent-on': 'var(--brand-custom-on, #ffffff)', '--tpl-cta': 'var(--brand-custom, #ffffff)', '--tpl-cta-on': 'var(--brand-custom-on, #171717)' } as React.CSSProperties}>
       <StudioNav variant="homevia" property={property} ctaLabel={cta} />
 
       <header className="relative min-h-[100svh] overflow-hidden bg-[#8a776a]">
@@ -194,6 +194,7 @@ export function HomeviaTemplate(p: StudioTemplateProps) {
       </header>
 
       <StudioSections
+        templateKey={p.templateKey}
         sections={p.sections}
         blocks={blocks}
         wrapClass={() => 'px-5 py-20 sm:px-10 sm:py-28'}

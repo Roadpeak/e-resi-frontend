@@ -1,16 +1,14 @@
 import { notFound } from 'next/navigation';
 import { fetchProperty } from '../../../../lib/api/fetch-property';
 import { PropertyTopbar } from '../../../../components/property/PropertyTopbar';
+import { sharedSections, WIDE_SECTIONS } from '../../../../components/property/sections';
 import { PropertyFooter } from '../../../../components/property/PropertyFooter';
 import { PropertyHero } from '../../../../components/property/PropertyHero';
 import { PropertyOverview } from '../../../../components/property/PropertyOverview';
 import { PropertyGallery } from '../../../../components/property/PropertyGallery';
-import { PropertyTours } from '../../../../components/property/PropertyTours';
 import { PropertyFloorPlans } from '../../../../components/property/PropertyFloorPlans';
 import { PropertyUnits } from '../../../../components/property/PropertyUnits';
-import { PropertyLocation } from '../../../../components/property/PropertyLocation';
 import { PropertyConstruction } from '../../../../components/property/PropertyConstruction';
-import { PropertyBooking } from '../../../../components/property/PropertyBooking';
 import {
   resolveBranding,
   themeVars,
@@ -61,11 +59,11 @@ const list = (v: string | string[] | undefined) =>
 
 /** Mirrors the public page — components that own their anchor id. */
 const SELF_ANCHORED = new Set([
-  'gallery', 'tours', 'floorplans', 'units', 'location', 'construction', 'booking',
+  'gallery', 'floorplans', 'units', 'construction',
 ]);
 
 /** Mirrors the public page — sections that span the viewport. */
-const FULL_BLEED = new Set(['tours']);
+const FULL_BLEED = new Set<string>(WIDE_SECTIONS);
 
 /** Group consecutive sections by whether they are full-bleed. */
 function runs(ids: string[]): Array<{ bleed: boolean; ids: string[] }> {
@@ -133,18 +131,6 @@ export default async function PropertyPreviewPage({ params, searchParams }: Prop
   const blocks: Record<string, React.ReactNode> = {
     overview: <PropertyOverview property={property} />,
     gallery: <PropertyGallery images={property.galleryImages} name={property.name} />,
-    tours: (
-      <PropertyTours
-        propertySlug={property.slug}
-        propertyName={property.name}
-        has3D={property.has3DTour}
-        hasVR={property.hasVRTour}
-        hasCinematic={property.hasCinematicTour}
-        backdropUrl={property.galleryImages?.[0] ?? property.heroImageUrl}
-        latitude={property.address?.coordinates?.lat}
-        longitude={property.address?.coordinates?.lng}
-      />
-    ),
     floorplans: <PropertyFloorPlans floorPlans={property.floorPlans} />,
     units: (
       <PropertyUnits
@@ -155,11 +141,10 @@ export default async function PropertyPreviewPage({ params, searchParams }: Prop
         priceDisplay={branding.unitPriceDisplay}
       />
     ),
-    location: <PropertyLocation address={property.address} amenities={property.amenities} />,
     construction: property.constructionUpdates?.length
       ? <PropertyConstruction updates={property.constructionUpdates} />
       : null,
-    booking: <PropertyBooking property={property} />,
+    ...sharedSections({ property, template: 'CLASSIC', copy: (id) => branding.sectionCopy?.[id] ?? {}, ctaLabel: branding.ctaLabel }),
   };
 
   const template = branding.template;
@@ -182,6 +167,7 @@ export default async function PropertyPreviewPage({ params, searchParams }: Prop
       >
         {Rendered ? (
           <Rendered
+            templateKey={template.key}
             property={property}
             ctaLabel={branding.ctaLabel}
             overlay={branding.heroOverlay}
@@ -246,9 +232,9 @@ export default async function PropertyPreviewPage({ params, searchParams }: Prop
         <div className="pb-24 pt-2">
           {runs(visible).map((run, i) =>
             run.bleed ? (
-              <div key={`bleed-${i}`} className="my-24">
+              <div key={`bleed-${i}`} className="my-6">
                 {run.ids.map((id) => (
-                  <div key={id}>{blocks[id]}</div>
+                  <div key={id} id={id} className="scroll-mt-20">{blocks[id]}</div>
                 ))}
               </div>
             ) : (

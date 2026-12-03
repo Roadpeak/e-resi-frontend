@@ -15,7 +15,7 @@ import type { NextRequest } from 'next/server';
 const ORIGIN = process.env.MEDIA_ORIGIN ?? 'https://e-resi-media.lon1.digitaloceanspaces.com';
 
 /** Only names our own uploads make, and only kinds a browser will never run as a page. */
-const ALLOWED = /^e-resi\/(?:tours|properties|rentals)\/[a-f0-9]{16,40}(?:\.web(?:-720)?)?\.(glb|mp4|m4v|mov|webm|jpg|jpeg|png|webp)$/;
+const ALLOWED = /^e-resi\/(?:tours|properties|rentals)\/[a-f0-9]{16,40}(?:(?:\.s)?\.web(?:-scroll)?(?:-720)?)?\.(glb|mp4|m4v|mov|webm|jpg|jpeg|png|webp)$/;
 
 const TYPES: Record<string, string> = {
   // Not model/gltf-binary: a type Cloudflare leaves uncompressed keeps the byte

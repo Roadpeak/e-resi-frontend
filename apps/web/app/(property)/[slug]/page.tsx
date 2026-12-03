@@ -7,17 +7,14 @@ import { BackToBrowse } from '../../../components/property/BackToBrowse';
 import { TrackPageView } from '../../../components/property/TrackPageView';
 import { GoogleOneTap } from '../../../components/auth/GoogleOneTap';
 import { AgentReferralBar } from '../../../components/property/AgentReferralBar';
+import { sharedSections, WIDE_SECTIONS } from '../../../components/property/sections';
 import { PropertyFooter } from '../../../components/property/PropertyFooter';
 import { PropertyHero } from '../../../components/property/PropertyHero';
 import { PropertyOverview } from '../../../components/property/PropertyOverview';
 import { PropertyGallery } from '../../../components/property/PropertyGallery';
-import { PropertyTours } from '../../../components/property/PropertyTours';
 import { PropertyFloorPlans } from '../../../components/property/PropertyFloorPlans';
 import { PropertyUnits } from '../../../components/property/PropertyUnits';
-import { PropertyLocation } from '../../../components/property/PropertyLocation';
-import { PropertyInsights } from '../../../components/property/PropertyInsights';
 import { PropertyConstruction } from '../../../components/property/PropertyConstruction';
-import { PropertyBooking } from '../../../components/property/PropertyBooking';
 import { PropertyRentListings } from '../../../components/property/PropertyRentListings';
 import { resolveBranding, themeVars, type BrandingSource } from '../../../lib/branding/theme';
 import { surfaceTokens, surfaceVars, templateFontVars } from '../../../lib/branding/templates';
@@ -55,7 +52,7 @@ interface Props {
  * `getElementById` scroll targets and the IntersectionObserver scroll-spy.
  */
 const SELF_ANCHORED = new Set([
-  'gallery', 'tours', 'floorplans', 'units', 'location', 'construction', 'booking',
+  'gallery', 'floorplans', 'units', 'construction',
 ]);
 
 /**
@@ -66,7 +63,7 @@ const SELF_ANCHORED = new Set([
  * the viewport, so the section ends up inset by exactly the gutters it was
  * meant to break out of.
  */
-const FULL_BLEED = new Set(['tours']);
+const FULL_BLEED = new Set<string>(WIDE_SECTIONS);
 
 /**
  * Group consecutive sections by whether they are full-bleed, so each run can
@@ -236,18 +233,6 @@ export default async function PropertyPage({ params }: Props) {
         areaPhotos={property.areaPhotos ?? []}
       />
     ),
-    tours: (
-      <PropertyTours
-        propertySlug={property.slug}
-        propertyName={property.name}
-        has3D={property.has3DTour}
-        hasVR={property.hasVRTour}
-        hasCinematic={property.hasCinematicTour}
-        backdropUrl={property.galleryImages?.[0] ?? property.heroImageUrl}
-        latitude={property.address?.coordinates?.lat}
-        longitude={property.address?.coordinates?.lng}
-      />
-    ),
     floorplans: <PropertyFloorPlans floorPlans={property.floorPlans} />,
     units: (
       <PropertyUnits
@@ -259,12 +244,10 @@ export default async function PropertyPage({ params }: Props) {
       />
     ),
     rentals: rentListings.length > 0 ? <PropertyRentListings listings={rentListings} /> : null,
-    location: <PropertyLocation address={property.address} amenities={property.amenities} />,
-    insights: <PropertyInsights property={property as never} />,
     construction: property.constructionUpdates?.length
       ? <PropertyConstruction updates={property.constructionUpdates} />
       : null,
-    booking: <PropertyBooking property={property} />,
+    ...sharedSections({ property, template: 'CLASSIC', copy: (id) => branding.sectionCopy?.[id] ?? {}, ctaLabel: branding.ctaLabel }),
   };
 
   const template = branding.template;
@@ -301,6 +284,7 @@ export default async function PropertyPage({ params }: Props) {
         <PhotoAltProvider name={property.name}>
         {Rendered ? (
           <Rendered
+            templateKey={template.key}
             property={property}
             ctaLabel={branding.ctaLabel}
             overlay={branding.heroOverlay}
@@ -390,9 +374,9 @@ export default async function PropertyPage({ params }: Props) {
         <div className="pb-28 pt-12 sm:pt-16">
           {runs(visible).map((run, i) =>
             run.bleed ? (
-              <div key={`bleed-${i}`} className="my-28 sm:my-32">
+              <div key={`bleed-${i}`} className="my-6">
                 {run.ids.map((id) => (
-                  <div key={id}>{blocks[id]}</div>
+                  <div key={id} id={id} className="scroll-mt-20">{blocks[id]}</div>
                 ))}
               </div>
             ) : (

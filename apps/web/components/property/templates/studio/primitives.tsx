@@ -11,6 +11,7 @@ import type { Property } from '../../../../lib/types';
 import { formatCompletionDate, formatPrice } from '../../../../lib/utils';
 import { playbackVideoUrl } from '../../../../lib/media/video';
 import { SECTIONS } from '../../../../lib/branding/theme';
+import { Brand } from '../../BrandLogo';
 import { PropertyMonogram } from '../../PropertyMonogram';
 
 /**
@@ -768,8 +769,7 @@ export function FooterColumns({
       <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-3">
-            <PropertyMonogram name={property.name} logoUrl={property.logoUrl} size={40} onDark={onDark} />
-            <p className="text-[16px]" style={{ color: strong, fontFamily: headingFont }}>{property.name}</p>
+            <Brand name={property.name} logoUrl={property.logoUrl} size={48} onDark={onDark} fallback={<PropertyMonogram name={property.name} size={40} onDark={onDark} />} className="text-[17px]" style={{ color: strong, fontFamily: headingFont }} />
           </div>
           {property.tagline && <p className="mt-4 max-w-xs text-[13px] leading-relaxed" style={{ color: muted }}>{property.tagline}</p>}
           {placeOf(property) && <p className="mt-3 text-[13px]" style={{ color: muted }}>{placeOf(property)}</p>}

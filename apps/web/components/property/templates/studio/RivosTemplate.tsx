@@ -216,6 +216,7 @@ export function RivosTemplate(p: StudioTemplateProps) {
       </div>
 
       <StudioSections
+        templateKey={p.templateKey}
         sections={p.sections}
         blocks={blocks}
         wrapClass={() => 'px-4 py-20 sm:px-6 sm:py-24'}
