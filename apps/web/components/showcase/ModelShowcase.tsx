@@ -48,7 +48,6 @@ export function ModelShowcase({ config, className, size = 'md', demoLink = false
 
   if (views.length === 0) return null;
   const url = config[view]!;
-  const other = views.find(([k]) => k !== view)?.[0];
   const interactive = !touchDevice || active;
 
   return (
@@ -58,12 +57,12 @@ export function ModelShowcase({ config, className, size = 'md', demoLink = false
         {/* Backstop: anything else the 3D view throws stays inside this box. */}
         {near && (
           <ShowcaseErrorBoundary key={url}>
-            <ModelCanvas url={url} preload={other ? config[other] : null} interactive={interactive} />
+            <ModelCanvas url={url} interactive={interactive} />
           </ShowcaseErrorBoundary>
         )}
 
         {views.length > 1 && (
-          <div role="tablist" aria-label="View" className="absolute left-1/2 top-4 z-10 flex -translate-x-1/2 rounded-full bg-black/45 p-1 backdrop-blur-md">
+          <div role="tablist" aria-label="View" className="absolute left-1/2 top-4 z-30 flex -translate-x-1/2 rounded-full bg-black/45 p-1 backdrop-blur-md">
             {views.map(([k, label]) => (
               <button
                 key={k}

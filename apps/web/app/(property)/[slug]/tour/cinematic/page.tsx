@@ -1,36 +1,34 @@
 import { notFound } from 'next/navigation';
-import { fetchProperty, fetchPropertySlugs } from '../../../../../lib/api/fetch-property';
-import { TourCinematicClient } from '../../../../../components/property/tour/TourCinematicClient';
 import type { Metadata } from 'next';
 import { TrackTour } from '../../../../../components/property/TrackTour';
+import { TourClient } from '../../../../../components/tour/TourClient';
+import { fetchPropertySlugs } from '../../../../../lib/api/fetch-property';
+import { fetchTour } from '../../../../../lib/tour/data';
 
-interface Props {
-  params: Promise<{ slug: string }>;
-}
+interface Props { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const property = await fetchProperty(slug);
-  if (!property) return { title: 'Cinematic Tour' };
+  const tour = await fetchTour((await params).slug);
+  if (!tour) return { title: 'film' };
   return {
-    title: `${property.name} — Cinematic Tour`,
-    description: `Experience ${property.name} through a scroll-driven cinematic flythrough.`,
+    title: `${tour.name}: film`,
+    description: `Watch the film of ${tour.name}${tour.area ? `, ${tour.area}` : ''}.`,
+    alternates: { canonical: `/${tour.slug}/tour/cinematic` },
+    ...(tour.cover && { openGraph: { images: [tour.cover] } }),
   };
 }
 
 export async function generateStaticParams() {
-  const liveSlugs = await fetchPropertySlugs();
-  return liveSlugs.map((slug) => ({ slug }));
+  return (await fetchPropertySlugs()).map((slug) => ({ slug }));
 }
 
-export default async function TourCinematicPage({ params }: Props) {
-  const { slug } = await params;
-  const property = await fetchProperty(slug);
-  if (!property || !(property.cinematicScenes ?? []).length) notFound();
+export default async function TourFilmPage({ params }: Props) {
+  const tour = await fetchTour((await params).slug);
+  if (!tour?.kinds.includes('film')) notFound();
   return (
     <>
-      <TrackTour propertyId={property.id} tour="CINEMATIC" />
-      <TourCinematicClient property={property} />
+      <TrackTour propertyId={tour.id} tour="CINEMATIC" />
+      <TourClient tour={tour} kind="film" />
     </>
   );
 }

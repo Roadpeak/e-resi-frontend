@@ -1,15 +1,11 @@
+import { fileUrl } from './files';
+
 /**
- * Video delivery for the tours.
+ * Addresses for the films.
  *
- * The cinematic tour is scroll-scrubbed: every scroll frame sets
- * `video.currentTime`, and the browser can only seek cleanly to a keyframe.
- * A normal export places keyframes seconds apart, so on a phone the picture
- * snaps between distant frames instead of moving — the judder that made the
- * tour feel broken on mobile.
- *
- * Cloudinary can re-encode on delivery, so this is a URL change rather than
- * a re-upload: existing tours are fixed the moment the page ships, and
- * nothing has to be reprocessed by hand.
+ * Films in our own storage are prepared when they are uploaded: <id>.web.mp4 for
+ * computers and <id>.web-720.mp4 for phones. Older ones are on Cloudinary, which
+ * converts as it sends.
  */
 
 /** Cloudinary delivery URLs always carry this segment before the version. */
@@ -35,29 +31,7 @@ function withTransform(url: string, transform: string): string {
 }
 
 /**
- * `ki_2` is the whole point: a keyframe every 2 seconds instead of the
- * export default, which is what lets a scrubbed seek land near where the
- * scroll actually is.
- *
- * `q_auto:good` roughly halves the file — measured at 24.9MB → 12.1MB on a
- * real tour — which matters as much as the keyframes on Kenyan mobile data.
- * `vc_h264` and `f_mp4` keep it to the codec every phone decodes in
- * hardware; leaving the format to chance can hand an older Android something
- * it has to decode in software, which stutters however dense the keyframes.
- */
-const SCRUB_DESKTOP = 'f_mp4,vc_h264,q_auto:good,ki_2';
-
-/**
- * The phone variant additionally caps width. A 4K master decoded on a mid
- * range handset is slow to seek no matter how it is encoded, and 1280px is
- * more than a phone screen can show.
- */
-const SCRUB_MOBILE = 'f_mp4,vc_h264,q_auto:eco,ki_2,w_1280,c_limit';
-
-/**
  * For video that plays straight through — a looping hero, a preview card.
- * No dense keyframes: nothing seeks these, so paying for extra keyframes
- * would only make the file bigger. Compression is the whole benefit here.
  */
 const PLAYBACK = 'f_auto,vc_auto,q_auto:eco,w_1280,c_limit';
 
@@ -65,23 +39,11 @@ const PLAYBACK = 'f_auto,vc_auto,q_auto:eco,w_1280,c_limit';
 const POSTER = 'f_jpg,q_auto:good,so_0';
 
 /**
- * Video URL tuned for scroll-scrubbing.
- *
- * @param mobile pass true below the tablet breakpoint — smaller and capped,
- *   at some cost to fidelity, because seek latency is what actually breaks
- *   the effect on a handset.
- */
-export function scrubbableVideoUrl(url: string, mobile = false): string {
-  return withTransform(url, mobile ? SCRUB_MOBILE : SCRUB_DESKTOP);
-}
-
-/**
- * Video URL for straight playback rather than scrubbing. `f_auto` lets
- * Cloudinary serve WebM to browsers that prefer it, which it cannot do for
- * the scrubbed tour where the codec has to be predictable.
+ * Video URL for a short clip that loops on a page. `f_auto` lets Cloudinary
+ * send WebM to browsers that prefer it.
  */
 export function playbackVideoUrl(url: string): string {
-  return withTransform(url, PLAYBACK);
+  return withTransform(fileUrl(url), PLAYBACK);
 }
 
 /** Poster frame for a video URL, or undefined when one cannot be derived. */
@@ -91,4 +53,15 @@ export function videoPosterUrl(url: string): string | undefined {
   // Cloudinary serves the frame as an image; swap the extension so the
   // browser is not handed a .mp4 it will try to decode as video.
   return transformed.replace(/\.(mp4|mov|webm|m4v)(\?|$)/i, '.jpg$2');
+}
+
+/** A whole film, to be watched. `light` is for phones and slow connections. */
+export function filmUrl(url: string, light = false): string {
+  if (isCloudinaryVideo(url)) return withTransform(url, light ? 'f_mp4,vc_h264,q_auto:eco,w_1280,c_limit' : 'f_mp4,vc_h264,q_auto:good,w_1920,c_limit');
+  return fileUrl(light ? url.replace(/\.web\.mp4$/, '.web-720.mp4') : url);
+}
+
+/** The still shown before a film plays. */
+export function filmCover(film: { videoUrl: string; thumbnailUrl?: string | null }): string | undefined {
+  return film.thumbnailUrl || videoPosterUrl(film.videoUrl);
 }

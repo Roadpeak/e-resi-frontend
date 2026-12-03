@@ -6,7 +6,9 @@ import { Box, Loader2, Trash2, Upload } from 'lucide-react';
 import { pricingApi } from '../../../../lib/api/admin';
 import { siteApi, type Home3D } from '../../../../lib/api/site';
 import { uploadFile } from '../../../../lib/api/media';
-import { ApiError } from '../../../../lib/api/client';
+import { followJob } from '../../../../lib/api/jobs';
+import { apiClient, ApiError } from '../../../../lib/api/client';
+import { isGlb } from '../../../../components/admin/DigitalTwinManager';
 import { ModelShowcase } from '../../../../components/showcase/ModelShowcase';
 
 const KEYS = {
@@ -16,33 +18,29 @@ const KEYS = {
   link: 'home_3d_link',
 } as const;
 
-/** 12 bytes: the glTF binary header starts with ASCII "glTF". */
-async function isGlb(file: File) {
-  const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-  return String.fromCharCode(...head) === 'glTF';
-}
-
 function Slot({ label, hint, url, onUploaded, onRemove }: {
   label: string; hint: string; url: string | null;
   onUploaded: (url: string) => Promise<void>; onRemove: () => Promise<void>;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  const [pct, setPct] = useState<number | null>(null);
+  const [doing, setDoing] = useState('');
   const [error, setError] = useState('');
 
   async function pick(file: File) {
     setError('');
     if (!(await isGlb(file))) { setError('That is not a .glb file. Export the model as glTF Binary (.glb).'); return; }
-    setPct(0);
+    setDoing('Uploading 0%');
     try {
-      const up = await uploadFile(new File([file], file.name, { type: 'model/gltf-binary' }), 'tours', {
-        onProgress: (p) => setPct(Math.round(((p as { percent?: number }).percent ?? 0))),
-      });
-      await onUploaded(up.url);
+      const named = new File([file], file.name.toLowerCase().endsWith('.glb') ? file.name : `${file.name}.glb`, { type: 'model/gltf-binary' });
+      const up = await uploadFile(named, 'tours', { onProgress: (p) => setDoing(`Uploading ${p.percent}%`) });
+      setDoing('Making it load fast');
+      const { jobId } = await apiClient.post<{ jobId: string }>('/media/optimise-model', { url: up.url });
+      const made = await followJob<{ url: string }>(jobId, (j) => setDoing(`${j.step}${j.percent !== null ? ` ${j.percent}%` : ''}`));
+      await onUploaded(made.url);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Upload failed');
     } finally {
-      setPct(null);
+      setDoing('');
     }
   }
 
@@ -62,9 +60,9 @@ function Slot({ label, hint, url, onUploaded, onRemove }: {
       </div>
       {error && <p className="mt-3 rounded-xl bg-[#fce8e6] px-3 py-2 text-[13px] text-[#c5221f]">{error}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" disabled={pct !== null} onClick={() => input.current?.click()}
+        <button type="button" disabled={!!doing} onClick={() => input.current?.click()}
           className="inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-4 py-2 text-[13.5px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-60">
-          {pct !== null ? <><Loader2 size={15} className="animate-spin" /> Uploading {pct}%</> : <><Upload size={15} /> {url ? 'Replace' : 'Upload'} .glb</>}
+          {doing ? <><Loader2 size={15} className="animate-spin" /> {doing}</> : <><Upload size={15} /> {url ? 'Replace' : 'Upload'} .glb</>}
         </button>
         {url && (
           <button type="button" onClick={() => void onRemove()} className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] px-4 py-2 text-[13.5px] font-medium text-[#c5221f] hover:bg-[#fce8e6]">
@@ -108,7 +106,7 @@ export default function AdminHomepagePage() {
         <h1 className="text-[26px] font-medium text-[#202124]">Homepage 3D showcase</h1>
         <p className="mt-1 max-w-3xl text-[14px] text-[#5f6368]">
           Shown beside “Our Vision” on the homepage. Visitors drag to turn the model, scroll or pinch to zoom, and switch between
-          Outside and Inside. Upload glTF Binary (.glb) files; keep each under about 20 MB, ideally Draco-compressed, so it loads quickly on phones.
+          Outside and Inside. Upload glTF Binary (.glb) files of any size: each is made small enough to open quickly on a phone.
           With one model the switch is hidden; with none the section shows text only.
         </p>
       </header>

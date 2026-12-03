@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Navigation } from 'lucide-react';
 import { TourMark, type TourKind } from './TourMarks';
-import { PropertyMediaLightbox, type LightboxTab } from './PropertyMediaLightbox';
 import { cn } from '../../lib/utils';
 
 /**
@@ -31,14 +30,13 @@ import { cn } from '../../lib/utils';
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 interface TourDef {
-  /** Undefined for Street view, which draws a lucide icon rather than a mark. */
+  /** Undefined for Street view, which draws a plain icon rather than a mark. */
   kind?: TourKind;
   /** Two lines: the label a buyer scans, and what it actually is. */
   label: string;
   kicker: string;
   note: string;
-  /** Tours navigate; Street view opens an overlay instead, and omits this. */
-  href?: (slug: string) => string;
+  href: (slug: string) => string;
   /** Own accent, so the panels read as distinct offerings. */
   accent: string;
 }
@@ -56,6 +54,7 @@ const STREET_VIEW: TourDef = {
   label: 'Street view',
   kicker: 'Look around',
   note: 'See the road outside and the streets around the development, at ground level.',
+  href: (slug) => `/${slug}/tour/street`,
   accent: '#6ba3a0',
 };
 
@@ -64,7 +63,7 @@ const TOURS: Record<TourKind, TourDef> = {
     kind: 'cinematic',
     label: 'Cinematic tour',
     kicker: 'Watch',
-    note: 'A film of the development, shot on site and cut to play as you scroll.',
+    note: 'A film of the development, from the street to the rooms inside.',
     href: (slug) => `/${slug}/tour/cinematic`,
     accent: '#c08a3e',
   },
@@ -80,7 +79,7 @@ const TOURS: Record<TourKind, TourDef> = {
     kind: 'vr',
     label: 'Virtual reality',
     kicker: 'Step inside',
-    note: 'Stand in a finished unit at full scale, before a brick has been laid.',
+    note: 'Stand inside at full size, with a headset or just your phone.',
     href: (slug) => `/${slug}/tour/vr`,
     accent: '#8b6dd8',
   },
@@ -94,12 +93,8 @@ export function PropertyTours({
   hasCinematic,
   /** A still to sit behind the panels, when the development has one. */
   backdropUrl,
-  /** Coordinates and area photography, for the Street view panel. */
-  photos = [],
-  areaPhotos = [],
   latitude,
   longitude,
-  address,
   className,
 }: {
   propertySlug: string;
@@ -108,16 +103,11 @@ export function PropertyTours({
   hasVR?: boolean;
   hasCinematic?: boolean;
   backdropUrl?: string | null;
-  photos?: string[];
-  areaPhotos?: { id: string; url: string; title?: string | null }[];
   latitude?: number | null;
   longitude?: number | null;
-  address?: string;
   className?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
-  /** Which lightbox tab the Street view panel opened, if any. */
-  const [overlay, setOverlay] = useState<LightboxTab | null>(null);
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -133,15 +123,8 @@ export function PropertyTours({
     ...(hasVR ? (['vr'] as const) : []),
   ];
 
-  /**
-   * Street view belongs here rather than beside the gallery heading.
-   *
-   * It answers the same question the three tours do — what is it actually like
-   * to be there — so burying it as a small pill above the photographs
-   * undersold it. The difference is only in mechanism: the tours navigate to
-   * their own routes, this opens the media overlay in place.
-   */
-  const hasStreet = typeof latitude === 'number' && typeof longitude === 'number';
+  // A development nobody has pinned on the map comes through as 0, 0.
+  const hasStreet = !!latitude && !!longitude;
 
   // Nothing to show at all.
   if (available.length === 0 && !hasStreet) return null;
@@ -185,12 +168,12 @@ export function PropertyTours({
             Immersive tours
           </p>
           <h2 className="mt-6 text-[34px] font-light leading-[1.08] tracking-[-0.02em] text-white sm:text-[52px]">
-            See it before it exists.
+            {available.length ? 'Look around for yourself.' : 'See the street outside.'}
           </h2>
           <p className="mt-5 max-w-[52ch] text-[16px] leading-relaxed text-white/55 sm:text-[17px]">
-            {propertyName ? `${propertyName} has ` : 'This development has '}
-            been captured in full, so you can walk it, watch it and stand inside
-            it — without leaving where you are.
+            {available.length
+              ? `Explore ${propertyName ?? 'the development'} from wherever you are, before you visit.`
+              : `Look up and down the road at ${propertyName ?? 'the development'}, and see what is around it.`}
           </p>
         </div>
 
@@ -202,12 +185,11 @@ export function PropertyTours({
             panelCount === 2 && 'sm:grid-cols-2',
           )}
         >
-          {available.map((kind, i) => (
+          {available.map((kind) => (
             <TourPanel
               key={kind}
               def={TOURS[kind]}
               slug={propertySlug}
-              index={i}
               solo={panelCount === 1}
             />
           ))}
@@ -215,27 +197,12 @@ export function PropertyTours({
           {hasStreet && (
             <TourPanel
               def={STREET_VIEW}
-              index={available.length}
+              slug={propertySlug}
               solo={panelCount === 1}
-              onClick={() => setOverlay('street')}
             />
           )}
         </div>
       </div>
-
-      {/* The overlay the Street view panel opens. Rendered once here rather
-          than per panel so only one can ever be mounted. */}
-      <PropertyMediaLightbox
-        open={overlay !== null}
-        onClose={() => setOverlay(null)}
-        initialTab={overlay ?? 'street'}
-        propertyName={propertyName ?? ''}
-        photos={photos.map((url, i) => ({ id: `${i}`, url }))}
-        areaPhotos={areaPhotos}
-        latitude={latitude}
-        longitude={longitude}
-        address={address}
-      />
     </section>
   );
 }
@@ -243,22 +210,14 @@ export function PropertyTours({
 function TourPanel({
   def,
   slug,
-  index,
   solo,
-  onClick,
 }: {
   def: TourDef;
-  slug?: string;
-  index: number;
+  slug: string;
   solo: boolean;
-  /** Supplied instead of a href when the panel opens an overlay in place. */
-  onClick?: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
 
-  // A panel either navigates or acts. Rendering the acting one as a <button>
-  // rather than an anchor with a click handler keeps it keyboard-operable and
-  // announced correctly.
   const interactive = {
     onMouseEnter: () => setHovered(true),
     onMouseLeave: () => setHovered(false),
@@ -325,7 +284,7 @@ function TourPanel({
           </p>
 
           <span className="mt-6 inline-flex items-center gap-2 text-[13px] font-medium text-white/70 transition-colors group-hover:text-white">
-            {def.href ? 'Open tour' : 'Look around'}
+            {def.kind ? 'Open tour' : 'Look around'}
             <ArrowRight
               size={15}
               className="transition-transform duration-500 group-hover:translate-x-1"
@@ -350,15 +309,7 @@ function TourPanel({
       transition={{ duration: 0.4, ease: EASE }}
       className="relative bg-[#0b0d11]"
     >
-      {def.href && slug ? (
-        <Link href={def.href(slug)} {...interactive}>
-          {body}
-        </Link>
-      ) : (
-        <button type="button" onClick={onClick} {...interactive}>
-          {body}
-        </button>
-      )}
+      <Link href={def.href(slug)} {...interactive}>{body}</Link>
     </motion.div>
   );
 }

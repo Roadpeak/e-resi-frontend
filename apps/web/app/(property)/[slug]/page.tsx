@@ -244,11 +244,8 @@ export default async function PropertyPage({ params }: Props) {
         hasVR={property.hasVRTour}
         hasCinematic={property.hasCinematicTour}
         backdropUrl={property.galleryImages?.[0] ?? property.heroImageUrl}
-        photos={property.galleryImages}
-        areaPhotos={property.areaPhotos}
         latitude={property.address?.coordinates?.lat}
         longitude={property.address?.coordinates?.lng}
-        address={[property.address?.neighborhood, property.address?.city].filter(Boolean).join(', ')}
       />
     ),
     floorplans: <PropertyFloorPlans floorPlans={property.floorPlans} />,

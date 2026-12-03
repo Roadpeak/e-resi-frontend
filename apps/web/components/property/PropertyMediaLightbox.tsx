@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { X, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { StreetView } from '../tour/StreetView';
 import { cn } from '../../lib/utils';
 
 /**
@@ -12,10 +13,6 @@ import { cn } from '../../lib/utils';
  * rather than three separate features — because a buyer asking "what does it
  * actually look like there?" wants the building, the street and the area in
  * one place, and will not hunt for three different buttons to get them.
- *
- * Street View is Google's panorama in an iframe. It needs no API key in this
- * form, which is why it is worth having: the same view through the Maps
- * JavaScript SDK would mean a billed key on every property page.
  */
 
 export type LightboxTab = 'photos' | 'street' | 'area';
@@ -41,7 +38,8 @@ export function PropertyMediaLightbox({
   const [tab, setTab] = useState<LightboxTab>(initialTab);
   const [index, setIndex] = useState(0);
 
-  const hasStreet = typeof latitude === 'number' && typeof longitude === 'number';
+  // A place nobody has pinned on the map comes through as 0, 0.
+  const hasStreet = !!latitude && !!longitude;
   const hasArea = areaPhotos.length > 0;
 
   const tabs = [
@@ -85,18 +83,6 @@ export function PropertyMediaLightbox({
 
   if (!open) return null;
 
-  /**
-   * Google's keyless Street View embed.
-   *
-   * `output=svembed` is the panorama-only view — no search box, no map
-   * chrome — and `cbp` sets the initial heading and pitch. Google resolves the
-   * nearest captured panorama to these coordinates itself, so a development
-   * set back from the road still shows its street.
-   */
-  const streetUrl = hasStreet
-    ? `https://maps.google.com/maps?q=&layer=c&cbll=${latitude},${longitude}&cbp=11,0,0,0,0&output=svembed`
-    : null;
-
   return (
     <div className="fixed inset-0 z-[90] flex flex-col bg-white">
       {/* ── Tabs ── */}
@@ -129,16 +115,9 @@ export function PropertyMediaLightbox({
 
       {/* ── Body ── */}
       <div className="min-h-0 flex-1 bg-gray-50">
-        {tab === 'street' && streetUrl ? (
+        {tab === 'street' && latitude && longitude ? (
           <div className="flex h-full flex-col">
-            <iframe
-              src={streetUrl}
-              title={`Street view of ${propertyName}`}
-              className="h-full w-full flex-1 border-0"
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+            <div className="relative min-h-0 flex-1"><StreetView latitude={latitude} longitude={longitude} name={propertyName} /></div>
             {address && (
               <p className="flex shrink-0 items-center gap-1.5 border-t border-gray-200 bg-white px-5 py-3 text-[14px] text-gray-500">
                 <MapPin size={14} /> {address}

@@ -97,8 +97,8 @@ export default function AdminPropertyMedia({ params }: { params: Promise<{ slug:
 
       <div className="flex gap-1 rounded-full border border-[#dadce0] bg-white p-1">
         {([
-          { key: 'media' as const, label: 'Media' },
-          { key: 'twin' as const, label: '3D tour' },
+          { key: 'media' as const, label: 'Photos, films and 360°' },
+          { key: 'twin' as const, label: '3D model' },
         ]).map((t) => (
           <button
             key={t.key}

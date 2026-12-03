@@ -17,6 +17,7 @@ import { RentCard } from '../rent/RentCard';
 import { SaleCard } from '../sale/SaleCard';
 import { ShareButton } from '../social/actions';
 import { Empty, grid, pill, quiet, solid } from '../social/feed';
+import { StreetView } from '../tour/StreetView';
 import { PhotoSwipe } from '../social/PhotoSwipe';
 import { ProfileSkeleton } from '../social/profile';
 
@@ -112,7 +113,7 @@ export function AreaGuide({ slug }: { slug: string }) {
               })}
             </ul>
           )}
-          {here && <MapBox here={here} name={a.name} />}
+          {here && <div className="h-[400px] overflow-hidden rounded-2xl lg:h-[520px]"><StreetView latitude={a.latitude!} longitude={a.longitude!} name={a.name} first="map" zoom={14} /></div>}
         </section>
       )}
 
@@ -151,22 +152,6 @@ function Story({ title, text }: { title: string; text: string }) {
       <h2 className="text-[20px] lg:text-[22px]">{title}</h2>
       <p ref={el} className={cn('mt-2 whitespace-pre-line text-[16px] leading-[25px] text-[var(--s-text)]', !open && 'line-clamp-[8]')}>{text}</p>
       {long && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="cursor-pointer py-2 text-[15.5px] font-bold">{open ? 'Less' : 'Read more'}</button>}
-    </div>
-  );
-}
-
-/** The map, or standing in the street: one at a time, so neither is cramped. */
-function MapBox({ here, name }: { here: string; name: string }) {
-  const [street, setStreet] = useState(false);
-  return (
-    <div>
-      <div className="mb-3 flex gap-2">
-        <button type="button" aria-pressed={!street} onClick={() => setStreet(false)} className={cn(pill, street ? quiet : 'bg-black text-white')}>Map</button>
-        <button type="button" aria-pressed={street} onClick={() => setStreet(true)} className={cn(pill, street ? 'bg-black text-white' : quiet)}>Street view</button>
-      </div>
-      <iframe key={String(street)} title={street ? `Street view of ${name}` : `Map of ${name}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
-        src={street ? `https://www.google.com/maps?layer=c&cbll=${here}&cbp=11,0,0,0,0&output=svembed` : `https://maps.google.com/maps?q=${here}&z=14&output=embed`}
-        className="h-[340px] w-full rounded-2xl border-0 bg-[var(--s-fill)] lg:h-[460px]" />
     </div>
   );
 }

@@ -1,50 +1,34 @@
 import { notFound } from 'next/navigation';
-import { fetchProperty, fetchPropertySlugs, fetchTwins, buildTour } from '../../../../../lib/api/fetch-property';
-import { TourVRClient } from '../../../../../components/property/tour/TourVRClient';
 import type { Metadata } from 'next';
 import { TrackTour } from '../../../../../components/property/TrackTour';
+import { TourClient } from '../../../../../components/tour/TourClient';
+import { fetchPropertySlugs } from '../../../../../lib/api/fetch-property';
+import { fetchTour } from '../../../../../lib/tour/data';
 
-interface Props {
-  params: Promise<{ slug: string }>;
-}
+interface Props { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const property = await fetchProperty(slug);
-  if (!property) return { title: 'VR Tour' };
+  const tour = await fetchTour((await params).slug);
+  if (!tour) return { title: 'VR and 360° tour' };
   return {
-    title: `${property.name} — Immersive VR Tour`,
-    description: `Step inside ${property.name} with our fully immersive VR tour.`,
+    title: `${tour.name}: VR and 360° tour`,
+    description: `Look around ${tour.name}${tour.area ? `, ${tour.area}` : ''} in 360°, on your phone or in a VR headset.`,
+    alternates: { canonical: `/${tour.slug}/tour/vr` },
+    ...(tour.cover && { openGraph: { images: [tour.cover] } }),
   };
 }
 
 export async function generateStaticParams() {
-  const liveSlugs = await fetchPropertySlugs();
-  return liveSlugs.map((slug) => ({ slug }));
+  return (await fetchPropertySlugs()).map((slug) => ({ slug }));
 }
 
 export default async function TourVRPage({ params }: Props) {
-  const { slug } = await params;
-  const property = await fetchProperty(slug);
-  if (!property) notFound();
-
-  /**
-   * VR is a headset walking the model, and only falls back to 360° scenes.
-   *
-   * This used to require scenes — equirectangular stills arranged as a
-   * slideshow — so a property captured as geometry, which is now every new
-   * one, 404'd here while its 3D tour worked. Gating on either source keeps
-   * the older panorama tours working without stranding the current ones.
-   */
-  const tour = buildTour(property as Parameters<typeof buildTour>[0]);
-  const twins = await fetchTwins(slug);
-  const hasScenes = !!tour?.sections.some((s) => s.scenes.length > 0);
-  if (!twins.length && !hasScenes) notFound();
-
+  const tour = await fetchTour((await params).slug);
+  if (!tour?.kinds.includes('vr')) notFound();
   return (
     <>
-      <TrackTour propertyId={property.id} tour="VR" />
-      <TourVRClient property={property} tour={tour} />
+      <TrackTour propertyId={tour.id} tour="VR" />
+      <TourClient tour={tour} kind="vr" />
     </>
   );
 }

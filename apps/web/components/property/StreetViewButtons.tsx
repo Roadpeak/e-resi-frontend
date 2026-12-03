@@ -34,7 +34,7 @@ export function StreetViewButtons({
   className?: string;
 }) {
   const [overlay, setOverlay] = useState<LightboxTab | null>(null);
-  const hasStreet = typeof latitude === 'number' && typeof longitude === 'number';
+  const hasStreet = !!latitude && !!longitude;
 
   // Nothing to offer — no coordinates and no area photography.
   if (!hasStreet && !areaPhotos.length) return null;

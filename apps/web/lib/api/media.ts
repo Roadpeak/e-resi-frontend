@@ -1,4 +1,5 @@
 import { useAuthStore } from '../stores/auth.store';
+import { apiClient } from './client';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api';
 
@@ -54,6 +55,8 @@ interface PresignResponse {
   fields: Record<string, string | number> | null;
   resourceType: 'image' | 'video' | 'raw';
   direct: boolean;
+  /** Send the file to us in parts of this size. */
+  partBytes?: number;
 }
 
 /**
@@ -77,7 +80,91 @@ export async function uploadFile(
   if (presigned?.direct && presigned.fields) {
     return uploadDirectToCloudinary(file, presigned, options);
   }
+  if (presigned?.partBytes) return uploadInParts(file, folder, presigned.partBytes, options);
   return uploadViaApi(file, folder, options);
+}
+
+const TRIES = 6;
+
+/**
+ * Send a large file in parts.
+ *
+ * One request over 100 MB is refused on the way to us, whatever the connection,
+ * so films used to fail at the end of a long wait. In parts there is no such
+ * limit, and a dropped connection costs one part, sent again by itself.
+ */
+async function uploadInParts(file: File, folder: UploadFolder, partBytes: number, options: UploadOptions): Promise<UploadedFile> {
+  const { signal, onProgress } = options;
+  const started = await apiClient.post<{ ticket: string }>('/media/parts', { fileName: file.name, size: file.size, folder });
+  const { ticket } = started;
+  const count = Math.ceil(file.size / partBytes);
+  const sent = new Array<number>(count).fill(0);
+  const parts: { part: number; etag: string }[] = [];
+  const report = () => {
+    const loaded = Math.min(file.size, sent.reduce((a, b) => a + b, 0));
+    onProgress?.({ loaded, total: file.size, percent: Math.floor((loaded / file.size) * 100) });
+  };
+
+  const send = async (i: number) => {
+    for (let attempt = 0; ; attempt += 1) {
+      if (signal?.aborted) throw new Error('Upload cancelled');
+      try {
+        parts.push(await sendPart(file.slice(i * partBytes, (i + 1) * partBytes), ticket, i + 1, signal, (n) => { sent[i] = n; report(); }));
+        sent[i] = Math.min(partBytes, file.size - i * partBytes);
+        report();
+        return;
+      } catch (err) {
+        sent[i] = 0;
+        if (signal?.aborted) throw new Error('Upload cancelled');
+        const status = (err as { status?: number }).status ?? 0;
+        // Sign-in lasts fifteen minutes and a film can take longer: renew it and carry on.
+        if (status === 401) await useAuthStore.getState().refreshToken();
+        else if (status >= 400 && status < 500 && status !== 408 && status !== 429) throw err;
+        if (attempt >= TRIES - 1) throw new Error('The connection kept dropping. Please try again.');
+        await new Promise((r) => setTimeout(r, Math.min(15_000, 800 * 2 ** attempt)));
+      }
+    }
+  };
+
+  try {
+    // Two at a time keeps a long, slow line full without crowding out everything else on it.
+    let next = 0;
+    await Promise.all([0, 1].map(async () => { while (next < count) { const i = next; next += 1; await send(i); } }));
+    return await apiClient.post<UploadedFile>('/media/parts/finish', { ticket, parts });
+  } catch (err) {
+    void apiClient.post('/media/parts/abort', { ticket }).catch(() => undefined);
+    throw err;
+  }
+}
+
+function sendPart(body: Blob, ticket: string, part: number, signal: AbortSignal | undefined, onSent: (bytes: number) => void): Promise<{ part: number; etag: string }> {
+  return new Promise((resolve, reject) => {
+    const form = new FormData();
+    form.append('ticket', ticket);
+    form.append('part', String(part));
+    form.append('file', body, 'part');
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${BASE_URL}/media/parts/put`);
+    const token = useAuthStore.getState().accessToken;
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    const fail = (message: string, status = 0) => reject(Object.assign(new Error(message), { status }));
+    // No bytes moving for a minute: the line is dead even though nothing said so.
+    let idle = setTimeout(() => xhr.abort(), 60_000);
+    const alive = () => { clearTimeout(idle); idle = setTimeout(() => xhr.abort(), 60_000); };
+    const stop = () => xhr.abort();
+    signal?.addEventListener('abort', stop, { once: true });
+    xhr.upload.onprogress = (e) => { alive(); onSent(Math.min(body.size, e.loaded)); };
+    xhr.onloadend = () => { clearTimeout(idle); signal?.removeEventListener('abort', stop); };
+    xhr.onload = () => {
+      let json: { data?: { part: number; etag: string }; error?: string } | null = null;
+      try { json = JSON.parse(xhr.responseText); } catch { /* Not ours: handled below. */ }
+      if (xhr.status < 300 && json?.data) resolve(json.data);
+      else fail(json?.error ?? `Upload failed (${xhr.status})`, xhr.status);
+    };
+    xhr.onerror = () => fail('Upload failed');
+    xhr.onabort = () => fail('Upload stopped');
+    xhr.send(form);
+  });
 }
 
 /** Ask the API to sign a direct upload. Returns null on any failure. */

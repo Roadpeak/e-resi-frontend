@@ -48,6 +48,12 @@ const SKIP = [
 ];
 
 /**
+ * What a room is called, in the languages models arrive in. Only names like
+ * these become stops: "Facade_12" is a named part too, and nobody tours it.
+ */
+const ROOM = /bed|bath|kitchen|living|dining|lounge|balcon|study|office|hall|corridor|entr(y|ance)|foyer|garage|laundry|pool|gym|lobby|terrace|patio|veranda|suite|toilet|wc\b|pantry|closet|unit|banheir|quarto|sala|cozinha|cuisine|salon|salle|chambre|dormitorio|cocina|ba[nñ]o|varanda|corredor|escritorio|bureau|lavanderia|garagem/i;
+
+/**
  * Words a modeller uses that a buyer would not, in the languages these models
  * tend to arrive in — Sketchfab captures are frequently Portuguese, French or
  * Spanish. Translating them is what turns `Banheiros_Corredor` into
@@ -122,7 +128,7 @@ export function deriveRooms(object: THREE.Object3D): DerivedRoom[] {
 
   object.traverse((node) => {
     const name = node.name ?? '';
-    if (!name || SKIP.some((re) => re.test(name))) return;
+    if (!name || !ROOM.test(name) || SKIP.some((re) => re.test(name))) return;
     // Only groups that actually contain geometry. A named empty is a pivot.
     let hasMesh = false;
     node.traverse((c) => {
