@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { isFiltered, type Deal, type ReelFilterState } from './ReelFilters';
 import { ReelsViewer } from './ReelsViewer';
 
@@ -22,7 +22,6 @@ export function reelsHref(f: ReelFilterState, agentId?: string) {
 
 function Inner() {
   const sp = useSearchParams();
-  const router = useRouter();
   const deal = dealOf(sp.get('deal'));
   const agentId = sp.get('agent') ?? undefined;
   const filters: ReelFilterState = {
@@ -42,7 +41,8 @@ function Inner() {
       params={params}
       filters={filters}
       filtered={isFiltered(filters)}
-      onFilters={(next) => router.replace(reelsHref(next, agentId))}
+      // Same page, new address: no need to wait for the server.
+      onFilters={(next) => window.history.replaceState(null, '', reelsHref(next, agentId))}
       hrefFor={(next) => reelsHref(next, agentId)}
       backHref={rent ? '/rent' : agentId ? `/agents/${agentId}` : '/properties'}
     />

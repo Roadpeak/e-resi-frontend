@@ -257,6 +257,7 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
             const on = (filters.only ?? undefined) === only;
             return (
               <Link key={label} href={hrefFor({ only, areas: filters.areas })} replace aria-current={on ? 'page' : undefined}
+                onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onFilters({ only, areas: filters.areas }); }}
                 className={cn('relative flex h-10 items-center whitespace-nowrap px-1.5 text-[14px] font-semibold min-[360px]:px-2 min-[360px]:text-[15.5px] drop-shadow', on ? 'text-white after:absolute after:inset-x-3 after:bottom-1 after:h-[2.5px] after:rounded-full after:bg-white' : 'text-white/70')}>
                 {label}
               </Link>
