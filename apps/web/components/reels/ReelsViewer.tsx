@@ -11,6 +11,7 @@ import { compactCount, reelBackdrop, reelPoster, reelsApi, type FeedParams, type
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn, formatPrice } from '../../lib/utils';
 import { ReelComments } from './ReelComments';
+import { ReelFilters, type ReelFilterState } from './ReelFilters';
 import { ReelPlayerBar } from './ReelPlayerBar';
 import { ReelsSideMenu } from './ReelsSideMenu';
 import { cdnImage } from '../../lib/media/cdn';
@@ -25,7 +26,15 @@ import { cdnImage } from '../../lib/media/cdn';
  * full height and the words beside it, playback controls, and comments in a
  * panel that stays open and follows the reel on screen.
  */
-export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit<FeedParams, 'offset' | 'limit'>; backHref?: string }) {
+export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, backHref = '/properties' }: {
+  params: Omit<FeedParams, 'offset' | 'limit'>;
+  filters: ReelFilterState;
+  /** An area or a price is set. */
+  filtered: boolean;
+  onFilters: (next: ReelFilterState) => void;
+  hrefFor: (next: ReelFilterState) => string;
+  backHref?: string;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -236,17 +245,32 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
       <ReelsSideMenu feed={feed} tight={sideComments} />
       <div className="relative h-full w-full min-w-0 overflow-hidden lg:my-3 lg:mr-3 lg:h-[calc(100dvh-24px)] lg:w-auto lg:flex-1 lg:rounded-2xl lg:bg-[#161616]">
       {/* Top bar. The side menu and player controls replace it on a computer. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center lg:hidden justify-between bg-gradient-to-b from-black/60 to-transparent px-3 pb-6 pt-[max(env(safe-area-inset-top),12px)] sm:px-6">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-black/65 to-transparent px-3 pb-8 pt-[max(env(safe-area-inset-top),12px)] sm:px-6 lg:hidden">
+      <div className="flex items-center justify-between">
         <button type="button" onClick={() => (history.length > 1 ? router.back() : router.push(backHref))} aria-label="Back"
           className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20">
           <ArrowLeft size={19} />
         </button>
-        <p className="text-[16px] font-medium">Property reels</p>
+        {/* The same three feeds as the side menu on a computer. Switching keeps the area, not the price. */}
+        <nav aria-label="Reels feeds" className="pointer-events-auto flex items-center gap-1">
+          {([[undefined, 'For you'], ['SALE', 'For sale'], ['RENT', 'To rent']] as const).map(([only, label]) => {
+            const on = (filters.only ?? undefined) === only;
+            return (
+              <Link key={label} href={hrefFor({ only, areas: filters.areas })} replace aria-current={on ? 'page' : undefined}
+                className={cn('relative flex h-10 items-center whitespace-nowrap px-1.5 text-[14px] font-semibold min-[360px]:px-2 min-[360px]:text-[15.5px] drop-shadow', on ? 'text-white after:absolute after:inset-x-3 after:bottom-1 after:h-[2.5px] after:rounded-full after:bg-white' : 'text-white/70')}>
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
         <button type="button" onClick={() => { setSoundBlocked(false); setMuted((m) => !m); }} aria-label={muted ? 'Unmute' : 'Mute'}
           className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20">
           {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
         </button>
       </div>
+        <ReelFilters value={filters} agentId={params.agentId} onChange={onFilters} className="pointer-events-auto mt-2.5 justify-center" />
+      </div>
+      <ReelFilters value={filters} agentId={params.agentId} onChange={onFilters} className="absolute left-5 top-5 z-20 hidden lg:flex" />
 
       {isLoading ? (
         <div className="flex h-full items-center justify-center"><Loader2 size={26} className="animate-spin text-white/60" /></div>
@@ -254,12 +278,13 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
         <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
           <Clapperboard size={34} className="text-white/40" />
           <p className="text-[17px] font-medium">
-            {params.only === 'SALE' ? 'No reels of homes for sale yet' : params.only === 'RENT' ? 'No reels of homes to rent yet' : 'No reels yet'}
+            {filtered ? 'No reels match' : params.only === 'SALE' ? 'No reels of homes for sale yet' : params.only === 'RENT' ? 'No reels of homes to rent yet' : 'No reels yet'}
           </p>
-          <p className="max-w-xs text-[14px] text-white/60">Agents and developers are filming their homes. Check back soon.</p>
+          <p className="max-w-xs text-[14px] text-white/60">{filtered ? 'Try another area or a wider price.' : 'Agents and developers are filming their homes. Check back soon.'}</p>
           <div className="mt-2 flex flex-wrap justify-center gap-2.5">
-            {params.only && <Link href="/reels" className="rounded-full bg-white px-5 py-2.5 text-[14px] font-medium text-black">Watch all reels</Link>}
-            <Link href={backHref} className={cn('rounded-full px-5 py-2.5 text-[14px] font-medium', params.only ? 'bg-white/15 text-white' : 'bg-white text-black')}>
+            {filtered && <button type="button" onClick={() => onFilters({ only: filters.only, areas: [] })} className="cursor-pointer rounded-full bg-white px-5 py-2.5 text-[14px] font-medium text-black">Clear filters</button>}
+            {params.only && !filtered && <Link href="/reels" className="rounded-full bg-white px-5 py-2.5 text-[14px] font-medium text-black">Watch all reels</Link>}
+            <Link href={backHref} className={cn('rounded-full px-5 py-2.5 text-[14px] font-medium', params.only || filtered ? 'bg-white/15 text-white' : 'bg-white text-black')}>
               {params.only === 'RENT' ? 'Browse rentals' : 'Browse properties'}
             </Link>
           </div>
@@ -377,13 +402,13 @@ export function ReelsViewer({ params, backHref = '/properties' }: { params: Omit
 
       {soundBlocked && muted && reels.length > 0 && (
         <button type="button" onClick={() => { setSoundBlocked(false); setMuted(false); const v = videos.current.get(active); if (v) { v.muted = false; void v.play(); } }}
-          className="absolute left-1/2 top-20 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white px-4 py-2 text-[13.5px] font-medium text-black shadow-lg">
+          className="absolute left-1/2 top-32 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white px-4 py-2 text-[13.5px] font-medium text-black shadow-lg">
           <VolumeX size={15} /> Tap for sound
         </button>
       )}
 
       {toast && (
-        <div className="absolute left-1/2 top-20 z-30 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-[13.5px] font-medium text-black shadow-lg">
+        <div className="absolute left-1/2 top-32 z-30 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-[13.5px] font-medium text-black shadow-lg">
           {toast === 'Sign in to like reels'
             ? <Link href={`/login?redirect=${encodeURIComponent(`${pathname}${typeof window !== 'undefined' ? window.location.search : ''}`)}`}>Sign in to like reels</Link>
             : toast}

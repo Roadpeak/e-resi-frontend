@@ -2831,4 +2831,11 @@ export const zh: Dictionary = {
   'nav:Home': '首页',
   'Help and settings': '帮助与设置',
   'Read': '已读',
+  'Reel linked': '短视频已关联',
+  'Reel unlinked': '已取消关联',
+  'Change linked home': '更改关联房源',
+  'Link to a home': '关联房源',
+  'Search by name': '按名称搜索',
+  'No listings found': '未找到房源',
+  'Unlink': '取消关联',
 };

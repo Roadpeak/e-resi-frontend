@@ -13,6 +13,7 @@ import { uploadFile } from '../../lib/api/media';
 import { captureFrame, trimVideo } from '../../lib/media/trimVideo';
 import { ApiError } from '../../lib/api/client';
 import { cn } from '../../lib/utils';
+import { ReelLinkPicker } from './ReelLinkPicker';
 import { ReelComments } from './ReelComments';
 import { dateLocale, tr } from '../../lib/i18n';
 
@@ -409,6 +410,7 @@ function ReelRow({ reel: r, onComments }: { reel: Reel; onComments: () => void }
           </button>
         )}
         {r.link && <p className="mt-1 truncate text-[12.5px] text-[#5f6368]">{r.link.deal === 'RENT' ? tr('Rent') : tr('Sale')} · {r.link.name}</p>}
+        {r.status !== 'REMOVED' && <ReelLinkPicker reel={r} onDone={refresh} />}
         {r.status === 'REMOVED' && r.removedReason && <p className="mt-1 text-[12.5px] text-[#c5221f]">{r.removedReason}</p>}
         <p className="mt-auto flex flex-wrap items-center gap-3 pt-2 text-[12.5px] text-[#5f6368]">
           <span className="inline-flex items-center gap-1"><Eye size={12} /> {compactCount(r.viewCount)}</span>

@@ -7,6 +7,7 @@ import { compactCount, reelPoster, reelsApi, type Reel } from '../../../../lib/a
 import { pricingApi } from '../../../../lib/api/admin';
 import { ApiError } from '../../../../lib/api/client';
 import { cn } from '../../../../lib/utils';
+import { ReelLinkPicker } from '../../../../components/reels/ReelLinkPicker';
 import { ReelComments } from '../../../../components/reels/ReelComments';
 
 const TABS = [
@@ -146,6 +147,7 @@ function AdminReelCard({ reel: r, onPlay, onComments, onDone }: { reel: Reel; on
         {r.owner && <a href={r.owner.href} target="_blank" rel="noreferrer" className="mt-1.5 truncate text-[13.5px] font-medium text-[#1a73e8] hover:underline">{r.owner.name} <span className="font-normal text-[#80868b]">· {r.owner.kind === 'AGENT' ? 'Agent' : 'Developer'}</span></a>}
         <p className="mt-1 line-clamp-2 text-[13.5px] text-[#202124]">{r.caption || <span className="text-[#80868b]">No caption</span>}</p>
         {r.link && <p className="mt-0.5 truncate text-[12.5px] text-[#5f6368]">{r.link.deal === 'RENT' ? 'Rent' : 'Sale'} · {r.link.name}</p>}
+        <ReelLinkPicker reel={r} admin onDone={onDone} />
         {r.status === 'REMOVED' && r.removedReason && <p className="mt-0.5 text-[12.5px] text-[#c5221f]">{r.removedReason}</p>}
         <p className="mt-auto flex items-center gap-3 pt-2 text-[12.5px] text-[#5f6368]">
           <span className="inline-flex items-center gap-1"><Eye size={12} /> {compactCount(r.viewCount)}</span>

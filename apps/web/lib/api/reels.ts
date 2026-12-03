@@ -73,8 +73,12 @@ export function reelVisitorId(): string {
   }
 }
 
-/** `deal` prefers a kind of listing; `only` shows nothing else. */
-export type FeedParams = { deal?: 'SALE' | 'RENT'; only?: 'SALE' | 'RENT'; agentId?: string; developerId?: string; start?: string; offset?: number; limit?: number };
+export interface ReelFilterSummary { count: number; areas: { name: string; count: number }[]; minPrice: number | null; maxPrice: number | null }
+/** What the live reels cover, for every reel and for each kind. Prices in shillings. */
+export interface ReelFilterOptions { all: ReelFilterSummary; SALE: ReelFilterSummary; RENT: ReelFilterSummary }
+
+/** `deal` prefers a kind of listing; `only` shows nothing else. `areas` are separated by |, prices are in shillings. */
+export type FeedParams = { deal?: 'SALE' | 'RENT'; only?: 'SALE' | 'RENT'; agentId?: string; developerId?: string; areas?: string; minPrice?: number; maxPrice?: number; start?: string; offset?: number; limit?: number };
 
 export const reelsApi = {
   feed: (p: FeedParams = {}) => {
@@ -82,8 +86,9 @@ export const reelsApi = {
     for (const [k, v] of Object.entries(p)) if (v !== undefined && v !== '') qs.set(k, String(v));
     const vid = typeof window !== 'undefined' ? reelVisitorId() : '';
     if (vid) qs.set('visitorId', vid);
-    return apiClient.get<{ items: Reel[]; nextOffset: number | null }>(`/reels?${qs.toString()}`);
+    return apiClient.get<{ items: Reel[]; nextOffset: number | null; total: number }>(`/reels?${qs.toString()}`);
   },
+  filters: (agentId?: string) => apiClient.get<ReelFilterOptions>(`/reels/filters${agentId ? `?agentId=${encodeURIComponent(agentId)}` : ''}`),
   one: (id: string) => apiClient.get<Reel>(`/reels/${id}`),
   view: (id: string, watchedMs: number) =>
     apiClient.post<{ ok: true }>(`/reels/${id}/view`, { visitorId: reelVisitorId() || undefined, watchedMs: Math.round(watchedMs) }),
@@ -112,6 +117,8 @@ export const reelsApi = {
   },
   adminComments: (id: string) => apiClient.get<{ canReply: boolean; items: ReelComment[] }>(`/admin/reels/${id}/comments`),
   adminSetStatus: (id: string, status: 'PUBLISHED' | 'REMOVED', reason?: string) => apiClient.patch<unknown>(`/admin/reels/${id}`, { status, reason }),
+  adminListings: (q: string) => apiClient.get<LinkableListing[]>(`/admin/reels/listings?q=${encodeURIComponent(q)}`),
+  adminLink: (id: string, body: { propertyId?: string; rentListingId?: string }) => apiClient.patch<Reel>(`/admin/reels/${id}/link`, body),
   adminDeleteComment: (commentId: string) => apiClient.delete<{ ok: true }>(`/admin/reels/comments/${commentId}`),
 };
 

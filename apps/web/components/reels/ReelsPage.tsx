@@ -1,26 +1,50 @@
 'use client';
 
 import { Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { isFiltered, type Deal, type ReelFilterState } from './ReelFilters';
 import { ReelsViewer } from './ReelsViewer';
 
-const dealOf = (v: string | null) => (v === 'RENT' || v === 'SALE' ? v : undefined);
+const dealOf = (v: string | null): Deal | undefined => (v === 'RENT' || v === 'SALE' ? v : undefined);
+const priceOf = (v: string | null) => { const n = Number(v); return v && Number.isFinite(n) && n >= 0 ? n : undefined; };
+
+/** The filters live in the address, so a narrowed feed can be shared and reopened. */
+export function reelsHref(f: ReelFilterState, agentId?: string) {
+  const p = new URLSearchParams();
+  if (f.only) p.set('only', f.only);
+  if (f.areas.length) p.set('area', f.areas.join('|'));
+  if (f.min !== undefined) p.set('min', String(f.min));
+  if (f.max !== undefined) p.set('max', String(f.max));
+  if (agentId) p.set('agent', agentId);
+  const s = p.toString();
+  return `/reels${s ? `?${s}` : ''}`;
+}
 
 function Inner() {
   const sp = useSearchParams();
-  const params = {
-    deal: dealOf(sp.get('deal')),
+  const router = useRouter();
+  const deal = dealOf(sp.get('deal'));
+  const agentId = sp.get('agent') ?? undefined;
+  const filters: ReelFilterState = {
     only: dealOf(sp.get('only')),
-    start: sp.get('start') ?? undefined,
-    agentId: sp.get('agent') ?? undefined,
-  } as const;
-  const rent = (params.only ?? params.deal) === 'RENT';
+    areas: (sp.get('area') ?? '').split('|').map((a) => a.trim()).filter(Boolean),
+    min: priceOf(sp.get('min')), max: priceOf(sp.get('max')),
+  };
+  const params = {
+    deal, only: filters.only, agentId, start: sp.get('start') ?? undefined,
+    areas: filters.areas.join('|') || undefined, minPrice: filters.min, maxPrice: filters.max,
+  };
+  const rent = (filters.only ?? deal) === 'RENT';
   return (
     <ReelsViewer
-      // Switching feeds in the side menu starts again from the first reel.
-      key={`${params.only}|${params.deal}|${params.agentId}|${params.start}`}
+      // Switching feeds or filters starts again from the first reel.
+      key={JSON.stringify(params)}
       params={params}
-      backHref={rent ? '/rent' : params.agentId ? `/agents/${params.agentId}` : '/properties'}
+      filters={filters}
+      filtered={isFiltered(filters)}
+      onFilters={(next) => router.replace(reelsHref(next, agentId))}
+      hrefFor={(next) => reelsHref(next, agentId)}
+      backHref={rent ? '/rent' : agentId ? `/agents/${agentId}` : '/properties'}
     />
   );
 }
