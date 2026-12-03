@@ -111,7 +111,7 @@ export function DashboardTopnav() {
         {/* Search (⌘K) — Google-style wide search bar */}
         <button
           onClick={() => setPaletteOpen(true)}
-          className="hidden md:flex h-10 w-full max-w-md items-center gap-3 rounded-full bg-[#f1f3f4] px-4 text-left text-[#5f6368] hover:bg-[#e8eaed] transition-colors cursor-pointer"
+          className="dash-search hidden md:flex h-10 w-full max-w-md items-center gap-3 rounded-full bg-[#f1f3f4] px-4 text-left text-[#5f6368] hover:bg-[#e8eaed] transition-colors cursor-pointer"
           aria-label={tr('Search (Cmd+K)')}
         >
           <Search size={16} className="shrink-0" />
@@ -127,12 +127,13 @@ export function DashboardTopnav() {
           <Search size={15} />
         </button>
 
-        <Link
+        {/* The agent overview carries its own, larger one. */}
+        {pathname !== '/agent' && <Link
           href={isAgent ? '/agent/listings/new' : '/dashboard/developments/new'}
           className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gray-900 px-4 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-gray-700 transition-colors"
         >
           <Plus size={14} /> {isAgent ? tr('Add listing') : tr('Add Development')}
-        </Link>
+        </Link>}
 
         {/* Help */}
         <a

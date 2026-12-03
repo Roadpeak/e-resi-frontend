@@ -37,7 +37,7 @@ export default function AgentAnalytics() {
       <h1 className="sr-only">Analytics</h1>
       <StudioTabs />
       <div className="mt-3 space-y-2 sm:space-y-3">
-        <StudioPills label="Period" options={PERIODS} value={period} onChange={setPeriod} />
+        <StudioPills onGround label="Period" options={PERIODS} value={period} onChange={setPeriod} />
 
         <section className={studioCard}>
           <StudioHeading title="Key metrics" />
@@ -109,7 +109,7 @@ export default function AgentAnalytics() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[14.5px] font-semibold">{p.name}</span>
-                        <span className="block truncate text-[13px] text-[var(--s-faint)]">{p.availableUnits} of {p.totalUnits} homes available</span>
+                        <span className="block truncate text-[13px] text-[var(--s-faint)]">{p.totalUnits ? `${p.availableUnits ?? 0} of ${p.totalUnits} homes available` : p.address?.neighborhood || p.address?.city}</span>
                       </span>
                       <span className="shrink-0 text-right">
                         <span className="block text-[16px] font-bold tabular-nums">{p.enquiries}</span>

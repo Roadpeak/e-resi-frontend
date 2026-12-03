@@ -104,6 +104,9 @@ export function SupportWidget() {
 
   if (!visible || user?.role === 'ADMIN') return null;
   const lifted = MAP_BUTTON_PAGE.test(pathname);
+  // Clear of the portals' bottom menu on phones, whose "More" it used to cover.
+  const portal = section === 'agent' || section === 'dashboard';
+  const launcherAt = lifted ? 'bottom-24' : portal ? 'bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-6' : 'bottom-5 sm:bottom-6';
   const badge = unread?.count ?? 0;
 
   return (
@@ -119,7 +122,7 @@ export function SupportWidget() {
             transition={{ duration: 0.2 }}
             className={cn(
               'fixed inset-x-3 z-[70] flex flex-col overflow-hidden rounded-3xl border border-[#dadce0] bg-white shadow-[0_12px_48px_rgba(32,33,36,0.22)] sm:inset-x-auto sm:right-6 sm:w-[380px]',
-              lifted ? 'bottom-[9.5rem] sm:bottom-[9.5rem]' : 'bottom-20 sm:bottom-24',
+              lifted ? 'bottom-[9.5rem] sm:bottom-[9.5rem]' : portal ? 'bottom-[calc(8.75rem+env(safe-area-inset-bottom))] md:bottom-24' : 'bottom-20 sm:bottom-24',
               'h-[min(600px,calc(100dvh-7rem))]',
               lifted && 'h-[min(560px,calc(100dvh-11rem))]',
             )}
@@ -138,14 +141,14 @@ export function SupportWidget() {
           title="Help"
           className={cn(
             'fixed right-0 z-[70] flex h-11 w-7 cursor-pointer items-center justify-center rounded-l-xl bg-[#202124]/85 text-white shadow-[0_4px_16px_rgba(32,33,36,0.25)] transition-all hover:w-9 hover:bg-[#202124]',
-            lifted ? 'bottom-24' : 'bottom-5 sm:bottom-6',
+            launcherAt,
           )}
         >
           <ChevronLeft size={16} />
           {badge > 0 && <span className="absolute left-1 top-1 h-2 w-2 rounded-full bg-[#ea4335]" />}
         </button>
       ) : (
-        <div className={cn('group/help fixed right-4 z-[70] flex items-center sm:right-6', lifted ? 'bottom-24' : 'bottom-5 sm:bottom-6')}>
+        <div className={cn('group/help fixed right-4 z-[70] flex items-center sm:right-6', launcherAt)}>
           {!open && (
             <button
               type="button"

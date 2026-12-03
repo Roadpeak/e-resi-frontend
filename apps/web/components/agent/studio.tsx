@@ -57,8 +57,10 @@ export function StudioHeading({ title, href }: { title: string; href?: string })
   );
 }
 
-export function StudioPills<T extends string>({ options, value, onChange, label }: {
+export function StudioPills<T extends string>({ options, value, onChange, label, onGround = false }: {
   options: { key: T; label: string }[]; value: T; onChange: (v: T) => void; label: string;
+  /** Sitting on the grey page rather than inside a card. */
+  onGround?: boolean;
 }) {
   return (
     <div role="group" aria-label={label} className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -70,7 +72,7 @@ export function StudioPills<T extends string>({ options, value, onChange, label 
           onClick={() => onChange(o.key)}
           className={cn(
             'h-8 shrink-0 cursor-pointer rounded-full px-3 text-[14px] font-semibold transition-colors',
-            o.key === value ? 'bg-[var(--s-ink)] text-[var(--s-card)]' : 'bg-[var(--s-fill)] text-[var(--s-muted)] hover:bg-[var(--s-fill-hover)]',
+            o.key === value ? 'bg-[var(--s-ink)] text-[var(--s-card)]' : cn(onGround ? 'bg-[var(--s-card)]' : 'bg-[var(--s-fill)]', 'text-[var(--s-muted)] hover:bg-[var(--s-fill-hover)]'),
           )}
         >
           {o.label}

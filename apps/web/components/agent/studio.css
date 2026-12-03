@@ -34,3 +34,7 @@ html.dash-dark .studio {
 .studio-type { font-family: var(--font-tiktok), Arial, sans-serif; color: var(--s-ink); }
 /* Panels shared with the developer dashboard, seated in the studio look. */
 .studio-panels > div { border: 0; border-radius: 16px; }
+.studio .studio-panels h2 { font-size: 17px; font-weight: 700; color: var(--s-ink); }
+.studio .studio-panels h2 + p { color: var(--s-muted); }
+.studio .studio-panels .bg-\[\#d3e3fd\] { background: var(--s-ink); color: var(--s-card); }
+.studio .dash-search { background: var(--s-card); }
