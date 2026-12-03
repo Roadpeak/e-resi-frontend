@@ -35,3 +35,17 @@
 }
 .social-pop { animation: social-pop 0.32s ease-out; }
 @media (prefers-reduced-motion: reduce) { .social-pop { animation: none; } }
+
+/* Price tags on the map. Crowded ones wait as dots. */
+.home-tag { display: flex; align-items: center; justify-content: center; min-width: 26px; min-height: 26px; cursor: pointer; }
+.home-tag span {
+  display: flex; align-items: center; height: 34px; padding: 0 13px; border-radius: 999px; border: 2px solid #fff;
+  background: #000; color: #fff; font: 700 14px/1 var(--font-tiktok), Arial, sans-serif; white-space: nowrap; box-shadow: 0 2px 8px rgb(0 0 0 / 0.28);
+}
+.home-tag[data-sold='true'] span { background: #6f7076; }
+.home-tag[data-on='true'] span { background: #fe2c55; }
+.home-tag[data-dot='true'] span { width: 16px; height: 16px; padding: 0; font-size: 0; }
+.home-tag:hover span { background: #fe2c55; }
+.home-tag:focus-visible { outline: 3px solid #0075dc; outline-offset: 2px; border-radius: 999px; }
+.social .maplibregl-ctrl-group { border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgb(0 0 0 / 0.18); }
+.social .maplibregl-ctrl-group button { width: 42px; height: 42px; }

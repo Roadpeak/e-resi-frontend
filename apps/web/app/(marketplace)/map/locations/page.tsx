@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { PropertiesNavbar } from '../../../../components/marketplace/PropertiesNavbar';
-import { MapLocationsPage } from '../../../../components/directory/MapLocationsPage';
+import { MapPage } from '../../../../components/sale/MapPage';
+import { ExploreShell } from '../../../../components/social/ExploreShell';
 
 export const metadata: Metadata = {
   title: 'Map of Developments',
@@ -9,10 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function MapLocationsRoute() {
-  return (
-    <div className="min-h-screen bg-[#f0f0f2]">
-      <PropertiesNavbar />
-      <MapLocationsPage />
-    </div>
-  );
+  return <ExploreShell section="buy"><MapPage /></ExploreShell>;
 }

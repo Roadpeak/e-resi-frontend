@@ -29,7 +29,7 @@ const OWN_SECTIONS = new Set([
 ]);
 
 /** Listing pages whose map button already sits bottom-right. */
-const SOCIAL = new Set(['rent', 'agents', 'developers', 'neighbourhoods', 'notifications', 'properties', 'apartments', 'villas', 'commercial']);
+const SOCIAL = new Set(['map', 'rent', 'agents', 'developers', 'neighbourhoods', 'notifications', 'properties', 'apartments', 'villas', 'commercial']);
 
 function isOwnHost(host: string) {
   return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)

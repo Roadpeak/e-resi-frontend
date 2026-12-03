@@ -4,15 +4,9 @@ import {
   MapPin, ShoppingBag, Building2, Train, Plane, TreePine, Landmark,
   GraduationCap, UtensilsCrossed, Dumbbell, ShoppingCart, BedDouble,
 } from 'lucide-react';
-import dynamic from 'next/dynamic';
+import { PropertyMiniMap } from './PropertyMiniMap';
 import type { Address, Amenity } from '../../lib/types';
 import { SectionHeading } from './SectionHeading';
-
-// Leaflet touches `window` at import time, so it cannot be server-rendered.
-const PropertyMiniMap = dynamic(
-  () => import('./PropertyMiniMap').then((m) => m.PropertyMiniMap),
-  { ssr: false, loading: () => <div className="absolute inset-0 bg-gray-100" /> },
-);
 
 interface Props {
   address: Address;

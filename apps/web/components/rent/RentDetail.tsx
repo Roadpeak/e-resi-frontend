@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
+import { PropertyMiniMap } from '../property/PropertyMiniMap';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -29,11 +29,6 @@ import { RentCard } from './RentCard';
 import { EnquiryModal } from '../social/EnquiryModal';
 import { useSavedRentals } from './RentShell';
 import { FURNISHING, countOf, formatRent, rangeOf } from './rent-filter';
-
-const PropertyMiniMap = dynamic(
-  () => import('../property/PropertyMiniMap').then((m) => m.PropertyMiniMap),
-  { ssr: false, loading: () => <div className="h-full w-full animate-pulse bg-[var(--s-fill)]" /> },
-);
 
 function ordinalFloor(n: number): string {
   if (n === 0) return 'Ground floor';

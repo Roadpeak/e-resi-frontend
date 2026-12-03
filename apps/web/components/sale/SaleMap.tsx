@@ -7,8 +7,8 @@ import { X } from 'lucide-react';
 import type { Property } from '../../lib/types';
 import { places } from './sale-filter';
 
-// Leaflet touches window on import, so it stays out of the server bundle.
-const PropertiesMapView = dynamic(() => import('../marketplace/PropertiesMapView').then((m) => m.PropertiesMapView), { ssr: false, loading: () => <div className="h-full w-full bg-[var(--s-fill)]" /> });
+// Only fetched when someone opens the map.
+const HomesMap = dynamic(() => import('../map/HomesMap').then((m) => m.HomesMap), { ssr: false, loading: () => <div className="h-full w-full bg-[var(--s-fill)]" /> });
 
 /** Every home that matches, on a map: the whole screen on phones, a large window on a computer. */
 export function SaleMap({ properties, focusId, onClose }: { properties: Property[]; focusId: string | null; onClose: () => void }) {
@@ -29,7 +29,7 @@ export function SaleMap({ properties, focusId, onClose }: { properties: Property
           <h2 id="sale-map-title" className="text-[18px] lg:text-[20px]">{places(properties.length)} on the map</h2>
           <button type="button" onClick={onClose} aria-label="Close map" className="-mr-1 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--s-fill)] hover:bg-[var(--s-fill-hover)]"><X size={22} /></button>
         </header>
-        <div className="relative min-h-0 flex-1" data-lenis-prevent><PropertiesMapView properties={properties} focusPropertyId={focusId} /></div>
+        <div className="relative min-h-0 flex-1" data-lenis-prevent><HomesMap properties={properties} focusId={focusId} /></div>
       </div>
     </div>,
     document.body,
