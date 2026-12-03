@@ -71,7 +71,7 @@ export function ViewerCountries() {
         <div className="flex rounded-full border border-[#dadce0] p-0.5" role="tablist" aria-label={tr('Period')}>
           {PERIODS.map((d) => (
             <button key={d} type="button" role="tab" aria-selected={days === d} onClick={() => { setDays(d); setShowAll(false); }}
-              className={cn('rounded-full px-3 py-1 text-[12.5px] font-medium', days === d ? 'bg-[#e8f0fe] text-[#1967d2]' : 'text-[#5f6368] hover:bg-[#f1f3f4]')}>
+              className={cn('rounded-full px-3 py-1 text-[12.5px] font-medium', days === d ? 'picked bg-[#e8f0fe] text-[#1967d2]' : 'unpicked text-[#5f6368] hover:bg-[#f1f3f4]')}>
               {tr('{d} days', { d })}
             </button>
           ))}

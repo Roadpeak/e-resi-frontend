@@ -5,6 +5,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { MaterialIcon } from './MaterialIcon';
+import { CreateButton, type CreateItem } from './CreateMenu';
 import { MobileNav } from './MobileNav';
 import { cn } from '../../lib/utils';
 import { tr } from '../../lib/i18n';
@@ -34,26 +35,26 @@ function RailItem({
       }}
       onMouseLeave={() => setTipY(null)}
       className={cn(
-        'group relative flex shrink-0 items-center rounded-full transition-colors',
+        'group relative flex shrink-0 items-center rounded-xl text-[var(--s-ink)] transition-colors',
         expanded
-          ? 'h-9 w-full gap-3.5 px-3'
-          // Many items do not fit a laptop-height rail at 36px; step down on short screens.
-          : 'h-9 w-9 justify-center [@media(max-height:880px)]:h-8 [@media(max-height:880px)]:w-8',
-        active ? 'bg-[#d3e3fd] text-[#0b57d0]' : 'text-[#3c4043] hover:bg-[#f1f3f4] hover:text-[#202124]',
+          ? 'h-10 w-full gap-3 px-3'
+          // Many items do not fit a laptop-height rail at 40px; step down on short screens.
+          : 'h-10 w-10 justify-center [@media(max-height:880px)]:h-9',
+        active ? 'bg-[var(--s-fill)]' : 'hover:bg-[var(--s-tile)]',
       )}
     >
-      <MaterialIcon name={icon} size={20} fill={active} weight={active ? 500 : 400} />
-      {expanded && <span className={cn('min-w-0 flex-1 truncate text-[14px]', active ? 'font-semibold' : 'font-medium')}>{tr(label)}</span>}
+      <MaterialIcon name={icon} size={22} fill={active} weight={active ? 500 : 400} className={active ? 'text-[var(--s-red)]' : ''} />
+      {expanded && <span className={cn('min-w-0 flex-1 truncate text-[14.5px]', active ? 'font-bold' : 'font-medium')}>{tr(label)}</span>}
       {showBadge && (expanded ? (
-        <span className="ml-auto rounded-full bg-[#ea4335] px-1.5 text-[11px] font-bold leading-[18px] text-white">{badge! > 99 ? '99+' : badge}</span>
+        <span className="ml-auto rounded-full bg-[var(--s-red)] px-1.5 text-[11px] font-bold leading-[18px] text-white">{badge! > 99 ? '99+' : badge}</span>
       ) : (
-        <span className="absolute right-0.5 top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#ea4335] px-0.5 text-[8px] font-bold text-white">
+        <span className="absolute right-0.5 top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--s-red)] px-0.5 text-[8px] font-bold text-white">
           {badge! > 9 ? '9+' : badge}
         </span>
       ))}
       {tipY !== null && !expanded && (
         <span
-          className="pointer-events-none fixed left-14 z-50 -translate-y-1/2 whitespace-nowrap rounded-md bg-[#3c4043] px-2 py-1 text-xs font-medium tracking-wide text-white shadow-md"
+          className="pointer-events-none fixed left-14 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg bg-[var(--s-ink)] px-2.5 py-1.5 text-[13px] font-semibold text-[var(--s-card)]"
           style={{ top: tipY }}
         >
           {tr(label)}
@@ -66,14 +67,13 @@ function RailItem({
 /**
  * The developer dashboard's and the agent portal's side menu.
  *
- * Collapsed (icons) by default; the menu button widens it to icons and labels
- * the way Google's apps do — no divider, same ground as the page, scrollbar
- * hidden, a line and small heading where each group starts — and the choice
- * is remembered per portal. A fade and arrow at either end show when there is
+ * A white panel with the red create button on top. Open with labels on wide
+ * screens and icons only on narrower ones, until someone chooses; the choice
+ * is remembered per portal. A small heading starts each group. A fade and arrow at either end show when there is
  * more of the list to scroll to.
  */
 export function SideRail({
-  items, bottom, badges, home, storageKey, label,
+  items, bottom, badges, home, storageKey, label, tabs, create,
 }: {
   items: SideRailItem[];
   bottom: SideRailItem[];
@@ -82,6 +82,9 @@ export function SideRail({
   home: string;
   storageKey: string;
   label: string;
+  /** The phone menu's pages beside Home, best first. */
+  tabs: string[];
+  create: CreateItem[];
 }) {
   const pathname = usePathname();
   const [expanded, setExpanded] = useState(false);
@@ -89,7 +92,9 @@ export function SideRail({
   const [more, setMore] = useState({ up: false, down: false });
 
   useEffect(() => {
-    try { setExpanded(localStorage.getItem(storageKey) === '1'); } catch { /* private mode */ }
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(storageKey); } catch { /* private mode */ }
+    setExpanded(saved ? saved === '1' : window.matchMedia('(min-width: 1280px)').matches);
   }, [storageKey]);
   const toggle = () => setExpanded((v) => {
     try { localStorage.setItem(storageKey, v ? '0' : '1'); } catch { /* private mode */ }
@@ -119,24 +124,16 @@ export function SideRail({
 
   return (
     <>
-      <MobileNav items={items} bottom={bottom} badges={badges} home={home} />
+      <MobileNav items={items} bottom={bottom} badges={badges} home={home} tabs={tabs} create={create} />
       <nav
         aria-label={tr(label)}
         className={cn(
-          'sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 flex-col justify-between gap-2 bg-white py-3 transition-[width] duration-200 ease-out md:flex',
-          expanded ? 'w-64 items-stretch px-3' : 'w-16 items-center border-r border-gray-100',
+          'sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 flex-col justify-between gap-2 rounded-tr-2xl bg-[var(--s-card)] py-3 transition-[width] duration-200 ease-out md:flex',
+          expanded ? 'w-60 items-stretch px-3' : 'w-16 items-center',
         )}
       >
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={expanded ? tr('Collapse menu') : tr('Expand menu')}
-          aria-expanded={expanded}
-          title={expanded ? tr('Collapse menu') : tr('Expand menu')}
-          className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#3c4043] transition-colors hover:bg-[#f1f3f4]', expanded && 'self-start')}
-        >
-          <MaterialIcon name={expanded ? 'menu_open' : 'menu'} size={20} />
-        </button>
+        <CreateButton items={create} expanded={expanded} />
+
 
         <div className="relative flex min-h-0 flex-1 flex-col">
           {/* Scrolls when the viewport is shorter than the list; scrollbar hidden, as Google does. */}
@@ -148,7 +145,7 @@ export function SideRail({
             {items.map((item, i) => (
               <Fragment key={item.href}>
                 {expanded && item.group && item.group !== items[i - 1]?.group && (
-                  <div className="mt-2 border-t border-[#e8eaed] px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5f6368]">
+                  <div className="px-3 pb-1 pt-4 text-[13px] font-medium text-[var(--s-faint)]">
                     {tr(item.group)}
                   </div>
                 )}
@@ -159,15 +156,15 @@ export function SideRail({
 
           {/* More-to-scroll hints: a fade over the edge and an arrow that scrolls. */}
           {more.up && (
-            <div className="pointer-events-none absolute inset-x-0 top-0 flex h-10 justify-center bg-gradient-to-b from-white via-white/85 to-transparent">
+            <div className="pointer-events-none absolute inset-x-0 top-0 flex h-10 justify-center bg-gradient-to-b from-[var(--s-card)] to-transparent">
               <button type="button" aria-label={tr('Scroll menu up')} onClick={() => nudge(-1)}
-                className="pointer-events-auto flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#5f6368] shadow-[0_1px_3px_rgba(60,64,67,0.3)] hover:text-[#202124]">
+                className="pointer-events-auto flex h-6 w-6 items-center justify-center rounded-full bg-[var(--s-card)] text-[var(--s-muted)] shadow-[0_1px_4px_rgba(0,0,0,0.22)] hover:text-[var(--s-ink)]">
                 <MaterialIcon name="keyboard_arrow_up" size={18} />
               </button>
             </div>
           )}
           {more.down && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-12 items-end justify-center bg-gradient-to-t from-white via-white/85 to-transparent pb-0.5">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-12 items-end justify-center bg-gradient-to-t from-[var(--s-card)] to-transparent pb-0.5">
               <button type="button" aria-label={tr('Scroll menu down — more items')} onClick={() => nudge(1)}
                 className="pointer-events-auto flex h-6 w-6 animate-bounce items-center justify-center rounded-full bg-white text-[#5f6368] shadow-[0_1px_3px_rgba(60,64,67,0.3)] [animation-iteration-count:2] hover:text-[#202124]">
                 <MaterialIcon name="keyboard_arrow_down" size={18} />
@@ -176,10 +173,21 @@ export function SideRail({
           )}
         </div>
 
-        <div className={cn('flex shrink-0 flex-col gap-1 border-t pt-2', expanded ? 'items-stretch border-[#e8eaed]' : 'items-center border-[#f1f3f4]')}>
+        <div className={cn('flex shrink-0 flex-col gap-1 border-t border-[var(--s-hair)] pt-2', expanded ? 'items-stretch' : 'items-center')}>
           {bottom.map((item) => (
             <RailItem key={item.href} {...item} expanded={expanded} active={pathname === item.href} badge={badges[item.href]} />
           ))}
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={expanded ? tr('Collapse menu') : tr('Expand menu')}
+            aria-expanded={expanded}
+            title={expanded ? undefined : tr('Expand menu')}
+            className={cn('flex h-10 shrink-0 cursor-pointer items-center rounded-xl text-[var(--s-muted)] transition-colors hover:bg-[var(--s-tile)]', expanded ? 'w-full gap-3 px-3 text-[14.5px] font-medium' : 'w-10 justify-center')}
+          >
+            <MaterialIcon name={expanded ? 'left_panel_close' : 'left_panel_open'} size={22} />
+            {expanded && tr('Collapse menu')}
+          </button>
         </div>
       </nav>
     </>

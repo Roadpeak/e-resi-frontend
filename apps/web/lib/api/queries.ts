@@ -35,8 +35,9 @@ export function toProperty(raw: any) {
         lng: raw.longitude ?? 0,
       },
     },
-    // Backend doesn't compute availableUnits — default to 0 until units are loaded
+    // An owner's own list carries both counts; public lists only say how many units exist.
     availableUnits: raw.availableUnits ?? raw._count?.units ?? 0,
+    totalUnits: raw.totalUnits ?? raw._count?.units ?? 0,
     currency: raw.currency ?? 'KES',
     // Normalise status to lowercase for frontend enums
     // Kept as the API sends it (UPPER_SNAKE). It used to be lowercased here,

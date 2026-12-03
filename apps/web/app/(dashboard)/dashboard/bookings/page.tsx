@@ -92,8 +92,8 @@ export default function DashboardBookings() {
   const upcoming = bookings.filter((b) => b.status !== 'CANCELLED' && b.status !== 'COMPLETED');
 
   return (
-    <div className="space-y-6 max-w-7xl">
-      <div className="flex items-center justify-between">
+    <div className="flex max-w-7xl flex-col gap-4 sm:gap-6">
+      <div className="-order-2 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-[26px] sm:text-[28px] font-normal text-[#202124]">{tr('Bookings')}</h2>
           <p className="text-base text-[#5f6368] mt-1">{tr('{upcomingCount} upcoming viewings', { upcomingCount: upcoming.length })}</p>
@@ -105,7 +105,7 @@ export default function DashboardBookings() {
               onClick={() => setView(v)}
               className={cn(
                 'rounded-full px-4 py-2 text-[15px] capitalize transition-all cursor-pointer',
-                view === v ? 'bg-[#e8f0fe] text-[#1967d2] font-medium' : 'text-[#5f6368] hover:bg-[#f1f3f4]',
+                view === v ? 'picked bg-[#e8f0fe] text-[#1967d2] font-medium' : 'unpicked text-[#5f6368] hover:bg-[#f1f3f4]',
               )}
             >
               {tr(v)}
@@ -147,7 +147,7 @@ export default function DashboardBookings() {
                 transition={{ delay: i * 0.06 }}
                 className="rounded-3xl border border-[#dadce0] bg-white p-5 transition-colors hover:bg-[#f8f9fa]"
               >
-                <div className="flex items-center gap-5">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-5">
                 {/* Date block */}
                 <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#e8f0fe] leading-none">
                   <span className="text-[11px] font-medium text-[#1967d2] uppercase tracking-[0.08em]">{new Date(b.date).toLocaleDateString(dateLocale('en'), { month: 'short' })}</span>
@@ -155,7 +155,7 @@ export default function DashboardBookings() {
                 </div>
 
                 {/* Info */}
-                <div className="flex-1 min-w-0">
+                <div className="min-w-[60%] flex-1 sm:min-w-0">
                   <p className="text-[15px] font-medium text-[#202124]">{b.name}</p>
                   <p className="text-[15px] text-[#5f6368]">{b.property.name}</p>
                   <div className="mt-1.5 flex items-center gap-3 text-[13px] text-[#5f6368]">
@@ -170,7 +170,7 @@ export default function DashboardBookings() {
                 </div>
 
                 {/* Status + actions */}
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex shrink-0 items-center gap-3 max-sm:w-full max-sm:justify-between">
                   <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium', config.bg, config.color)}>
                     <Icon size={12} /> {tr(config.label)}
                   </span>
@@ -250,7 +250,7 @@ export default function DashboardBookings() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="rounded-3xl border border-[#dadce0] bg-white p-6"
+          className="-order-1 rounded-3xl border border-[#dadce0] bg-white p-4 sm:p-6"
         >
           <p className="text-[15px] font-medium text-[#202124] mb-4">
             {new Date().toLocaleDateString(dateLocale('en'), { month: 'long', year: 'numeric' })}
@@ -273,7 +273,7 @@ export default function DashboardBookings() {
                   key={day}
                   className={cn(
                     'rounded-full py-2 text-[15px] transition-all cursor-pointer',
-                    hasBooking ? 'bg-[#1a73e8] text-white font-medium' : 'text-[#5f6368] hover:bg-[#f1f3f4] hover:text-[#202124]',
+                    hasBooking ? 'picked bg-[#1a73e8] text-white font-medium' : 'text-[#5f6368] hover:bg-[#f1f3f4] hover:text-[#202124]',
                   )}
                 >
                   {day}

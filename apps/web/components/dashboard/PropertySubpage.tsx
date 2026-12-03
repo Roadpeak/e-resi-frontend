@@ -33,7 +33,7 @@ export function PropertySectionNav({ slug }: { slug: string }) {
   const { base } = usePropertyPaths();
   const pathname = usePathname();
   return (
-    <nav className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label={tr('Development sections')}>
+    <nav className="-mx-3 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 [&::-webkit-scrollbar]:hidden sm:px-0" aria-label={tr('Development sections')}>
       <div className="flex min-w-max gap-1 border-b border-[#e8eaed]">
         {sectionsFor(base).map((s) => {
           const href = sectionHref(slug, s, base);

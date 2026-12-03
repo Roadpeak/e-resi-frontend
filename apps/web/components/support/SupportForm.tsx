@@ -77,8 +77,8 @@ export function SupportForm({
               className={cn(
                 'cursor-pointer rounded-full border px-3 py-1 text-[12.5px] transition-colors',
                 category === c.value
-                  ? 'border-[#1a73e8] bg-[#e8f0fe] text-[#1967d2]'
-                  : 'border-[#dadce0] text-[#3c4043] hover:bg-[#f8f9fa]',
+                  ? 'picked border-[#1a73e8] bg-[#e8f0fe] text-[#1967d2]'
+                  : 'unpicked border-[#dadce0] text-[#3c4043] hover:bg-[#f8f9fa]',
               )}
             >
               {tr(c.label)}

@@ -98,8 +98,9 @@ export function InvoiceTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px] text-left text-[14px]">
-        <thead>
+      {/* On phones each invoice becomes a small card, so Pay is never off-screen. */}
+      <table className="w-full text-left text-[14px] max-md:block md:min-w-[760px]">
+        <thead className="max-md:hidden">
           <tr className="border-b border-[#f1f3f4] text-[12px] uppercase tracking-wide text-[#5f6368]">
             <th className="py-2 pr-4 font-medium">{tr('Invoice')}</th>
             {showCustomer && <th className="py-2 pr-4 font-medium">{tr('Customer')}</th>}
@@ -110,31 +111,31 @@ export function InvoiceTable({
             <th className="py-2 font-medium">{onRemind ? tr('Action') : tr('Receipt / pay')}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-md:block">
           {invoices.map((inv) => (
-            <tr key={inv.id} className="border-b border-[#f8f9fa] last:border-0 align-top">
-              <td className="py-3 pr-4 font-medium text-[#202124]">{inv.number}</td>
+            <tr key={inv.id} className="border-b border-[#f8f9fa] align-top last:border-0 max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:border-[#f1f3f4] max-md:py-3.5">
+              <td className="py-3 pr-4 font-medium text-[#202124] max-md:order-3 max-md:p-0 max-md:text-[13px] max-md:font-normal max-md:text-[#80868b]">{inv.number}</td>
               {showCustomer && (
                 <td className="py-3 pr-4 text-[#5f6368]">
                   <div className="text-[#202124]">{inv.billedToName}</div>
                   <div className="text-[12px]">{inv.billedToEmail}</div>
                 </td>
               )}
-              <td className="py-3 pr-4 text-[#5f6368]">
+              <td className="py-3 pr-4 text-[#5f6368] max-md:order-1 max-md:p-0 max-md:font-medium max-md:text-[#202124]">
                 {tr(inv.lineItems?.[0]?.description) ?? (inv.kind === 'SUBSCRIPTION' || inv.kind === 'LISTING' ? tr('Listing fee') : inv.kind === 'DOMAIN' ? tr('Domain') : inv.kind === 'AGENT_SITE' ? tr('Agent website') : inv.kind === 'AGENT_TEMPLATE' ? tr('Website template') : tr('Production'))}
               </td>
-              <td className="py-3 pr-4 text-[#5f6368]">
-                {shortDate(inv.dueAt)}
+              <td className="py-3 pr-4 text-[#5f6368] max-md:order-5 max-md:p-0 max-md:text-[13px]">
+                <span className="md:hidden">{tr('Due')} </span>{shortDate(inv.dueAt)}
                 {inv.terminatesAt && inv.status !== 'PAID' && inv.status !== 'WAIVED' && (
                   <div className="text-[12px] text-[#c5221f]">
                     {tr('Ends {terminatesAt}', { terminatesAt: shortDate(inv.terminatesAt) })}
                   </div>
                 )}
               </td>
-              <td className="py-3 pr-4 whitespace-nowrap text-[#202124]">
+              <td className="whitespace-nowrap py-3 pr-4 text-[#202124] max-md:order-2 max-md:p-0 max-md:text-right max-md:font-bold">
                 {money(inv.total, inv.currency)}
               </td>
-              <td className="py-3 pr-4">
+              <td className="py-3 pr-4 max-md:order-4 max-md:p-0 max-md:text-right">
                 <span className={cn('rounded-full px-2.5 py-1 text-[12px]', INVOICE_STATUS_STYLES[inv.status])}>
                   {invoiceStatusLabel(inv.status)}
                 </span>
@@ -149,7 +150,7 @@ export function InvoiceTable({
                   </div>
                 )}
               </td>
-              <td className="py-3 text-[13px]">
+              <td className="py-3 text-[13px] max-md:order-6 max-md:col-span-2 max-md:px-0 max-md:pb-0 max-md:pt-2">
                 {onRemind ? (
                   <div className="flex flex-wrap items-center gap-1.5">
                     {inv.status === 'PAID' || inv.status === 'CANCELLED' || inv.status === 'WAIVED' ? (
@@ -217,8 +218,8 @@ export function InvoiceTable({
             const inv = invoices.find((i) => i.id === mpesaRowId);
             if (!inv) return null;
             return (
-              <tr key={`${inv.id}-mpesa`} className="border-b border-[#f8f9fa] bg-[#f8f9fa]">
-                <td colSpan={showCustomer ? 7 : 6} className="px-4 py-3">
+              <tr key={`${inv.id}-mpesa`} className="max-md:block border-b border-[#f8f9fa] bg-[#f8f9fa]">
+                <td colSpan={showCustomer ? 7 : 6} className="px-4 py-3 max-md:block">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[13px] text-[#5f6368]">
                       {tr('Send an STK push for {inv} to', { inv: money(inv.total, inv.currency) })}

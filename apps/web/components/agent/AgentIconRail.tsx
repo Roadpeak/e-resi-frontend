@@ -5,6 +5,7 @@ import { chatApi } from '../../lib/api/chat';
 import { supportApi } from '../../lib/api/support';
 import { partnershipsApi } from '../../lib/api/partnerships';
 import { useAuthStore } from '../../lib/stores/auth.store';
+import type { CreateItem } from '../dashboard/CreateMenu';
 import { SideRail } from '../dashboard/SideRail';
 
 /**
@@ -41,6 +42,13 @@ const NAV: { label: string; href: string; icon: string; group: string }[] = [
   { label: 'My Profile', href: '/agent/profile', icon: 'verified', group: 'Agency' },
 ];
 
+/** The red button's choices. */
+const CREATE: CreateItem[] = [
+  { label: 'Add a listing', desc: 'A home or development for sale', href: '/agent/listings/new', icon: 'apartment' },
+  { label: 'List a rental', desc: 'A home to let', href: '/agent/rentals/new', icon: 'key' },
+  { label: 'Create a reel', desc: 'A short video of a home', href: '/agent/reels?new=1', icon: 'smart_display' },
+];
+
 const BOTTOM = [
   { label: 'Contact e-resi', href: '/agent/support', icon: 'support_agent' },
   { label: 'Visit Site', href: '/', icon: 'public' },
@@ -60,6 +68,8 @@ export function AgentIconRail() {
         return key === '' || (user.staffPages ?? []).includes(key);
       })
     : NAV;
+
+  const create = CREATE.filter((c) => !user?.isStaff || (user.staffPages ?? []).includes(c.href.split('/')[2].split('?')[0]));
 
   const { data: unread } = useQuery({
     queryKey: ['chat', 'unread'],
@@ -90,5 +100,5 @@ export function AgentIconRail() {
 
   const badges = Object.fromEntries([...nav, ...BOTTOM].map((i) => [i.href, badgeFor(i.href)]));
 
-  return <SideRail items={nav} bottom={BOTTOM} badges={badges} home="/agent" storageKey="eresi:agentRailExpanded" label="Agent menu" />;
+  return <SideRail items={nav} bottom={BOTTOM} badges={badges} home="/agent" storageKey="eresi:agentRailExpanded" label="Agent menu" tabs={['/agent/leads', '/agent/messages']} create={create} />;
 }

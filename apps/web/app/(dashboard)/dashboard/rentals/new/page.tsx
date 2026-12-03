@@ -276,7 +276,7 @@ export default function NewRentListingPage() {
                 'flex items-start gap-3 rounded-3xl border p-4 text-left transition-all cursor-pointer',
                 active ? 'border-[#1a73e8] ring-1 ring-[#1a73e8] bg-[#e8f0fe]/40' : 'border-[#dadce0] bg-white hover:bg-[#f8f9fa]',
               )}>
-              <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', active ? 'bg-[#1a73e8] text-white' : 'bg-[#f1f3f4] text-[#5f6368]')}>
+              <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', active ? 'picked bg-[#1a73e8] text-white' : 'bg-[#f1f3f4] text-[#5f6368]')}>
                 <m.icon size={18} />
               </span>
               <span>
@@ -390,7 +390,7 @@ export default function NewRentListingPage() {
                               aria-label={tr('Select {u}', { u: u.name })}
                               className={cn(
                                 'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors cursor-pointer',
-                                sel ? 'border-[#1a73e8] bg-[#1a73e8] text-white' : 'border-[#dadce0] bg-white hover:border-[#80868b]',
+                                sel ? 'picked border-[#1a73e8] bg-[#1a73e8] text-white' : 'border-[#dadce0] bg-white hover:border-[#80868b]',
                               )}
                             >
                               {sel && <Check size={12} strokeWidth={3} />}
@@ -480,7 +480,7 @@ export default function NewRentListingPage() {
                                         className={cn(
                                           'rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
                                           sel[key]
-                                            ? 'bg-[#1a73e8] text-white'
+                                            ? 'picked bg-[#1a73e8] text-white'
                                             : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
                                         )}
                                       >

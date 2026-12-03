@@ -4,7 +4,7 @@
    previews) are separate documents and keep their own colours. */
 html.dash-dark { color-scheme: dark; }
 html.dash-dark body, html.dash-dark .dash-root { background-color: #131314; color: #e8eaed; }
-html.dash-dark .dash-root input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), html.dash-dark .dash-root textarea, html.dash-dark .dash-root select { background-color: #1e1f22; color: #e8eaed; }
+html.dash-dark .dash-root input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), html.dash-dark .dash-root textarea, html.dash-dark .dash-root select { color: #e8eaed; }
 html.dash-dark .bg-white { background-color: #1e1f22; }
 html.dash-dark .hover\:bg-white:hover { background-color: #1e1f22; }
 html.dash-dark .focus\:bg-white:focus { background-color: #1e1f22; }

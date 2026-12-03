@@ -1,11 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowUpRight, Building2, CalendarDays, Clapperboard, CreditCard, FileText, Globe, Handshake,
-  Home, KeyRound, MessageCircle, MessageSquare, Phone, Plus, Star, Store, Users,
+  Home, KeyRound, MessageCircle, MessageSquare, Phone, Star, Store, Users,
 } from 'lucide-react';
 import { agentsApi } from '../../../lib/api/agents';
 import { partnershipsApi } from '../../../lib/api/partnerships';
@@ -162,11 +161,6 @@ export default function AgentOverview() {
             <p className="text-[13.5px] text-[var(--s-muted)]">{me?.kind === 'INDIVIDUAL' ? 'Agent' : 'Agency'} studio</p>
           )}
         </div>
-        {can('listings') && (
-          <Link href="/agent/listings/new" className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--s-red)] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[var(--s-red-hover)] sm:flex">
-            <Plus size={18} strokeWidth={2.5} aria-hidden /> Add a listing
-          </Link>
-        )}
       </header>
 
       <StudioTabs base="/agent" />
@@ -262,12 +256,6 @@ export default function AgentOverview() {
           </section>
         </div>
       </div>
-
-      {can('listings') && (
-        <Link href="/agent/listings/new" className="mt-5 flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--s-red)] text-[16px] font-semibold text-white sm:hidden">
-          <Plus size={19} strokeWidth={2.5} aria-hidden /> Add a listing
-        </Link>
-      )}
     </div>
   );
 }

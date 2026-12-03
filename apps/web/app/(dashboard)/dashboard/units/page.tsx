@@ -134,7 +134,7 @@ export default function DashboardUnits() {
       </div>
 
       {/* Summary — clicking a card filters the board. */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         {(
           [
             ['AVAILABLE', 'text-[#188038]', 'bg-[#e6f4ea]'],
@@ -146,7 +146,7 @@ export default function DashboardUnits() {
             key={s}
             onClick={() => setStatusFilter(statusFilter === s ? '' : s)}
             className={cn(
-              'cursor-pointer rounded-3xl border p-6 text-center transition-all',
+              'cursor-pointer rounded-3xl border p-3.5 text-center transition-all sm:p-6',
               bg,
               statusFilter === s ? 'border-[#1a73e8]' : 'border-transparent',
             )}
@@ -179,8 +179,9 @@ export default function DashboardUnits() {
       ) : (
         <div className="overflow-hidden rounded-3xl border border-[#dadce0] bg-white">
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
+            {/* On phones each row becomes a small card. */}
+            <table className="w-full max-md:block">
+              <thead className="max-md:hidden">
                 <tr className="border-b border-[#dadce0]">
                   <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">{tr('Unit')}</th>
                   <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#5f6368]">{tr('Property')}</th>
@@ -191,10 +192,10 @@ export default function DashboardUnits() {
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f1f3f4]">
+              <tbody className="divide-y divide-[#f1f3f4] max-md:block">
                 {filtered.map((u) => (
-                  <tr key={u.id} className="hover:bg-[#f8f9fa] transition-colors">
-                    <td className="px-6 py-4">
+                  <tr key={u.id} className="transition-colors hover:bg-[#f8f9fa] max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-1.5 max-md:px-4 max-md:py-3.5">
+                    <td className="px-6 py-4 max-md:p-0">
                       {/* The row's name opens per-unit management — status,
                           owner, rentals, deals, and the unit's own media. */}
                       <Link href={`/dashboard/units/${u.id}`} className="text-[15px] font-medium text-[#1a73e8] hover:underline">
@@ -202,18 +203,18 @@ export default function DashboardUnits() {
                       </Link>
                       {u.floor != null && <p className="text-[13px] text-[#80868b]">{tr('Floor {floor}', { floor: u.floor })}</p>}
                     </td>
-                    <td className="px-4 py-4 text-[15px] text-[#5f6368]">{u.property.name}</td>
-                    <td className="px-4 py-4">
+                    <td className="px-4 py-4 text-[15px] text-[#5f6368] max-md:order-3 max-md:truncate max-md:p-0 max-md:text-[13.5px]">{u.property.name}</td>
+                    <td className="px-4 py-4 max-md:order-5 max-md:p-0">
                       <div className="flex items-center gap-3 text-[13px] text-[#5f6368]">
                         <span className="flex items-center gap-1"><BedDouble size={13} />{u.bedrooms === 0 ? tr('Studio') : tr('{bedrooms}BR', { bedrooms: u.bedrooms })}</span>
                         <span className="flex items-center gap-1"><Bath size={13} />{u.bathrooms}</span>
                         {u.sqm && <span className="flex items-center gap-1"><Maximize2 size={13} />{tr('{sqm}sqm', { sqm: u.sqm })}</span>}
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-[15px] font-medium text-[#202124]">{formatPrice(u.price, u.currency)}</td>
-                    <td className="px-4 py-4"><HolderCell unit={u} /></td>
-                    <td className="px-4 py-4"><StatusCell unit={u} /></td>
-                    <td className="px-4 py-4 text-right">
+                    <td className="px-4 py-4 text-[15px] font-medium text-[#202124] max-md:order-4 max-md:p-0 max-md:text-right max-md:font-bold">{formatPrice(u.price, u.currency)}</td>
+                    <td className={cn('px-4 py-4 max-md:order-7 max-md:col-span-2 max-md:p-0', !u.activeDeal && !u.activeReservation && 'max-md:hidden')}><HolderCell unit={u} /></td>
+                    <td className="px-4 py-4 max-md:order-2 max-md:p-0 max-md:text-right"><StatusCell unit={u} /></td>
+                    <td className="px-4 py-4 text-right max-md:order-6 max-md:p-0">
                       <Link
                         href={`/dashboard/units/${u.id}`}
                         className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#dadce0] px-4 py-1.5 text-[13px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff]"

@@ -108,8 +108,8 @@ export default function PerformancePage() {
               className={cn(
                 'rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
                 slug === p.slug
-                  ? 'border border-[#1a73e8] bg-[#e8f0fe] text-[#1a73e8]'
-                  : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
+                  ? 'picked border border-[#1a73e8] bg-[#e8f0fe] text-[#1a73e8]'
+                  : 'unpicked border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
               )}
             >
               {p.name}
@@ -175,7 +175,7 @@ function Report({ report, slug }: { report: MiniSiteReport; slug: string }) {
         </p>
       </section>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         <Stat label={tr('Unique visitors')} value={h.uniqueVisitors} sub={tr('{views} total views', { views: h.views })} />
         <Stat label={tr('Opened a tour')} value={h.tourStarts} sub={tr('{tourOpenRate}% of visitors', { tourOpenRate: h.tourOpenRate })} />
         <Stat label={tr('Enquiries')} value={h.inquiries} sub={tr('{shares} shares', { shares: h.shares })} />

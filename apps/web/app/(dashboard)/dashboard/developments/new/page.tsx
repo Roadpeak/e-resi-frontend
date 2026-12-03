@@ -358,27 +358,27 @@ export default function NewDevelopmentPage() {
             ? tr('For a developer who is not managing it yet. It is free while we run it.')
             : <>{tr('Each development gets its own branded page —')} {quote.free ? tr('listing is free') : <>{tr('listing costs {short}, paid after approval', { short: tr(quote.short) })}</>}.</>}
         </p>
-        <ol className="mt-6 flex items-center gap-2">
+        <ol className="mt-6 flex items-center gap-1 sm:gap-2">
           {STEPS.map((label, i) => {
             const done = i < step;
             const current = i === step;
             return (
-              <li key={label} className="flex items-center gap-2">
-                {i > 0 && <span className={cn('h-px w-6', i <= step ? 'bg-[#1a73e8]' : 'bg-[#dadce0]')} />}
+              <li key={label} className="flex items-center gap-1 sm:gap-2">
+                {i > 0 && <span className={cn('h-px w-4 sm:w-6', i <= step ? 'bg-[#1a73e8]' : 'bg-[#dadce0]')} />}
                 <button
                   type="button"
                   onClick={() => i < step && setStep(i)}
                   disabled={i > step}
                   className={cn(
                     'flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors',
-                    current && 'bg-[#e8f0fe] text-[#1967d2]',
+                    current && 'picked bg-[#e8f0fe] text-[#1967d2]',
                     done && 'text-[#5f6368] hover:bg-[#f1f3f4] cursor-pointer',
                     !done && !current && 'text-[#80868b]',
                   )}
                 >
                   <span
                     className={cn(
-                      'flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold',
+                      'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold',
                       current && 'bg-[#1a73e8] text-white',
                       done && 'bg-[#e6f4ea] text-[#188038]',
                       !done && !current && 'bg-[#f1f3f4] text-[#80868b]',
@@ -386,7 +386,8 @@ export default function NewDevelopmentPage() {
                   >
                     {done ? <Check size={11} strokeWidth={3} /> : i + 1}
                   </span>
-                  {admin ? tr(ADMIN_STEPS[i]) : tr(label)}
+                  {/* Phones name only the step they are on. */}
+                  <span className={cn(!current && 'sr-only sm:not-sr-only')}>{admin ? tr(ADMIN_STEPS[i]) : tr(label)}</span>
                 </button>
               </li>
             );

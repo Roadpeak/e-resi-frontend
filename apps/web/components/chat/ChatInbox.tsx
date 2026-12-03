@@ -45,9 +45,10 @@ export function ChatInbox({
     [conversations, activeId],
   );
 
-  // default to the first conversation
+  // Default to the first conversation where the list and thread sit side by
+  // side. On phones that would reopen it every time someone went back.
   useEffect(() => {
-    if (!activeId && (conversations ?? []).length > 0) {
+    if (!activeId && window.matchMedia('(min-width: 1024px)').matches && (conversations ?? []).length > 0) {
       setActiveId(conversations![0].id);
     }
   }, [conversations, activeId]);
@@ -106,7 +107,7 @@ export function ChatInbox({
   }
 
   return (
-    <div className="grid h-[calc(100vh-14rem)] min-h-[420px] overflow-hidden rounded-3xl border border-[#dadce0] bg-white lg:grid-cols-[320px_1fr]">
+    <div className={cn('grid min-h-[360px] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-3xl border border-[#dadce0] bg-white lg:grid-cols-[320px_1fr]', perspective === 'customer' ? 'h-[calc(100dvh-14rem)]' : 'h-[calc(100dvh-12.75rem)] lg:h-[calc(100dvh-14rem)]')}>
       {/* list */}
       <div className={cn('min-h-0 overflow-y-auto border-r border-[#f1f3f4]', active && 'hidden lg:block')}>
         {(conversations ?? []).map((c) => {
@@ -146,7 +147,7 @@ export function ChatInbox({
       </div>
 
       {/* thread */}
-      <div className="flex min-h-0 flex-col">
+      <div className={cn('flex min-h-0 flex-col', !active && 'hidden lg:flex')}>
         {active ? (
           <>
             <div className="flex items-center gap-3 border-b border-[#f1f3f4] px-5 py-3">

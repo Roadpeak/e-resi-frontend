@@ -164,7 +164,7 @@ export function ServiceRequestForm({ services }: { services: CatalogService[] })
                 onClick={() => set('requesterType', o.value)}
                 className={cn(
                   'rounded-full border px-4 py-2 text-[14px] font-medium transition',
-                  d.requesterType === o.value ? 'border-[#1a73e8] bg-[#e8f0fe] text-[#174ea6]' : 'border-[#dadce0] text-[#3c4043] hover:bg-[#f8f9fa]',
+                  d.requesterType === o.value ? 'picked border-[#1a73e8] bg-[#e8f0fe] text-[#174ea6]' : 'unpicked border-[#dadce0] text-[#3c4043] hover:bg-[#f8f9fa]',
                 )}
               >
                 {o.label}
@@ -203,7 +203,7 @@ export function ServiceRequestForm({ services }: { services: CatalogService[] })
                           <span className="block text-[15px] font-medium text-[#202124]">{s.label}</span>
                           {s.description && <span className="mt-0.5 block text-[13px] leading-snug text-[#5f6368]">{s.description}</span>}
                         </span>
-                        <span className={cn('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border', on ? 'border-[#1a73e8] bg-[#1a73e8] text-white' : 'border-[#9aa0a6]')}>
+                        <span className={cn('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border', on ? 'picked border-[#1a73e8] bg-[#1a73e8] text-white' : 'border-[#9aa0a6]')}>
                           {on && <Check size={13} strokeWidth={3} />}
                         </span>
                       </button>

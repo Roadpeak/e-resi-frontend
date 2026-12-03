@@ -53,7 +53,7 @@ export default function DashboardInquiries() {
       </div>
 
       {/* Filter tabs */}
-      <div className="mb-6 flex items-center gap-1 w-fit">
+      <div className="-mx-3 mb-4 flex items-center gap-2 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:mb-6 sm:px-0 [&::-webkit-scrollbar]:hidden">
         {(['all', 'new', 'read', 'replied'] as StatusFilter[]).map((s) => {
           const count = s === 'all' ? inquiries.length : inquiries.filter((i) => i.status === s.toUpperCase()).length;
           return (
@@ -61,8 +61,8 @@ export default function DashboardInquiries() {
               key={s}
               onClick={() => setFilter(s)}
               className={cn(
-                'flex items-center gap-1.5 rounded-full px-4 py-2 text-[15px] capitalize transition-all cursor-pointer',
-                filter === s ? 'bg-[#e8f0fe] text-[#1967d2] font-medium' : 'text-[#5f6368] hover:bg-[#f1f3f4]',
+                'flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-[15px] capitalize transition-all cursor-pointer',
+                filter === s ? 'picked bg-[#e8f0fe] text-[#1967d2] font-medium' : 'unpicked text-[#5f6368] hover:bg-[#f1f3f4]',
               )}
             >
               {tr(s)}
@@ -74,9 +74,10 @@ export default function DashboardInquiries() {
         })}
       </div>
 
-      <div className="flex gap-6 h-[calc(100vh-280px)]">
+      {/* Phones show the list, then the opened inquiry in its place. */}
+      <div className="flex gap-3 md:h-[calc(100vh-240px)]">
         {/* List */}
-        <div className="w-96 shrink-0 overflow-y-auto rounded-3xl border border-[#dadce0] bg-white divide-y divide-[#f1f3f4]">
+        <div className={cn('w-full shrink-0 overflow-y-auto rounded-3xl border border-[#dadce0] bg-white divide-y divide-[#f1f3f4] md:block md:w-80 lg:w-96', selected && 'hidden')}>
           {isLoading ? (
             <div className="flex items-center justify-center py-16">
               <Loader2 size={24} className="text-[#80868b] animate-spin" />
@@ -129,7 +130,7 @@ export default function DashboardInquiries() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 16 }}
               transition={{ duration: 0.2 }}
-              className="flex-1 overflow-hidden rounded-3xl border border-[#dadce0] bg-white flex flex-col"
+              className="min-w-0 flex-1 overflow-hidden rounded-3xl border border-[#dadce0] bg-white flex flex-col"
             >
               {/* Header */}
               <div className="flex items-start justify-between border-b border-[#f1f3f4] px-6 py-5">
@@ -142,13 +143,13 @@ export default function DashboardInquiries() {
                     <p className="text-[13px] text-[#5f6368]">{selected.property.name}{selected.unit ? ` · ${selected.unit.name}` : ''}</p>
                   </div>
                 </div>
-                <button onClick={() => setSelected(null)} className="flex h-8 w-8 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4] hover:text-[#202124] transition-colors cursor-pointer">
+                <button onClick={() => setSelected(null)} aria-label={tr('Close')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4] hover:text-[#202124] transition-colors cursor-pointer">
                   <X size={18} />
                 </button>
               </div>
 
               {/* Contact info */}
-              <div className="flex items-center gap-6 border-b border-[#f1f3f4] px-6 py-3">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 border-b border-[#f1f3f4] px-6 py-3">
                 <a href={`mailto:${selected.email}`} className="flex items-center gap-1.5 text-[13px] font-medium text-[#1a73e8] hover:text-[#1765cc] transition-colors">
                   <Mail size={13} /> {selected.email}
                 </a>
@@ -226,7 +227,7 @@ export default function DashboardInquiries() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="flex-1 flex flex-col items-center justify-center text-center rounded-3xl border border-dashed border-[#dadce0]"
+              className="hidden flex-1 flex-col items-center justify-center rounded-3xl border border-dashed border-[#dadce0] text-center md:flex"
             >
               <MessageSquare size={32} className="mb-3 text-[#dadce0]" />
               <p className="text-base text-[#5f6368]">{tr('Select an inquiry to view details')}</p>

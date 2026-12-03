@@ -204,7 +204,7 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
           <span className="text-[13px] text-[#5f6368]">{tr('Last {days} days', { days: leads?.period.days ?? 90 })}</span>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
           {[
             { label: tr('Enquiries'), value: t?.inquiries ?? 0 },
             { label: tr('Viewings booked'), value: t?.bookings ?? 0 },

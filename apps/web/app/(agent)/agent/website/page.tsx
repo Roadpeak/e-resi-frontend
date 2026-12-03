@@ -44,7 +44,7 @@ function PayInvoice({ invoice }: { invoice: NonNullable<AgentSiteSettings['invoi
 
 function Status({ tone, children }: { tone: 'green' | 'amber' | 'red' | 'grey'; children: React.ReactNode }) {
   const cls = { green: 'bg-[#e6f4ea] text-[#188038]', amber: 'bg-[#fef7e0] text-[#b06000]', red: 'bg-[#fce8e6] text-[#c5221f]', grey: 'bg-[#f1f3f4] text-[#5f6368]' }[tone];
-  return <span className={cn('rounded-full px-3 py-1 text-[12.5px] font-medium', cls)}>{children}</span>;
+  return <span className={cn('whitespace-nowrap rounded-full px-3 py-1 text-[12.5px] font-medium', cls)}>{children}</span>;
 }
 
 function Templates({ onPreview }: { onPreview: (key: string) => void }) {
@@ -200,7 +200,7 @@ function FormsCard() {
                 return (
                   <button key={d} type="button" aria-pressed={on}
                     onClick={() => setF({ ...f, days: on ? f.days.filter((x) => x !== i) : [...f.days, i].sort() })}
-                    className={cn('rounded-full border px-3.5 py-1.5 text-[13px] font-medium', on ? 'border-[#1a73e8] bg-[#e8f0fe] text-[#1967d2]' : 'border-[#dadce0] bg-white text-[#5f6368]')}>
+                    className={cn('rounded-full border px-3.5 py-1.5 text-[13px] font-medium', on ? 'picked border-[#1a73e8] bg-[#e8f0fe] text-[#1967d2]' : 'unpicked border-[#dadce0] bg-white text-[#5f6368]')}>
                     {d}
                   </button>
                 );

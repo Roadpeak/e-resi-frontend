@@ -89,7 +89,7 @@ export function ReservationDocuments({
 
   return (
     <div className="mt-5 border-t border-[#f1f3f4] pt-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[14px] font-medium text-[#202124]">{tr('Documents')}</p>
         {role === 'developer' && (
           <div className="flex items-center gap-3">

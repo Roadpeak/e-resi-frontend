@@ -62,8 +62,8 @@ export function ReferralTrafficPanel({ side }: { side: 'developer' | 'agent' }) 
               className={cn(
                 'cursor-pointer rounded-full px-3 py-1 text-[12.5px] transition-colors',
                 days === d
-                  ? 'bg-[#d3e3fd] font-medium text-[#0b57d0]'
-                  : 'border border-[#dadce0] text-[#5f6368] hover:bg-[#f1f3f4]',
+                  ? 'picked bg-[#d3e3fd] font-medium text-[#0b57d0]'
+                  : 'unpicked border border-[#dadce0] text-[#5f6368] hover:bg-[#f1f3f4]',
               )}
             >
               {d === 365 ? tr('1 year') : tr('{d} days', { d })}

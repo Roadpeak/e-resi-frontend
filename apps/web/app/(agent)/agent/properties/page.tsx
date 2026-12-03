@@ -34,7 +34,7 @@ export default function AgentProperties() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-normal text-[#202124]">My listings</h1>
+        <h1 className="text-[26px] font-normal text-[#202124]">Partner listings</h1>
         <p className="text-[14px] text-[#5f6368]">
           Properties assigned to you by the developers you partner with.
         </p>

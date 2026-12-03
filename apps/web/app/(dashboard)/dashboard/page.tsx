@@ -1,11 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Building2, Clapperboard, FileText, Globe, Handshake, KeyRound, Megaphone, MessageCircle,
-  MessageSquare, Phone, Plus, ShieldAlert, ShieldCheck, TrendingUp, UserSearch, Users,
+  MessageSquare, Phone, ShieldAlert, ShieldCheck, TrendingUp, UserSearch, Users,
 } from 'lucide-react';
 import { apiClient } from '../../../lib/api/client';
 import { chatApi } from '../../../lib/api/chat';
@@ -145,11 +144,6 @@ export default function DashboardOverview() {
               : <><span className="inline-block first-letter:uppercase">{profile ? tr(KYB_LINE[profile.kybStatus]) : ''}</span>{profile ? ' · ' : ''}{today}</>}
           </p>
         </div>
-        {can('properties') && (
-          <Link href="/dashboard/developments/new" className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--s-red)] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[var(--s-red-hover)] sm:flex">
-            <Plus size={18} strokeWidth={2.5} aria-hidden /> {tr('Add development')}
-          </Link>
-        )}
       </header>
 
       <StudioTabs base="/dashboard" />
@@ -248,12 +242,6 @@ export default function DashboardOverview() {
           </section>
         </div>
       </div>
-
-      {can('properties') && (
-        <Link href="/dashboard/developments/new" className="mt-5 flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--s-red)] text-[16px] font-semibold text-white sm:hidden">
-          <Plus size={19} strokeWidth={2.5} aria-hidden /> {tr('Add development')}
-        </Link>
-      )}
     </div>
   );
 }

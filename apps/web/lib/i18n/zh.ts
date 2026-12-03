@@ -2823,4 +2823,12 @@ export const zh: Dictionary = {
   'Up': '上升',
   'Down': '下降',
   '{days}d': '{days} 天',
+  'Create': '新建',
+  'It gets its own branded page': '拥有自己的品牌页面',
+  'A home to let': '一处出租房屋',
+  'A short video of a home': '一段房屋短视频',
+  'Menu': '菜单',
+  'nav:Home': '首页',
+  'Help and settings': '帮助与设置',
+  'Read': '已读',
 };

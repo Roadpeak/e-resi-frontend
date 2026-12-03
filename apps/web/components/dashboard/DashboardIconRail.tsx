@@ -5,6 +5,7 @@ import { chatApi } from '../../lib/api/chat';
 import { supportApi } from '../../lib/api/support';
 import { useDeveloperInquiries } from '../../lib/api/queries';
 import { useAuthStore } from '../../lib/stores/auth.store';
+import type { CreateItem } from './CreateMenu';
 import { SideRail, type SideRailItem } from './SideRail';
 import { tr } from '../../lib/i18n';
 
@@ -35,6 +36,13 @@ const NAV: SideRailItem[] = [
   { label: 'Billing', href: '/dashboard/billing', icon: 'credit_card', group: 'Company' },
 ];
 
+/** The red button's choices. Each opens for staff who can open its page. */
+const CREATE: (CreateItem & { page: string })[] = [
+  { label: 'Add a development', desc: 'It gets its own branded page', href: '/dashboard/developments/new', icon: 'apartment', page: 'properties' },
+  { label: 'List a rental', desc: 'A home to let', href: '/dashboard/rentals/new', icon: 'home_work', page: 'rentals' },
+  { label: 'Create a reel', desc: 'A short video of a home', href: '/dashboard/reels?new=1', icon: 'smart_display', page: 'reels' },
+];
+
 const BOTTOM: SideRailItem[] = [
   { label: 'Contact e-resi', href: '/dashboard/support', icon: 'support_agent' },
   { label: 'Settings', href: '/dashboard/settings', icon: 'settings' },
@@ -54,6 +62,7 @@ export function DashboardIconRail() {
       })
     : NAV;
   const bottom = user?.isStaff ? BOTTOM.filter((b) => b.href === '/' || b.href === '/dashboard/support') : BOTTOM;
+  const create = CREATE.filter((c) => !user?.isStaff || (user.staffPages ?? []).includes(c.page));
   const { data: newInquiries } = useDeveloperInquiries({ status: 'NEW', limit: 1 });
   const { data: chatUnread } = useQuery({
     queryKey: ['chat', 'unread'],
@@ -72,5 +81,5 @@ export function DashboardIconRail() {
     '/dashboard/support': supportUnread?.count ?? 0,
   };
 
-  return <SideRail items={nav} bottom={bottom} badges={badges} home="/dashboard" storageKey="eresi:devRailExpanded" label={tr('Dashboard menu')} />;
+  return <SideRail items={nav} bottom={bottom} badges={badges} home="/dashboard" storageKey="eresi:devRailExpanded" label={tr('Dashboard menu')} tabs={['/dashboard/inquiries', '/dashboard/messages']} create={create} />;
 }

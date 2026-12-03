@@ -321,7 +321,7 @@ function TourPicker({
           return (
             <button key={i.id} type="button" onClick={() => toggle(i.id)}
               className={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] transition-colors',
-                on ? 'border-[#1a73e8] bg-[#e8f0fe] text-[#1967d2]' : 'border-[#dadce0] bg-white text-[#3c4043] hover:bg-[#f1f3f4]')}>
+                on ? 'picked border-[#1a73e8] bg-[#e8f0fe] text-[#1967d2]' : 'unpicked border-[#dadce0] bg-white text-[#3c4043] hover:bg-[#f1f3f4]')}>
               {on && <Check size={12} strokeWidth={3} />} {tr(i.label)}
             </button>
           );
@@ -484,7 +484,7 @@ function TypeForm({
                     <button key={u.id} type="button"
                       onClick={() => setD((x) => ({ ...x, unitIds: on ? x.unitIds.filter((i) => i !== u.id) : [...x.unitIds, u.id] }))}
                       className={cn('rounded-full border px-2.5 py-1 text-[12.5px]',
-                        on ? 'border-[#1a73e8] bg-[#e8f0fe] text-[#1967d2]' : 'border-[#dadce0] bg-white text-[#3c4043]')}>
+                        on ? 'picked border-[#1a73e8] bg-[#e8f0fe] text-[#1967d2]' : 'unpicked border-[#dadce0] bg-white text-[#3c4043]')}>
                       {u.name} <span className="text-[#80868b]">· {tr(u.status.toLowerCase())}</span>
                     </button>
                   );

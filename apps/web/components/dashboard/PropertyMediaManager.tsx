@@ -527,7 +527,7 @@ function ToursCard({ slug, isAdmin }: { slug: string; isAdmin: boolean }) {
             onClick={() => setKind(k.key)}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-medium transition-colors cursor-pointer',
-              kind === k.key ? 'bg-[#e8f0fe] text-[#1967d2]' : 'text-[#5f6368] hover:bg-[#f1f3f4]',
+              kind === k.key ? 'picked bg-[#e8f0fe] text-[#1967d2]' : 'unpicked text-[#5f6368] hover:bg-[#f1f3f4]',
             )}
           >
             {k.icon} {tr(k.label)}
@@ -756,7 +756,7 @@ function SceneGroup({
                 onClick={() => setSpace(u.key)}
                 className={cn(
                   'rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
-                  space === u.key ? 'bg-[#1a73e8] text-white' : 'bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
+                  space === u.key ? 'picked bg-[#1a73e8] text-white' : 'bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
                 )}
               >
                 {tr(u.label)}

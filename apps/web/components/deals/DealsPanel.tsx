@@ -83,7 +83,7 @@ function SummaryCards({ side }: { side: 'agent' | 'developer' }) {
     { label: tr('Settled'), value: money(t.PAID?.amount ?? 0), sub: tr('{count} paid out', { count: t.PAID?.count ?? 0 }) },
   ];
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
       {cards.map((c) => (
         <div key={c.label} className={cn(card, 'p-4')}>
           <p className="text-[12px] font-medium uppercase tracking-wide text-[#5f6368]">{tr(c.label)}</p>
@@ -233,8 +233,8 @@ export function DealsPanel({ side }: { side: 'agent' | 'developer' }) {
               className={cn(
                 'cursor-pointer rounded-full px-3 py-1.5 text-[13px] transition-colors',
                 stage === s
-                  ? 'bg-[#d3e3fd] font-medium text-[#0b57d0]'
-                  : 'border border-[#dadce0] text-[#3c4043] hover:bg-[#f1f3f4]',
+                  ? 'picked bg-[#d3e3fd] font-medium text-[#0b57d0]'
+                  : 'unpicked border border-[#dadce0] text-[#3c4043] hover:bg-[#f1f3f4]',
               )}
             >
               {s ? tr(DEAL_STAGE_LABELS[s]) : tr('All')}

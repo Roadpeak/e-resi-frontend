@@ -159,7 +159,7 @@ export function PaymentMethodsCard() {
           </div>
         ) : (methods ?? []).length === 0 ? (
           <div className="flex items-center gap-3 rounded-2xl bg-[#f8f9fa] px-4 py-4">
-            <CreditCard size={18} className="text-[#80868b]" />
+            <CreditCard size={18} className="shrink-0 text-[#80868b]" />
             <p className="text-[15px] text-[#5f6368]">
               {tr('No payment methods yet — add a card, PayPal or M-Pesa above so invoices can be charged automatically.')}
             </p>

@@ -178,7 +178,7 @@ export default function DashboardProperties() {
               <div className="flex rounded-full border border-[#dadce0] bg-white p-0.5" role="group" aria-label={tr('View')}>
                 {(['grid', 'list'] as const).map((v) => (
                   <button key={v} type="button" onClick={() => changeView(v)} aria-pressed={view === v} aria-label={v === 'grid' ? tr('Grid view') : tr('List view')}
-                    className={cn('flex h-8 w-8 items-center justify-center rounded-full transition-colors', view === v ? 'bg-[#e8f0fe] text-[#1a73e8]' : 'text-[#5f6368] hover:text-[#202124]')}>
+                    className={cn('flex h-8 w-8 items-center justify-center rounded-full transition-colors', view === v ? 'picked bg-[#e8f0fe] text-[#1a73e8]' : 'unpicked text-[#5f6368] hover:text-[#202124]')}>
                     {v === 'grid' ? <LayoutGrid size={15} /> : <List size={15} />}
                   </button>
                 ))}

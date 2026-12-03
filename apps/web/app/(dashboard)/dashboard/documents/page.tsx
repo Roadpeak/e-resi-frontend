@@ -105,8 +105,8 @@ export default function DashboardDocuments() {
                 className={cn(
                   'cursor-pointer rounded-full px-4 py-2 text-[14px] font-medium transition-colors',
                   propertyId === p.id
-                    ? 'bg-[#e8f0fe] text-[#1a73e8]'
-                    : 'text-[#5f6368] hover:bg-[#f1f3f4] hover:text-[#202124]',
+                    ? 'picked bg-[#e8f0fe] text-[#1a73e8]'
+                    : 'unpicked text-[#5f6368] hover:bg-[#f1f3f4] hover:text-[#202124]',
                 )}
               >
                 {p.name}

@@ -137,7 +137,7 @@ export default function DashboardSettings() {
                 lang={code === 'zh' ? 'zh-CN' : 'en'}
                 aria-pressed={language === code}
                 onClick={() => choose(code)}
-                className={`cursor-pointer rounded-full px-5 py-2 text-[15px] font-medium transition-colors ${language === code ? 'bg-[#1a73e8] text-white' : 'border border-[#dadce0] bg-white text-[#3c4043] hover:bg-[#f1f3f4]'}`}
+                className={`cursor-pointer rounded-full px-5 py-2 text-[15px] font-medium transition-colors ${language === code ? 'picked bg-[#1a73e8] text-white' : 'border border-[#dadce0] bg-white text-[#3c4043] hover:bg-[#f1f3f4]'}`}
               >
                 {name}
               </button>

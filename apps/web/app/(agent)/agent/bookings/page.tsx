@@ -41,7 +41,7 @@ function BookingRow({ booking }: { booking: Booking }) {
   return (
     <li className={cn(card, 'p-4')}>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 max-sm:basis-full">
           <span className="flex items-center gap-2">
             <span className="truncate text-[15px] font-medium text-[#202124]">{booking.name}</span>
             <span className={cn('rounded-full px-2 py-0.5 text-[11.5px] font-medium', STATUS_TONES[booking.status])}>

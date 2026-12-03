@@ -58,8 +58,8 @@ function Stepper({
             className={cn(
               'flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] transition-colors disabled:cursor-default',
               done
-                ? 'bg-[#d3e3fd] font-medium text-[#0b57d0]'
-                : 'border border-[#dadce0] text-[#5f6368] hover:bg-[#f1f3f4]',
+                ? 'picked bg-[#d3e3fd] font-medium text-[#0b57d0]'
+                : 'unpicked border border-[#dadce0] text-[#5f6368] hover:bg-[#f1f3f4]',
             )}
           >
             {done && <MaterialIcon name="check" size={14} />}

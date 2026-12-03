@@ -282,7 +282,7 @@ export function StandaloneRentalForm({ base, admin = false }: { base: string; ad
             const on = features.includes(f);
             return (
               <button key={f} type="button" onClick={() => setFeatures((prev) => (on ? prev.filter((x) => x !== f) : [...prev, f]))}
-                className={cn('rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors', on ? 'bg-[#1a73e8] text-white' : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]')}>
+                className={cn('rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors', on ? 'picked bg-[#1a73e8] text-white' : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]')}>
                 {tr(f)}
               </button>
             );

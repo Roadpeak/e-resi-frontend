@@ -357,7 +357,7 @@ function LeadDrawer({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={lead ? tr('Edit lead') : tr('Add lead')}>
+    <div className="fixed inset-0 z-[80] !m-0 flex justify-end" role="dialog" aria-modal="true" aria-label={lead ? tr('Edit lead') : tr('Add lead')}>
       <button type="button" aria-label={tr('Close')} onClick={onClose} className="absolute inset-0 cursor-default bg-black/30" />
       <form onSubmit={submit} className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#f1f3f4] px-6 py-4">
@@ -471,7 +471,7 @@ function SiteLeadDrawer({ lead, onClose, onSaved }: { lead: LeadRow; onClose: ()
   });
   const wa = lead.phone ? `https://wa.me/${lead.phone.replace(/[^\d]/g, '').replace(/^0/, '254')}` : null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={tr('Website lead')}>
+    <div className="fixed inset-0 z-[80] !m-0 flex justify-end" role="dialog" aria-modal="true" aria-label={tr('Website lead')}>
       <button type="button" aria-label={tr('Close')} onClick={onClose} className="absolute inset-0 cursor-default bg-black/30" />
       <div className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#f1f3f4] px-6 py-4">

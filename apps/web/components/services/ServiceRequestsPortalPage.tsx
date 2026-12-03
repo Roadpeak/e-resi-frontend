@@ -17,8 +17,7 @@ export function ServiceRequestsPortalPage({ basePath, id }: { basePath: string; 
           </p>
         </header>
       )}
-      {/* The cards are white, made for a tinted ground: give them one inside the white portals. */}
-      <div className="rounded-[32px] bg-[#f4f6fb] p-3 sm:p-5">
+      <div>
         {id ? <ServiceRequestTracker id={id} basePath={basePath} /> : <ServiceRequestList basePath={basePath} />}
       </div>
     </div>

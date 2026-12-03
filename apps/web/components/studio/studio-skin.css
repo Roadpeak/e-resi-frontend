@@ -1,0 +1,156 @@
+/*
+ * The studio look for every page of the agent and developer portals.
+ *
+ * These pages, and the parts they share with admin and the public site, are
+ * written in the older blue-and-white colours. While a portal is open (see
+ * PortalFrame) this turns those colour classes into the studio tokens, light
+ * and dark. New code should use the tokens and components/studio directly.
+ */
+
+/* Ink */
+html.studio.studio .text-\[\#202124\] { color: var(--s-ink); }
+html.studio.studio .hover\:text-\[\#202124\]:hover { color: var(--s-ink); }
+html.studio.studio .text-\[\#18181b\] { color: var(--s-ink); }
+html.studio.studio .hover\:text-\[\#18181b\]:hover { color: var(--s-ink); }
+html.studio.studio .text-gray-900 { color: var(--s-ink); }
+html.studio.studio .hover\:text-gray-900:hover { color: var(--s-ink); }
+html.studio.studio .group:hover .group-hover\:text-gray-900 { color: var(--s-ink); }
+html.studio.studio .text-gray-800 { color: var(--s-ink); }
+html.studio.studio .hover\:text-gray-800:hover { color: var(--s-ink); }
+html.studio.studio .group:hover .group-hover\:text-gray-800 { color: var(--s-ink); }
+html.studio.studio .text-\[\#111\] { color: var(--s-ink); }
+html.studio.studio .text-\[\#3c4043\] { color: var(--s-text); }
+html.studio.studio .text-gray-700 { color: var(--s-text); }
+html.studio.studio .hover\:text-gray-700:hover { color: var(--s-text); }
+html.studio.studio .group:hover .group-hover\:text-gray-700 { color: var(--s-text); }
+html.studio.studio .text-\[\#5f6368\] { color: var(--s-muted); }
+html.studio.studio .text-gray-600 { color: var(--s-muted); }
+html.studio.studio .hover\:text-gray-600:hover { color: var(--s-muted); }
+html.studio.studio .group:hover .group-hover\:text-gray-600 { color: var(--s-muted); }
+html.studio.studio .text-gray-500 { color: var(--s-muted); }
+html.studio.studio .text-\[\#80868b\] { color: var(--s-faint); }
+html.studio.studio .text-\[\#9aa0a6\] { color: var(--s-faint); }
+html.studio.studio .text-gray-400 { color: var(--s-faint); }
+html.studio.studio .text-\[\#dadce0\] { color: var(--s-line); }
+html.studio.studio .text-\[\#bdc1c6\] { color: var(--s-line); }
+html.studio.studio .text-gray-300 { color: var(--s-line); }
+html.studio.studio .text-\[\#1a73e8\] { color: var(--s-ink); }
+html.studio.studio .hover\:text-\[\#1a73e8\]:hover { color: var(--s-ink); }
+html.studio.studio .group:hover .group-hover\:text-\[\#1a73e8\] { color: var(--s-ink); }
+html.studio.studio .text-\[\#1967d2\] { color: var(--s-ink); }
+html.studio.studio .text-\[\#174ea6\] { color: var(--s-ink); }
+html.studio.studio .text-\[\#0b57d0\] { color: var(--s-ink); }
+html.studio.studio .text-\[\#1765cc\] { color: var(--s-ink); }
+html.studio.studio .hover\:text-\[\#1765cc\]:hover { color: var(--s-ink); }
+
+/*
+ * Quiet fills depend on what is behind them: white on the grey page, grey on
+ * a white card. Anything inside a card or dialog inherits the second pair.
+ */
+html.studio .dash-root, html.studio body > * { --s-quiet: var(--s-card); --s-quiet-hover: var(--s-fill-hover); --s-soft: var(--s-card); --s-edge: transparent; }
+html.studio :is(.bg-white, .bg-\[var\(--s-card\)\]) > * { --s-quiet: var(--s-fill); --s-quiet-hover: var(--s-fill-hover); --s-soft: var(--s-tile); --s-edge: var(--s-hair); }
+
+/* Surfaces */
+html.studio.studio .bg-white { background-color: var(--s-card); }
+html.studio.studio .hover\:bg-white:hover { background-color: var(--s-card); }
+html.studio.studio .group:hover .group-hover\:bg-white { background-color: var(--s-card); }
+html.studio.studio .bg-white\/95 { background-color: var(--s-card); }
+html.studio.studio .bg-white\/90 { background-color: var(--s-card); }
+html.studio.studio .bg-\[\#f8f9fa\] { background-color: var(--s-soft); }
+html.studio.studio .hover\:bg-\[\#f8f9fa\]:hover { background-color: var(--s-tile); }
+html.studio.studio .bg-\[\#f8fbff\] { background-color: var(--s-soft); }
+html.studio.studio .hover\:bg-\[\#f8fbff\]:hover { background-color: var(--s-tile); }
+html.studio.studio .bg-\[\#F6F9FF\] { background-color: var(--s-soft); }
+html.studio.studio .hover\:bg-\[\#F6F9FF\]:hover { background-color: var(--s-tile); }
+html.studio.studio .bg-gray-50 { background-color: var(--s-soft); }
+html.studio.studio .hover\:bg-gray-50:hover { background-color: var(--s-tile); }
+html.studio.studio .bg-\[\#f1f3f4\] { background-color: var(--s-quiet); }
+html.studio.studio .hover\:bg-\[\#f1f3f4\]:hover { background-color: var(--s-fill); }
+html.studio.studio .bg-\[\#e8eaed\] { background-color: var(--s-fill); }
+html.studio.studio .hover\:bg-\[\#e8eaed\]:hover { background-color: var(--s-fill); }
+html.studio.studio .bg-gray-100 { background-color: var(--s-quiet); }
+html.studio.studio .hover\:bg-gray-100:hover { background-color: var(--s-fill); }
+html.studio.studio .bg-\[\#dadce0\] { background-color: var(--s-line); }
+html.studio.studio .bg-\[\#e8f0fe\] { background-color: var(--s-fill); }
+html.studio.studio .hover\:bg-\[\#e8f0fe\]:hover { background-color: var(--s-fill); }
+html.studio.studio .group:hover .group-hover\:bg-\[\#e8f0fe\] { background-color: var(--s-fill); }
+html.studio.studio .bg-\[\#d2e3fc\] { background-color: var(--s-fill); }
+html.studio.studio .bg-\[\#d3e3fd\] { background-color: var(--s-ink); }
+html.studio.studio .bg-\[\#d3e3fd\] { color: var(--s-card); }
+html.studio.studio .bg-\[\#202124\] { background-color: var(--s-ink); }
+html.studio.studio .hover\:bg-\[\#202124\]:hover { background-color: var(--s-ink); }
+html.studio.studio .bg-gray-900 { background-color: var(--s-ink); }
+html.studio.studio .bg-\[\#18181b\] { background-color: var(--s-ink); }
+html.studio.studio .bg-\[\#202124\].text-white { color: var(--s-card); }
+html.studio.studio .bg-gray-900.text-white { color: var(--s-card); }
+html.studio.studio .bg-\[\#18181b\].text-white { color: var(--s-card); }
+html.studio.studio .bg-\[\#3c4043\] { background-color: var(--s-text); }
+html.studio.studio .hover\:bg-\[\#3c4043\]:hover { background-color: var(--s-text); }
+html.studio.studio .bg-gray-700 { background-color: var(--s-text); }
+html.studio.studio .hover\:bg-gray-700:hover { background-color: var(--s-text); }
+
+/* Lines */
+html.studio.studio .border-\[\#dadce0\] { border-color: var(--s-hair); }
+html.studio.studio .border-\[\#e8eaed\] { border-color: var(--s-hair); }
+html.studio.studio .border-\[\#f1f3f4\] { border-color: var(--s-hair); }
+html.studio.studio .border-gray-200 { border-color: var(--s-hair); }
+html.studio.studio .hover\:border-gray-200:hover { border-color: var(--s-hair); }
+html.studio.studio .border-gray-100 { border-color: var(--s-hair); }
+html.studio.studio .border-gray-300 { border-color: var(--s-hair); }
+html.studio.studio .hover\:border-gray-300:hover { border-color: var(--s-hair); }
+html.studio.studio .divide-\[\#f1f3f4\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--s-hair); }
+html.studio.studio .divide-\[\#dadce0\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--s-hair); }
+html.studio.studio .divide-\[\#e8eaed\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--s-hair); }
+html.studio.studio .divide-gray-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--s-hair); }
+html.studio.studio .border-\[\#1a73e8\] { border-color: var(--s-ink); }
+html.studio.studio .hover\:border-\[\#1a73e8\]:hover { border-color: var(--s-ink); }
+html.studio.studio .focus\:border-\[\#1a73e8\]:focus { border-color: var(--s-ink); }
+html.studio.studio .border-\[\#c6dafc\] { border-color: var(--s-ink); }
+html.studio.studio .hover\:border-\[\#c6dafc\]:hover { border-color: var(--s-ink); }
+html.studio.studio .border-\[\#202124\] { border-color: var(--s-ink); }
+html.studio.studio .ring-\[\#1a73e8\] { --tw-ring-color: var(--s-ink); }
+
+/* Blue was the old accent: red on buttons, blue stays for progress and switches */
+html.studio.studio .bg-\[\#1a73e8\] { background-color: var(--s-up); }
+html.studio.studio .hover\:bg-\[\#1a73e8\]:hover { background-color: var(--s-up); }
+html.studio.studio :is(a, button).bg-\[\#1a73e8\]:not([role='switch']) { background-color: var(--s-red); color: #fff; }
+html.studio.studio :is(a, button).bg-\[\#1a73e8\]:not([role='switch']):hover { background-color: var(--s-red-hover); }
+html.studio.studio .bg-\[\#0b57d0\] { background-color: var(--s-ink); color: var(--s-card); }
+html.studio.studio .bg-\[\#1765cc\] { background-color: var(--s-red-hover); }
+html.studio.studio .hover\:bg-\[\#1765cc\]:hover { background-color: var(--s-red-hover); }
+html.studio.studio :is(.accent-\[\#1a73e8\], .accent-\[\#202124\]) { accent-color: var(--s-red); }
+html.studio.studio .picked.picked.picked { background-color: var(--s-ink); border-color: var(--s-ink); color: var(--s-card); }
+html.studio.studio .picked.picked.picked > :is(span, svg) { color: inherit; background-color: transparent; }
+html.studio.studio .unpicked { background-color: var(--s-quiet); font-weight: 500; }
+html.studio.studio .unpicked:hover { background-color: var(--s-quiet-hover); }
+
+/* Type */
+html.studio.studio :is(.dash-root, .font-google) { font-family: var(--font-tiktok), Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; }
+html.studio.studio .dash-root :is(h1, h2, h3) { font-weight: 700; color: var(--s-ink); }
+html.studio.studio :is(.text-\[20px\], .text-\[22px\], .text-\[24px\], .text-\[26px\], .text-\[28px\], .text-\[30px\], .text-\[32px\], .text-\[34px\], .text-\[36px\], .text-\[40px\], .text-2xl, .text-3xl, .text-4xl).font-normal { font-weight: 700; }
+html.studio.studio .dash-root :is(h1, h2).text-\[26px\] { font-size: 22px; line-height: 28px; }
+html.studio.studio .dash-root :is(h2, h3):is(.text-\[16px\], .text-\[17px\], .text-\[18px\]) { font-size: 17px; line-height: 24px; }
+html.studio.studio .dash-root .font-medium:is(a, button) { font-weight: 600; }
+html.studio.studio .dash-root p a.text-\[\#1a73e8\] { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+html.studio.studio .dash-root :is(h1, h2) + p.text-base { font-size: 14px; line-height: 21px; }
+html.studio.studio .dash-root .tabular-nums:is(.text-\[20px\], .text-\[22px\], .text-\[24px\], .text-\[26px\]) { font-weight: 700; }
+
+/* Cards sit on the grey ground without an outline */
+html.studio.studio .dash-root .rounded-3xl { border-radius: 16px; }
+html.studio.studio .dash-root .rounded-3xl.border.bg-white { border-color: transparent; }
+html.studio.studio .dash-root .rounded-3xl.border-dashed { border-color: var(--s-line); }
+html.studio.studio .dash-root :is(.rounded-2xl, .rounded-\[22px\]) { border-radius: 12px; }
+html.studio.studio .dash-root .rounded-2xl.border.bg-white { border-color: var(--s-edge); }
+html.studio.studio .dash-root .rounded-3xl.bg-\[\#e8f0fe\] { background-color: var(--s-soft); }
+
+/* Outlined pills become quiet filled ones */
+html.studio.studio :is(a, button).rounded-full.border:is(.border-\[\#dadce0\], .border-gray-200, .border-gray-300) { border-color: transparent; background-color: var(--s-quiet); }
+html.studio.studio :is(a, button).rounded-full.border:is(.border-\[\#dadce0\], .border-gray-200, .border-gray-300):hover { background-color: var(--s-fill-hover); }
+
+/* Fields */
+html.studio.studio .dash-root :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), textarea, select).border { border-color: transparent; background-color: var(--s-quiet); color: var(--s-ink); border-radius: 10px; }
+html.studio.studio .dash-root :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), textarea, select).border:focus { border-color: var(--s-ink); outline: none; box-shadow: none; }
+html.studio.studio .dash-root :is(input, textarea)::placeholder { color: var(--s-faint); }
+
+/* Top bar search */
+html.studio.studio .dash-search { background-color: var(--s-card); }

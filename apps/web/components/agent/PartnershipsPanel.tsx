@@ -159,7 +159,7 @@ function PartnershipRow({
           : other.isCompany ? <Building2 size={20} /> : <User size={20} />}
       </span>
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[60%] flex-1 sm:min-w-0">
         <p className="truncate text-[15px] font-medium text-[#202124]">
           {other.href ? (
             <Link href={other.href} className="hover:text-[#1a73e8]">{other.name}</Link>

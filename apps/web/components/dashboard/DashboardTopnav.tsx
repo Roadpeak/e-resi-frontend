@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Clock3, Globe, HelpCircle, Languages, LogOut, Plus, Search, Settings, ShieldCheck, UserRound,
+  Clock3, Globe, HelpCircle, Languages, LogOut, Search, Settings, ShieldCheck, UserRound,
 } from 'lucide-react';
 import { Logo } from '../brand/Logo';
 import { cn } from '../../lib/utils';
@@ -77,10 +77,11 @@ export function DashboardTopnav() {
       {/* Logo + section + verification chip */}
       <div className="flex min-w-0 items-center gap-3 sm:gap-4">
         <Link href={base} aria-label={tr('Dashboard home')} className="shrink-0">
-          <Logo markSize={26} textClassName="hidden sm:inline-flex text-gray-900 text-[1.15rem]" />
+          <Logo markSize={26} textClassName="text-gray-900 text-[1.15rem]" />
         </Link>
-        <span className="h-5 w-px shrink-0 bg-gray-200" />
-        <span className="truncate text-sm font-medium capitalize text-gray-500">{tr(section)}</span>
+        {/* Phones have the page's own heading right below. */}
+        <span className="hidden h-5 w-px shrink-0 bg-gray-200 sm:block" />
+        <span className="hidden truncate text-sm font-medium capitalize text-gray-500 sm:inline">{tr(section)}</span>
         {kyb && (
           <Link
             href={`${base}/profile`}
@@ -126,14 +127,6 @@ export function DashboardTopnav() {
         >
           <Search size={15} />
         </button>
-
-        {/* The overview carries its own, larger one. */}
-        {pathname !== base && <Link
-          href={isAgent ? '/agent/listings/new' : '/dashboard/developments/new'}
-          className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gray-900 px-4 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-gray-700 transition-colors"
-        >
-          <Plus size={14} /> {isAgent ? tr('Add listing') : tr('Add Development')}
-        </Link>}
 
         {/* Help */}
         <a

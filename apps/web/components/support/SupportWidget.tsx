@@ -104,9 +104,9 @@ export function SupportWidget() {
 
   if (!visible || user?.role === 'ADMIN') return null;
   const lifted = MAP_BUTTON_PAGE.test(pathname);
-  // Clear of the portals' bottom menu on phones, whose "More" it used to cover.
+  // On phones the portals' menu sheet has "Contact e-resi", so the button stays out of the way.
   const portal = section === 'agent' || section === 'dashboard';
-  const launcherAt = lifted ? 'bottom-24' : portal ? 'bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-6' : 'bottom-5 sm:bottom-6';
+  const launcherAt = cn(lifted ? 'bottom-24' : 'bottom-5 sm:bottom-6', portal && 'max-md:hidden');
   const badge = unread?.count ?? 0;
 
   return (
