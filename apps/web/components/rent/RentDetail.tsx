@@ -22,7 +22,7 @@ import { rentListingsApi, toRentListing } from '../../lib/api/rent-listings';
 import { referralPayload } from '../../lib/analytics/referral';
 import { track } from '../../lib/analytics/track';
 import { useAuthStore } from '../../lib/stores/auth.store';
-import { cdnImage } from '../../lib/media/cdn';
+import { avatarImage } from '../../lib/media/cdn';
 import type { RentListing, RentUnit } from '../../lib/types';
 import { cn } from '../../lib/utils';
 import { RentCard } from './RentCard';
@@ -208,7 +208,7 @@ function Home({ raw: r, listing }: { raw: Raw; listing: RentListing }) {
 
             {poster && (
               <div className="mt-5 flex items-center gap-3 border-y border-[var(--s-hair)] py-4">
-                <PosterAvatar name={poster.name} imageUrl={poster.imageUrl && cdnImage(poster.imageUrl, 52)} size={52} />
+                <PosterAvatar name={poster.name} imageUrl={avatarImage(poster.imageUrl, 52)} size={52} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[16.5px] font-bold">{poster.name}</p>
                   <p className="truncate text-[14px] text-[var(--s-muted)]" suppressHydrationWarning>{poster.role} · {postedAgo(listing.createdAt)}</p>

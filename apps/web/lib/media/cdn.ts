@@ -23,3 +23,12 @@ export function cdnImage(url: string | null | undefined, width: number, height =
   const t = mode === 'cover' ? `f_auto,q_auto,c_fill,g_auto,w_${w},h_${h}` : `f_auto,q_auto,c_limit,w_${w},h_${h}`;
   return `${url.slice(0, i + marker.length)}${t}/${rest}`;
 }
+
+/**
+ * A face or logo for a round or square frame. Faces are cropped to the person;
+ * logos are kept whole, on a background that continues their own edge colour.
+ */
+export function avatarImage(url: string | null | undefined, size: number): string {
+  const cropped = cdnImage(url, size);
+  return url?.includes('/logos/') ? cropped.replace('c_fill,g_auto', 'c_pad,b_auto') : cropped;
+}

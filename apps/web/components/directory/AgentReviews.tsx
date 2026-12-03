@@ -170,7 +170,7 @@ function ReviewForm({
         rows={3}
         maxLength={1000}
         placeholder="What was working with them like? (optional)"
-        className="mt-3 w-full rounded-xl border border-black/[0.08] bg-white px-3.5 py-2.5 text-[14px] text-[#111112] placeholder:text-[#8a8a90] outline-none focus:border-[#4A80F5]"
+        className="mt-3 w-full rounded-xl border border-black/[0.08] bg-white px-3.5 py-2.5 text-[14px] text-[#111112] placeholder:text-[#8a8a90] outline-none focus:border-black"
       />
 
       {error && <p className="mt-2 text-[13px] text-[#c5221f]">{error}</p>}

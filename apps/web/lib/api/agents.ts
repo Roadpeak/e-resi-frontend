@@ -63,6 +63,11 @@ export interface Agent {
   closedVolume: number;
   /** Computed by the API from the track record: "Proven closer", "Highly rated"… */
   badges: string[];
+  /** What they have up now, with a few pictures. Directory only. */
+  showcase?: {
+    forSale: number; forRent: number; reels: number; photos: string[];
+    clips: { videoUrl: string; thumbnailUrl: string | null; trimStartSec: number | null }[];
+  };
   createdAt: string;
 }
 

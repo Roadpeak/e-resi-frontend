@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
-import { PropertiesNavbar } from '../../../../components/marketplace/PropertiesNavbar';
-import { AgentProfile } from '../../../../components/directory/AgentProfile';
+import { AgentProfile } from '../../../../components/agents/AgentProfile';
+import { AgentsShell } from '../../../../components/agents/AgentsShell';
 import { JsonLd, SITE_URL, breadcrumbs } from '../../../../components/seo/JsonLd';
 import { apiGet, snippet } from '../../../../lib/seo/server-fetch';
 import type { Agent } from '../../../../lib/api/agents';
@@ -67,20 +67,22 @@ export default async function AgentDetailRoute({ params }: Props) {
   const qc = new QueryClient();
   if (r.status === 'ok') {
     qc.setQueryData(['agent', id], r.data);
-    const [props, rentals, partners, reviews] = await Promise.all([
+    const [props, rentals, partners, reviews, reels] = await Promise.all([
       apiGet<unknown>(`/agents/${id}/properties`, 300),
       apiGet<unknown>(`/agents/${id}/rentals`, 300),
       apiGet<unknown>(`/agents/${id}/partners`, 300),
       apiGet<unknown>(`/agents/${id}/reviews?limit=20`, 300),
+      apiGet<unknown>(`/reels?agentId=${id}&limit=12`, 300),
     ]);
     if (props.status === 'ok') qc.setQueryData(['agent', id, 'properties'], props.data);
     if (rentals.status === 'ok') qc.setQueryData(['agent', id, 'rentals'], rentals.data);
     if (partners.status === 'ok') qc.setQueryData(['public-partners', 'agent', id], partners.data);
     if (reviews.status === 'ok') qc.setQueryData(['agent-reviews', id], reviews.data);
+    if (reels.status === 'ok') qc.setQueryData(['reels-strip', '', id], reels.data);
   }
 
   return (
-    <div className="min-h-screen bg-[#f0f0f2]">
+    <AgentsShell>
       {r.status === 'ok' && (
         <>
           <JsonLd data={agentSchema(r.data, id)} />
@@ -91,10 +93,9 @@ export default async function AgentDetailRoute({ params }: Props) {
           ])} />
         </>
       )}
-      <PropertiesNavbar />
       <HydrationBoundary state={dehydrate(qc)}>
         <AgentProfile agentId={id} />
       </HydrationBoundary>
-    </div>
+    </AgentsShell>
   );
 }

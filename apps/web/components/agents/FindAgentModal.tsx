@@ -10,7 +10,8 @@ import {
   type AgentKind,
   type AgentSpecialty,
 } from '../../lib/api/agents';
-import { AgentCard } from '../directory/AgentCard';
+import '../social/social.css';
+import { AgentPost } from './AgentPost';
 import { cn } from '../../lib/utils';
 
 const TABS: { key: AgentKind; label: string }[] = [
@@ -85,36 +86,36 @@ export function FindAgentModal({
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             // Clicks inside must not fall through to the backdrop's close.
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-[#f0f0f2] sm:rounded-3xl"
+            className="social flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl text-left sm:rounded-3xl"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-black/[0.06] bg-white px-5 py-4">
+            <div className="flex items-start justify-between gap-4 px-5 pb-3 pt-5">
               <div className="min-w-0">
-                <h2 className="text-[18px] font-semibold text-[#111112]">
+                <h2 className="text-[21px] leading-7">
                   Agents who handle {SPECIALTY_LABELS[specialty].toLowerCase()}
                 </h2>
-                <p className="mt-0.5 text-[13px] text-[#6b6b70]">
+                <p className="mt-0.5 text-[14.5px] text-[var(--s-muted)]">
                   Verified agents, best rated first.
                 </p>
               </div>
               <button
                 onClick={onClose}
                 aria-label="Close"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#6b6b70] transition-colors hover:bg-[#f0f0f2] hover:text-[#111112] cursor-pointer"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--s-fill)] hover:bg-[var(--s-fill-hover)] cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="flex gap-1.5 border-b border-black/[0.06] bg-white px-5 pb-3">
+            <div className="flex gap-1.5 border-b border-[var(--s-hair)] px-5 pb-3">
               {TABS.map((t) => (
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
                   className={cn(
-                    'rounded-full px-4 py-1.5 text-[14px] font-medium transition-colors cursor-pointer',
+                    'h-10 rounded-full px-4 text-[14.5px] font-bold transition-colors cursor-pointer',
                     tab === t.key
-                      ? 'bg-[#111112] text-white'
-                      : 'bg-[#f0f0f2] text-[#6b6b70] hover:bg-[#e8e8ea]',
+                      ? 'bg-black text-white'
+                      : 'bg-[var(--s-fill)] hover:bg-[var(--s-fill-hover)]',
                   )}
                 >
                   {t.label}
@@ -135,16 +136,14 @@ export function FindAgentModal({
                   </p>
                   <button
                     onClick={() => setTab(tab === 'COMPANY' ? 'INDIVIDUAL' : 'COMPANY')}
-                    className="mt-1 text-[14px] font-medium text-[#4A80F5] hover:text-[#3457E0] cursor-pointer"
+                    className="mt-1 py-2 text-[15px] font-bold text-[var(--s-red-text)] cursor-pointer"
                   >
                     Try {tab === 'COMPANY' ? 'individual agents' : 'companies'}
                   </button>
                 </div>
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {agents.map((a) => (
-                    <AgentCard key={a.id} agent={a} compact />
-                  ))}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {agents.map((a, i) => <AgentPost key={a.id} agent={a} index={i} />)}
                 </div>
               )}
             </div>

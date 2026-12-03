@@ -39,7 +39,7 @@ export function ShareButton({ title, path, size = 25, className }: { title: stri
 export function PosterAvatar({ name, imageUrl, size = 42 }: { name: string; imageUrl?: string | null; size?: number }) {
   const [broken, setBroken] = useState(false);
   return (
-    <span style={{ width: size, height: size }} className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-[16px] font-bold ring-1 ring-inset ring-[var(--s-line)]">
+    <span style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }} className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white font-bold ring-1 ring-inset ring-[var(--s-line)]">
       {imageUrl && !broken
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={imageUrl} alt="" onError={() => setBroken(true)} className="h-full w-full object-cover" />

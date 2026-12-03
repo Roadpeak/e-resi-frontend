@@ -1,5 +1,6 @@
 'use client';
 
+import '../social/social.css';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
@@ -100,66 +101,66 @@ export function PhoneGate({
     <div className="fixed inset-0 z-[95] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="phone-gate-title"
       onClick={stop} onMouseDown={stop} onPointerDown={stop} onKeyDown={stop}>
       <button type="button" aria-label="Close" onClick={(e) => { e.preventDefault(); onClose(); }} className="absolute inset-0 cursor-default bg-black/45" />
-      <div className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
-        <button type="button" onClick={(e) => { e.preventDefault(); onClose(); }} aria-label="Close" className="absolute right-4 top-4 rounded-full p-1.5 text-[#5f6368] hover:bg-[#f1f3f4]"><X size={18} /></button>
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#e8f0fe] text-[#1a73e8]"><Phone size={20} /></span>
+      <div className="social relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+        <button type="button" onClick={(e) => { e.preventDefault(); onClose(); }} aria-label="Close" className="absolute right-4 top-4 rounded-full p-1.5 text-[#5c5d63] hover:bg-[#f1f3f4]"><X size={18} /></button>
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black text-white"><Phone size={20} /></span>
 
         {contact ? (
           <>
-            <h2 id="phone-gate-title" className="mt-4 text-[20px] font-normal text-[#202124]">Here is {who}&apos;s number</h2>
-            <p className="mt-1 text-[14px] text-[#5f6368]">They have your details too{context?.label ? ` and know you asked about ${context.label}` : ''}.</p>
+            <h2 id="phone-gate-title" className="mt-4 text-[22px] leading-7">Here is {who}&apos;s number</h2>
+            <p className="mt-1 text-[14px] text-[#5c5d63]">They have your details too{context?.label ? ` and know you asked about ${context.label}` : ''}.</p>
             <div className="mt-5 space-y-2">
               {contact.phone && (
-                <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className="flex items-center justify-between rounded-2xl border border-[#dadce0] px-4 py-3 hover:bg-[#f8f9fa]">
-                  <span className="text-[16px] font-medium tabular-nums text-[#202124]">{contact.phone}</span>
-                  <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#1a73e8]"><Phone size={15} /> Call</span>
+                <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className="flex items-center justify-between rounded-2xl border border-[#d8d8da] px-4 py-3 hover:bg-[#f8f9fa]">
+                  <span className="text-[16px] font-medium tabular-nums text-[#000]">{contact.phone}</span>
+                  <span className="inline-flex items-center gap-1.5 text-[14px] font-bold text-black"><Phone size={15} /> Call</span>
                 </a>
               )}
               {contact.whatsapp && (
                 <a href={waHref(contact.whatsapp, context?.label ? `Hi, I'm interested in ${context.label} on e-resi.` : `Hi, I found you on e-resi.`)} target="_blank" rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-full bg-[#25d366] py-3 text-[15px] font-medium text-white hover:bg-[#1ebe5b]">
+                  className="flex items-center justify-center gap-2 rounded-full bg-[#25d366] py-3 text-[16px] font-bold text-white hover:bg-[#1ebe5b]">
                   WhatsApp {who}
                 </a>
               )}
               {!contact.phone && !contact.whatsapp && (
-                <p className="rounded-2xl bg-[#f8f9fa] px-4 py-3 text-[14px] text-[#5f6368]">This agent has not added a phone number yet. They have your number and will call you back.</p>
+                <p className="rounded-2xl bg-[#f8f9fa] px-4 py-3 text-[14px] text-[#5c5d63]">This agent has not added a phone number yet. They have your number and will call you back.</p>
               )}
             </div>
           </>
         ) : busy && user?.phone ? (
-          <p className="mt-5 flex items-center gap-2 text-[14px] text-[#5f6368]"><Loader2 size={15} className="animate-spin" /> Getting the number…</p>
+          <p className="mt-5 flex items-center gap-2 text-[14px] text-[#5c5d63]"><Loader2 size={15} className="animate-spin" /> Getting the number…</p>
         ) : (
           <>
-            <h2 id="phone-gate-title" className="mt-4 text-[20px] font-normal text-[#202124]">Verify your phone number to see agent contact</h2>
+            <h2 id="phone-gate-title" className="mt-4 text-[22px] leading-7">Verify your phone number to see agent contact</h2>
             <form onSubmit={submit} className="mt-5 space-y-3">
               <div>
-                <label htmlFor="gate-name" className="mb-1.5 block text-[13px] font-medium text-[#5f6368]">Your name</label>
+                <label htmlFor="gate-name" className="mb-1.5 block text-[13px] font-medium text-[#5c5d63]">Your name</label>
                 <input id="gate-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Jane Doe"
-                  className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-[16px] text-[#202124] outline-none focus:border-[#1a73e8] sm:text-[15px]" />
+                  className="w-full rounded-xl border border-[#d8d8da] px-3.5 py-2.5 text-[16px] text-[#000] outline-none focus:border-black sm:text-[15px]" />
               </div>
               <div>
-                <label htmlFor="gate-phone" className="mb-1.5 block text-[13px] font-medium text-[#5f6368]">Your phone number</label>
+                <label htmlFor="gate-phone" className="mb-1.5 block text-[13px] font-medium text-[#5c5d63]">Your phone number</label>
                 <div className="flex gap-2">
                   <CountryPicker iso={iso} onChange={setIso} />
                   <input id="gate-phone" type="tel" inputMode="tel" autoComplete="tel-national" value={national}
                     onChange={(e) => setNational(e.target.value.replace(/[^\d\s-]/g, ''))} placeholder="712 345 678"
-                    className="min-w-0 flex-1 rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-[16px] text-[#202124] outline-none focus:border-[#1a73e8] sm:text-[15px]" />
+                    className="min-w-0 flex-1 rounded-xl border border-[#d8d8da] px-3.5 py-2.5 text-[16px] text-[#000] outline-none focus:border-black sm:text-[15px]" />
                 </div>
               </div>
               <div>
-                <label htmlFor="gate-email" className="mb-1.5 block text-[13px] font-medium text-[#5f6368]">Email <span className="font-normal text-[#9aa0a6]">(optional)</span></label>
+                <label htmlFor="gate-email" className="mb-1.5 block text-[13px] font-medium text-[#5c5d63]">Email <span className="font-normal text-[#9aa0a6]">(optional)</span></label>
                 <input id="gate-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="jane@example.com"
-                  className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-[16px] text-[#202124] outline-none focus:border-[#1a73e8] sm:text-[15px]" />
+                  className="w-full rounded-xl border border-[#d8d8da] px-3.5 py-2.5 text-[16px] text-[#000] outline-none focus:border-black sm:text-[15px]" />
               </div>
               {error && <p className="text-[13px] text-[#c5221f]">{error}</p>}
               <button type="submit" disabled={busy}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1a73e8] py-2.5 text-[15px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-50">
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--s-red)] py-3 text-[16px] font-bold text-white hover:bg-[var(--s-red-hover)] disabled:opacity-50">
                 {busy && <Loader2 size={15} className="animate-spin" />} Show number
               </button>
             </form>
             {!user && (
-              <p className="mt-3 text-center text-[13px] text-[#5f6368]">
-                Have an account? <Link href="/login" className="font-medium text-[#1a73e8] hover:underline">Sign in</Link> to skip this next time.
+              <p className="mt-3 text-center text-[13px] text-[#5c5d63]">
+                Have an account? <Link href="/login" className="font-bold text-black hover:underline">Sign in</Link> to skip this next time.
               </p>
             )}
           </>

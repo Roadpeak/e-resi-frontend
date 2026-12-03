@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Clapperboard, Heart, House, Search, UserRound } from 'lucide-react';
+import { Clapperboard, Heart, House, Search, UserRound, UsersRound } from 'lucide-react';
 import { Logo } from '../brand/Logo';
 import { UserAvatar } from '../account/UserAvatar';
 import { NotificationBell } from '../notifications/NotificationBell';
@@ -20,7 +20,7 @@ export type SocialTab = 'home' | 'search' | 'saved';
 export function SocialShell({
   section, links, tab, saved = 0, search, bottomBar = true, children,
 }: {
-  section: 'rent' | 'buy';
+  section: 'rent' | 'buy' | 'agents';
   links: { home: string; search: string; saved: string; reels: string };
   tab?: SocialTab;
   /** How many homes are saved, for the badge. */
@@ -91,7 +91,9 @@ export function SocialShell({
         <nav aria-label="Browse" className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--s-hair)] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
           <div className="mx-auto flex h-14 max-w-lg items-stretch px-1">
             <Tab href={links.home} label="Home" on={tab === 'home'} icon={<House size={25} strokeWidth={tab === 'home' ? 2.6 : 2} className={tab === 'home' ? 'fill-black' : ''} />} />
-            <Tab href={links.search} label="Search" on={tab === 'search'} icon={<Search size={25} strokeWidth={tab === 'search' ? 3 : 2} />} />
+            {section === 'agents'
+              ? <Tab href="/agents" label="Agents" on icon={<UsersRound size={25} strokeWidth={2.6} />} />
+              : <Tab href={links.search} label="Search" on={tab === 'search'} icon={<Search size={25} strokeWidth={tab === 'search' ? 3 : 2} />} />}
             <Link href={links.reels} aria-label="Reels" className="flex flex-1 items-center justify-center">
               <span className="flex h-9 w-[50px] items-center justify-center rounded-xl bg-[var(--s-red)] text-white"><Clapperboard size={22} strokeWidth={2.3} /></span>
             </Link>

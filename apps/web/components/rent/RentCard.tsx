@@ -7,7 +7,7 @@ import { PhoneGate, revealedContact } from '../agents/PhoneGate';
 import { PosterAvatar, SaveButton, ShareButton, WhatsAppGlyph, postedAgo } from '../social/actions';
 import { PhotoSwipe } from '../social/PhotoSwipe';
 import { track } from '../../lib/analytics/track';
-import { cdnImage } from '../../lib/media/cdn';
+import { avatarImage } from '../../lib/media/cdn';
 import type { RentListing } from '../../lib/types';
 import { cn } from '../../lib/utils';
 import { RentEnquiryModal } from './RentEnquiryModal';
@@ -48,7 +48,7 @@ export function RentCard({ listing: l, priority = false }: { listing: RentListin
   const poster = l.postedBy ?? { name: 'e-resi', role: 'Homes to rent', imageUrl: null, href: null };
   const who = (
     <>
-      <PosterAvatar name={poster.name} imageUrl={poster.imageUrl && cdnImage(poster.imageUrl, 42)} />
+      <PosterAvatar name={poster.name} imageUrl={avatarImage(poster.imageUrl, 42)} />
       <span className="min-w-0">
         <span className="block truncate text-[15px] font-bold leading-5">{poster.name}</span>
         <span className="block truncate text-[13px] leading-[18px] text-[var(--s-faint)]" suppressHydrationWarning>{poster.role} · {postedAgo(l.createdAt)}</span>

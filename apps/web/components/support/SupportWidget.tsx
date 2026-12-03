@@ -107,7 +107,7 @@ export function SupportWidget() {
   // On phones the portals' menu sheet has "Contact e-resi", so the button stays out of the way.
   const portal = section === 'agent' || section === 'dashboard';
   // These pages have their own bottom bar, and a Help link in their footer.
-  const social = section === 'rent';
+  const social = section === 'rent' || section === 'agents';
   const launcherAt = cn(lifted ? 'bottom-24' : 'bottom-5 sm:bottom-6', portal && 'max-md:hidden', social && 'max-lg:hidden');
   const badge = unread?.count ?? 0;
 
