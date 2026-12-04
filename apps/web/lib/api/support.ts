@@ -19,6 +19,8 @@ export interface SupportMessage {
   id: string;
   threadId: string;
   fromAdmin: boolean;
+  /** Sent by the site itself to say the message arrived. */
+  automatic?: boolean;
   authorId?: string | null;
   authorName: string;
   body: string;

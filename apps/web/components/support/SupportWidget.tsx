@@ -44,7 +44,7 @@ export function supportPathFor(role?: string | null) {
   return '/account/support';
 }
 
-type View = { name: 'home' } | { name: 'new'; category?: SupportCategory } | { name: 'thread'; id: string };
+type View = { name: 'home' } | { name: 'new'; category?: SupportCategory } | { name: 'thread'; id: string; fresh?: boolean };
 
 /** Floating "Help" button on every e-resi page — write to the team, signed in or not. */
 export function SupportWidget() {
@@ -103,7 +103,8 @@ export function SupportWidget() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open, close]);
 
-  if (!visible || user?.role === 'ADMIN') return null;
+  // Admins see it too, so the team can check what customers get.
+  if (!visible) return null;
   // On phones the portals' menu sheet has "Contact e-resi", so the button stays out of the way.
   const portal = section === 'agent' || section === 'dashboard';
   // A rental's own page has a taller bar there, with Book a viewing on it.
@@ -211,11 +212,12 @@ function Panel({ view, setView, onClose }: { view: View; setView: (v: View) => v
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-lenis-prevent>
           <SupportForm compact initialCategory={view.category} onCreated={(t) => {
             void qc.invalidateQueries({ queryKey: ['support', 'widget-list'] });
-            setView({ name: 'thread', id: t.id });
+            qc.setQueryData(['support', 'thread', t.id], t);
+            setView({ name: 'thread', id: t.id, fresh: true });
           }} />
         </div>
       )}
-      {view.name === 'thread' && <ThreadView id={view.id} />}
+      {view.name === 'thread' && <ThreadView key={view.id} id={view.id} fresh={view.fresh} />}
     </>
   );
 }
@@ -254,7 +256,9 @@ function Home({ firstName, onNew, onOpen }: { firstName?: string; onNew: (catego
           <section className="mt-6">
             <p className="text-[15px] font-bold">Your messages</p>
             <ul className="-mx-2 mt-1">
-              {threads.slice(0, 8).map((t) => (
+              {threads.slice(0, 8).map((t) => {
+                const last = t.lastMessage ?? t.messages?.filter((m) => !m.automatic).at(-1);
+                return (
                 <li key={t.id}>
                   <button type="button" onClick={() => onOpen(t.id)} className="flex w-full cursor-pointer items-center gap-3 rounded-2xl p-2 text-left hover:bg-[var(--s-fill)]">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black text-white"><MessageCircle size={19} strokeWidth={2.4} /></span>
@@ -264,13 +268,14 @@ function Home({ firstName, onNew, onOpen }: { firstName?: string; onNew: (catego
                         <span className="shrink-0 text-[12.5px] text-[var(--s-faint)]">{timeOf(t.lastMessageAt)}</span>
                       </span>
                       <span className={cn('block truncate text-[14px]', t.userUnread ? 'font-bold text-black' : 'text-[var(--s-muted)]')}>
-                        {t.lastMessage ? `${t.lastMessage.fromAdmin ? 'e-resi: ' : 'You: '}${t.lastMessage.body}` : categoryLabel(t.category)}
+                        {last ? `${last.fromAdmin ? 'e-resi: ' : 'You: '}${last.body}` : categoryLabel(t.category)}
                       </span>
                     </span>
                     {t.userUnread && <span role="img" aria-label="New reply" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--s-red)]" />}
                   </button>
                 </li>
-              ))}
+                );
+              })}
             </ul>
             {user && (
               <Link href={supportPathFor(user.role)} className="mt-1 inline-block py-1 text-[14px] font-bold underline underline-offset-4">See all messages</Link>
@@ -297,12 +302,13 @@ function Home({ firstName, onNew, onOpen }: { firstName?: string; onNew: (catego
   );
 }
 
-function ThreadView({ id }: { id: string }) {
+function ThreadView({ id, fresh }: { id: string; fresh?: boolean }) {
   const qc = useQueryClient();
   const { data: thread, isLoading, error } = useQuery({
     queryKey: ['support', 'thread', id],
     queryFn: () => supportApi.get(id),
-    refetchInterval: 15_000,
+    // Someone waiting here should see the answer soon after it is sent.
+    refetchInterval: 6_000,
   });
 
   if (isLoading) {
@@ -320,6 +326,7 @@ function ThreadView({ id }: { id: string }) {
     <SupportConversation
       side="person"
       bold
+      fresh={fresh}
       messages={thread.messages ?? []}
       onSend={async (body) => {
         const updated = await supportApi.reply(id, body);

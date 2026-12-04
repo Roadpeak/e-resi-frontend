@@ -28,6 +28,7 @@ export function SupportConversation({
   disabledNote,
   className,
   bold = false,
+  fresh = false,
 }: {
   messages: SupportMessage[];
   side: 'person' | 'admin';
@@ -37,15 +38,30 @@ export function SupportConversation({
   className?: string;
   /** The public pages' look, for the help window. */
   bold?: boolean;
+  /** Just sent: the automatic replies arrive one at a time. */
+  fresh?: boolean;
 }) {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
 
+  // Automatic replies to something just sent come in one by one, after a pause.
+  const [held, setHeld] = useState(() => (fresh ? messages.filter((m) => m.automatic).length : 0));
+  useEffect(() => {
+    if (!held) return;
+    const t = setTimeout(() => setHeld((n) => n - 1), 1400);
+    return () => clearTimeout(t);
+  }, [held]);
+  const automatic = messages.filter((m) => m.automatic);
+  const hidden = new Set(held ? automatic.slice(-held).map((m) => m.id) : []);
+  const shown = messages.filter((m) => !hidden.has(m.id));
+  // Nobody from the team has answered their latest message yet.
+  const waiting = side === 'person' && !held && messages.filter((m) => !m.automatic).at(-1)?.fromAdmin === false;
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' });
-  }, [messages.length]);
+  }, [shown.length, waiting]);
 
   async function send() {
     const body = draft.trim();
@@ -65,7 +81,7 @@ export function SupportConversation({
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4" data-lenis-prevent>
-        {messages.map((m) => {
+        {shown.map((m) => {
           const mine = side === 'admin' ? m.fromAdmin : !m.fromAdmin;
           return (
             <div key={m.id} className={cn('flex flex-col', mine ? 'items-end' : 'items-start')}>
@@ -80,11 +96,25 @@ export function SupportConversation({
                 {m.body}
               </div>
               <span className={cn('mt-1 px-1', bold ? 'text-[12.5px] text-[var(--s-faint)]' : 'text-[11px] text-[#80868b]')}>
-                {mine ? tr('You') : m.authorName} · {timeOf(m.createdAt)}
+                {m.automatic ? tr('Automatic reply') : mine ? tr('You') : m.authorName} · {timeOf(m.createdAt)}
               </span>
             </div>
           );
         })}
+        {held > 0 && (
+          <div role="status" aria-label={tr('Connecting you to the team')} className={cn('flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-md px-4 py-3.5', bold ? 'bg-[var(--s-fill)]' : 'bg-[#f1f3f4]')}>
+            {[0, 1, 2].map((i) => <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-[#8a8b91] motion-reduce:animate-none" style={{ animationDelay: `${i * 140}ms` }} />)}
+          </div>
+        )}
+        {waiting && (
+          <p role="status" className={cn('flex items-center justify-center gap-2 pt-2', bold ? 'text-[14px] font-bold text-[var(--s-muted)]' : 'text-[12.5px] text-[#5f6368]')}>
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inset-0 animate-ping rounded-full bg-[#12b76a] opacity-60 motion-reduce:hidden" />
+              <span className="relative h-2.5 w-2.5 rounded-full bg-[#12b76a]" />
+            </span>
+            {tr('Received. Waiting for someone from the team.')}
+          </p>
+        )}
         <div ref={endRef} />
       </div>
 

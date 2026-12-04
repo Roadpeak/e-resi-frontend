@@ -21,6 +21,7 @@ export function SupportInbox() {
   const qc = useQueryClient();
   const selected = params.get('thread');
   const [composing, setComposing] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
 
   const { data: threads, isLoading } = useQuery({
     queryKey: ['support', 'mine'],
@@ -125,6 +126,8 @@ export function SupportInbox() {
                   <SupportForm
                     onCreated={(t) => {
                       void qc.invalidateQueries({ queryKey: ['support', 'mine'] });
+                      qc.setQueryData(['support', 'thread', t.id], t);
+                      setSent(t.id);
                       select(t.id);
                     }}
                   />
@@ -140,6 +143,8 @@ export function SupportInbox() {
                 onBack={() => select(null)}
               />
               <SupportConversation
+                key={thread.id}
+                fresh={thread.id === sent}
                 side="person"
                 messages={thread.messages ?? []}
                 onSend={async (body) => {
