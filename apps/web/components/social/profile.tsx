@@ -39,7 +39,7 @@ export function Profile({ name, image, verified, meta, stats, actions, bio, webs
   const ring = 'block w-fit shrink-0 rounded-full border-[3px] p-1 [&>span]:!h-[104px] [&>span]:!w-[104px] sm:[&>span]:!h-[150px] sm:[&>span]:!w-[150px]';
 
   return (
-    <div className={cn('mx-auto', wide ? 'max-w-[1120px]' : 'max-w-[980px]')}>
+    <div className={cn('mx-auto', wide ? 'max-w-[1360px]' : 'max-w-[1160px]')}>
       <header className="flex flex-col items-center pb-5 pt-6 text-center sm:flex-row sm:items-start sm:gap-10 sm:pb-9 sm:pt-10 sm:text-left lg:pt-12">
         {reelsHref
           ? <Link href={reelsHref} aria-label={`Watch reels by ${name}`} className={cn(ring, 'border-[var(--s-red)]')}>{avatar}</Link>

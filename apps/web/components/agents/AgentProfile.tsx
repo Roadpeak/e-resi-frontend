@@ -93,7 +93,7 @@ function rentTile(r: AgentRentListing, agentId: string): Tile {
 
 function Homes({ tiles }: { tiles: Tile[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
       {tiles.map((t) => (
         <li key={t.key} className="min-w-0">
           <Link href={t.href} className="group block">

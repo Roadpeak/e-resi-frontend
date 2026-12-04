@@ -26,7 +26,7 @@ export function DevelopersPage() {
   });
   const list = data?.data ?? [];
   const meta = data?.meta;
-  const grid = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6';
+  const grid = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 min-[1500px]:grid-cols-4 lg:gap-6';
   const turn = (to: number) => { setPage(to); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
   return (

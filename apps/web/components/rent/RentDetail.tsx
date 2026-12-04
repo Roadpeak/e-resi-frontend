@@ -173,7 +173,7 @@ function Home({ raw: r, listing }: { raw: Raw; listing: RentListing }) {
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-x-10">
         {/* ── Photos ── */}
         <div className="min-w-0">
-          <PhotoSwipe photos={photos} alt={listing.name} priority onIndex={setAt} sizes="(max-width: 1024px) 100vw, 820px"
+          <PhotoSwipe photos={photos} alt={listing.name} priority onIndex={setAt} sizes="(max-width: 1024px) 100vw, 1100px"
             className="-mx-4 aspect-[4/5] max-h-[72dvh] w-[calc(100%+2rem)] sm:-mx-6 sm:aspect-[4/3] sm:w-[calc(100%+3rem)] lg:mx-0 lg:aspect-[16/11] lg:max-h-none lg:w-full lg:rounded-3xl"
             wrap={(photo, i) => <button type="button" onClick={() => photos.length && setLightbox(i)} aria-label={photos.length ? `Open photo ${i + 1}` : 'No photos yet'} className={cn('absolute inset-0 cursor-zoom-in', letOut && 'grayscale')}>{photo}</button>}>
             <div className="absolute inset-x-3 top-3 flex items-center justify-between lg:hidden">
@@ -496,7 +496,7 @@ function MoreHomes({ listing }: { listing: RentListing }) {
         <h2 className="text-[22px] leading-7 lg:text-[26px]">More homes to rent</h2>
         <Link href="/rent" className="flex h-10 shrink-0 items-center gap-1 text-[15.5px] font-bold">See all <ChevronRight size={19} aria-hidden /></Link>
       </div>
-      <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 min-[1500px]:grid-cols-4">
         {[...others].sort((a, b) => near(a) - near(b) || gap(a) - gap(b)).slice(0, 3).map((l) => <RentCard key={l.id} listing={l} />)}
       </div>
     </section>

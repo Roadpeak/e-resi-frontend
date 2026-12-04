@@ -43,7 +43,7 @@ export function SocialShell({
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b border-[var(--s-hair)] bg-white">
-        <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-4 px-4 sm:px-6 lg:h-[72px] lg:gap-6 xl:gap-8">
+        <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-4 px-4 sm:px-6 lg:h-[72px] lg:gap-6 xl:gap-8">
           <Link href="/" aria-label="e-resi home" className="shrink-0"><Logo markSize={28} textClassName="text-black text-[1.2rem]" /></Link>
 
           <nav aria-label="Main" className="hidden h-full items-center gap-5 lg:flex xl:gap-7">
@@ -78,10 +78,10 @@ export function SocialShell({
         ))}
       </nav>
 
-      <main className={cn('mx-auto max-w-[1280px] px-4 sm:px-6', bottomBar ? 'pb-10' : 'pb-8')}>{children}</main>
+      <main className={cn('mx-auto max-w-[1560px] px-4 sm:px-6', bottomBar ? 'pb-10' : 'pb-8')}>{children}</main>
 
       <footer className="border-t border-[var(--s-hair)]">
-        <div className={cn('mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-6 gap-y-4 px-4 pt-7 text-[14px] text-[var(--s-muted)] sm:px-6 lg:pb-8', bottomBar ? 'pb-24' : 'pb-32')}>
+        <div className={cn('mx-auto flex max-w-[1560px] flex-wrap items-center justify-between gap-x-6 gap-y-4 px-4 pt-7 text-[14px] text-[var(--s-muted)] sm:px-6 lg:pb-8', bottomBar ? 'pb-24' : 'pb-32')}>
           <span className="flex items-center gap-4">© {new Date().getFullYear()} e-resi <SocialLinks tone="light" /></span>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 font-medium">
             {[['/contact', 'Help and contact'], ['/list-agency', 'List your homes'], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([href, label]) => (
