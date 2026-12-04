@@ -5,14 +5,15 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, MessageCircleQuestion, Plus, X } from 'lucide-react';
+import { ArrowLeft, Building2, ChevronDown, ChevronRight, CircleHelp, Loader2, MessageCircle, ReceiptText, UserRound, X } from 'lucide-react';
 import {
-  categoryLabel, rememberVisitorToken, supportApi, visitorTokens, type SupportThread,
+  categoryLabel, rememberVisitorToken, supportApi, visitorTokens, type SupportCategory, type SupportThread,
 } from '../../lib/api/support';
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn } from '../../lib/utils';
 import { SupportConversation, timeOf } from './SupportConversation';
 import { SupportForm } from './SupportForm';
+import '../social/social.css';
 
 /**
  * e-resi's own pages — the marketplace, marketing pages, sign-in and every
@@ -23,12 +24,12 @@ import { SupportForm } from './SupportForm';
 const OWN_SECTIONS = new Set([
   '', 'agents', 'apartments', 'commercial', 'developers', 'list-agency', 'list-development',
   'map', 'neighbourhoods', 'notifications', 'properties', 'rent', 'villas',
-  'about', 'careers', 'contact', 'for-developers', 'for-investors', 'pricing', 'privacy', 'terms',
+  'about', 'careers', 'contact', 'faq', 'guides', 'services', 'for-agents', 'for-developers', 'for-investors', 'pricing', 'privacy', 'terms',
   'login', 'register', 'forgot-password', 'reset-password', 'verify-email', 'staff-invite', 'google',
   'onboarding', 'dashboard', 'agent', 'account',
 ]);
 
-/** Listing pages whose map button already sits bottom-right. */
+/** Pages with the browsing bar along the bottom of a phone; the button sits above it. */
 const SOCIAL = new Set(['map', 'rent', 'agents', 'developers', 'neighbourhoods', 'notifications', 'properties', 'apartments', 'villas', 'commercial']);
 
 function isOwnHost(host: string) {
@@ -43,7 +44,7 @@ export function supportPathFor(role?: string | null) {
   return '/account/support';
 }
 
-type View = { name: 'home' } | { name: 'new' } | { name: 'thread'; id: string };
+type View = { name: 'home' } | { name: 'new'; category?: SupportCategory } | { name: 'thread'; id: string };
 
 /** Floating "Help" button on every e-resi page — write to the team, signed in or not. */
 export function SupportWidget() {
@@ -54,16 +55,16 @@ export function SupportWidget() {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>({ name: 'home' });
   /**
-   * Tucked away to a slim tab on the right edge, so the launcher stops
-   * covering page buttons. Remembered per browser.
+   * Closed with its ×: only a small chat tab stays on the right edge, which
+   * brings it back. Remembered per browser.
    */
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
-    try { setCollapsed(localStorage.getItem('eresi-help-collapsed') === '1'); } catch { /* private mode */ }
+    try { setCollapsed(localStorage.getItem('eresi-help-closed') === '1'); } catch { /* private mode */ }
   }, []);
   const setTucked = (v: boolean) => {
     setCollapsed(v);
-    try { localStorage.setItem('eresi-help-collapsed', v ? '1' : '0'); } catch { /* private mode */ }
+    try { localStorage.setItem('eresi-help-closed', v ? '1' : '0'); } catch { /* private mode */ }
   };
 
   useEffect(() => setHost(window.location.host), []);
@@ -105,129 +106,113 @@ export function SupportWidget() {
   if (!visible || user?.role === 'ADMIN') return null;
   // On phones the portals' menu sheet has "Contact e-resi", so the button stays out of the way.
   const portal = section === 'agent' || section === 'dashboard';
-  // These pages have their own bottom bar, and a Help link in their footer.
-  const social = SOCIAL.has(section);
-  const launcherAt = cn('bottom-5 sm:bottom-6', portal && 'max-md:hidden', social && 'max-lg:hidden');
+  // A rental's own page has a taller bar there, with Book a viewing on it.
+  const oneRental = /^\/rent\/(?!(apartments|villas|commercial|in)(\/|$))[^/]+/.test(pathname);
+  const launcherAt = cn(
+    'lg:bottom-6',
+    oneRental ? 'bottom-[calc(90px+env(safe-area-inset-bottom))]'
+      : SOCIAL.has(section) ? 'bottom-[calc(70px+env(safe-area-inset-bottom))]'
+      : 'bottom-[calc(20px+env(safe-area-inset-bottom))]',
+    portal && 'max-md:hidden',
+  );
   const badge = unread?.count ?? 0;
+  const count = badge > 9 ? '9+' : badge;
+  const start = () => {
+    setOpen(true);
+    void qc.invalidateQueries({ queryKey: ['support'] });
+  };
 
   return (
-    <>
+    <div className="social">
       <AnimatePresence>
         {open && (
+          <motion.div key="shade" aria-hidden onClick={close} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[70] bg-black/50 sm:hidden" />
+        )}
+        {open && (
           <motion.div
+            key="panel"
             role="dialog"
             aria-label="Contact e-resi"
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.2 }}
-            className={cn(
-              'fixed inset-x-3 z-[70] flex flex-col overflow-hidden rounded-3xl border border-[#dadce0] bg-white shadow-[0_12px_48px_rgba(32,33,36,0.22)] sm:inset-x-auto sm:right-6 sm:w-[380px]',
-              portal ? 'bottom-[calc(8.75rem+env(safe-area-inset-bottom))] md:bottom-24' : 'bottom-20 sm:bottom-24',
-              'h-[min(600px,calc(100dvh-7rem))]',
-              portal && 'h-[min(600px,calc(100dvh-10rem-env(safe-area-inset-bottom)))]',
-            )}
+            className="fixed inset-x-0 bottom-0 z-[71] flex h-[min(620px,calc(100dvh-3rem))] flex-col overflow-hidden rounded-t-[28px] bg-white pb-[env(safe-area-inset-bottom)] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[400px] sm:rounded-[28px] sm:pb-0 sm:shadow-[0_16px_56px_rgba(0,0,0,0.24)]"
           >
             <Panel view={view} setView={setView} onClose={close} />
           </motion.div>
         )}
       </AnimatePresence>
 
-      {collapsed && !open ? (
-        // Tucked: a slim tab on the edge. Click to bring the Help button back.
+      {/* Under any sheet or menu a page opens, so it never covers their buttons. */}
+      {!open && (collapsed ? (
         <button
           type="button"
           onClick={() => setTucked(false)}
-          aria-label="Show help button"
+          aria-label="Show the help button"
           title="Help"
-          className={cn(
-            'fixed right-0 z-[70] flex h-11 w-7 cursor-pointer items-center justify-center rounded-l-xl bg-[#202124]/85 text-white shadow-[0_4px_16px_rgba(32,33,36,0.25)] transition-all hover:w-9 hover:bg-[#202124]',
-            launcherAt,
-          )}
+          className={cn('fixed right-0 z-[39] flex h-12 w-9 cursor-pointer items-center justify-center rounded-l-2xl bg-black text-white transition-[width] hover:w-11', launcherAt)}
         >
-          <ChevronLeft size={16} />
-          {badge > 0 && <span className="absolute left-1 top-1 h-2 w-2 rounded-full bg-[#ea4335]" />}
+          <MessageCircle size={18} strokeWidth={2.4} />
+          {badge > 0 && <span className="absolute -left-1 -top-1 h-3.5 w-3.5 rounded-full bg-[var(--s-red)] ring-2 ring-white" />}
         </button>
       ) : (
-        <div className={cn('group/help fixed right-4 z-[70] flex items-center sm:right-6', launcherAt)}>
-          {!open && (
-            <button
-              type="button"
-              onClick={() => setTucked(true)}
-              aria-label="Hide help button"
-              title="Hide"
-              className="mr-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#dadce0] bg-white text-[#5f6368] shadow-sm transition-opacity hover:text-[#202124] sm:opacity-0 sm:group-hover/help:opacity-100 sm:focus-visible:opacity-100"
-            >
-              <ChevronRight size={15} />
-            </button>
+        <div className={cn('fixed right-4 z-[39] sm:right-6', launcherAt)}>
+          <button
+            type="button"
+            onClick={start}
+            aria-label={badge ? `Help, ${badge} new ${badge === 1 ? 'reply' : 'replies'}` : 'Help'}
+            className="flex h-14 w-14 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-black text-white shadow-[0_6px_20px_rgba(0,0,0,0.24)] transition-colors hover:bg-[#2b2c31] lg:w-auto lg:pl-5 lg:pr-6"
+          >
+            <MessageCircle size={24} strokeWidth={2.3} />
+            <span className="text-[16px] font-bold max-lg:hidden">Help</span>
+          </button>
+          {badge > 0 && (
+            <span aria-hidden className="pointer-events-none absolute -left-1 -top-1 flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[var(--s-red)] px-1.5 text-[12px] font-bold text-white ring-2 ring-white">{count}</span>
           )}
           <button
             type="button"
-            onClick={() => {
-              setOpen((v) => !v);
-              if (!open) void qc.invalidateQueries({ queryKey: ['support'] });
-            }}
-            aria-label={open ? 'Close help' : 'Contact e-resi'}
-            aria-expanded={open}
-            className="group relative flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[#202124] pl-3.5 pr-4 text-white shadow-[0_6px_24px_rgba(32,33,36,0.28)] transition-colors hover:bg-[#3c4043]"
+            onClick={() => setTucked(true)}
+            aria-label="Close the help button"
+            title="Close"
+            className="absolute -right-2 -top-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-[var(--s-line)] bg-white text-black before:absolute before:-right-2 before:-top-3 before:h-9 before:w-9 hover:bg-[var(--s-fill)]"
           >
-            {open ? <X size={19} /> : <MessageCircleQuestion size={19} />}
-            <span className="text-[14px] font-medium">{open ? 'Close' : 'Help'}</span>
-            {!open && badge > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ea4335] px-1 text-[11px] font-semibold">
-                {badge > 9 ? '9+' : badge}
-              </span>
-            )}
+            <X size={13} strokeWidth={3} />
           </button>
         </div>
-      )}
-    </>
+      ))}
+    </div>
   );
 }
 
-function Panel({
-  view, setView, onClose,
-}: {
-  view: View;
-  setView: (v: View) => void;
-  onClose: () => void;
-}) {
-  const user = useAuthStore((s) => s.user);
-  const firstName = user?.firstName;
+const round = 'flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--s-fill)] text-black hover:bg-[var(--s-fill-hover)]';
+
+function Panel({ view, setView, onClose }: { view: View; setView: (v: View) => void; onClose: () => void }) {
+  const firstName = useAuthStore((s) => s.user)?.firstName;
+  const qc = useQueryClient();
 
   return (
     <>
-      <header className="flex items-center gap-2 border-b border-[#f1f3f4] px-4 py-3">
+      <header className="flex shrink-0 items-center gap-3 px-5 pb-3 pt-5">
         {view.name !== 'home' && (
-          <button
-            type="button"
-            onClick={() => setView({ name: 'home' })}
-            aria-label="Back"
-            className="-ml-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4]"
-          >
-            <ArrowLeft size={17} />
-          </button>
+          <button type="button" onClick={() => setView({ name: 'home' })} aria-label="Back" className={round}><ArrowLeft size={20} strokeWidth={2.4} /></button>
         )}
-        <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium text-[#202124]">
-            {view.name === 'new' ? 'New message' : view.name === 'thread' ? 'e-resi support' : `Hi${firstName ? ` ${firstName}` : ''}, how can we help?`}
-          </p>
-          <p className="text-[12px] text-[#5f6368]">We usually reply within a few hours.</p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#5f6368] hover:bg-[#f1f3f4]"
-        >
-          <X size={17} />
-        </button>
+        <p className="min-w-0 flex-1 truncate text-[19px] font-extrabold tracking-[-0.01em]">
+          {view.name === 'new' ? 'New message' : view.name === 'thread' ? 'e-resi team' : 'Help'}
+        </p>
+        <button type="button" onClick={onClose} aria-label="Close" className={round}><ChevronDown size={22} strokeWidth={2.4} /></button>
       </header>
 
-      {view.name === 'home' && <Home onNew={() => setView({ name: 'new' })} onOpen={(id) => setView({ name: 'thread', id })} />}
+      {view.name === 'home' && (
+        <Home firstName={firstName} onNew={(category) => setView({ name: 'new', category })} onOpen={(id) => setView({ name: 'thread', id })} />
+      )}
       {view.name === 'new' && (
-        <div className="min-h-0 flex-1 overflow-y-auto" data-lenis-prevent>
-          <SupportForm compact onCreated={(t) => setView({ name: 'thread', id: t.id })} />
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-lenis-prevent>
+          <SupportForm compact initialCategory={view.category} onCreated={(t) => {
+            void qc.invalidateQueries({ queryKey: ['support', 'widget-list'] });
+            setView({ name: 'thread', id: t.id });
+          }} />
         </div>
       )}
       {view.name === 'thread' && <ThreadView id={view.id} />}
@@ -235,11 +220,19 @@ function Panel({
   );
 }
 
+const TOPICS: { category: SupportCategory; label: string; icon: typeof X; tint: string }[] = [
+  { category: 'ENQUIRY', label: 'Ask about a home', icon: CircleHelp, tint: 'bg-[#85e0e6]' },
+  { category: 'ACCOUNT', label: 'Help with my account', icon: UserRound, tint: 'bg-[#ffc2d1]' },
+  { category: 'BILLING', label: 'Payments', icon: ReceiptText, tint: 'bg-[#c9ecb4]' },
+  { category: 'PARTNERSHIP', label: 'List homes with e-resi', icon: Building2, tint: 'bg-[#fdec4f]' },
+];
+
 /** Recent conversations — from the account, or from this browser for a visitor. */
-function Home({ onNew, onOpen }: { onNew: () => void; onOpen: (id: string) => void }) {
+function Home({ firstName, onNew, onOpen }: { firstName?: string; onNew: (category?: SupportCategory) => void; onOpen: (id: string) => void }) {
   const user = useAuthStore((s) => s.user);
   const { data: threads, isLoading } = useQuery({
     queryKey: ['support', 'widget-list', user?.id ?? 'visitor'],
+    refetchOnMount: 'always',
     queryFn: async (): Promise<SupportThread[]> => {
       if (user) return supportApi.mine();
       const ids = Object.keys(visitorTokens()).slice(-10);
@@ -251,65 +244,56 @@ function Home({ onNew, onOpen }: { onNew: () => void; onOpen: (id: string) => vo
   });
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4" data-lenis-prevent>
-      <button
-        type="button"
-        onClick={onNew}
-        className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-[#dadce0] p-4 text-left transition-colors hover:bg-[#f8f9fa]"
-      >
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8f0fe] text-[#1a73e8]">
-          <Plus size={18} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[14px] font-medium text-[#202124]">Send us a message</span>
-          <span className="block text-[12.5px] text-[#5f6368]">Questions, help with your account, partnerships</span>
-        </span>
-        <ChevronRight size={17} className="text-[#80868b]" />
-      </button>
+    <>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5" data-lenis-prevent>
+        <p className="mt-1 text-[28px] font-extrabold leading-[1.15] tracking-[-0.02em]">{firstName ? `Hi ${firstName}, how` : 'How'} can we help?</p>
+        <p className="mt-2 text-[15px] text-[var(--s-muted)]">We usually reply within a few hours.</p>
 
-      <p className="mb-2 mt-5 text-[12px] font-medium uppercase tracking-wide text-[#80868b]">Your conversations</p>
-      {isLoading ? (
-        <div className="flex justify-center py-6"><Loader2 size={18} className="animate-spin text-[#80868b]" /></div>
-      ) : !threads?.length ? (
-        <p className="rounded-2xl bg-[#f8f9fa] px-4 py-5 text-center text-[13px] text-[#5f6368]">
-          Nothing yet. Messages you send appear here with our replies.
-        </p>
-      ) : (
-        <ul className="space-y-1">
-          {threads.slice(0, 8).map((t) => (
-            <li key={t.id}>
-              <button
-                type="button"
-                onClick={() => onOpen(t.id)}
-                className="flex w-full cursor-pointer items-start gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[#f8f9fa]"
-              >
-                <span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', t.userUnread ? 'bg-[#1a73e8]' : 'bg-transparent')} />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className={cn('truncate text-[14px] text-[#202124]', t.userUnread && 'font-medium')}>{t.subject}</span>
-                    <span className="shrink-0 text-[11px] text-[#80868b]">{timeOf(t.lastMessageAt)}</span>
-                  </span>
-                  <span className="block truncate text-[12.5px] text-[#5f6368]">
-                    {t.lastMessage
-                      ? `${t.lastMessage.fromAdmin ? 'e-resi: ' : 'You: '}${t.lastMessage.body}`
-                      : categoryLabel(t.category)}
-                  </span>
-                </span>
+        {isLoading && <div className="flex justify-center pt-6"><Loader2 size={20} className="animate-spin text-[var(--s-faint)]" /></div>}
+        {!!threads?.length && (
+          <section className="mt-6">
+            <p className="text-[15px] font-bold">Your messages</p>
+            <ul className="-mx-2 mt-1">
+              {threads.slice(0, 8).map((t) => (
+                <li key={t.id}>
+                  <button type="button" onClick={() => onOpen(t.id)} className="flex w-full cursor-pointer items-center gap-3 rounded-2xl p-2 text-left hover:bg-[var(--s-fill)]">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black text-white"><MessageCircle size={19} strokeWidth={2.4} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="truncate text-[15px] font-bold">{t.subject}</span>
+                        <span className="shrink-0 text-[12.5px] text-[var(--s-faint)]">{timeOf(t.lastMessageAt)}</span>
+                      </span>
+                      <span className={cn('block truncate text-[14px]', t.userUnread ? 'font-bold text-black' : 'text-[var(--s-muted)]')}>
+                        {t.lastMessage ? `${t.lastMessage.fromAdmin ? 'e-resi: ' : 'You: '}${t.lastMessage.body}` : categoryLabel(t.category)}
+                      </span>
+                    </span>
+                    {t.userUnread && <span role="img" aria-label="New reply" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--s-red)]" />}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {user && (
+              <Link href={supportPathFor(user.role)} className="mt-1 inline-block py-1 text-[14px] font-bold underline underline-offset-4">See all messages</Link>
+            )}
+          </section>
+        )}
+
+        <ul className="mt-6 space-y-2.5">
+          {TOPICS.map(({ category, label, icon: Icon, tint }) => (
+            <li key={category}>
+              <button type="button" onClick={() => onNew(category)} className="flex w-full cursor-pointer items-center gap-3.5 rounded-2xl bg-[var(--s-fill)] p-3 text-left hover:bg-[var(--s-fill-hover)]">
+                <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-black', tint)}><Icon size={21} strokeWidth={2.2} /></span>
+                <span className="min-w-0 flex-1 text-[16px] font-bold">{label}</span>
+                <ChevronRight size={20} strokeWidth={2.4} className="text-[var(--s-faint)]" />
               </button>
             </li>
           ))}
         </ul>
-      )}
-
-      {user && (
-        <Link
-          href={supportPathFor(user.role)}
-          className="mt-4 block text-center text-[13px] font-medium text-[#1a73e8] hover:underline"
-        >
-          Open all support conversations
-        </Link>
-      )}
-    </div>
+      </div>
+      <div className="shrink-0 border-t border-[var(--s-hair)] p-4">
+        <button type="button" onClick={() => onNew()} className="flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--s-red)] text-[16px] font-bold text-white hover:bg-[var(--s-red-hover)]">Send us a message</button>
+      </div>
+    </>
   );
 }
 
@@ -322,11 +306,11 @@ function ThreadView({ id }: { id: string }) {
   });
 
   if (isLoading) {
-    return <div className="flex flex-1 items-center justify-center"><Loader2 size={20} className="animate-spin text-[#80868b]" /></div>;
+    return <div className="flex flex-1 items-center justify-center"><Loader2 size={20} className="animate-spin text-[var(--s-faint)]" /></div>;
   }
   if (error || !thread) {
     return (
-      <div className="flex flex-1 items-center justify-center p-6 text-center text-[13.5px] text-[#5f6368]">
+      <div className="flex flex-1 items-center justify-center p-6 text-center text-[15px] text-[var(--s-muted)]">
         This conversation could not be opened here. If you started it while signed in, sign in to see it.
       </div>
     );
@@ -335,6 +319,7 @@ function ThreadView({ id }: { id: string }) {
   return (
     <SupportConversation
       side="person"
+      bold
       messages={thread.messages ?? []}
       onSend={async (body) => {
         const updated = await supportApi.reply(id, body);
@@ -343,7 +328,7 @@ function ThreadView({ id }: { id: string }) {
       }}
       disabledNote={
         thread.status === 'RESOLVED' ? (
-          <p className="border-t border-[#f1f3f4] bg-[#f8f9fa] px-4 py-2 text-[12px] text-[#5f6368]">
+          <p className="bg-[var(--s-fill)] px-5 py-2.5 text-[13.5px] text-[var(--s-muted)]">
             Marked as resolved. Reply to reopen it.
           </p>
         ) : null

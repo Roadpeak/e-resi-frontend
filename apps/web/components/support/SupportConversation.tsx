@@ -27,6 +27,7 @@ export function SupportConversation({
   placeholder = tr('Write a message…'),
   disabledNote,
   className,
+  bold = false,
 }: {
   messages: SupportMessage[];
   side: 'person' | 'admin';
@@ -34,6 +35,8 @@ export function SupportConversation({
   placeholder?: string;
   disabledNote?: React.ReactNode;
   className?: string;
+  /** The public pages' look, for the help window. */
+  bold?: boolean;
 }) {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
@@ -68,13 +71,15 @@ export function SupportConversation({
             <div key={m.id} className={cn('flex flex-col', mine ? 'items-end' : 'items-start')}>
               <div
                 className={cn(
-                  'max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[14px] leading-relaxed',
-                  mine ? 'rounded-br-md bg-[#1a73e8] text-white' : 'rounded-bl-md bg-[#f1f3f4] text-[#202124]',
+                  'max-w-[85%] whitespace-pre-wrap break-words rounded-2xl',
+                  bold ? 'px-4 py-2.5 text-[15.5px] leading-[1.4]' : 'px-3.5 py-2 text-[14px] leading-relaxed',
+                  bold ? (mine ? 'rounded-br-md bg-black text-white' : 'rounded-bl-md bg-[var(--s-fill)] text-black')
+                    : mine ? 'rounded-br-md bg-[#1a73e8] text-white' : 'rounded-bl-md bg-[#f1f3f4] text-[#202124]',
                 )}
               >
                 {m.body}
               </div>
-              <span className="mt-1 px-1 text-[11px] text-[#80868b]">
+              <span className={cn('mt-1 px-1', bold ? 'text-[12.5px] text-[var(--s-faint)]' : 'text-[11px] text-[#80868b]')}>
                 {mine ? tr('You') : m.authorName} · {timeOf(m.createdAt)}
               </span>
             </div>
@@ -99,14 +104,18 @@ export function SupportConversation({
             }}
             rows={1}
             placeholder={tr(placeholder)}
-            className="max-h-32 min-h-[40px] flex-1 resize-none rounded-2xl border border-[#dadce0] bg-white px-3.5 py-2 text-[14px] text-[#202124] outline-none placeholder:text-[#80868b] focus:border-[#1a73e8]"
+            className={cn('max-h-32 flex-1 resize-none outline-none', bold
+              ? 'min-h-[48px] rounded-3xl border-2 border-transparent bg-[var(--s-fill)] px-4 py-2.5 text-[16px] text-black placeholder:text-[var(--s-faint)] focus:border-black focus:bg-white'
+              : 'min-h-[40px] rounded-2xl border border-[#dadce0] bg-white px-3.5 py-2 text-[14px] text-[#202124] placeholder:text-[#80868b] focus:border-[#1a73e8]')}
           />
           <button
             type="button"
             onClick={() => void send()}
             disabled={!draft.trim() || sending}
             aria-label={tr('Send')}
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#1a73e8] text-white transition-colors hover:bg-[#1765cc] disabled:cursor-default disabled:bg-[#dadce0]"
+            className={cn('flex shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-colors disabled:cursor-default', bold
+              ? 'h-12 w-12 bg-[var(--s-red)] hover:bg-[var(--s-red-hover)] disabled:bg-[var(--s-line)]'
+              : 'h-10 w-10 bg-[#1a73e8] hover:bg-[#1765cc] disabled:bg-[#dadce0]')}
           >
             {sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
           </button>
