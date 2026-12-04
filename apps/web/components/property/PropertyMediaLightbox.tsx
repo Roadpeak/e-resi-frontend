@@ -21,6 +21,10 @@ interface Props {
   open: boolean;
   onClose: () => void;
   initialTab?: LightboxTab;
+  /** Which photo to open on. */
+  startAt?: number;
+  /** What the pictures are, when they are not photos. */
+  photosLabel?: string;
   propertyName: string;
   /** The development's own photography. */
   photos: { id: string; url: string; title?: string | null }[];
@@ -32,7 +36,7 @@ interface Props {
 }
 
 export function PropertyMediaLightbox({
-  open, onClose, initialTab = 'photos',
+  open, onClose, initialTab = 'photos', startAt = 0, photosLabel = 'Photos',
   propertyName, photos, areaPhotos, latitude, longitude, address,
 }: Props) {
   const [tab, setTab] = useState<LightboxTab>(initialTab);
@@ -43,7 +47,7 @@ export function PropertyMediaLightbox({
   const hasArea = areaPhotos.length > 0;
 
   const tabs = [
-    photos.length > 0 && { id: 'photos' as const, label: 'Photos', count: photos.length },
+    photos.length > 0 && { id: 'photos' as const, label: photosLabel, count: photos.length },
     hasStreet && { id: 'street' as const, label: 'Street view' },
     hasArea && { id: 'area' as const, label: 'Neighbourhood', count: areaPhotos.length },
   ].filter(Boolean) as { id: LightboxTab; label: string; count?: number }[];
@@ -52,8 +56,8 @@ export function PropertyMediaLightbox({
   useEffect(() => {
     if (!open) return;
     setTab(tabs.some((t) => t.id === initialTab) ? initialTab : (tabs[0]?.id ?? 'photos'));
-    setIndex(0);
-  }, [open, initialTab]); // eslint-disable-line react-hooks/exhaustive-deps
+    setIndex(startAt);
+  }, [open, initialTab, startAt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const active = tab === 'area' ? areaPhotos : photos;
 

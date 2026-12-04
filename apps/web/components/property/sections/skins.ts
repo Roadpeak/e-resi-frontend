@@ -48,7 +48,7 @@ const GREY_MAP = 'grayscale(1) contrast(1.05)';
 
 export const SKINS: Record<string, Skin> = {
   CLASSIC: {
-    ...LIGHT, radius: 24, button: 999, width: 1280, label: 'none', field: 'box',
+    ...LIGHT, radius: 28, button: 999, width: 1360, label: 'none', field: 'box',
     heading: { size: 'text-[32px] sm:text-[44px]', weight: 600, tracking: '-0.025em', leading: 1.08 },
     layouts: { tours: 'mosaic', location: 'split', amenities: 'groups', climate: 'capsules', booking: 'contact' },
     words: { tours: 'Tour it from here', location: 'The neighbourhood', amenities: 'What’s on site', climate: 'The weather through the year', booking: 'Book a viewing' },

@@ -79,7 +79,7 @@ export const MINI_SITE_TEMPLATES: MiniSiteTemplate[] = [
   {
     key: 'CLASSIC',
     label: 'Classic',
-    note: 'The original e-resi layout. Neutral and safe for any development.',
+    note: 'The design every listing starts with. Clean and bright, with your photos first.',
     surface: 'LIGHT',
     heroNote: 'Uses whichever hero style you pick below.',
     ownsHero: false,

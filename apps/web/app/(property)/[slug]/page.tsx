@@ -2,29 +2,19 @@ import { notFound } from 'next/navigation';
 import { FloatingChat } from '../../../components/chat/FloatingChat';
 import { ChatAudienceProvider } from '../../../components/chat/ChatWithDeveloper';
 import { fetchProperty, fetchPropertySlugs } from '../../../lib/api/fetch-property';
-import { PropertyTopbar } from '../../../components/property/PropertyTopbar';
 import { BackToBrowse } from '../../../components/property/BackToBrowse';
 import { TrackPageView } from '../../../components/property/TrackPageView';
 import { GoogleOneTap } from '../../../components/auth/GoogleOneTap';
 import { AgentReferralBar } from '../../../components/property/AgentReferralBar';
-import { sharedSections, WIDE_SECTIONS } from '../../../components/property/sections';
-import { PropertyFooter } from '../../../components/property/PropertyFooter';
-import { PropertyHero } from '../../../components/property/PropertyHero';
-import { PropertyOverview } from '../../../components/property/PropertyOverview';
-import { PropertyGallery } from '../../../components/property/PropertyGallery';
-import { PropertyFloorPlans } from '../../../components/property/PropertyFloorPlans';
-import { PropertyUnits } from '../../../components/property/PropertyUnits';
-import { PropertyConstruction } from '../../../components/property/PropertyConstruction';
-import { PropertyRentListings } from '../../../components/property/PropertyRentListings';
+import { ClassicTemplate } from '../../../components/property/classic/ClassicTemplate';
+import { forClassic } from '../../../components/property/classic/data';
 import { resolveBranding, themeVars, type BrandingSource } from '../../../lib/branding/theme';
-import { surfaceTokens, surfaceVars, templateFontVars } from '../../../lib/branding/templates';
-import { TemplateHero } from '../../../components/property/templates/TemplateHero';
+import { templateFontVars } from '../../../lib/branding/templates';
 import { LuxeDarkTemplate } from '../../../components/property/templates/luxe-dark/LuxeDarkTemplate';
 import { KitTemplate } from '../../../components/property/templates/KitTemplate';
 import { STUDIO_TEMPLATES } from '../../../components/property/templates/studio';
 import { PhotoAltProvider } from '../../../components/property/templates/studio/primitives';
 import { JsonLd, SITE_URL, breadcrumbs } from '../../../components/seo/JsonLd';
-import { TemplateSection } from '../../../components/property/templates/TemplateShell';
 import type { Metadata } from 'next';
 import type { Property } from '../../../lib/types';
 
@@ -44,39 +34,6 @@ async function fetchRentListings(propertyId: string) {
 
 interface Props {
   params: Promise<{ slug: string }>;
-}
-
-/**
- * Sections whose component already renders its own `<section id="…">`. The
- * page must not add a second element with the same id — duplicate ids break
- * `getElementById` scroll targets and the IntersectionObserver scroll-spy.
- */
-const SELF_ANCHORED = new Set([
-  'gallery', 'floorplans', 'units', 'construction',
-]);
-
-/**
- * Sections that span the viewport rather than sitting in the centred column.
- *
- * They are rendered outside the max-width container instead of escaping it:
- * negative margins and `w-screen` both resolve against the padded wrapper, not
- * the viewport, so the section ends up inset by exactly the gutters it was
- * meant to break out of.
- */
-const FULL_BLEED = new Set<string>(WIDE_SECTIONS);
-
-/**
- * Group consecutive sections by whether they are full-bleed, so each run can
- * be wrapped in the layout it needs.
- */
-function runs(ids: string[]): Array<{ bleed: boolean; ids: string[] }> {
-  return ids.reduce<Array<{ bleed: boolean; ids: string[] }>>((acc, id) => {
-    const bleed = FULL_BLEED.has(id);
-    const last = acc[acc.length - 1];
-    if (last && last.bleed === bleed) last.ids.push(id);
-    else acc.push({ bleed, ids: [id] });
-    return acc;
-  }, []);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -218,45 +175,7 @@ export default async function PropertyPage({ params }: Props) {
   // /[slug]/preview instead.
   const branding = resolveBranding(property as BrandingSource);
 
-  // Sections are keyed by the same anchor ids the topbar links to, so
-  // reordering and hiding need no changes in the section components.
-  const blocks: Record<string, React.ReactNode> = {
-    overview: <PropertyOverview property={property} />,
-    gallery: (
-      <PropertyGallery
-        images={property.galleryImages}
-        name={property.name}
-        latitude={property.address?.coordinates?.lat}
-        longitude={property.address?.coordinates?.lng}
-        address={[property.address?.street, property.address?.neighborhood, property.address?.city]
-          .filter(Boolean).join(', ')}
-        areaPhotos={property.areaPhotos ?? []}
-      />
-    ),
-    floorplans: <PropertyFloorPlans floorPlans={property.floorPlans} />,
-    units: (
-      <PropertyUnits
-        units={property.units}
-        unitTypes={property.unitTypes}
-        currency={property.currency}
-        propertySlug={property.slug}
-        priceDisplay={branding.unitPriceDisplay}
-      />
-    ),
-    rentals: rentListings.length > 0 ? <PropertyRentListings listings={rentListings} /> : null,
-    construction: property.constructionUpdates?.length
-      ? <PropertyConstruction updates={property.constructionUpdates} />
-      : null,
-    ...sharedSections({ property, template: 'CLASSIC', copy: (id) => branding.sectionCopy?.[id] ?? {}, ctaLabel: branding.ctaLabel }),
-  };
-
   const template = branding.template;
-  const surface = surfaceTokens(template.surface);
-
-  // Sections that will actually render, so band striping counts real blocks —
-  // numbering by position in `branding.sections` would alternate on hidden
-  // ones too and produce two identical grounds in a row.
-  const visible = branding.sections.filter((id) => blocks[id]);
 
   // Templates that own the whole page render their own nav, sections and
   // footer — the shared sections are built for a white ground and are
@@ -315,107 +234,15 @@ export default async function PropertyPage({ params }: Props) {
 
   return (
     <ChatAudienceProvider agent={!!property.listedByAgent}>
-    <main
-      className="min-h-screen"
-      style={{
-        ...themeVars(branding.theme),
-        ...surfaceVars(template.surface),
-        background: surface.bg,
-        color: surface.text,
-        fontFamily: 'var(--brand-font-body)',
-      }}
-    >
-      <JsonLd data={developmentSchema(property, slug)} />
-      <JsonLd data={breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Properties for sale', path: '/properties' }, { name: property.name, path: `/${slug}` }])} />
-      <TrackPageView propertyId={property.id} />
+      <main style={{ ...themeVars(branding.theme), fontFamily: 'var(--brand-font-body)', '--chat-ink': '#141414' } as React.CSSProperties}>
+        <JsonLd data={developmentSchema(property, slug)} />
+        <JsonLd data={breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Properties for sale', path: '/properties' }, { name: property.name, path: `/${slug}` }])} />
+        <TrackPageView propertyId={property.id} />
         <GoogleOneTap propertyId={property.id} />
         <AgentReferralBar propertySlug={property.slug} />
-        <FloatingChat propertySlug={property.slug} />
-      <BackToBrowse />
-      <PropertyTopbar
-        property={property}
-        ctaLabel={branding.ctaLabel}
-        navbarStyle={branding.navbarStyle}
-        navbar={branding.navbar}
-      />
-
-      {/* A template with a signature opening supplies its own hero; the rest
-          fall through to the configurable one, so CLASSIC — and any
-          development that has never picked a template — is untouched. */}
-      {template.ownsHero ? (
-        <TemplateHero
-          templateKey={template.key}
-          property={property}
-          ctaLabel={branding.ctaLabel}
-          overlay={branding.heroOverlay}
-        />
-      ) : (
-        <PropertyHero
-          property={property}
-          heroStyle={branding.heroStyle}
-          ctaLabel={branding.ctaLabel}
-          overlay={branding.heroOverlay}
-        />
-      )}
-
-      {template.key === 'CLASSIC' ? (
-        // The original single-column layout, with one change: full-bleed
-        // sections are rendered outside the centred container rather than
-        // trying to escape it. Margin and transform tricks all measure against
-        // the padded wrapper rather than the viewport, so they leave the
-        // section inset by the gutters — the container simply has to end.
-        //
-        // Spacing carries hierarchy. Every section used to be separated by a
-        // flat space-y-24, so the page read as a stack of unrelated blocks with
-        // no sense of which mattered. Sections now get more air than they did,
-        // and a full-bleed break gets more still, because its whole job is to
-        // interrupt. Rhythm is most of what separates a designed page from a
-        // rendered list of components.
-        <div className="pb-28 pt-12 sm:pt-16">
-          {runs(visible).map((run, i) =>
-            run.bleed ? (
-              <div key={`bleed-${i}`} className="my-6">
-                {run.ids.map((id) => (
-                  <div key={id} id={id} className="scroll-mt-20">{blocks[id]}</div>
-                ))}
-              </div>
-            ) : (
-              <div
-                key={`col-${i}`}
-                className="mx-auto max-w-7xl space-y-20 px-4 sm:space-y-28 sm:px-6 lg:px-8"
-              >
-                {/* Only wrap with an id when the component does not already
-                    provide its own <section id="…">. Wrapping unconditionally
-                    put the same id in the DOM twice, which silently breaks the
-                    topbar's anchor navigation and scroll-spy. */}
-                {run.ids.map((id) => (
-                  <div key={id} id={SELF_ANCHORED.has(id) ? undefined : id}>
-                    {blocks[id]}
-                  </div>
-                ))}
-              </div>
-            ),
-          )}
-        </div>
-      ) : (
-        <div className="pb-10">
-          {visible.map((id, i) => (
-            <TemplateSection
-              key={id}
-              // Same rule as above — a section that anchors itself must not be
-              // given the id twice.
-              id={SELF_ANCHORED.has(id) ? '' : id}
-              index={i}
-              template={template}
-            >
-              {blocks[id]}
-            </TemplateSection>
-          ))}
-        </div>
-      )}
-
-      <PropertyFooter property={property} whiteLabel={branding.whiteLabel} />
-    </main>
+        <FloatingChat propertySlug={property.slug} phoneBar />
+        <ClassicTemplate property={property} branding={forClassic(branding)} rentListings={rentListings} />
+      </main>
     </ChatAudienceProvider>
   );
 }

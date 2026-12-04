@@ -79,9 +79,14 @@ export const THEME_PRESETS = [
 
 export const HERO_STYLES = [
   {
+    key: 'PHOTOS',
+    label: 'Photos first',
+    note: 'The name on white with three photos side by side. Works with any photos.',
+  },
+  {
     key: 'CINEMATIC',
     label: 'Cinematic',
-    note: 'Full-bleed image or video that fades into the page. Best when the photography sells it.',
+    note: 'One photo or video across the whole screen, with the name on it. Needs a strong, wide picture.',
   },
   {
     key: 'SPLIT',
@@ -95,7 +100,7 @@ export const HERO_STYLES = [
   },
 ] as const;
 
-export const DEFAULT_HERO_STYLE = 'CINEMATIC';
+export const DEFAULT_HERO_STYLE = 'PHOTOS';
 
 /**
  * Sections in their default order. `id` matches the anchor already used on the

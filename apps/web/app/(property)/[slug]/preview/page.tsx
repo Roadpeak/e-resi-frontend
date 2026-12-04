@@ -1,26 +1,17 @@
 import { notFound } from 'next/navigation';
 import { fetchProperty } from '../../../../lib/api/fetch-property';
-import { PropertyTopbar } from '../../../../components/property/PropertyTopbar';
-import { sharedSections, WIDE_SECTIONS } from '../../../../components/property/sections';
-import { PropertyFooter } from '../../../../components/property/PropertyFooter';
-import { PropertyHero } from '../../../../components/property/PropertyHero';
-import { PropertyOverview } from '../../../../components/property/PropertyOverview';
-import { PropertyGallery } from '../../../../components/property/PropertyGallery';
-import { PropertyFloorPlans } from '../../../../components/property/PropertyFloorPlans';
-import { PropertyUnits } from '../../../../components/property/PropertyUnits';
-import { PropertyConstruction } from '../../../../components/property/PropertyConstruction';
+import { ClassicTemplate } from '../../../../components/property/classic/ClassicTemplate';
+import { forClassic } from '../../../../components/property/classic/data';
 import {
   resolveBranding,
   themeVars,
   type BrandingSource,
   type SectionCopy,
 } from '../../../../lib/branding/theme';
-import { surfaceTokens, surfaceVars, templateFontVars } from '../../../../lib/branding/templates';
-import { TemplateHero } from '../../../../components/property/templates/TemplateHero';
+import { templateFontVars } from '../../../../lib/branding/templates';
 import { LuxeDarkTemplate } from '../../../../components/property/templates/luxe-dark/LuxeDarkTemplate';
 import { KitTemplate } from '../../../../components/property/templates/KitTemplate';
 import { STUDIO_TEMPLATES } from '../../../../components/property/templates/studio';
-import { TemplateSection } from '../../../../components/property/templates/TemplateShell';
 import type { Metadata } from 'next';
 import type { Property } from '../../../../lib/types';
 
@@ -56,25 +47,6 @@ const str = (v: string | string[] | undefined) =>
 /** Comma-separated query param to a string array. */
 const list = (v: string | string[] | undefined) =>
   (str(v) ?? '').split(',').map((x) => x.trim()).filter(Boolean);
-
-/** Mirrors the public page — components that own their anchor id. */
-const SELF_ANCHORED = new Set([
-  'gallery', 'floorplans', 'units', 'construction',
-]);
-
-/** Mirrors the public page — sections that span the viewport. */
-const FULL_BLEED = new Set<string>(WIDE_SECTIONS);
-
-/** Group consecutive sections by whether they are full-bleed. */
-function runs(ids: string[]): Array<{ bleed: boolean; ids: string[] }> {
-  return ids.reduce<Array<{ bleed: boolean; ids: string[] }>>((acc, id) => {
-    const bleed = FULL_BLEED.has(id);
-    const last = acc[acc.length - 1];
-    if (last && last.bleed === bleed) last.ids.push(id);
-    else acc.push({ bleed, ids: [id] });
-    return acc;
-  }, []);
-}
 
 export default async function PropertyPreviewPage({ params, searchParams }: Props) {
   const { slug } = await params;
@@ -125,31 +97,9 @@ export default async function PropertyPreviewPage({ params, searchParams }: Prop
     sectionOrder: list(sp.order),
   });
 
-  // Rent listings are omitted: they are a live cross-sell, not something the
-  // developer is styling, and fetching them would slow every keystroke in the
-  // editor. The section is simply absent from the preview.
-  const blocks: Record<string, React.ReactNode> = {
-    overview: <PropertyOverview property={property} />,
-    gallery: <PropertyGallery images={property.galleryImages} name={property.name} />,
-    floorplans: <PropertyFloorPlans floorPlans={property.floorPlans} />,
-    units: (
-      <PropertyUnits
-        units={property.units}
-        unitTypes={property.unitTypes}
-        currency={property.currency}
-        propertySlug={property.slug}
-        priceDisplay={branding.unitPriceDisplay}
-      />
-    ),
-    construction: property.constructionUpdates?.length
-      ? <PropertyConstruction updates={property.constructionUpdates} />
-      : null,
-    ...sharedSections({ property, template: 'CLASSIC', copy: (id) => branding.sectionCopy?.[id] ?? {}, ctaLabel: branding.ctaLabel }),
-  };
-
+  // Rent listings are left out: they are not something the developer is styling,
+  // and fetching them would slow every change in the editor.
   const template = branding.template;
-  const surface = surfaceTokens(template.surface);
-  const visible = branding.sections.filter((id) => blocks[id]);
 
   // Mirrors the public page — a preview that arranged the page differently
   // would be worse than no preview.
@@ -193,80 +143,8 @@ export default async function PropertyPreviewPage({ params, searchParams }: Prop
   }
 
   return (
-    <main
-      className="min-h-screen"
-      style={{
-        ...themeVars(branding.theme),
-        ...surfaceVars(template.surface),
-        background: surface.bg,
-        color: surface.text,
-        fontFamily: 'var(--brand-font-body)',
-      }}
-    >
-      <PropertyTopbar
-        property={property}
-        ctaLabel={branding.ctaLabel}
-        navbarStyle={branding.navbarStyle}
-        navbar={branding.navbar}
-      />
-
-      {/* Mirrors the public page exactly — a preview that arranged the page
-          differently would be worse than no preview at all. */}
-      {template.ownsHero ? (
-        <TemplateHero
-          templateKey={template.key}
-          property={property}
-          ctaLabel={branding.ctaLabel}
-          overlay={branding.heroOverlay}
-        />
-      ) : (
-        <PropertyHero
-          property={property}
-          heroStyle={branding.heroStyle}
-          ctaLabel={branding.ctaLabel}
-          overlay={branding.heroOverlay}
-        />
-      )}
-
-      {template.key === 'CLASSIC' ? (
-        <div className="pb-24 pt-2">
-          {runs(visible).map((run, i) =>
-            run.bleed ? (
-              <div key={`bleed-${i}`} className="my-6">
-                {run.ids.map((id) => (
-                  <div key={id} id={id} className="scroll-mt-20">{blocks[id]}</div>
-                ))}
-              </div>
-            ) : (
-              <div
-                key={`col-${i}`}
-                className="mx-auto max-w-7xl space-y-24 px-4 sm:px-6 lg:px-8"
-              >
-                {run.ids.map((id) => (
-                  <div key={id} id={SELF_ANCHORED.has(id) ? undefined : id}>
-                    {blocks[id]}
-                  </div>
-                ))}
-              </div>
-            ),
-          )}
-        </div>
-      ) : (
-        <div className="pb-10">
-          {visible.map((id, i) => (
-            <TemplateSection
-              key={id}
-              id={SELF_ANCHORED.has(id) ? '' : id}
-              index={i}
-              template={template}
-            >
-              {blocks[id]}
-            </TemplateSection>
-          ))}
-        </div>
-      )}
-
-      <PropertyFooter property={property} whiteLabel={branding.whiteLabel} />
+    <main style={{ ...themeVars(branding.theme), fontFamily: 'var(--brand-font-body)', '--chat-ink': '#141414' } as React.CSSProperties}>
+      <ClassicTemplate property={property} branding={forClassic(branding)} preview />
     </main>
   );
 }

@@ -10,7 +10,7 @@ import { usePropertyAgent } from '../../lib/api/use-property-agent';
  * the template. Each template has its own chat button in the hero, so this
  * appears only once that has scrolled away — never two at once on screen.
  */
-export function FloatingChat({ propertySlug, always = false }: { propertySlug: string; always?: boolean }) {
+export function FloatingChat({ propertySlug, always = false, phoneBar = false }: { propertySlug: string; always?: boolean; /** The page has its own chat button along the bottom of a phone. */ phoneBar?: boolean }) {
   const [show, setShow] = useState(always);
   // The agent referral bar sits bottom-centre and spans a phone's width.
   const lifted = !!usePropertyAgent(propertySlug);
@@ -35,7 +35,7 @@ export function FloatingChat({ propertySlug, always = false }: { propertySlug: s
         >
           <div className="rounded-full shadow-[0_6px_24px_rgba(0,0,0,0.18)]">
             <ChatWithDeveloper propertySlug={propertySlug} label="Chat with the developer" className="hidden sm:block" />
-            <ChatWithDeveloper propertySlug={propertySlug} variant="icon" label="Chat with the developer" className="sm:hidden" />
+            <ChatWithDeveloper propertySlug={propertySlug} variant="icon" label="Chat with the developer" className={phoneBar && !lifted ? 'hidden' : 'sm:hidden'} />
           </div>
         </motion.div>
       )}

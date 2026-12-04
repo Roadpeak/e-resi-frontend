@@ -83,6 +83,23 @@ export function TemplatePreviewCard({
 
   /** The hero, per template. This is where they genuinely differ. */
   const hero = (() => {
+    // The name on white, then three photos side by side.
+    if (k === 'CLASSIC') {
+      return (
+        <div className="px-2.5 pt-2">
+          <div className="flex items-end justify-between">
+            <Line w="46%" h={7} color={p.ink} />
+            <Line w="14%" h={3} color={p.muted} />
+          </div>
+          <div className="mt-1.5 grid h-[36px] grid-cols-[2fr_1fr] grid-rows-2 gap-[2px] overflow-hidden rounded-[4px]">
+            <span className="row-span-2" style={{ background: 'rgba(24,25,26,0.42)' }} />
+            <span style={{ background: 'rgba(24,25,26,0.26)' }} />
+            <span style={{ background: 'rgba(24,25,26,0.18)' }} />
+          </div>
+        </div>
+      );
+    }
+
     // Inset rounded heroes of the studio templates.
     if (k === 'FRAME' || k === 'GALLERY' || k === 'HORIZON' || k === 'SKYLINE') {
       const centred = k === 'GALLERY';
@@ -256,7 +273,7 @@ export function TemplatePreviewCard({
           />
         </div>
         {/* Architectural rules its figures across the base; Confident floats a
-            card bar over the seam; Classic carries them inline. */}
+            card bar over the seam. */}
         {k === 'ARCHITECTURAL' && (
           <div
             className="mt-1 flex gap-3 border-t pt-1"
@@ -271,13 +288,6 @@ export function TemplatePreviewCard({
           <div className="absolute -bottom-[7px] left-2.5 right-2.5 flex gap-[1px] overflow-hidden rounded-[3px]">
             {[0, 1, 2].map((i) => (
               <span key={i} className="block h-[14px] flex-1 bg-white" />
-            ))}
-          </div>
-        )}
-        {k === 'CLASSIC' && (
-          <div className="mt-1 flex gap-2.5">
-            {[0, 1].map((i) => (
-              <Line key={i} w="16px" h={2} color={p.muted} />
             ))}
           </div>
         )}

@@ -117,7 +117,7 @@ export function ChatWithDeveloper({
                 // easily as on a dark façade, so it carries its own ground
                 // rather than relying on the photograph behind it.
                 'border-white/40 bg-black/35 text-white backdrop-blur-md hover:border-white/70 hover:bg-black/50'
-              : 'border-[#dadce0] bg-white text-[#1a73e8] hover:bg-[#f8fbff]'
+              : 'border-[#dadce0] bg-white text-[var(--chat-ink,#1a73e8)] hover:bg-[#fafafa]'
           }`}
         >
           <Glyph size={19} className={busy ? 'animate-spin' : undefined} />
@@ -137,7 +137,7 @@ export function ChatWithDeveloper({
         className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-6 py-3 text-[15px] font-medium transition-colors disabled:opacity-60 ${
           onDark
             ? 'border-white/25 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20'
-            : 'border-[#dadce0] bg-white text-[#1a73e8] hover:bg-[#f8fbff]'
+            : 'border-[#dadce0] bg-white text-[var(--chat-ink,#1a73e8)] hover:bg-[#fafafa]'
         }`}
       >
         <Glyph size={16} className={busy ? 'animate-spin' : undefined} />
