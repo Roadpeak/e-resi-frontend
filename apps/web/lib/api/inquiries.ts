@@ -11,7 +11,10 @@ export interface Inquiry {
   repliedAt?: string | null;
   createdAt: string;
   /** listedByAgentId set → an agent-owned development (agent lists only). */
-  property: { id: string; name: string; slug: string; listedByAgentId?: string | null };
+  property: { id: string; name: string; slug: string; listedByAgentId?: string | null; heroImageUrl?: string | null };
+  rentListing?: { id?: string; name: string; slug: string; heroImageUrl?: string | null } | null;
+  /** Customer's own list only. */
+  replies?: { id: string; message: string; createdAt: string }[];
   unit?: { id: string; name: string } | null;
   /**
    * Set once a reply turned this lead into a chat thread. Absent for guest

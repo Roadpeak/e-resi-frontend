@@ -60,7 +60,9 @@ export function SupportConversation({
   const waiting = side === 'person' && !held && messages.filter((m) => !m.automatic).at(-1)?.fromAdmin === false;
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' });
+    // Only the messages move: scrolling the marker into view would move the page too.
+    const box = endRef.current?.parentElement;
+    box?.scrollTo({ top: box.scrollHeight });
   }, [shown.length, waiting]);
 
   async function send() {

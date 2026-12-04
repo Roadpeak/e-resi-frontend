@@ -1,132 +1,77 @@
 'use client';
 
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { Video, MapPin, CalendarDays, Clock, CheckCircle2, ExternalLink, Loader2 } from 'lucide-react';
-import { cn } from '../../../../lib/utils';
-import { Button } from '../../../../components/ui/Button';
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { CalendarDays, MapPin, Video } from 'lucide-react';
+import { ChatButton } from '../../../../components/account/ChatButton';
+import { Confirm } from '../../../../components/account/Confirm';
+import { card, Nothing, PageTitle, Photo, plain, primary, Problem, smallPlain, smallPrimary, Tag, Waiting } from '../../../../components/account/pieces';
+import { bySoonest, isComing, placeOf, whenOf } from '../../../../components/account/viewings';
+import { bookingsListApi, type Booking } from '../../../../lib/api/bookings-api';
 import { useMyBookings } from '../../../../lib/api/queries';
-import type { Booking } from '../../../../lib/api/bookings-api';
+import { cn } from '../../../../lib/utils';
 
-type StatusEntry = { label: string; icon: (props: { size: number }) => React.ReactNode; color: string; bg: string };
-const statusConfig: Record<string, StatusEntry> = {
-  CONFIRMED: { label: 'Confirmed', icon: CheckCircle2, color: 'text-emerald-700', bg: 'bg-emerald-50 border-emerald-200' },
-  PENDING: { label: 'Pending Confirmation', icon: Clock, color: 'text-gold-700', bg: 'bg-gold-50 border-gold-200' },
-  COMPLETED: { label: 'Completed', icon: CheckCircle2, color: 'text-gray-500', bg: 'bg-gray-100 border-gray-200' },
-  CANCELLED: { label: 'Cancelled', icon: Clock, color: 'text-red-700', bg: 'bg-red-50 border-red-200' },
-};
-
-export default function AccountViewings() {
-  const { data, isLoading } = useMyBookings({ limit: 50 });
-  const bookings = data?.items ?? [];
-  const upcoming = bookings.filter((b) => b.status !== 'COMPLETED' && b.status !== 'CANCELLED');
-  const past = bookings.filter((b) => b.status === 'COMPLETED' || b.status === 'CANCELLED');
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 size={28} className="text-gray-400 animate-spin" />
-      </div>
-    );
-  }
+export default function Viewings() {
+  const { data, isLoading, isError, refetch } = useMyBookings({ limit: 50 });
+  const all = data?.items ?? [];
+  const coming = all.filter(isComing).sort(bySoonest);
+  const past = all.filter((b) => !isComing(b)).sort((a, b) => bySoonest(b, a));
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-[24px] font-normal text-[#202124]">Viewings</h1>
-        <p className="text-sm text-gray-500">Your booked property visits — virtual and in person.</p>
-      </div>
-
-      {/* Upcoming */}
-      <div>
-        <h3 className="mb-4 text-sm font-medium uppercase tracking-wider text-gray-500">Upcoming Viewings</h3>
-        {upcoming.length === 0 ? (
-          <EmptyState label="No upcoming viewings" sub="Book a viewing from any property page." />
-        ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3 items-start">
-            {upcoming.map((b, i) => <ViewingCard key={b.id} booking={b} index={i} />)}
-          </div>
-        )}
-      </div>
-
-      {/* Past */}
-      {past.length > 0 && (
-        <div>
-          <h3 className="mb-4 text-sm font-medium uppercase tracking-wider text-gray-500">Past Viewings</h3>
-          <div className="grid grid-cols-1 gap-4 opacity-60 md:grid-cols-2 2xl:grid-cols-3 items-start">
-            {past.map((b, i) => <ViewingCard key={b.id} booking={b} index={i} />)}
-          </div>
-        </div>
+    <>
+      <PageTitle title="Viewings" note="Homes you asked to see, in person or by video." />
+      {isLoading ? <Waiting /> : isError ? <Problem onRetry={() => void refetch()} /> : !all.length ? (
+        <Nothing icon={CalendarDays} title="No viewings yet" body="Open a home you like, tap Book, and pick a day and time.">
+          <Link href="/properties" className={primary}>Homes for sale</Link><Link href="/rent" className={plain}>Homes to rent</Link>
+        </Nothing>
+      ) : (
+        <>
+          <section>
+            <h2 className="mb-4 text-[20px]">Coming up</h2>
+            {coming.length ? <ul className="grid grid-cols-1 gap-4 xl:grid-cols-2">{coming.map((b) => <Viewing key={b.id} b={b} />)}</ul> : <p className="rounded-3xl bg-[var(--s-fill)] p-6 text-[15.5px] text-[var(--s-muted)]">Nothing booked right now.</p>}
+          </section>
+          {past.length > 0 && <section className="mt-10"><h2 className="mb-4 text-[20px]">Earlier</h2><ul className="grid grid-cols-1 gap-4 xl:grid-cols-2">{past.map((b) => <Viewing key={b.id} b={b} past />)}</ul></section>}
+        </>
       )}
-    </div>
+    </>
   );
 }
 
-function ViewingCard({ booking: b, index }: { booking: Booking; index: number }) {
-  const config = statusConfig[b.status] ?? statusConfig.PENDING;
-  const Icon = config.icon;
-  const date = new Date(b.date);
+function Viewing({ b, past = false }: { b: Booking; past?: boolean }) {
+  const qc = useQueryClient();
+  const [asking, setAsking] = useState(false);
+  const cancel = useMutation({
+    mutationFn: () => bookingsListApi.cancel(b.id),
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['bookings'] }); setAsking(false); },
+  });
+  const p = placeOf(b);
+  const when = whenOf(b);
+  const virtual = b.type === 'VIRTUAL';
+  const name = <span className="line-clamp-2 text-[18px] font-bold leading-[23px]">{p.name}</span>;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.08 }}
-      className="flex gap-4 rounded-2xl border border-gray-200 bg-white p-5 hover:border-gray-300 transition-colors"
-    >
-      {/* Info */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
-          <div>
-            <Link href={`/${b.property.slug}`} className="font-semibold text-gray-900 hover:text-brand-600 transition-colors flex items-center gap-1.5 group">
-              {b.property.name}
-              <ExternalLink size={12} className="text-gray-300 group-hover:text-brand-500 transition-colors" />
-            </Link>
-          </div>
-          <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium shrink-0', config.bg, config.color)}>
-            <Icon size={11} /> {config.label}
-          </span>
+    <li className={cn(card, 'flex flex-col p-4 sm:p-5')}>
+      <div className="flex gap-4">
+        <span className={cn('flex h-[92px] w-[76px] shrink-0 flex-col items-center justify-center rounded-2xl text-black', past ? 'bg-[#e9e9ea]' : b.status === 'CONFIRMED' ? 'bg-[#85e0e6]' : 'bg-[#fdec4f]')}>
+          <span className="text-[13.5px] font-bold">{when.day}</span><span className="text-[30px] font-extrabold leading-8">{when.num}</span><span className="text-[13.5px] font-bold">{when.month}</span>
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="mb-1.5">{b.status === 'CONFIRMED' && !past ? <Tag tone="good">Confirmed</Tag> : b.status === 'PENDING' && !past ? <Tag tone="wait">Waiting for a reply</Tag>
+            : <Tag tone="off">{b.status === 'CANCELLED' ? 'Cancelled' : b.status === 'NO_SHOW' ? 'Missed' : b.status === 'PENDING' ? 'Not confirmed' : 'Done'}</Tag>}</div>
+          {p.href ? <Link href={p.href} className="hover:underline">{name}</Link> : name}
+          <p className="mt-1 text-[15px] font-semibold">{when.full}</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-[14.5px] text-[var(--s-muted)]">{virtual ? <Video size={16} aria-hidden /> : <MapPin size={16} aria-hidden />}{virtual ? 'Video call' : p.where ? `In person, ${p.where}` : 'In person'}</p>
         </div>
-
-        <div className="mt-3 flex items-center gap-4 text-xs text-gray-500 flex-wrap">
-          <span className="flex items-center gap-1.5">
-            <CalendarDays size={12} />
-            {date.toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Clock size={12} /> {b.time}
-          </span>
-          <span className="flex items-center gap-1.5">
-            {b.type === 'VIRTUAL' ? <Video size={12} /> : <MapPin size={12} />}
-            {b.type === 'VIRTUAL' ? 'Virtual Tour' : 'Physical Visit'}
-          </span>
-        </div>
-
-        {(b.status === 'CONFIRMED' || b.status === 'PENDING') && (
-          <div className="mt-3 flex gap-2">
-            {b.type === 'VIRTUAL' && b.status === 'CONFIRMED' && b.meetingUrl && (
-              <Button size="sm" icon={<Video size={12} />} href={b.meetingUrl}>Join Virtual Tour</Button>
-            )}
-            <Button variant="ghost" size="sm" className="text-red-400 hover:text-red-600">Cancel</Button>
-          </div>
-        )}
-
-        {b.status === 'COMPLETED' && (
-          <div className="mt-3">
-            <Button href={`/${b.property.slug}`} variant="outline" size="sm">Book Again</Button>
-          </div>
-        )}
+        <Photo src={p.image} sizes="120px" className="hidden h-[92px] w-[92px] shrink-0 rounded-2xl sm:block" />
       </div>
-    </motion.div>
-  );
-}
-
-function EmptyState({ label, sub }: { label: string; sub: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 py-14 text-center">
-      <CalendarDays size={28} className="mb-3 text-gray-300" />
-      <p className="text-sm font-medium text-gray-500">{label}</p>
-      <p className="text-xs text-gray-400 mt-1">{sub}</p>
-    </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {!past && virtual && b.status === 'CONFIRMED' && b.meetingUrl && <a href={b.meetingUrl} target="_blank" rel="noopener noreferrer" className={smallPrimary}><Video size={17} aria-hidden /> Join the call</a>}
+        {p.chat && !past && <ChatButton about={p.chat} />}
+        {past && p.href && <Link href={p.href} className={smallPlain}>See the home</Link>}
+        {!past && <button type="button" onClick={() => setAsking(true)} className={smallPlain}>Cancel</button>}
+      </div>
+      {asking && <Confirm title="Cancel this viewing?" body={`${p.name}, ${when.full}. We will let them know you are not coming.`} yes="Cancel viewing" busy={cancel.isPending} error={cancel.error?.message} onYes={() => cancel.mutate()} onNo={() => setAsking(false)} />}
+    </li>
   );
 }

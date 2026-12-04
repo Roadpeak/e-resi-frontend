@@ -2,27 +2,19 @@
 
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { PageTitle } from '../../../../components/account/pieces';
 import { ChatInbox } from '../../../../components/chat/ChatInbox';
 
-function AccountMessages() {
-  const searchParams = useSearchParams();
+function Messages() {
+  const open = useSearchParams().get('c');
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-[24px] font-normal text-[#202124]">Messages</h1>
-        <p className="mt-0.5 text-sm text-gray-500">
-          Your conversations with developers, agents and unit owners.
-        </p>
-      </div>
-      <ChatInbox perspective="customer" initialConversationId={searchParams.get('c')} />
-    </div>
+    <>
+      <PageTitle title="Messages" />
+      <ChatInbox perspective="customer" initialConversationId={open} />
+    </>
   );
 }
 
-export default function AccountMessagesPage() {
-  return (
-    <Suspense>
-      <AccountMessages />
-    </Suspense>
-  );
+export default function MessagesPage() {
+  return <Suspense><Messages /></Suspense>;
 }

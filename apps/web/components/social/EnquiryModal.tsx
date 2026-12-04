@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import { Check, Loader2, MapPin, Video, X } from 'lucide-react';
 import { apiClient, ApiError } from '../../lib/api/client';
@@ -118,6 +119,7 @@ export function EnquiryModal({ mode, listingId, onClose, choices, ...given }: Pr
             <p className="text-[21px] font-bold">{viewing ? 'Viewing requested' : 'Message sent'}</p>
             <p className="mx-auto mb-6 mt-1 max-w-[30ch] text-[15.5px] text-[var(--s-muted)]">{viewing ? 'You will hear back to confirm the time.' : 'They will reply to you by email.'}</p>
             <button type="button" onClick={onClose} className="h-12 w-full cursor-pointer rounded-full bg-black text-[16px] font-bold text-white">Keep browsing</button>
+            {user && ['BUYER', 'TENANT', 'INVESTOR'].includes(user.role) && <Link href={viewing ? '/account/viewings' : '/account/inquiries'} className="mt-2 flex h-12 w-full items-center justify-center rounded-full bg-[var(--s-fill)] text-[16px] font-bold hover:bg-[var(--s-fill-hover)]">{viewing ? 'See my viewings' : 'See my enquiries'}</Link>}
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-5">

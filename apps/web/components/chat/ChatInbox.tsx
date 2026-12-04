@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Loader2, MessagesSquare } from 'lucide-react';
+import { Loader2, MessagesSquare } from 'lucide-react';
+import { avatarImage } from '../../lib/media/cdn';
+import { PosterAvatar } from '../social/actions';
 import {
   chatApi, getChatSocket, type ChatMessage, type Conversation,
 } from '../../lib/api/chat';
@@ -18,6 +20,9 @@ function timeAgo(iso: string): string {
   if (hrs < 24) return `${hrs}h`;
   return `${Math.floor(hrs / 24)}d`;
 }
+
+const pictureOf = (c: Conversation) =>
+  c.otherParty.agentProfile?.logoUrl ?? c.otherParty.agentProfile?.photoUrl ?? c.otherParty.developerProfile?.logoUrl ?? null;
 
 /**
  * Conversation list + active thread. `perspective` controls how the other
@@ -107,7 +112,7 @@ export function ChatInbox({
   }
 
   return (
-    <div className={cn('grid min-h-[360px] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-3xl border border-[#dadce0] bg-white lg:grid-cols-[320px_1fr]', perspective === 'customer' ? 'h-[calc(100dvh-14rem)]' : 'h-[calc(100dvh-12.75rem)] lg:h-[calc(100dvh-14rem)]')}>
+    <div className={cn('grid min-h-[360px] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-3xl border border-[#dadce0] bg-white lg:grid-cols-[320px_1fr]', perspective === 'customer' ? 'h-[calc(100dvh-19.5rem)] lg:h-[calc(100dvh-12.5rem)]' : 'h-[calc(100dvh-12.75rem)] lg:h-[calc(100dvh-14rem)]')}>
       {/* list */}
       <div className={cn('min-h-0 overflow-y-auto border-r border-[#f1f3f4]', active && 'hidden lg:block')}>
         {(conversations ?? []).map((c) => {
@@ -122,9 +127,7 @@ export function ChatInbox({
                 c.id === activeId ? 'bg-[#e8f0fe]' : 'hover:bg-[#f8f9fa]',
               )}
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8f0fe] text-sm font-medium text-[#1967d2]">
-                {name.charAt(0)}
-              </span>
+              <PosterAvatar name={name} imageUrl={avatarImage(pictureOf(c), 44)} size={44} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className={cn('truncate text-[15px] text-[#202124]', unread > 0 && 'font-semibold')}>{name}</span>
@@ -157,9 +160,7 @@ export function ChatInbox({
               >
                 {tr('← Back')}
               </button>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e8f0fe] text-[#1967d2]">
-                <Building2 size={15} />
-              </span>
+              <PosterAvatar name={labelFor(active).name} imageUrl={avatarImage(pictureOf(active), 40)} size={40} />
               <div className="min-w-0">
                 <p className="truncate text-[15px] font-medium text-[#202124]">{labelFor(active).name}</p>
                 <p className="truncate text-[13px] text-[#5f6368]">{tr(labelFor(active).sub)}</p>

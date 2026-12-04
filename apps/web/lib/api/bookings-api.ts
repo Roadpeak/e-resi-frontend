@@ -13,7 +13,9 @@ export interface Booking {
   meetingUrl?: string | null;
   createdAt: string;
   /** listedByAgentId set → an agent-owned development (agent lists only). */
-  property: { id: string; name: string; slug: string; listedByAgentId?: string | null };
+  property: { id: string; name: string; slug: string; listedByAgentId?: string | null; heroImageUrl?: string | null; neighborhood?: string | null; city?: string | null };
+  /** Set when the viewing is of a rental. Customer's own list only. */
+  rentListing?: { id: string; name: string; slug: string; heroImageUrl?: string | null; neighborhood?: string | null; city?: string | null } | null;
 }
 
 export interface BookingsResponse {

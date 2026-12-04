@@ -30,7 +30,7 @@ const OWN_SECTIONS = new Set([
 ]);
 
 /** Pages with the browsing bar along the bottom of a phone; the button sits above it. */
-const SOCIAL = new Set(['map', 'rent', 'agents', 'developers', 'neighbourhoods', 'notifications', 'properties', 'apartments', 'villas', 'commercial']);
+const SOCIAL = new Set(['account', 'map', 'rent', 'agents', 'developers', 'neighbourhoods', 'notifications', 'properties', 'apartments', 'villas', 'commercial']);
 
 function isOwnHost(host: string) {
   return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)
@@ -85,7 +85,8 @@ export function SupportWidget() {
   }, []);
 
   const section = pathname.split('/')[1] ?? '';
-  const onSupportPage = pathname.endsWith('/support');
+  // Its own page, and the chats, whose Send button it would cover.
+  const onSupportPage = pathname.endsWith('/support') || pathname === '/account/messages';
   const visible = host !== null && isOwnHost(host) && OWN_SECTIONS.has(section) && !onSupportPage;
 
   const { data: unread } = useQuery({

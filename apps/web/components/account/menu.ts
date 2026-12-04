@@ -1,0 +1,30 @@
+import { CalendarDays, Clapperboard, Heart, House, KeyRound, LifeBuoy, MessageCircle, MessagesSquare, Settings, UserRound, type LucideIcon } from 'lucide-react';
+import type { UserRole } from '../../lib/types';
+
+export interface MenuItem { key: string; label: string; href: string; icon: LucideIcon; tint: string }
+
+const ITEMS: Record<string, MenuItem> = {
+  profile: { key: 'profile', label: 'Profile', href: '/account', icon: UserRound, tint: '#e9e9ea' },
+  saved: { key: 'saved', label: 'Saved homes', href: '/account/saved', icon: Heart, tint: '#ffc2d1' },
+  viewings: { key: 'viewings', label: 'Viewings', href: '/account/viewings', icon: CalendarDays, tint: '#85e0e6' },
+  messages: { key: 'messages', label: 'Messages', href: '/account/messages', icon: MessagesSquare, tint: '#c9ecb4' },
+  enquiries: { key: 'enquiries', label: 'Enquiries', href: '/account/inquiries', icon: MessageCircle, tint: '#bfe3fb' },
+  reservations: { key: 'reservations', label: 'Reservations', href: '/account/reservations', icon: KeyRound, tint: '#fdec4f' },
+  homes: { key: 'homes', label: 'Homes I own', href: '/account/units', icon: House, tint: '#c9ecb4' },
+  production: { key: 'production', label: 'Photo and video orders', href: '/account/service-requests', icon: Clapperboard, tint: '#e9e9ea' },
+  help: { key: 'help', label: 'Help', href: '/account/support', icon: LifeBuoy, tint: '#e9e9ea' },
+  settings: { key: 'settings', label: 'Settings', href: '/account/settings', icon: Settings, tint: '#e9e9ea' },
+};
+
+/** The same pages for everyone, with what matters most to them first. */
+const ORDER: Partial<Record<UserRole, string[]>> = {
+  INVESTOR: ['profile', 'homes', 'reservations', 'saved', 'viewings', 'messages', 'enquiries'],
+  TENANT: ['profile', 'viewings', 'saved', 'messages', 'enquiries', 'reservations', 'homes'],
+};
+const USUAL = ['profile', 'saved', 'viewings', 'messages', 'enquiries', 'reservations', 'homes'];
+
+export function menuFor(role?: UserRole): MenuItem[] {
+  return [...(ORDER[role as UserRole] ?? USUAL), 'production', 'help', 'settings'].map((k) => ITEMS[k]);
+}
+
+export const ROLE_LABEL: Partial<Record<UserRole, string>> = { INVESTOR: 'Investor', TENANT: 'Tenant', BUYER: 'Buyer' };

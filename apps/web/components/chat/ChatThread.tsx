@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Loader2, Send } from 'lucide-react';
 import {
   chatApi, getChatSocket, type ChatMessage, type Conversation,
@@ -77,6 +78,7 @@ function CaptureLeadBar({ conversation }: { conversation: Conversation }) {
 /** Realtime message thread — shared by the dashboard and account chat views. */
 export function ChatThread({ conversation }: { conversation: Conversation }) {
   const me = useAuthStore((s) => s.user);
+  const qc = useQueryClient();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState('');
@@ -91,6 +93,8 @@ export function ChatThread({ conversation }: { conversation: Conversation }) {
       if (!cancelled) {
         setMessages(msgs);
         setLoading(false);
+        // Reading them marked them read; the counts follow.
+        void qc.invalidateQueries({ queryKey: ['chat'] });
       }
     }).catch(() => setLoading(false));
 
@@ -105,10 +109,12 @@ export function ChatThread({ conversation }: { conversation: Conversation }) {
       cancelled = true;
       socket?.off('message:new', onNew);
     };
-  }, [conversation.id]);
+  }, [conversation.id, qc]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Only the messages move: scrolling the marker into view would move the page too.
+    const box = bottomRef.current?.parentElement;
+    box?.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
   }, [messages.length]);
 
   async function send(e: React.FormEvent) {

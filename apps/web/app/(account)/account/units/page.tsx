@@ -1,9 +1,13 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { House, ImagePlus, KeyRound, Loader2, UserPlus } from 'lucide-react';
+import { card, input as field, Nothing, PageTitle, Photo, primary, Problem, smallPlain, smallPrimary, Tag, Waiting } from '../../../../components/account/pieces';
+import { avatarImage } from '../../../../lib/media/cdn';
+import { PosterAvatar } from '../../../../components/social/actions';
+import { formatRent } from '../../../../components/rent/rent-filter';
 import { cn } from '../../../../lib/utils';
 import { ownershipsApi, type OwnedUnit } from '../../../../lib/api/ownerships';
 import { agentsApi } from '../../../../lib/api/agents';
@@ -20,13 +24,9 @@ import { parseHumanNumber } from '../../../../lib/parse-number';
  * because a tenant rents the inside of a unit, not the outside of a tower.
  */
 
-const card = 'rounded-3xl border border-[#dadce0] bg-white';
-const field =
-  'h-10 w-full rounded-xl border border-[#dadce0] bg-white px-3 text-[14px] text-[#202124] outline-none focus:border-[#1a73e8]';
-
-function money(v: number | null | undefined, c = 'KES') {
-  return v == null ? '—' : `${c} ${Math.round(v).toLocaleString()}`;
-}
+/** A form inside a home's card. */
+const panel = 'mt-4 space-y-4 rounded-2xl border border-[var(--s-hair)] p-4 sm:p-5';
+const label = 'mb-1.5 block text-[14.5px] font-bold';
 
 /** List the unit for rent. */
 function ListForm({ ownership, onDone }: { ownership: OwnedUnit; onDone: () => void }) {
@@ -54,78 +54,50 @@ function ListForm({ ownership, onDone }: { ownership: OwnedUnit; onDone: () => v
   });
 
   return (
-    <div className="mt-3 rounded-2xl bg-[#f8f9fa] p-4">
-      <div className="grid gap-2 sm:grid-cols-2">
-        <input
-          value={form.rent}
-          onChange={(e) => setForm({ ...form, rent: e.target.value })}
-          placeholder={`Monthly rent (${ownership.unit.currency})`}
-          inputMode="numeric"
-          className={field}
-        />
-        <select
-          value={form.furnishing}
-          onChange={(e) => setForm({ ...form, furnishing: e.target.value as typeof form.furnishing })}
-          className={field}
-        >
-          <option value="UNFURNISHED">Unfurnished</option>
-          <option value="SEMI_FURNISHED">Semi-furnished</option>
-          <option value="FURNISHED">Furnished</option>
-        </select>
+    <form className={panel} onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor={`rent-${ownership.id}`} className={label}>Rent a month ({ownership.unit.currency})</label>
+          <input id={`rent-${ownership.id}`} value={form.rent} onChange={(e) => setForm({ ...form, rent: e.target.value })} placeholder="85,000" inputMode="numeric" className={field} />
+        </div>
+        <div>
+          <label htmlFor={`furnish-${ownership.id}`} className={label}>Furniture</label>
+          <select id={`furnish-${ownership.id}`} value={form.furnishing} onChange={(e) => setForm({ ...form, furnishing: e.target.value as typeof form.furnishing })} className={field}>
+            <option value="UNFURNISHED">Unfurnished</option>
+            <option value="SEMI_FURNISHED">Partly furnished</option>
+            <option value="FURNISHED">Furnished</option>
+          </select>
+        </div>
       </div>
-      <input
-        value={form.description}
-        onChange={(e) => setForm({ ...form, description: e.target.value })}
-        placeholder="Describe your unit — what a tenant should know (optional)"
-        maxLength={4000}
-        className={cn(field, 'mt-2')}
-      />
+      <div>
+        <label htmlFor={`about-${ownership.id}`} className={label}>About the home <span className="font-normal text-[var(--s-muted)]">(optional)</span></label>
+        <textarea id={`about-${ownership.id}`} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="What a tenant should know" maxLength={4000} rows={3} className={cn(field, '!h-auto resize-none py-3')} />
+      </div>
 
       {/* Who runs it. Agents come after, by invitation from the listing. */}
-      <div className="mt-3 flex flex-wrap gap-2">
-        {(
-          [
-            ['OWNER', 'I manage it myself', 'Inquiries and chat come to you'],
-            ['DEVELOPER', 'The developer manages it', 'Left with the building developer to run'],
-          ] as const
-        ).map(([value, label, sub]) => (
-          <button
-            key={value}
-            onClick={() => setForm({ ...form, manage: value })}
-            className={cn(
-              'flex-1 cursor-pointer rounded-xl border px-3 py-2.5 text-left transition-colors',
-              form.manage === value
-                ? 'border-[#1a73e8] bg-[#e8f0fe]'
-                : 'border-[#dadce0] bg-white hover:bg-[#f1f3f4]',
-            )}
-          >
-            <span className="block text-[13.5px] font-medium text-[#202124]">{label}</span>
-            <span className="block text-[12px] text-[#5f6368]">{sub}</span>
-          </button>
-        ))}
+      <div role="group" aria-label="Who looks after it">
+        <p className={label}>Who looks after it?</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {([
+            ['OWNER', 'Me', 'Questions and chats come to you'],
+            ['DEVELOPER', 'The developer', 'The building’s developer runs it for you'],
+          ] as const).map(([value, title, sub]) => (
+            <button key={value} type="button" aria-pressed={form.manage === value} onClick={() => setForm({ ...form, manage: value })}
+              className={cn('cursor-pointer rounded-2xl border-2 px-4 py-3 text-left transition-colors', form.manage === value ? 'border-black' : 'border-[var(--s-hair)] hover:border-[var(--s-line)]')}>
+              <span className="block text-[15.5px] font-bold">{title}</span>
+              <span className="block text-[14px] text-[var(--s-muted)]">{sub}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
-      {create.isError && (
-        <p className="mt-2 text-[13px] text-[#c5221f]">{(create.error as Error).message}</p>
-      )}
-      <div className="mt-3 flex gap-2">
-        <button
-          onClick={() => create.mutate()}
-          disabled={create.isPending || !rent || rent <= 0}
-          className="h-10 cursor-pointer rounded-xl bg-[#1a73e8] px-4 text-[14px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-40"
-        >
-          {create.isPending ? 'Listing…' : 'List for rent'}
-        </button>
-        <button onClick={onDone} className="h-10 cursor-pointer rounded-xl border border-[#dadce0] px-4 text-[14px] text-[#202124] hover:bg-[#f8f9fa]">
-          Cancel
-        </button>
+      {create.isError && <p role="alert" className="text-[14.5px] font-semibold text-[var(--s-red-text)]">{(create.error as Error).message}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={create.isPending || !rent || rent <= 0} className={smallPrimary}>{create.isPending && <Loader2 size={16} className="animate-spin" aria-hidden />} Put it up for rent</button>
+        <button type="button" onClick={onDone} className={smallPlain}>Cancel</button>
       </div>
-      <p className="mt-2 text-[12.5px] text-[#5f6368]">
-        Your listing starts with the building&rsquo;s photo — add your own
-        interior photos right after, furnished or not: that is what tenants
-        decide on.
-      </p>
-    </div>
+      <p className="text-[14px] text-[var(--s-muted)]">It starts with the building&rsquo;s photo. Add photos of the inside next: that is what tenants decide on.</p>
+    </form>
   );
 }
 
@@ -148,38 +120,28 @@ function InviteAgent({ listingId, onDone }: { listingId: string; onDone: () => v
   });
 
   return (
-    <div className="mt-3 rounded-2xl bg-[#f8f9fa] p-4">
-      <p className="text-[13px] text-[#5f6368]">
-        Invite a verified agent to find your tenant — they manage the listing
-        and its inquiries once they accept.
-      </p>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search agents…" className={cn(field, 'mt-2')} />
-      <input value={message} onChange={(e) => setMessage(e.target.value)}
-        placeholder="A note to the agent (optional)" maxLength={1000} className={cn(field, 'mt-2')} />
-      <ul className="mt-2 max-h-52 space-y-1 overflow-y-auto">
+    <div className={panel}>
+      <div>
+        <p className="text-[17px] font-bold">Ask an agent to find your tenant</p>
+        <p className="mt-0.5 text-[14.5px] text-[var(--s-muted)]">Once they accept, they run the listing and answer questions about it.</p>
+      </div>
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search agents" aria-label="Search agents" className={field} />
+      <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder="A note to the agent (optional)" aria-label="A note to the agent" maxLength={1000} className={field} />
+      <ul className="max-h-72 divide-y divide-[var(--s-hair)] overflow-y-auto" data-lenis-prevent>
         {(data?.data ?? []).map((a) => (
-          <li key={a.id} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2">
+          <li key={a.id} className="flex items-center gap-3 py-2.5">
+            <PosterAvatar name={a.displayName} imageUrl={avatarImage(a.logoUrl ?? a.photoUrl, 42)} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13.5px] font-medium text-[#202124]">{a.displayName}</span>
-              <span className="block text-[12px] text-[#5f6368]">
-                {a.dealsCompleted > 0 && `${a.dealsCompleted} closings · `}
-                {a.ratingCount > 0 ? `★ ${a.ratingAverage.toFixed(1)}` : 'new'}
-              </span>
+              <span className="block truncate text-[15.5px] font-bold">{a.displayName}</span>
+              <span className="block truncate text-[14px] text-[var(--s-muted)]">{[a.dealsCompleted > 0 && `${a.dealsCompleted} homes closed`, a.ratingCount > 0 && `★ ${a.ratingAverage.toFixed(1)}`].filter(Boolean).join(' · ') || 'Checked by e-resi'}</span>
             </span>
-            <button
-              onClick={() => invite.mutate(a.id)}
-              disabled={invite.isPending}
-              className="cursor-pointer rounded-full bg-[#1a73e8] px-3 py-1 text-[12.5px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-40"
-            >
-              Invite
-            </button>
+            <button type="button" onClick={() => invite.mutate(a.id)} disabled={invite.isPending} className={smallPrimary}>Ask</button>
           </li>
         ))}
+        {data && !data.data.length && <li className="py-4 text-[15px] text-[var(--s-muted)]">No agent by that name.</li>}
       </ul>
-      {invite.isError && <p className="mt-2 text-[13px] text-[#c5221f]">{(invite.error as Error).message}</p>}
-      <button onClick={onDone} className="mt-2 cursor-pointer text-[13px] text-[#5f6368] underline-offset-2 hover:underline">
-        Cancel
-      </button>
+      {invite.isError && <p role="alert" className="text-[14.5px] font-semibold text-[var(--s-red-text)]">{(invite.error as Error).message}</p>}
+      <button type="button" onClick={onDone} className={smallPlain}>Not now</button>
     </div>
   );
 }
@@ -211,18 +173,13 @@ function PhotoUpload({ listingId, hasOwnHero }: { listingId: string; hasOwnHero:
   }
 
   return (
-    <span className="inline-flex items-center gap-2">
-      <input ref={inputRef} type="file" accept="image/*" multiple hidden
-        onChange={(e) => onPick(e.target.files)} />
-      <button
-        onClick={() => inputRef.current?.click()}
-        disabled={busy}
-        className="cursor-pointer rounded-full border border-[#dadce0] px-3 py-1.5 text-[13px] text-[#202124] hover:bg-[#f8f9fa] disabled:opacity-50"
-      >
-        {busy ? 'Uploading…' : done > 0 ? `Add more photos (${done} added)` : 'Add unit photos'}
+    <>
+      <input ref={inputRef} type="file" accept="image/*" multiple hidden onChange={(e) => { void onPick(e.target.files).finally(() => { if (inputRef.current) inputRef.current.value = ''; }); }} />
+      <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className={smallPlain}>
+        {busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <ImagePlus size={17} aria-hidden />} {busy ? 'Adding photos' : done > 0 ? `Add more (${done} added)` : 'Add photos'}
       </button>
-      {error && <span className="text-[12.5px] text-[#c5221f]">{error}</span>}
-    </span>
+      {error && <p role="alert" className="w-full text-[14px] font-semibold text-[var(--s-red-text)]">{error}</p>}
+    </>
   );
 }
 
@@ -232,115 +189,50 @@ function OwnedUnitCard({ o }: { o: OwnedUnit }) {
   const l = o.rentListing;
   const pendingInvite = l?.lettingEngagements.find((e) => e.status === 'PENDING');
 
+  const u = o.unit;
   return (
-    <div className={cn(card, 'overflow-hidden')}>
-      <div className="flex gap-4 p-4">
-        {o.unit.property.heroImageUrl && (
-          <div className="relative hidden h-24 w-36 shrink-0 overflow-hidden rounded-2xl sm:block">
-            <Image src={o.unit.property.heroImageUrl} alt="" fill className="object-cover" />
-          </div>
-        )}
+    <li className={cn(card, 'p-4 sm:p-5')}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:gap-6">
+        <Photo src={l?.heroImageUrl ?? u.property.heroImageUrl} sizes="(max-width: 640px) 100vw, 220px" className="aspect-[16/9] w-full shrink-0 rounded-2xl sm:aspect-[4/3] sm:w-[220px]" />
         <div className="min-w-0 flex-1">
-          <h3 className="text-[16px] font-medium text-[#202124]">
-            {o.unit.name}
-            <span className="ml-2 text-[13.5px] font-normal text-[#5f6368]">{o.unit.property.name}</span>
-          </h3>
-          <p className="mt-0.5 text-[13px] text-[#5f6368]">
-            {o.unit.bedrooms === 0 ? 'Studio' : `${o.unit.bedrooms} bed`} · {o.unit.bathrooms} bath
-            {o.unit.sqm ? ` · ${o.unit.sqm}sqm` : ''} · {o.unit.property.city}
-          </p>
-
-          {!l ? (
-            listing ? (
-              <ListForm ownership={o} onDone={() => setListing(false)} />
-            ) : (
-              <button
-                onClick={() => setListing(true)}
-                className="mt-3 cursor-pointer rounded-full bg-[#1a73e8] px-4 py-2 text-[13.5px] font-medium text-white hover:bg-[#1765cc]"
-              >
-                List for rent
-              </button>
-            )
-          ) : (
-            <div className="mt-3 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/rent/${l.slug}`} target="_blank"
-                  className="text-[13.5px] font-medium text-[#1a73e8] hover:underline">
-                  {l.name} →
-                </Link>
-                <span className="rounded-full bg-[#e6f4ea] px-2.5 py-0.5 text-[12px] font-medium text-[#137333]">
-                  {money(l.priceFrom, l.currency)}/mo
-                </span>
-                <span className="rounded-full bg-[#f1f3f4] px-2.5 py-0.5 text-[12px] text-[#5f6368]">
-                  {l.managerKind === 'AGENT' && l.managingAgent
-                    ? `Managed by ${l.managingAgent.displayName}`
-                    : l.managerKind === 'DEVELOPER'
-                      ? 'Managed by the developer'
-                      : 'You manage it'}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <PhotoUpload
-                  listingId={l.id}
-                  hasOwnHero={l.heroImageUrl !== o.unit.property.heroImageUrl}
-                />
-                {l.managerKind === 'OWNER' && !pendingInvite && (
-                  inviting ? null : (
-                    <button
-                      onClick={() => setInviting(true)}
-                      className="cursor-pointer rounded-full border border-[#dadce0] px-3 py-1.5 text-[13px] text-[#202124] hover:bg-[#f8f9fa]"
-                    >
-                      Invite an agent to let it
-                    </button>
-                  )
-                )}
-                {pendingInvite && (
-                  <span className="rounded-full bg-[#fef7e0] px-3 py-1.5 text-[12.5px] font-medium text-[#b06000]">
-                    Awaiting {pendingInvite.agent.displayName}
-                  </span>
-                )}
-              </div>
-              {inviting && <InviteAgent listingId={l.id} onDone={() => setInviting(false)} />}
-            </div>
+          <div className="mb-2">{l ? <Tag tone={l.status === 'FULLY_LET' ? 'off' : 'good'}>{l.status === 'FULLY_LET' ? 'Let' : 'Up for rent'}</Tag> : <Tag tone="off">Not listed</Tag>}</div>
+          <h2 className="text-[21px] leading-7">{u.name}</h2>
+          <p className="text-[15.5px] font-semibold">{u.property.name}</p>
+          <p className="mt-0.5 text-[15px] text-[var(--s-muted)]">{[u.bedrooms === 0 ? 'Studio' : `${u.bedrooms} bed`, `${u.bathrooms} bath`, u.sqm && `${Math.round(u.sqm)} m²`, u.property.city].filter(Boolean).join(' · ')}</p>
+          {l && (
+            <p className="mt-2 text-[15px]">
+              {l.priceFrom != null && <b>{formatRent(l.priceFrom, l.currency)} a month</b>}
+              <span className="text-[var(--s-muted)]">{l.priceFrom != null && ' · '}{l.managerKind === 'AGENT' && l.managingAgent ? `${l.managingAgent.displayName} looks after it` : l.managerKind === 'DEVELOPER' ? 'The developer looks after it' : 'You look after it'}</span>
+            </p>
           )}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {!l ? !listing && <button type="button" onClick={() => setListing(true)} className={smallPrimary}><KeyRound size={17} aria-hidden /> Rent it out</button> : (
+              <>
+                <Link href={`/rent/${l.slug}`} className={smallPlain}>See the listing</Link>
+                <PhotoUpload listingId={l.id} hasOwnHero={l.heroImageUrl !== u.property.heroImageUrl} />
+                {l.managerKind === 'OWNER' && !pendingInvite && !inviting && <button type="button" onClick={() => setInviting(true)} className={smallPlain}><UserPlus size={17} aria-hidden /> Ask an agent</button>}
+                {pendingInvite && <Tag tone="wait">Waiting for {pendingInvite.agent.displayName}</Tag>}
+              </>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+      {!l && listing && <ListForm ownership={o} onDone={() => setListing(false)} />}
+      {l && inviting && <InviteAgent listingId={l.id} onDone={() => setInviting(false)} />}
+    </li>
   );
 }
 
-export default function MyUnits() {
-  const { data: ownerships, isLoading } = useQuery({
-    queryKey: ['my-ownerships'],
-    queryFn: ownershipsApi.mine,
-  });
-
+export default function MyHomes() {
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['my-ownerships'], queryFn: ownershipsApi.mine });
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-[24px] font-normal text-[#202124]">My units</h1>
-        <p className="text-[14px] text-[#5f6368]">
-          Units you own. List one for rent, photograph the inside, and manage
-          it yourself — or hand it to the developer or a letting agent.
-        </p>
-      </div>
-
-      {isLoading ? (
-        <div className={cn(card, 'p-8 text-center text-[14px] text-[#5f6368]')}>Loading…</div>
-      ) : !ownerships?.length ? (
-        <div className={cn(card, 'p-8 text-center')}>
-          <p className="text-[15px] text-[#202124]">No units yet</p>
-          <p className="mx-auto mt-1 max-w-md text-[13.5px] text-[#5f6368]">
-            When a purchase completes — or your developer records you as a
-            unit&rsquo;s owner — it appears here, ready to list for rent.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2 items-start">
-          {ownerships.map((o) => <OwnedUnitCard key={o.id} o={o} />)}
-        </div>
-      )}
-    </div>
+    <>
+      <PageTitle title="Homes I own" note="Rent one out, add photos of the inside, and choose who looks after it." />
+      {isLoading ? <Waiting /> : isError ? <Problem onRetry={() => void refetch()} /> : !data?.length ? (
+        <Nothing icon={House} title="No homes yet" body="When you finish buying a home on e-resi, or its developer records you as the owner, it shows up here.">
+          <Link href="/properties" className={primary}>Homes for sale</Link>
+        </Nothing>
+      ) : <ul className="space-y-5">{data.map((o) => <OwnedUnitCard key={o.id} o={o} />)}</ul>}
+    </>
   );
 }

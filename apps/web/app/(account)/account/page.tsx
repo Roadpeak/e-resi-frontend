@@ -1,313 +1,132 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import Image from 'next/image';
-import { useQueryClient } from '@tanstack/react-query';
-import {
-  Camera, CheckCircle2, AlertCircle, Pencil, Loader2, Heart, CalendarDays,
-  MessageCircle, KeyRound, ArrowRight, Building2, Home, Search, Trash2,
-} from 'lucide-react';
+import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+import { BadgeCheck, CalendarDays, ChevronRight, FileSignature, KeyRound, MessagesSquare, Settings, type LucideIcon } from 'lucide-react';
+import { Badge, useAccountBadges } from '../../../components/account/AccountShell';
+import { menuFor, ROLE_LABEL } from '../../../components/account/menu';
+import { HomesRow, plain, primary, rentTile, saleTile } from '../../../components/account/pieces';
+import { toSign, STEPS, stepOf } from '../../../components/account/purchase';
+import { UserAvatar } from '../../../components/account/UserAvatar';
+import { bySoonest, isComing, placeOf, whenOf } from '../../../components/account/viewings';
+import { useSavedRentals } from '../../../components/rent/RentShell';
+import { useSavedHomes } from '../../../components/sale/saved';
+import { ownershipsApi } from '../../../lib/api/ownerships';
+import { useMyBookings, useMyInquiries, useMyReservations, useProperties, useRentListings } from '../../../lib/api/queries';
 import { useAuthStore } from '../../../lib/stores/auth.store';
-import { authApi } from '../../../lib/api/auth';
-import { uploadAvatar } from '../../../lib/api/media';
-import { ApiError } from '../../../lib/api/client';
-import { useMyBookings, useMyInquiries, useSavedProperties } from '../../../lib/api/queries';
-import { DirectoryCard, PillButton, PillLink } from '../../../components/directory/DirectoryPrimitives';
+import type { Property } from '../../../lib/types';
 import { cn } from '../../../lib/utils';
 
-const inputCls =
-  'w-full rounded-2xl border border-black/10 bg-[#f7f7f8] px-4 py-2.5 text-[15px] text-[#111112] placeholder-[#9a9aa0] transition-colors focus:border-[#111112] focus:bg-white focus:outline-none disabled:text-[#6b6b70]';
-const labelCls = 'mb-1.5 block text-[13px] font-medium text-[#6b6b70]';
-
-/**
- * Restyled into the directory reference look (gray canvas, floating white
- * panels, black pill actions) while keeping every handler, validation rule
- * and API call from the previous version untouched — only presentation moved.
- */
-export default function AccountOverview() {
+/** Someone's own page: who they are, what is coming up, and the homes they like. */
+export default function Profile() {
   const user = useAuthStore((s) => s.user);
-  const patchUser = useAuthStore((s) => s.patchUser);
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const queryClient = useQueryClient();
+  const badges = useAccountBadges();
+  const { data: bookings } = useMyBookings({ limit: 50 });
+  const { data: enquiries } = useMyInquiries({ limit: 50 });
+  const { data: reservations } = useMyReservations({ limit: 50 });
+  const { data: owned } = useQuery({ queryKey: ['my-ownerships'], queryFn: ownershipsApi.mine });
+  const { data: sale } = useProperties({ limit: 100 });
+  const { data: rent } = useRentListings({ limit: 100 });
+  const { slugs } = useSavedHomes();
+  const { ids } = useSavedRentals();
+  if (!user) return null;
 
-  const { data: savedData } = useSavedProperties();
-  const { data: bookingsData } = useMyBookings({ limit: 1 });
-  const { data: inquiriesData } = useMyInquiries({ limit: 1 });
+  const tenant = user.role === 'TENANT';
+  const forSale = (sale?.items ?? []) as unknown as Property[];
+  const toRent = rent?.items ?? [];
+  const savedTiles = [...forSale.filter((p) => slugs.includes(p.slug)).map(saleTile), ...toRent.filter((l) => ids.includes(l.id)).map(rentTile)];
+  if (tenant) savedTiles.sort((a, b) => Number(b.href.startsWith('/rent/')) - Number(a.href.startsWith('/rent/')));
+  const fresh = tenant
+    ? toRent.filter((l) => l.status !== 'fully_let' && !ids.includes(l.id)).map(rentTile)
+    : forSale.filter((p) => p.status !== 'SOLD_OUT' && !slugs.includes(p.slug)).map(saleTile);
 
-  const [editing, setEditing] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState('');
-  const [toast, setToast] = useState('');
-  const avatarInput = useRef<HTMLInputElement>(null);
-
-  const [form, setForm] = useState({ firstName: '', lastName: '', phone: '' });
-
-  if (!isAuthenticated || !user) {
-    return (
-      <div className="flex flex-col items-center justify-center py-32 text-center">
-        <Loader2 size={28} className="animate-spin text-[#9a9aa0]" />
-        <p className="mt-3 text-[15px] text-[#6b6b70]">Loading your profile…</p>
-      </div>
-    );
-  }
-
-  const initials = `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase();
-  const roleLabel = user.role === 'INVESTOR' ? 'Investor' : user.role === 'TENANT' ? 'Tenant' : 'Buyer';
-
-  function startEditing() {
-    setForm({ firstName: user!.firstName ?? '', lastName: user!.lastName ?? '', phone: user!.phone ?? '' });
-    setError('');
-    setEditing(true);
-  }
-
-  function flash(message: string) {
-    setToast(message);
-    setTimeout(() => setToast(''), 3200);
-  }
-
-  async function save() {
-    setError('');
-    if (form.firstName.trim().length < 2 || form.lastName.trim().length < 2) {
-      setError('First and last name must each be at least 2 characters.');
-      return;
-    }
-    if (form.phone && !/^\+?[0-9]{7,15}$/.test(form.phone.trim())) {
-      setError('Enter a valid phone number, e.g. +254712345678.');
-      return;
-    }
-    setSaving(true);
-    try {
-      const updated = await authApi.updateProfile({
-        firstName: form.firstName.trim(),
-        lastName: form.lastName.trim(),
-        ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
-      });
-      patchUser(updated);
-      setEditing(false);
-      flash('Profile updated');
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not save your changes.');
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function onAvatar(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setError('');
-    setUploading(true);
-    try {
-      const { url } = await uploadAvatar(file);
-      const updated = await authApi.updateProfile({ avatarUrl: url });
-      patchUser(updated);
-      queryClient.invalidateQueries({ queryKey: ['me'] });
-      flash('Photo updated');
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not upload that photo.');
-    } finally {
-      setUploading(false);
-      if (avatarInput.current) avatarInput.current.value = '';
-    }
-  }
+  const coming = (bookings?.items ?? []).filter(isComing).sort(bySoonest);
+  const active = (reservations?.items ?? []).filter((r) => r.stage !== 'CANCELLED' && r.stage !== 'TITLE_TRANSFERRED');
+  const unsigned = active.reduce((n, r) => n + toSign(r), 0);
 
   const stats = [
-    { label: 'Saved', value: savedData?.length ?? 0, icon: Heart, href: '/account/saved', tone: 'text-[#c5395f]', bg: 'bg-[#fbe6ec]' },
-    { label: 'Viewings', value: bookingsData?.total ?? 0, icon: CalendarDays, href: '/account/viewings', tone: 'text-[#1a5fa8]', bg: 'bg-[#e4eefb]' },
-    { label: 'Inquiries', value: inquiriesData?.total ?? 0, icon: MessageCircle, href: '/account/inquiries', tone: 'text-[#1a7d43]', bg: 'bg-[#e3f5e9]' },
-    { label: 'Reservations', value: 0, icon: KeyRound, href: '/account/reservations', tone: 'text-[#b56417]', bg: 'bg-[#fdecd9]' },
+    { n: slugs.length + ids.length, label: 'Saved', href: '/account/saved' },
+    { n: bookings?.total ?? 0, label: 'Viewings', href: '/account/viewings' },
+    { n: enquiries?.total ?? 0, label: 'Enquiries', href: '/account/inquiries' },
+    user.role === 'INVESTOR' || owned?.length ? { n: owned?.length ?? 0, label: 'Homes', href: '/account/units' } : { n: active.length, label: 'Reserved', href: '/account/reservations' },
   ];
 
-  // The shared layout wraps every /account page in a white <main>, which the
-  // other account pages (saved, viewings…) keep. This negative-margin bleed
-  // is the simplest way to paint the gray directory canvas behind only this
-  // page's content, without touching that shared layout or resorting to
-  // fixed positioning (whose offset would depend on AccountNav's height).
+  const next: CardProps[] = [];
+  if (coming[0]) {
+    const p = placeOf(coming[0]);
+    next.push({ href: '/account/viewings', tint: 'bg-[#85e0e6]', icon: CalendarDays, kicker: coming[0].status === 'CONFIRMED' ? 'Your next viewing' : 'Viewing, not confirmed yet', title: whenOf(coming[0]).full, body: coming.length > 1 ? `${p.name}, and ${coming.length - 1} more` : p.name });
+  }
+  if (badges.messages) next.push({ href: '/account/messages', tint: 'bg-[#c9ecb4]', icon: MessagesSquare, kicker: 'Messages', title: badges.messages === 1 ? '1 new message' : `${badges.messages} new messages`, body: 'Tap to read and reply' });
+  if (unsigned) next.push({ href: '/account/reservations', tint: 'bg-[#ffc2d1]', icon: FileSignature, kicker: 'Paperwork', title: unsigned === 1 ? '1 paper to sign' : `${unsigned} papers to sign`, body: 'Download it, sign it and send it back' });
+  for (const r of active.slice(0, 1)) {
+    const at = stepOf(r.stage);
+    next.push({ href: '/account/reservations', tint: 'bg-[#fdec4f]', icon: KeyRound, kicker: r.rentUnit ? 'Reserved to rent' : `Step ${at + 1} of ${STEPS.length}`, title: r.rentUnit ? r.rentUnit.rentListing.name : STEPS[at]?.label ?? 'Reserved', body: `${r.unit.name}, ${r.unit.property.name}`, steps: r.rentUnit ? undefined : at });
+  }
+
   return (
-    <div className="-mx-4 -my-8 bg-[#f0f0f2] px-4 py-8 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10 2xl:-mx-16 2xl:px-16">
-    <div className="space-y-5">
-      {toast && (
-        <div className="flex items-center gap-2 rounded-2xl bg-[#e3f5e9] px-4 py-3 text-[14px] text-[#1a7d43]">
-          <CheckCircle2 size={18} /> {toast}
+    <>
+      <header className="flex flex-col items-center pt-3 text-center sm:flex-row sm:gap-8 sm:pt-0 sm:text-left">
+        <Link href="/account/settings" aria-label="Change your photo" className="rounded-full border-[3px] border-[var(--s-red)] p-1"><UserAvatar user={user} size={112} /></Link>
+        <div className="w-full min-w-0 flex-1">
+          <h1 className="mt-3 flex items-center justify-center gap-2 text-[26px] font-extrabold leading-8 tracking-[-0.01em] sm:mt-0 sm:justify-start lg:text-[34px] lg:leading-10">
+            <span className="min-w-0 [overflow-wrap:anywhere]">{user.firstName} {user.lastName}</span>
+            {user.emailVerified && <BadgeCheck className="h-6 w-6 shrink-0 fill-[#20a7f4] text-white" aria-label="Email confirmed" />}
+          </h1>
+          <p className="mt-0.5 truncate text-[15.5px] text-[var(--s-muted)]">{[ROLE_LABEL[user.role], user.email].filter(Boolean).join(' · ')}</p>
+          <ul className="mt-4 flex justify-center gap-2 sm:-ml-3 sm:justify-start sm:gap-3">
+            {stats.map((s) => (
+              <li key={s.label}><Link href={s.href} className="block rounded-xl px-3 py-1 text-center hover:bg-[var(--s-fill)]"><b className="block text-[21px] leading-7 tabular-nums">{s.n}</b><span className="text-[14px] text-[var(--s-muted)]">{s.label}</span></Link></li>
+            ))}
+          </ul>
         </div>
-      )}
+        <Link href="/account/settings" className={cn(plain, 'mt-4 w-full max-w-[360px] sm:w-auto sm:self-start')}><Settings size={18} aria-hidden /> Edit profile</Link>
+      </header>
 
-      {/* ── Identity ── */}
-      <DirectoryCard className="overflow-hidden border border-black/5">
-        <div className="p-6 sm:p-8">
-          <div className="flex flex-wrap items-center gap-5">
-            <div className="relative">
-              <div className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-[#111112] text-[26px] font-medium text-white">
-                {user.avatarUrl ? (
-                  <Image src={user.avatarUrl} alt="" fill className="object-cover" sizes="80px" />
-                ) : (
-                  initials
-                )}
-              </div>
-              <input ref={avatarInput} type="file" accept="image/*" className="hidden" onChange={onAvatar} />
-              <button
-                onClick={() => avatarInput.current?.click()}
-                disabled={uploading}
-                aria-label="Change profile photo"
-                className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white text-[#6b6b70] shadow-sm transition-colors hover:bg-[#f5f5f6] hover:text-[#111112] cursor-pointer disabled:opacity-60"
-              >
-                {uploading ? <Loader2 size={15} className="animate-spin" /> : <Camera size={15} />}
-              </button>
+      <section className="mt-8 lg:mt-10">
+        <h2 className="mb-4 text-[21px] leading-7 lg:text-[24px]">Coming up</h2>
+        {next.length ? (
+          <div className={cn('grid gap-3 sm:grid-cols-2 lg:gap-4', next.length === 3 ? 'xl:grid-cols-3' : next.length > 3 && 'xl:grid-cols-4')}>{next.map((c) => <NextCard key={c.kicker + c.title} {...c} />)}</div>
+        ) : (
+          <div className="rounded-3xl bg-[var(--s-fill)] p-6 sm:p-8">
+            <p className="text-[21px] font-bold leading-7">{tenant ? 'Find your next home' : user.role === 'INVESTOR' ? 'Find your next investment' : 'Find a home to call yours'}</p>
+            <p className="mt-1 max-w-[46ch] text-[15.5px] text-[var(--s-muted)]">Viewings, replies and paperwork show up here once you get started.</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link href={tenant ? '/rent' : '/properties'} className={primary}>{tenant ? 'Homes to rent' : 'Homes for sale'}</Link>
+              <Link href={tenant ? '/reels?deal=RENT' : '/reels'} className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15.5px] font-bold hover:bg-[var(--s-fill-hover)]">Watch reels</Link>
             </div>
-
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate text-[24px] font-semibold text-[#111112]">
-                {user.firstName} {user.lastName}
-              </h1>
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-[#6b6b70]">
-                <span>{user.email}</span>
-                {user.emailVerified ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#e3f5e9] px-2 py-0.5 text-[12px] font-medium text-[#1a7d43]">
-                    <CheckCircle2 size={12} /> Verified
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#fdecd9] px-2 py-0.5 text-[12px] font-medium text-[#b56417]">
-                    <AlertCircle size={12} /> Unverified
-                  </span>
-                )}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#f1f1f3] px-3 py-1.5 text-[13px] font-medium text-[#5c5c63]">
-                {roleLabel}
-              </span>
-              {!editing && (
-                <button
-                  onClick={startEditing}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-5 py-2.5 text-[14px] font-medium text-[#111112] transition-colors hover:bg-[#f5f5f6] cursor-pointer"
-                >
-                  <Pencil size={14} /> Edit profile
-                </button>
-              )}
-              <PillLink href="/properties">
-                <Search size={14} /> Find properties
-              </PillLink>
-            </div>
-          </div>
-        </div>
-      </DirectoryCard>
-
-      {error && (
-        <p className="rounded-2xl bg-[#fbe4e4] px-4 py-3 text-[14px] text-[#b0282e]">{error}</p>
-      )}
-
-      {/* ── Activity ── */}
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {stats.map((s) => (
-          <DirectoryCard key={s.label} href={s.href} className="group border border-black/5 p-5">
-            <span className={cn('flex h-9 w-9 items-center justify-center rounded-full', s.bg)}>
-              <s.icon size={17} className={s.tone} />
-            </span>
-            <p className="mt-3 text-[30px] font-semibold leading-none text-[#111112]">{s.value}</p>
-            <p className="mt-1.5 flex items-center gap-1 text-[14px] text-[#6b6b70]">
-              {s.label}
-              <ArrowRight size={14} className="opacity-0 transition-opacity group-hover:opacity-100" />
-            </p>
-          </DirectoryCard>
-        ))}
-      </section>
-
-      {/* ── Personal information ── */}
-      <DirectoryCard className="border border-black/5 p-6 sm:p-8">
-        <div className="mb-6">
-          <h2 className="text-[17px] font-semibold text-[#111112]">Personal information</h2>
-          <p className="text-[14px] text-[#6b6b70]">Your details across e-resi.</p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div>
-            <label className={labelCls} htmlFor="firstName">First name</label>
-            <input
-              id="firstName"
-              className={inputCls}
-              disabled={!editing || saving}
-              value={editing ? form.firstName : user.firstName ?? ''}
-              onChange={(e) => setForm({ ...form, firstName: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className={labelCls} htmlFor="lastName">Last name</label>
-            <input
-              id="lastName"
-              className={inputCls}
-              disabled={!editing || saving}
-              value={editing ? form.lastName : user.lastName ?? ''}
-              onChange={(e) => setForm({ ...form, lastName: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className={labelCls} htmlFor="phone">Phone number</label>
-            <input
-              id="phone"
-              className={inputCls}
-              placeholder="+254712345678"
-              disabled={!editing || saving}
-              value={editing ? form.phone : user.phone ?? ''}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className={labelCls} htmlFor="email">Email address</label>
-            <input id="email" className={inputCls} value={user.email} disabled readOnly />
-            <p className="mt-1.5 text-[12px] text-[#9a9aa0]">Email can&apos;t be changed here.</p>
-          </div>
-        </div>
-
-        {editing && (
-          <div className="mt-6 flex flex-wrap gap-3">
-            <PillButton onClick={save} disabled={saving}>
-              {saving && <Loader2 size={15} className="animate-spin" />}
-              {saving ? 'Saving…' : 'Save changes'}
-            </PillButton>
-            <button
-              onClick={() => { setEditing(false); setError(''); }}
-              disabled={saving}
-              className="rounded-full px-6 py-2.5 text-[14px] font-medium text-[#111112] transition-colors hover:bg-[#f1f1f3] cursor-pointer"
-            >
-              Cancel
-            </button>
           </div>
         )}
-      </DirectoryCard>
-
-      {/* ── Shortcuts ── */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {[
-          { title: 'Browse properties', body: 'Explore developments for sale.', href: '/properties', icon: Building2 },
-          { title: 'Find a rental', body: 'Units available to rent now.', href: '/rent', icon: Home },
-          { title: 'Your messages', body: 'Chats with developers.', href: '/account/messages', icon: MessageCircle },
-        ].map((c) => (
-          <DirectoryCard key={c.title} href={c.href} className="group border border-black/5 p-5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e4eefb] text-[#1a5fa8]">
-              <c.icon size={18} />
-            </span>
-            <p className="mt-3 text-[15px] font-medium text-[#111112]">{c.title}</p>
-            <p className="mt-0.5 text-[13px] text-[#6b6b70]">{c.body}</p>
-          </DirectoryCard>
-        ))}
       </section>
 
-      {/* ── Account management ── */}
-      <DirectoryCard className="border border-black/5 p-6 sm:p-8">
-        <h2 className="text-[17px] font-semibold text-[#111112]">Account management</h2>
-        <p className="mt-1 text-[14px] text-[#6b6b70]">
-          Deleting your account removes your saved properties, viewings and inquiries. This can&apos;t be undone.
-        </p>
-        <a
-          href="mailto:info@e-resi.com?subject=Delete%20my%20account"
-          className="mt-5 inline-flex items-center gap-2 rounded-full border border-black/10 px-5 py-2.5 text-[14px] font-medium text-[#b0282e] transition-colors hover:bg-[#fbe4e4]"
-        >
-          <Trash2 size={15} /> Request account deletion
-        </a>
-      </DirectoryCard>
-    </div>
-    </div>
+      {/* Phones have no side menu, so the pages are listed here. */}
+      <nav aria-label="My account" className="mt-8 lg:hidden">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6">
+          {menuFor(user.role).filter((m) => m.key !== 'profile').map((m) => (
+            <li key={m.key}>
+              <Link href={m.href} className="flex h-[64px] items-center gap-3.5 border-b border-[var(--s-hair)] text-[16.5px] font-bold">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-black" style={{ background: m.tint }}><m.icon size={20} strokeWidth={2.2} aria-hidden /></span>
+                <span className="min-w-0 flex-1 truncate">{m.label}</span><Badge n={badges[m.key] ?? 0} /><ChevronRight size={20} className="text-[var(--s-faint)]" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <HomesRow title="Homes you saved" more="/account/saved" tiles={savedTiles} />
+      <HomesRow title={tenant ? 'More homes to rent' : 'More homes for sale'} more={tenant ? '/rent' : '/properties'} tiles={fresh} />
+    </>
+  );
+}
+
+interface CardProps { href: string; tint: string; icon: LucideIcon; kicker: string; title: string; body: string; /** How many steps are behind, for a purchase. */ steps?: number }
+
+function NextCard({ href, tint, icon: Icon, kicker, title, body, steps }: CardProps) {
+  return (
+    <Link href={href} className={cn('group flex min-h-[168px] flex-col rounded-3xl p-5 text-black transition-transform hover:-translate-y-0.5', tint)}>
+      <span className="flex items-center justify-between text-[15px] font-bold">{kicker}<Icon size={24} strokeWidth={2.1} aria-hidden /></span>
+      <span className="mt-auto block pt-6 text-[22px] font-extrabold leading-[27px] tracking-[-0.01em]">{title}</span>
+      <span className="mt-1 block truncate text-[15px] font-medium">{body}</span>
+      {steps !== undefined && <span aria-hidden className="mt-3 flex gap-1">{STEPS.map((s, i) => <span key={s.stage} className={cn('h-1.5 flex-1 rounded-full', i <= steps ? 'bg-black' : 'bg-black/15')} />)}</span>}
+    </Link>
   );
 }

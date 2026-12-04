@@ -25,6 +25,8 @@ export interface Reservation {
     currency: string;
     property: { slug: string; name: string; heroImageUrl: string };
   };
+  /** Set when the home was reserved to rent, not to buy. Customer's own list only. */
+  rentUnit?: { pricePerMonth: number; currency: string; rentListing: { slug: string; name: string; heroImageUrl: string | null } } | null;
   /** Purchase documents — originals with their signed copies. Not on the agent listing. */
   documents?: Document[];
 }

@@ -1,214 +1,89 @@
 'use client';
 
-import Image from 'next/image';
-import { KeyRound, BedDouble, Maximize2, CalendarDays, ArrowRight, Phone, Loader2 } from 'lucide-react';
-import { formatPrice, formatDate, cn } from '../../../../lib/utils';
-import { Button } from '../../../../components/ui/Button';
-import { useMyReservations, useCancelReservation } from '../../../../lib/api/queries';
-import type { ReservationStage } from '../../../../lib/api/reservations';
+import Link from 'next/link';
+import { useState } from 'react';
+import { Check, KeyRound } from 'lucide-react';
+import { ChatButton } from '../../../../components/account/ChatButton';
+import { Confirm } from '../../../../components/account/Confirm';
+import { card, Nothing, PageTitle, Photo, primary, Problem, smallPlain, smallPrimary, Tag, Waiting } from '../../../../components/account/pieces';
+import { STEPS, stepOf } from '../../../../components/account/purchase';
+import { formatRent } from '../../../../components/rent/rent-filter';
 import { ReservationDocuments } from '../../../../components/reservations/ReservationDocuments';
+import { useCancelReservation, useMyReservations } from '../../../../lib/api/queries';
+import type { Reservation } from '../../../../lib/api/reservations';
+import { cn } from '../../../../lib/utils';
 
-const PURCHASE_STEPS: { stage: ReservationStage; label: string }[] = [
-  { stage: 'RESERVED', label: 'Unit Reserved' },
-  { stage: 'AGREEMENT_SIGNED', label: 'Sign Sale Agreement' },
-  { stage: 'DEPOSIT_PAID', label: 'Pay Deposit' },
-  { stage: 'FINAL_PAYMENT', label: 'Final Payment' },
-  { stage: 'TITLE_TRANSFERRED', label: 'Title Transfer' },
-];
+const on = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-const STAGE_PROGRESS: Record<ReservationStage, number> = {
-  RESERVED: 10,
-  AGREEMENT_SIGNED: 30,
-  DEPOSIT_PAID: 55,
-  FINAL_PAYMENT: 80,
-  TITLE_TRANSFERRED: 100,
-  CANCELLED: 0,
-};
-
-function stageIndex(stage: ReservationStage): number {
-  return PURCHASE_STEPS.findIndex((s) => s.stage === stage);
+export default function Reservations() {
+  const { data, isLoading, isError, refetch } = useMyReservations({ limit: 50 });
+  const all = (data?.items ?? []).filter((r) => r.stage !== 'CANCELLED');
+  return (
+    <>
+      <PageTitle title="Reservations" note="Homes held for you, and what happens next." />
+      {isLoading ? <Waiting /> : isError ? <Problem onRetry={() => void refetch()} /> : !all.length ? (
+        <Nothing icon={KeyRound} title="Nothing reserved yet" body="When you reserve a home, its steps and paperwork live here until you have the keys."><Link href="/properties" className={primary}>Homes for sale</Link></Nothing>
+      ) : <ul className="space-y-5">{all.map((r) => <Held key={r.id} r={r} />)}</ul>}
+    </>
+  );
 }
 
-export default function AccountReservations() {
-  const { data, isLoading } = useMyReservations();
+function Held({ r }: { r: Reservation }) {
   const cancel = useCancelReservation();
-  const reservations = data?.items ?? [];
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-32">
-        <Loader2 size={24} className="animate-spin text-gray-400" />
-      </div>
-    );
-  }
-
-  const active = reservations.filter((r) => r.stage !== 'CANCELLED');
+  const [asking, setAsking] = useState(false);
+  const rental = r.rentUnit;
+  const home = rental ? { ...rental.rentListing, href: `/rent/${rental.rentListing.slug}` } : { ...r.unit.property, href: `/${r.unit.property.slug}` };
+  const at = stepOf(r.stage);
+  const next = rental ? null : STEPS[at + 1];
+  const done = !rental && at === STEPS.length - 1;
+  const ended = r.stage === 'RESERVED' && new Date(r.expiresAt) < new Date();
+  const facts = [
+    rental ? `${formatRent(rental.pricePerMonth, rental.currency)} a month` : formatRent(r.unit.price, r.unit.currency),
+    r.unit.bedrooms ? `${r.unit.bedrooms} bed` : 'Studio', r.unit.sqm && `${Math.round(r.unit.sqm)} m²`, r.unit.floor != null && `Floor ${r.unit.floor}`,
+  ].filter(Boolean);
+  const about = rental ? { rentListingSlug: home.slug } : { propertySlug: home.slug };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-[24px] font-normal text-[#202124]">Reservations</h1>
-        <p className="text-sm text-gray-500">
-          {active.length} active reservation{active.length !== 1 ? 's' : ''} — each tracked from deposit to keys.
-        </p>
+    <li className={cn(card, 'overflow-hidden')}>
+      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:gap-6 sm:p-5">
+        <Photo src={home.heroImageUrl} sizes="(max-width: 640px) 100vw, 240px" className="aspect-[16/9] w-full shrink-0 rounded-2xl sm:aspect-[4/3] sm:w-[240px]" />
+        <div className="min-w-0 flex-1">
+          <div className="mb-2">{done ? <Tag tone="good">Yours</Tag> : ended ? <Tag tone="off">Hold ended {on(r.expiresAt)}</Tag> : r.stage === 'RESERVED' ? <Tag tone="wait">Held until {on(r.expiresAt)}</Tag> : <Tag tone="good">On track</Tag>}</div>
+          <Link href={home.href} className="text-[22px] font-extrabold leading-7 tracking-[-0.01em] hover:underline">{home.name}</Link>
+          <p className="mt-0.5 text-[16px] font-semibold">{r.unit.name}</p>
+          <p className="mt-1 text-[15px] text-[var(--s-muted)]">{facts.join(' · ')}</p>
+          <p className="text-[15px] text-[var(--s-muted)]">Reserved {on(r.createdAt)}</p>
+        </div>
       </div>
 
-      {active.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 py-20 text-center">
-          <KeyRound size={32} className="mb-3 text-gray-300" />
-          <p className="text-sm font-medium text-gray-500">No active reservations</p>
-          <p className="text-xs text-gray-400 mt-1">Reserve a unit from any property page to begin the purchase process.</p>
-          <Button href="/properties" variant="outline" size="sm" className="mt-5">Browse Properties</Button>
+      <div className="border-t border-[var(--s-hair)] p-4 sm:p-5">
+        {!rental && (
+          <ol aria-label="Steps to buying this home" className="mb-5 grid gap-3 sm:grid-cols-5 sm:gap-2">
+            {STEPS.map((s, i) => (
+              <li key={s.stage} aria-current={i === at ? 'step' : undefined} className="flex items-center gap-3 sm:block">
+                <span aria-hidden className={cn('hidden h-1.5 rounded-full sm:mb-2.5 sm:block', i <= at ? 'bg-black' : 'bg-[var(--s-hair)]')} />
+                <span aria-hidden className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13.5px] font-bold sm:hidden', i <= at ? 'bg-black text-white' : 'bg-[var(--s-fill)] text-[var(--s-faint)]')}>{i <= at ? <Check size={16} strokeWidth={3} /> : i + 1}</span>
+                <span className={cn('text-[14.5px] leading-[19px]', i <= at ? 'font-bold text-black' : 'text-[var(--s-faint)]')}>{s.label}{i <= at && <span className="sr-only"> (done)</span>}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+        {next && (
+          <div className="rounded-2xl bg-[#fdec4f] p-4 text-black">
+            <p className="text-[14px] font-bold">Next step</p>
+            <p className="mb-3 text-[18px] font-extrabold leading-6">{next.next}</p>
+            <div className="flex flex-wrap gap-2"><ChatButton about={about} label="Ask the seller" className={cn(smallPrimary, '!bg-black hover:!bg-[#2b2c31]')} /></div>
+          </div>
+        )}
+        {r.documents && <ReservationDocuments reservationId={r.id} documents={r.documents} role="buyer" queryKey={['reservations', 'mine']} />}
+        <div className="mt-5 flex flex-wrap gap-2">
+          {!next && <ChatButton about={about} />}
+          <Link href={home.href} className={smallPlain}>See the home</Link>
+          {/* Once money has changed hands, calling it off is a conversation, not a button. */}
+          {(rental || r.stage === 'RESERVED' || r.stage === 'AGREEMENT_SIGNED') && <button type="button" onClick={() => setAsking(true)} className={smallPlain}>Cancel</button>}
         </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2 items-start">
-        {active.map((r) => {
-          const currentStepIndex = stageIndex(r.stage);
-          const progress = STAGE_PROGRESS[r.stage];
-          const nextStep = PURCHASE_STEPS[currentStepIndex + 1];
-
-          return (
-            <div key={r.id} className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-              {/* Hero banner */}
-              <div className="relative h-40 overflow-hidden">
-                <Image
-                  src={r.unit.property.heroImageUrl}
-                  alt={r.unit.property.name}
-                  fill
-                  className="object-cover"
-                  sizes="100vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
-                <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between">
-                  <div>
-                    <p className="font-bold text-white text-lg">{r.unit.property.name}</p>
-                    <p className="text-sm text-white/70">{r.unit.name}{r.unit.floor ? ` · Floor ${r.unit.floor}` : ''}</p>
-                  </div>
-                  <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-                    Active
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-6 space-y-6">
-                {/* Unit stats */}
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-center">
-                    <BedDouble size={16} className="mx-auto mb-1 text-brand-600" />
-                    <p className="text-sm font-semibold text-gray-900">{r.unit.bedrooms} Bed</p>
-                  </div>
-                  {r.unit.sqm && (
-                    <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-center">
-                      <Maximize2 size={16} className="mx-auto mb-1 text-brand-600" />
-                      <p className="text-sm font-semibold text-gray-900">{r.unit.sqm} sqm</p>
-                    </div>
-                  )}
-                  <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-center">
-                    <KeyRound size={16} className="mx-auto mb-1 text-brand-600" />
-                    <p className="text-sm font-semibold text-gray-900">{formatPrice(r.unit.price, r.unit.currency)}</p>
-                  </div>
-                </div>
-
-                {/* Reservation dates */}
-                <div className="flex items-center gap-6 text-sm text-gray-500">
-                  <span className="flex items-center gap-1.5">
-                    <CalendarDays size={13} /> Reserved: {formatDate(r.createdAt)}
-                  </span>
-                  <span className="flex items-center gap-1.5 text-amber-600">
-                    <CalendarDays size={13} /> Expires: {formatDate(r.expiresAt)}
-                  </span>
-                </div>
-
-                {/* Purchase progress */}
-                <div>
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="text-sm font-medium text-gray-900">Purchase Progress</p>
-                    <p className="text-sm font-semibold text-brand-600">{progress}%</p>
-                  </div>
-
-                  {/* Progress bar */}
-                  <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-gray-200">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-brand-600 to-brand-400 transition-all duration-1000"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-
-                  {/* Steps */}
-                  <div className="flex items-start gap-0">
-                    {PURCHASE_STEPS.map((step, i) => {
-                      const done = i < currentStepIndex;
-                      const active = i === currentStepIndex;
-                      return (
-                        <div key={step.stage} className="flex-1 flex flex-col items-center text-center relative">
-                          {/* Connector line */}
-                          {i < PURCHASE_STEPS.length - 1 && (
-                            <div className={cn('absolute top-3 left-1/2 right-0 h-px', done || active ? 'bg-brand-600' : 'bg-gray-200')} />
-                          )}
-                          {/* Dot */}
-                          <div className={cn(
-                            'relative z-10 flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold transition-all',
-                            done ? 'border-brand-500 bg-brand-600 text-white' :
-                            active ? 'border-brand-500 bg-brand-100 text-brand-700 ring-2 ring-brand-200' :
-                            'border-gray-200 bg-gray-100 text-gray-400',
-                          )}>
-                            {done ? '✓' : i + 1}
-                          </div>
-                          <p className={cn('mt-2 text-[10px] leading-tight', active ? 'text-brand-700 font-medium' : done ? 'text-gray-500' : 'text-gray-400')}>
-                            {step.label}
-                          </p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Purchase paperwork — download what the developer shared,
-                    sign and return whatever asks for it. */}
-                {r.documents && (
-                  <ReservationDocuments
-                    reservationId={r.id}
-                    documents={r.documents}
-                    role="buyer"
-                    queryKey={['reservations', 'mine']}
-                  />
-                )}
-
-                {/* Next step CTA */}
-                {nextStep && (
-                  <div className="flex items-center gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
-                    <ArrowRight size={15} className="text-brand-600 shrink-0" />
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">Next: {nextStep.label}</p>
-                      <p className="text-xs text-gray-500">Contact the developer to proceed.</p>
-                    </div>
-                    <Button size="sm" className="ml-auto shrink-0" icon={<Phone size={12} />}>
-                      Contact Dev
-                    </Button>
-                  </div>
-                )}
-
-                {/* Actions */}
-                <div className="flex items-center gap-2 pt-1 border-t border-gray-200">
-                  <Button href={`/${r.unit.property.slug}`} variant="ghost" size="sm">View Property</Button>
-                  <button
-                    onClick={() => {
-                      if (confirm('Are you sure you want to cancel this reservation?')) {
-                        cancel.mutate(r.id);
-                      }
-                    }}
-                    disabled={cancel.isPending}
-                    className="ml-auto text-xs text-red-400 hover:text-red-600 transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    Cancel Reservation
-                  </button>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-        </div>
-      )}
-    </div>
+      </div>
+      {asking && <Confirm title="Cancel this reservation?" body={`${r.unit.name} at ${home.name} goes back on the market and someone else can take it.`} yes="Cancel reservation" busy={cancel.isPending} error={cancel.error?.message} onYes={() => cancel.mutate(r.id)} onNo={() => setAsking(false)} />}
+    </li>
   );
 }

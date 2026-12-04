@@ -10,7 +10,7 @@ import { homeLabelFor, homePathFor } from '../../lib/auth/role-home';
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn } from '../../lib/utils';
 
-export type SocialTab = 'home' | 'search' | 'saved';
+export type SocialTab = 'home' | 'search' | 'saved' | 'me';
 export type SocialSection = 'rent' | 'buy' | 'agents' | 'developers' | 'areas' | 'notifications';
 
 /**
@@ -21,7 +21,8 @@ export type SocialSection = 'rent' | 'buy' | 'agents' | 'developers' | 'areas' |
 export function SocialShell({
   section, links, tab, saved = 0, search, bottomBar = true, children,
 }: {
-  section: SocialSection;
+  /** Which place this is in; none on someone's own account pages. */
+  section?: SocialSection;
   links: { home: string; search: string; saved: string; reels: string };
   tab?: SocialTab;
   /** How many homes are saved, for the badge. */
@@ -100,7 +101,7 @@ export function SocialShell({
               <span className="flex h-9 w-[50px] items-center justify-center rounded-xl bg-[var(--s-red)] text-white"><Clapperboard size={22} strokeWidth={2.3} /></span>
             </Link>
             <Tab href={links.saved} label="Saved" on={tab === 'saved'} badge={saved} icon={<Heart size={25} strokeWidth={tab === 'saved' ? 2.6 : 2} className={tab === 'saved' ? 'fill-black' : ''} />} />
-            <Tab href={account} label={signedIn ? 'Me' : 'Log in'} icon={signedIn ? <UserAvatar user={user} size={25} /> : <UserRound size={25} />} />
+            <Tab href={account} label={signedIn ? 'Me' : 'Log in'} on={tab === 'me'} icon={signedIn ? <UserAvatar user={user} size={25} /> : <UserRound size={25} />} />
           </div>
         </nav>
       )}
