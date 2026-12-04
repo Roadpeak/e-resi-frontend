@@ -30,7 +30,8 @@ const OWN_SECTIONS = new Set([
 ]);
 
 /** Pages with the browsing bar along the bottom of a phone; the button sits above it. */
-const SOCIAL = new Set(['account', 'map', 'rent', 'agents', 'developers', 'neighbourhoods', 'notifications', 'properties', 'apartments', 'villas', 'commercial']);
+const SOCIAL = new Set(['account', 'map', 'rent', 'agents', 'developers', 'neighbourhoods', 'notifications', 'properties', 'apartments', 'villas', 'commercial',
+  'about', 'careers', 'contact', 'faq', 'guides', 'services', 'for-agents', 'for-developers', 'for-investors', 'list-agency', 'list-development', 'pricing', 'privacy', 'terms']);
 
 function isOwnHost(host: string) {
   return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)
@@ -82,6 +83,13 @@ export function SupportWidget() {
     params.delete('t');
     const qs = params.toString();
     window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+  }, []);
+
+  // "Chat to us" buttons on e-resi's own pages open it on a new message.
+  useEffect(() => {
+    const onAsk = (e: Event) => { setView({ name: 'new', category: (e as CustomEvent<SupportCategory | undefined>).detail }); setOpen(true); };
+    window.addEventListener('eresi:help', onAsk);
+    return () => window.removeEventListener('eresi:help', onAsk);
   }, []);
 
   const section = pathname.split('/')[1] ?? '';

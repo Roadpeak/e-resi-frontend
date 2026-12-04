@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import { readAgentStart } from '../join/start';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -97,6 +98,12 @@ export function RegisterForm() {
     if (wanted && ROLES.some((r) => r.id === wanted)) {
       setRole(wanted as Role);
       setStep(1);
+    }
+    // What they already told the "For agents" pages, so they need not say it twice.
+    if (wanted === 'agent') {
+      const told = readAgentStart();
+      if (told.kind) setAgentKind(told.kind);
+      if (told.name) setForm((f) => ({ ...f, company: f.company || told.name! }));
     }
   }, []);
 

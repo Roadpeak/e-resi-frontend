@@ -13,6 +13,7 @@ import { GoogleButton } from '../auth/GoogleButton';
 import { ServiceIcon } from './ServiceIcon';
 import { serviceRequestsBase } from '../../lib/services/portal';
 import { cn } from '../../lib/utils';
+import { chip, redPill } from '../join/styles';
 
 /** Survives the trip to sign-in and back (including Google's), per browser. */
 const DRAFT_KEY = 'eresi:serviceRequestDraft';
@@ -52,8 +53,9 @@ function readDraft(): Draft | null {
 function writeDraft(d: Draft) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch { /* private mode */ } }
 function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ } }
 
-const input = 'w-full rounded-xl border border-[#dadce0] bg-white px-4 py-3 text-[15px] text-[#202124] placeholder:text-[#9aa0a6] outline-none transition focus:border-[#1a73e8] focus:ring-2 focus:ring-[#1a73e8]/20';
-const label = 'mb-1.5 block text-[14px] font-medium text-[#202124]';
+const input = 'min-h-[52px] w-full rounded-2xl border-2 border-transparent bg-[var(--s-fill)] px-4 py-3 text-[16px] text-black placeholder:text-[var(--s-faint)] outline-none transition-colors focus:border-black focus:bg-white';
+const label = 'mb-2 block text-[16px] font-bold text-black';
+const asks = 'mb-4 block text-[22px] font-extrabold tracking-[-0.02em] text-black lg:text-[26px]';
 
 export function ServiceRequestForm({ services }: { services: CatalogService[] }) {
   const router = useRouter();
@@ -145,17 +147,17 @@ export function ServiceRequestForm({ services }: { services: CatalogService[] })
 
   return (
     <>
-      <form ref={formRef} onSubmit={submit} noValidate className="rounded-[28px] bg-white p-6 font-google sm:p-10">
+      <form ref={formRef} onSubmit={submit} noValidate className="space-y-11">
         {resumed && isAuthenticated && (
-          <div className="mb-8 flex items-start gap-3 rounded-2xl bg-[#e8f0fe] px-5 py-4 text-[15px] text-[#174ea6]">
+          <div className="flex items-start gap-3 rounded-2xl bg-[#82e0e5] px-5 py-4 text-[16px] font-bold">
             <Check size={18} className="mt-0.5 shrink-0" />
             <span>Welcome back{user?.firstName ? `, ${user.firstName}` : ''}. Your request is just as you left it. Check it over and send it.</span>
           </div>
         )}
 
         {/* Who */}
-        <fieldset data-field="requesterType" className="mb-8">
-          <legend className={label}>I am a…</legend>
+        <fieldset data-field="requesterType">
+          <legend className={asks}>Who&rsquo;s asking?</legend>
           <div className="flex flex-wrap gap-2">
             {REQUESTER_OPTIONS.map((o) => (
               <button
@@ -163,28 +165,27 @@ export function ServiceRequestForm({ services }: { services: CatalogService[] })
                 type="button"
                 onClick={() => set('requesterType', o.value)}
                 className={cn(
-                  'rounded-full border px-4 py-2 text-[14px] font-medium transition',
-                  d.requesterType === o.value ? 'picked border-[#1a73e8] bg-[#e8f0fe] text-[#174ea6]' : 'unpicked border-[#dadce0] text-[#3c4043] hover:bg-[#f8f9fa]',
+                  chip,
+                  d.requesterType === o.value ? 'border-black bg-black text-white' : 'border-[var(--s-fill)] bg-[var(--s-fill)] hover:border-[var(--s-line)]',
                 )}
               >
                 {o.label}
               </button>
             ))}
           </div>
-          {errors.requesterType && <p className="mt-2 text-[13px] text-[#c5221f]">{errors.requesterType}</p>}
+          {errors.requesterType && <p className="mt-2 text-[15px] font-bold text-[var(--s-red-text)]">{errors.requesterType}</p>}
         </fieldset>
 
         {/* What */}
-        <fieldset data-field="services" className="mb-8">
-          <legend className={label}>What should we produce?</legend>
-          <p className="mb-4 text-[14px] text-[#5f6368]">Choose as many as you need.</p>
+        <fieldset data-field="services">
+          <legend className={asks}>Tap all you&rsquo;d like</legend>
           <div className="space-y-5">
             {grouped.map(([cat, list]) => (
               <div key={cat}>
-                <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#5f6368]">
-                  {cat === 'CAPTURE' ? 'Photography and video' : cat === 'IMMERSIVE' ? '3D, VR and tours' : cat.toLowerCase()}
+                <p className="mb-3 text-[16px] font-bold text-[var(--s-muted)]">
+                  {cat === 'CAPTURE' ? 'Photos and film' : cat === 'IMMERSIVE' ? 'Tours people can walk around in' : cat.toLowerCase()}
                 </p>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                   {list.map((s) => {
                     const on = d.services.includes(s.key);
                     return (
@@ -194,17 +195,17 @@ export function ServiceRequestForm({ services }: { services: CatalogService[] })
                         aria-pressed={on}
                         onClick={() => toggle(s.key)}
                         className={cn(
-                          'flex items-start gap-3 rounded-2xl border px-4 py-3 text-left transition',
-                          on ? 'border-[#1a73e8] bg-[#f4f8ff]' : 'border-[#dadce0] hover:bg-[#f8f9fa]',
+                          'relative flex min-h-[150px] cursor-pointer flex-col items-start rounded-[26px] border-[3px] p-5 text-left transition-colors',
+                          on ? 'border-black bg-white' : 'border-[var(--s-fill)] bg-[var(--s-fill)] hover:border-[var(--s-line)]',
                         )}
                       >
-                        <ServiceIcon serviceKey={s.key} category={s.category} size="sm" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[15px] font-medium text-[#202124]">{s.label}</span>
-                          {s.description && <span className="mt-0.5 block text-[13px] leading-snug text-[#5f6368]">{s.description}</span>}
+                        <ServiceIcon serviceKey={s.key} category={s.category} className={s.category === 'CAPTURE' ? 'bg-[#ffc2d1] text-black' : 'bg-[#82e0e5] text-black'} />
+                        <span className="mt-auto block pt-4">
+                          <span className="block text-[17px] font-bold leading-[21px]">{s.label}</span>
+                          {s.description && <span className="mt-1 hidden text-[14.5px] leading-[19px] text-[var(--s-muted)] sm:block">{s.description}</span>}
                         </span>
-                        <span className={cn('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border', on ? 'picked border-[#1a73e8] bg-[#1a73e8] text-white' : 'border-[#9aa0a6]')}>
-                          {on && <Check size={13} strokeWidth={3} />}
+                        <span className={cn('absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full border-2', on ? 'border-[var(--s-red)] bg-[var(--s-red)] text-white' : 'border-[var(--s-line)] bg-white')}>
+                          {on && <Check size={16} strokeWidth={3.2} />}
                         </span>
                       </button>
                     );
@@ -213,94 +214,99 @@ export function ServiceRequestForm({ services }: { services: CatalogService[] })
               </div>
             ))}
           </div>
-          <div className="mt-4">
-            <label className={label} htmlFor="sr-other">Something else</label>
-            <input id="sr-other" className={input} maxLength={300} placeholder="e.g. floor plan drawings, a launch event video" value={d.otherService} onChange={(e) => set('otherService', e.target.value)} />
+          <div className="mt-5 max-w-[560px]">
+            <label className={label} htmlFor="sr-other">Something else?</label>
+            <input id="sr-other" className={input} maxLength={300} placeholder="A launch party, floor plans…" value={d.otherService} onChange={(e) => set('otherService', e.target.value)} />
           </div>
-          {errors.services && <p className="mt-2 text-[13px] text-[#c5221f]">{errors.services}</p>}
+          {errors.services && <p className="mt-2 text-[15px] font-bold text-[var(--s-red-text)]">{errors.services}</p>}
         </fieldset>
 
-        {/* Where and when */}
-        <div className="mb-8 grid gap-5 sm:grid-cols-2">
+        {/* Where, and a few words. Everything else is optional and folded away. */}
+        <div>
+          <p className={asks}>Where, and what for?</p>
+          <div className="grid gap-5 lg:grid-cols-2">
           <div data-field="location">
-            <label className={label} htmlFor="sr-location">Location</label>
-            <input id="sr-location" className={input} maxLength={160} placeholder="e.g. Kilimani, Nairobi" value={d.location} onChange={(e) => set('location', e.target.value)} />
-            {errors.location && <p className="mt-2 text-[13px] text-[#c5221f]">{errors.location}</p>}
+            <label className={label} htmlFor="sr-location">Where is it?</label>
+            <input id="sr-location" className={input} maxLength={160} placeholder="Kilimani, Nairobi" value={d.location} onChange={(e) => set('location', e.target.value)} />
+            {errors.location && <p className="mt-2 text-[15px] font-bold text-[var(--s-red-text)]">{errors.location}</p>}
           </div>
+        <div data-field="details">
+          <label className={label} htmlFor="sr-details">A few words about it</label>
+          <textarea id="sr-details" rows={3} maxLength={3000} className={cn(input, 'resize-y')} placeholder="3 bedroom flat, we want to sell it next month" value={d.details} onChange={(e) => set('details', e.target.value)} />
+          {errors.details && <p className="mt-2 text-[15px] font-bold text-[var(--s-red-text)]">{errors.details}</p>}
+        </div>
+          </div>
+          <details className="mt-5 rounded-[26px] border-2 border-[var(--s-hair)] px-5 open:pb-6">
+            <summary className="cursor-pointer py-4 text-[16px] font-bold">Add more, if you like</summary>
+            <div className="grid gap-5 pt-2 sm:grid-cols-2">
           <div>
-            <label className={label} htmlFor="sr-type">Property type <span className="font-normal text-[#5f6368]">(optional)</span></label>
+            <label className={label} htmlFor="sr-type">Property type</label>
             <select id="sr-type" className={input} value={d.propertyType} onChange={(e) => set('propertyType', e.target.value)}>
               <option value="">Choose…</option>
               {PROPERTY_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </div>
           <div className="sm:col-span-2">
-            <label className={label} htmlFor="sr-address">Address or directions <span className="font-normal text-[#5f6368]">(optional)</span></label>
+            <label className={label} htmlFor="sr-address">Address or directions</label>
             <input id="sr-address" className={input} maxLength={300} placeholder="Building, street, landmark" value={d.address} onChange={(e) => set('address', e.target.value)} />
           </div>
           <div>
-            <label className={label} htmlFor="sr-date">Preferred date <span className="font-normal text-[#5f6368]">(optional)</span></label>
+            <label className={label} htmlFor="sr-date">Preferred date</label>
             <input id="sr-date" type="date" min={today} className={input} value={d.preferredDate} onChange={(e) => set('preferredDate', e.target.value)} />
           </div>
           <div>
-            <label className={label} htmlFor="sr-timing">Timing <span className="font-normal text-[#5f6368]">(optional)</span></label>
+            <label className={label} htmlFor="sr-timing">Timing</label>
             <input id="sr-timing" className={input} maxLength={200} placeholder="e.g. weekday mornings, flexible, before 30 Nov" value={d.timing} onChange={(e) => set('timing', e.target.value)} />
           </div>
           <div>
-            <label className={label} htmlFor="sr-scope">Size or scope <span className="font-normal text-[#5f6368]">(optional)</span></label>
+            <label className={label} htmlFor="sr-scope">Size or scope</label>
             <input id="sr-scope" className={input} maxLength={200} placeholder="e.g. 3-bed, 180 m², or 12 units" value={d.scope} onChange={(e) => set('scope', e.target.value)} />
           </div>
           <div>
-            <label className={label} htmlFor="sr-budget">Budget <span className="font-normal text-[#5f6368]">(optional)</span></label>
+            <label className={label} htmlFor="sr-budget">Budget</label>
             <input id="sr-budget" className={input} maxLength={80} placeholder="e.g. KES 50,000" value={d.budget} onChange={(e) => set('budget', e.target.value)} />
           </div>
-        </div>
-
-        {/* Details */}
-        <div data-field="details" className="mb-6">
-          <label className={label} htmlFor="sr-details">Tell us about the job</label>
-          <textarea id="sr-details" rows={5} maxLength={3000} className={cn(input, 'resize-y')} placeholder="What it’s for, what you’d like delivered, access arrangements, anything we should know." value={d.details} onChange={(e) => set('details', e.target.value)} />
-          {errors.details && <p className="mt-2 text-[13px] text-[#c5221f]">{errors.details}</p>}
-        </div>
-        <div className="mb-8 sm:max-w-sm">
-          <label className={label} htmlFor="sr-phone">Phone for this job <span className="font-normal text-[#5f6368]">(optional)</span></label>
+          <div>
+          <label className={label} htmlFor="sr-phone">Phone for this job</label>
           <input id="sr-phone" type="tel" className={input} maxLength={30} placeholder="+254…" value={d.contactPhone} onChange={(e) => set('contactPhone', e.target.value)} />
         </div>
+            </div>
+          </details>
+        </div>
 
-        {submitError && <p className="mb-4 rounded-xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{submitError}</p>}
+        {submitError && <p className="mb-4 rounded-2xl bg-[#ffe9ee] px-4 py-3 text-[15px] font-bold text-[var(--s-red-text)]">{submitError}</p>}
         <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
           <button
             type="submit"
             disabled={sending}
-            className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-7 py-3.5 text-[15px] font-semibold text-white shadow-sm transition hover:bg-[#1765cc] disabled:opacity-60"
+            className={`${redPill} disabled:opacity-60`}
           >
             {sending && <Loader2 size={17} className="animate-spin" />}
-            {sending ? 'Sending…' : 'Request a quote'}
+            {sending ? 'Sending…' : 'Get my price'}
           </button>
-          <p className="text-[13px] text-[#5f6368]">You’ll get your quote within an hour, by email and in your account.</p>
+          <p className="text-[15px] text-[var(--s-muted)]">By email and in your account, within an hour.</p>
         </div>
       </form>
 
       {/* Sign-in gate: the draft is already saved, so nothing typed is lost. */}
       {gate && (
         <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="sr-gate-title" onClick={() => setGate(false)}>
-          <div className="w-full max-w-[420px] rounded-[28px] bg-white p-7 font-google shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-[420px] rounded-[32px] bg-white p-7" onClick={(e) => e.stopPropagation()}>
             <div className="mb-1 flex items-start justify-between gap-4">
-              <h3 id="sr-gate-title" className="text-[22px] font-semibold tracking-tight text-[#202124]">Sign in to send your request</h3>
-              <button type="button" aria-label="Close" onClick={() => setGate(false)} className="rounded-full p-1 text-[#5f6368] hover:bg-[#f1f3f4]"><X size={20} /></button>
+              <h3 id="sr-gate-title" className="text-[24px] font-extrabold leading-7 tracking-[-0.02em]">Nearly there</h3>
+              <button type="button" aria-label="Close" onClick={() => setGate(false)} className="cursor-pointer rounded-full p-1.5 hover:bg-[var(--s-fill)]"><X size={20} /></button>
             </div>
-            <p className="mb-6 text-[15px] text-[#5f6368]">Your request is saved. Sign in and it will be waiting for you to send.</p>
-            <p className="mb-3 text-[14px] font-medium text-[#202124]">Do you have an e-resi account?</p>
+            <p className="mb-6 text-[16px] leading-[23px] text-[var(--s-muted)]">Log in so we know where to send your price. What you typed is saved.</p>
             <Link
               href={`/login?redirect=${encodeURIComponent(RETURN_PATH)}`}
-              className="mb-3 flex w-full items-center justify-center rounded-xl bg-[#1a73e8] px-5 py-3 text-[15px] font-semibold text-white hover:bg-[#1765cc]"
+              className="mb-3 flex h-[52px] w-full items-center justify-center rounded-full bg-[var(--s-red)] text-[16px] font-bold text-white hover:bg-[var(--s-red-hover)]"
             >
-              Yes, sign in
+              Log in
             </Link>
             <GoogleButton role="INVESTOR" label="Continue with Google" next={RETURN_PATH} />
-            <p className="mt-5 text-center text-[14px] text-[#5f6368]">
-              No account?{' '}
-              <Link href={`/register?redirect=${encodeURIComponent(RETURN_PATH)}`} className="font-medium text-[#1a73e8] hover:underline">Create one</Link>
+            <p className="mt-5 text-center text-[15px] text-[var(--s-muted)]">
+              New here?{' '}
+              <Link href={`/register?redirect=${encodeURIComponent(RETURN_PATH)}`} className="font-bold text-black underline underline-offset-4">Make an account</Link>
             </p>
           </div>
         </div>

@@ -6,6 +6,7 @@ import { Logo } from '../brand/Logo';
 import { UserAvatar } from '../account/UserAvatar';
 import { LocationChip } from './LocationChip';
 import { NotificationBell } from '../notifications/NotificationBell';
+import { FOOTER_COLUMNS } from '../layout/footer-links';
 import { SocialLinks } from '../layout/SocialLinks';
 import { homeLabelFor, homePathFor } from '../../lib/auth/role-home';
 import { useAuthStore } from '../../lib/stores/auth.store';
@@ -20,7 +21,7 @@ export type SocialSection = 'rent' | 'buy' | 'agents' | 'developers' | 'areas' |
  * pages can pass their own links.
  */
 export function SocialShell({
-  section, links, tab, saved = 0, search, bottomBar = true, children,
+  section, links, tab, saved = 0, search, bottomBar = true, fullFooter = false, children,
 }: {
   /** Which place this is in; none on someone's own account pages. */
   section?: SocialSection;
@@ -32,6 +33,8 @@ export function SocialShell({
   search?: React.ReactNode;
   /** Off where the page has its own bottom bar, such as Book a viewing. */
   bottomBar?: boolean;
+  /** Every link on the site, for pages people reach from search. */
+  fullFooter?: boolean;
   children: React.ReactNode;
 }) {
   const { isAuthenticated, user } = useAuthStore();
@@ -85,13 +88,25 @@ export function SocialShell({
       <main className={cn('mx-auto max-w-[1560px] px-4 sm:px-6 lg:px-12', bottomBar ? 'pb-10' : 'pb-8')}>{children}</main>
 
       <footer className="border-t border-[var(--s-hair)]">
+        {fullFooter && (
+          <nav aria-label="All pages" className="mx-auto grid max-w-[1560px] grid-cols-2 gap-x-6 gap-y-9 px-4 pb-4 pt-12 sm:grid-cols-3 sm:px-6 lg:grid-cols-5 lg:px-12">
+            {FOOTER_COLUMNS.map((col) => (
+              <div key={col.heading}>
+                <p className="text-[15px] font-bold">{col.heading}</p>
+                <ul className="mt-3 space-y-2.5 text-[14.5px] text-[var(--s-muted)]">
+                  {col.links.map((l) => <li key={l.href}><Link href={l.href} className="hover:text-black">{l.label}</Link></li>)}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        )}
         <div className={cn('mx-auto flex max-w-[1560px] flex-wrap items-center justify-between gap-x-6 gap-y-4 px-4 pt-7 text-[14px] text-[var(--s-muted)] sm:px-6 lg:px-12 lg:pb-8', bottomBar ? 'pb-24' : 'pb-32')}>
           <span className="flex items-center gap-4">© {new Date().getFullYear()} e-resi <SocialLinks tone="light" /></span>
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 font-medium">
+          {!fullFooter && <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 font-medium">
             {[['/contact', 'Help and contact'], ['/list-agency', 'List your homes'], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([href, label]) => (
               <Link key={href} href={href} className="hover:text-black">{label}</Link>
             ))}
-          </nav>
+          </nav>}
         </div>
       </footer>
 

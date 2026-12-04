@@ -53,3 +53,8 @@
 /* Chats on someone's own pages: black for their side, red for new, like the help window. */
 html.studio.studio .social .bg-\[\#1a73e8\].rounded-br-md { background-color: #000; color: #fff; }
 html.studio.studio .social .bg-\[\#1a73e8\].min-w-5 { background-color: var(--s-red); }
+
+/* Things that arrive on the "join us" pages: a screen, an answer, a reply. */
+@keyframes join-in { from { opacity: 0; transform: translateY(12px); } }
+.join-in { animation: join-in 0.28s ease-out; }
+@media (prefers-reduced-motion: reduce) { .join-in { animation: none; } }

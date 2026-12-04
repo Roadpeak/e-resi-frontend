@@ -32,7 +32,6 @@ const CONTENTS = [
 export default function PrivacyPage() {
   return (
     <PageShell
-      eyebrow="Legal"
       title="Privacy Policy"
       lede={`How we handle personal data on e-resi. Last updated ${UPDATED}.`}
     >

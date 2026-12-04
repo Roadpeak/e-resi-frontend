@@ -40,7 +40,6 @@ const CONTENTS = [
 export default function TermsPage() {
   return (
     <PageShell
-      eyebrow="Legal"
       title="Terms of Service"
       lede={`The agreement between you and e-resi. Last updated ${UPDATED}.`}
     >

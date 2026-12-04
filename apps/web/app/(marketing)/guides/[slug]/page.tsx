@@ -46,7 +46,7 @@ export default async function GuidePage({ params }: Props) {
       {g.faqs?.length ? <JsonLd data={faqSchema(g.faqs)} /> : null}
 
       <article>
-        <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.02em] text-[#18181b] sm:text-[38px]">{g.title}</h1>
+        <h1 className="text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[46px]">{g.title}</h1>
         <p className="mt-3 text-[14px] text-[#71717a]">Updated {updated}</p>
 
         <div className="mt-8 space-y-5 text-[17px] leading-[1.7] text-[#3f3f46]">
@@ -55,7 +55,7 @@ export default async function GuidePage({ params }: Props) {
 
         {g.sections.map((s) => (
           <section key={s.heading} className="mt-10">
-            <h2 className="text-[22px] font-medium tracking-[-0.01em] text-[#18181b]">{s.heading}</h2>
+            <h2 className="text-[24px] font-bold tracking-[-0.01em] text-[#18181b]">{s.heading}</h2>
             <div className="mt-3 space-y-4 text-[17px] leading-[1.7] text-[#3f3f46]">
               {s.paragraphs?.map((p) => <p key={p}>{p}</p>)}
               {s.list && (
@@ -69,7 +69,7 @@ export default async function GuidePage({ params }: Props) {
 
         {g.faqs?.length ? (
           <section className="mt-12">
-            <h2 className="mb-4 text-[22px] font-medium text-[#18181b]">Common questions</h2>
+            <h2 className="mb-4 text-[24px] font-bold text-[#18181b]">Common questions</h2>
             <Faq items={g.faqs} />
           </section>
         ) : null}
@@ -84,7 +84,7 @@ export default async function GuidePage({ params }: Props) {
           <ul className="mt-3 flex flex-wrap gap-2">
             {g.next.map((n) => (
               <li key={n.href}>
-                <Link href={n.href} className="inline-block rounded-full bg-[#18181b] px-4 py-2 text-[15px] text-white hover:bg-[#27272a]">{n.label}</Link>
+                <Link href={n.href} className="inline-block rounded-full bg-[var(--s-fill)] px-5 py-2.5 text-[15.5px] font-bold hover:bg-[var(--s-fill-hover)]">{n.label}</Link>
               </li>
             ))}
           </ul>

@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
-import {
-  PageShell,
-  Section,
-  SplitSection,
-  Card,
-  CardGrid,
-  FeatureCard,
-  HighlightCard,
-  CtaBand,
-  TextLink,
-} from '../../../components/marketing/PageShell';
-import { AccordionItem } from '../../../components/marketing/Accordion';
+import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
+import { FIRST_HOMES } from '../../../components/join/first-homes';
+import { InvestorJoin } from '../../../components/join/InvestorJoin';
+import { JsonLd, breadcrumbs } from '../../../components/seo/JsonLd';
+import { faqSchema } from '../../../components/seo/ContentShell';
+import { ExploreShell } from '../../../components/social/ExploreShell';
+import { fetchJoinHomes } from '../../../lib/api/fetch-join';
+import { propertiesApi } from '../../../lib/api/properties';
+import { toProperty } from '../../../lib/api/queries';
+
+/** Areas come from the homes on sale, refreshed every 5 minutes. */
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Property Investment Kenya — Tour in 3D & VR Before You Buy',
@@ -23,175 +23,39 @@ export const metadata: Metadata = {
     title: 'Property Investment in Kenya — Tour Before You Buy | E-resi',
     description:
       "Cinematic, 3D and VR tours of Kenyan developments, with unit-level availability and "
-      + 'pricing. Every developer KYB-verified.',
+      + 'pricing. From the developers behind them.',
     url: '/for-investors',
     type: 'website',
   },
 };
 
-const HIGHLIGHTS = [
-  'Free to browse, tour and reserve',
-  'Every developer KYB-verified',
-  'Live unit-level availability',
-  'Tour from anywhere, at any hour',
+const QUESTIONS: [string, string][] = [
+  ['Does it cost me anything?', 'No. Looking, saving, chatting and booking a visit are all free.'],
+  ['Can I buy from abroad?', 'Yes, many people do. Take a tour online, ask for a live video call, and talk to the seller yourself.'],
+  ['How do I know who I’m dealing with?', 'Look for the blue tick: it means we checked their papers. Every home also shows who is selling it. Always have an advocate look at the papers before you pay.'],
+  ['Who do I pay?', 'The developer, into the account named in your sale agreement. You never pay for a home through e-resi.'],
+  ['Do I need a headset for the tours?', 'No, your phone is fine. A headset just makes it more fun.'],
 ];
 
-const MODES = [
-  {
-    title: 'Cinematic',
-    body: 'A scroll-driven film of the development. You control the pace — scroll forward through the building, back to look again.',
-  },
-  {
-    title: '3D walkthrough',
-    body: 'Move through the development room by room and get a genuine sense of scale and flow.',
-  },
-  {
-    title: 'VR',
-    body: 'With a headset, stand inside a unit at full scale. For off-plan purchases this is the closest thing to a site visit that exists.',
-  },
-];
-
-const ANSWERS = [
-  ['What does it actually look like?', 'Cinematic film, 3D walkthrough and VR tour — not five phone photos and a render.'],
-  ['Which units are left?', 'Live availability per unit type, with floor number, size and price.'],
-  ['What am I paying for?', 'Floor plans, finishes and the exact unit — before you commit to anything.'],
-  ['Who is the developer?', 'Every developer is KYB-verified before they can list. Company, registration and track record on the page.'],
-  ['Where is it?', 'Mapped location with the surrounding area, so you know the neighbourhood, not just the building.'],
-  ['How do I secure one?', 'Reserve a unit online, or book a viewing if you would rather see it in person first.'],
-];
-
-const FAQS = [
-  [
-    'Does any of this cost me anything?',
-    'No. Browsing, touring, saving shortlists, booking viewings and messaging developers are all free. We are paid by developers for production and listing, not by buyers, and we take no commission on any sale.',
-  ],
-  [
-    'Can I buy from outside Kenya?',
-    'Yes — it is much of what the platform is for. You can tour a development properly at whatever hour suits you, chat directly with the developer’s team, and reserve a unit without booking a flight.',
-  ],
-  [
-    'How do I know the developer is real?',
-    'Every developer is KYB-verified before they can list — company registration, tax registration and director identity are checked. The company and its track record appear on the development page.',
-  ],
-  [
-    'What if the building is not finished?',
-    'For developments still under construction we publish CGI walkthroughs built from the architectural plans, plus construction updates as the building goes up, so you can see progress rather than wait for it.',
-  ],
-  [
-    'Do I need a VR headset?',
-    'No. The cinematic film and 3D walkthrough run in an ordinary browser on a phone or laptop. The VR tour is there if you have a headset and want to stand inside a unit at full scale.',
-  ],
-  [
-    'What does reserving a unit mean?',
-    'It marks that specific unit as held for you and opens a direct line to the developer’s team to complete the purchase. Terms are set by the developer and shown before you commit.',
-  ],
-];
-
-export default function ForInvestorsPage() {
+export default async function ForInvestorsPage() {
+  const qc = new QueryClient();
+  // The first homes are in the page itself, under the key the browser asks for.
+  const [homes] = await Promise.all([fetchJoinHomes(60), qc.prefetchQuery({
+    queryKey: ['properties', FIRST_HOMES],
+    queryFn: async () => {
+      const res = await propertiesApi.list(FIRST_HOMES);
+      return { items: (res.data ?? []).map(toProperty), total: res.meta?.total ?? 0, near: res.meta?.near ?? null };
+    },
+  })]);
+  // The areas with the most homes first, so every button leads somewhere.
+  const count = new Map<string, number>();
+  for (const h of homes) if (h.area) count.set(h.area, (count.get(h.area) ?? 0) + 1);
+  const areas = [...count].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([a]) => a);
   return (
-    <PageShell
-      eyebrow="For Investors"
-      title="Buy property you can actually see."
-      lede="Off-plan purchases and cross-border buying have the same weakness — you commit before you can walk the space. e-resi is built to remove that: tour in cinematic, 3D and VR, then buy from anywhere."
-    >
-      <Section eyebrow="Why it's different" title="What you get as a buyer." prose={false}>
-        <CardGrid cols={4}>
-          {HIGHLIGHTS.map((h) => (
-            <HighlightCard key={h}>{h}</HighlightCard>
-          ))}
-        </CardGrid>
-      </Section>
-
-      <Section
-        eyebrow="Three ways to tour"
-        title="Look as closely as you want to."
-        prose={false}
-      >
-        <CardGrid cols={3}>
-          {MODES.map((m) => (
-            <Card key={m.title} accent>
-              <h3 className="text-[22px] font-semibold tracking-tight text-ink">{m.title}</h3>
-              <p className="mt-3 text-[16px] leading-relaxed text-ink/60">{m.body}</p>
-            </Card>
-          ))}
-        </CardGrid>
-      </Section>
-
-      <Section
-        eyebrow="What a listing tells you"
-        title="The questions a listing should answer."
-        prose={false}
-      >
-        <CardGrid cols={2}>
-          {ANSWERS.map(([q, a]) => (
-            <FeatureCard key={q} title={q}>
-              {a}
-            </FeatureCard>
-          ))}
-        </CardGrid>
-      </Section>
-
-      <SplitSection
-        eyebrow="Buying from abroad"
-        title="No flight required to see it properly."
-        lede="If you are in the diaspora, the usual process means flying in, sending a relative, or trusting a video call."
-        aside={<TextLink href="/properties">Browse developments →</TextLink>}
-      >
-        <Card accent>
-          <h3 className="text-[18px] font-semibold tracking-tight text-ink">Tour on your clock</h3>
-          <p className="mt-2 text-[16px] leading-relaxed text-ink/60">
-            Walk the development properly at whatever hour suits your timezone, as many
-            times as you want, without booking anything.
-          </p>
-        </Card>
-        <Card accent>
-          <h3 className="text-[18px] font-semibold tracking-tight text-ink">
-            Talk to the developer directly
-          </h3>
-          <p className="mt-2 text-[16px] leading-relaxed text-ink/60">
-            Chat with the developer&apos;s team from the property page — no intermediary
-            relaying questions on your behalf.
-          </p>
-        </Card>
-        <Card accent>
-          <h3 className="text-[18px] font-semibold tracking-tight text-ink">
-            Reserve without flying in
-          </h3>
-          <p className="mt-2 text-[16px] leading-relaxed text-ink/60">
-            Secure the unit online. Every developer is verified before listing, so you
-            know who you are dealing with.
-          </p>
-        </Card>
-      </SplitSection>
-
-      <Section eyebrow="Off-plan" title="Off-plan, without the guesswork.">
-        <p>
-          Buying off-plan usually means committing on the strength of a render. For
-          developments still under construction, we produce CGI walkthroughs from the
-          architectural plans and publish construction updates as the building goes up —
-          so you can see progress rather than wait for it.
-        </p>
-      </Section>
-
-      <SplitSection
-        eyebrow="FAQ"
-        title="Frequently asked questions"
-        lede="Answers to what buyers and investors ask us most."
-        aside={<TextLink href="/contact">Ask us something else →</TextLink>}
-      >
-        {FAQS.map(([q, a], i) => (
-          <AccordionItem key={q} question={q} defaultOpen={i === 0}>
-            {a}
-          </AccordionItem>
-        ))}
-      </SplitSection>
-
-      <CtaBand
-        title="Start looking."
-        lede="Browse developments for sale, or find somewhere to rent."
-        primary={{ label: 'Browse properties', href: '/properties' }}
-        secondary={{ label: 'Find a rental', href: '/rent' }}
-      />
-    </PageShell>
+    <ExploreShell fullFooter>
+      <JsonLd data={faqSchema(QUESTIONS)} />
+      <JsonLd data={breadcrumbs([{ name: 'Home', path: '/' }, { name: 'For investors', path: '/for-investors' }])} />
+      <HydrationBoundary state={dehydrate(qc)}><InvestorJoin areas={areas} questions={QUESTIONS} /></HydrationBoundary>
+    </ExploreShell>
   );
 }

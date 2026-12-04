@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { TINT } from '../../../components/join/styles';
 import { ContentShell } from '../../../components/seo/ContentShell';
 import { JsonLd, breadcrumbs, itemList } from '../../../components/seo/JsonLd';
 import { GUIDES } from '../../../lib/guides';
@@ -16,17 +17,15 @@ export default function Guides() {
     <ContentShell trail={[{ name: 'Home', path: '/' }, { name: 'Guides' }]}>
       <JsonLd data={breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }])} />
       <JsonLd data={itemList('Property guides', GUIDES.map((g) => ({ url: `/guides/${g.slug}`, name: g.title })))} />
-      <h1 className="text-[32px] font-semibold tracking-[-0.02em] text-[#18181b] sm:text-[40px]">Property guides</h1>
-      <p className="mt-3 text-[17px] leading-relaxed text-[#52525b]">
-        What to check, what to ask and what it costs — for buying and renting property in Kenya.
-      </p>
-      <ul className="mt-10 divide-y divide-[#ececec] border-y border-[#ececec]">
-        {GUIDES.map((g) => (
-          <li key={g.slug} className="py-6">
-            <h2 className="text-[20px] font-medium text-[#18181b]">
-              <Link href={`/guides/${g.slug}`} className="hover:underline">{g.title}</Link>
-            </h2>
-            <p className="mt-1.5 text-[16px] text-[#52525b]">{g.summary}</p>
+      <h1 className="text-[40px] font-extrabold tracking-[-0.03em] sm:text-[52px]" style={{ lineHeight: 1.06 }}>Good to know first</h1>
+      <p className="mt-3 text-[18px] leading-[26px] text-[var(--s-muted)]">Short guides to buying and renting in Kenya.</p>
+      <ul className="mt-9 space-y-4">
+        {GUIDES.map((g, i) => (
+          <li key={g.slug}>
+            <Link href={`/guides/${g.slug}`} className="block rounded-[28px] p-6 transition-transform hover:-translate-y-1 lg:p-8" style={{ background: [TINT.cyan, TINT.yellow, TINT.pink, TINT.green][i % 4] }}>
+              <h2 className="text-[23px] font-extrabold tracking-[-0.02em] lg:text-[28px]" style={{ lineHeight: 1.15 }}>{g.title}</h2>
+              <p className="mt-2 text-[16px] leading-[23px]">{g.summary}</p>
+            </Link>
           </li>
         ))}
       </ul>

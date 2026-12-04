@@ -1,33 +1,22 @@
 import Link from 'next/link';
-import { PropertiesNavbar } from '../marketplace/PropertiesNavbar';
-import { FooterLight } from '../layout/FooterLight';
+import { ExploreShell } from '../social/ExploreShell';
 
-/**
- * Plain reading layout for guides and the FAQ: the marketplace navbar, a
- * breadcrumb, a narrow measure for text, and the footer. No hero art — the
- * words are the point of these pages.
- */
-export function ContentShell({ trail, children, wide }: {
-  trail: { name: string; path?: string }[];
-  children: React.ReactNode;
-  wide?: boolean;
-}) {
+/** The frame of the guides: a trail back, and a narrow column to read. */
+export function ContentShell({ trail, children }: { trail: { name: string; path?: string }[]; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-white">
-      <PropertiesNavbar />
-      <main className={`mx-auto px-4 pb-20 pt-24 sm:px-6 ${wide ? 'max-w-[1100px]' : 'max-w-[760px]'}`}>
-        <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-[13.5px] text-[#6b6b70]">
+    <ExploreShell fullFooter>
+      <div className="mx-auto max-w-[760px] pb-10 pt-7 lg:pt-10">
+        <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-[14.5px] text-[var(--s-muted)]">
           {trail.map((t, i) => (
             <span key={t.name} className="flex items-center gap-2">
               {i > 0 && <span>/</span>}
-              {t.path ? <Link href={t.path} className="hover:text-[#111112]">{t.name}</Link> : <span className="text-[#111112]">{t.name}</span>}
+              {t.path ? <Link href={t.path} className="hover:text-black">{t.name}</Link> : <span className="text-black">{t.name}</span>}
             </span>
           ))}
         </nav>
         {children}
-      </main>
-      <FooterLight />
-    </div>
+      </div>
+    </ExploreShell>
   );
 }
 
