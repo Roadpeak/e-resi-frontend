@@ -51,7 +51,7 @@ export function SaleCard({ property: p, priority = false, onMap }: {
   return (
     <article aria-label={p.name} className="min-w-0">
       <div className="mb-2.5">
-        {poster.href ? <Link href={poster.href} className="inline-flex max-w-full items-center gap-2.5">{who}</Link> : <span className="flex items-center gap-2.5">{who}</span>}
+        {poster.href ? <Link href={poster.href} className="flex w-fit max-w-full items-center gap-2.5">{who}</Link> : <span className="flex items-center gap-2.5">{who}</span>}
       </div>
 
       <PhotoSwipe photos={photos} alt={p.name} priority={priority} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"

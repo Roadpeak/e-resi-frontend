@@ -496,7 +496,7 @@ function MoreHomes({ listing }: { listing: RentListing }) {
         <h2 className="text-[22px] leading-7 lg:text-[26px]">More homes to rent</h2>
         <Link href="/rent" className="flex h-10 shrink-0 items-center gap-1 text-[15.5px] font-bold">See all <ChevronRight size={19} aria-hidden /></Link>
       </div>
-      <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 min-[1500px]:grid-cols-4">
+      <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 min-[1380px]:grid-cols-4">
         {[...others].sort((a, b) => near(a) - near(b) || gap(a) - gap(b)).slice(0, 3).map((l) => <RentCard key={l.id} listing={l} />)}
       </div>
     </section>

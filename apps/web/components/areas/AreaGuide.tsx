@@ -98,7 +98,7 @@ export function AreaGuide({ slug }: { slug: string }) {
         <section id="nearby" className="scroll-mt-32 pt-12">
           <Heading title="Nearby" />
           {!!nearby?.categories.length && (
-            <ul className="mb-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 min-[1500px]:grid-cols-4 lg:gap-4">
+            <ul className="mb-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 min-[1380px]:grid-cols-4 lg:gap-4">
               {nearby.categories.map((c, i) => {
                 const Icon = KINDS[c.key] ?? MapPin;
                 return (
@@ -120,7 +120,7 @@ export function AreaGuide({ slug }: { slug: string }) {
       {!!agents?.data.length && (
         <section id="agents" className="scroll-mt-32 pt-12">
           <Heading title={`Agents who know ${a.name}`} href="/agents" more="All agents" />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 min-[1500px]:grid-cols-4 lg:gap-6">{agents.data.map((g, i) => <AgentPost key={g.id} agent={g} index={i} />)}</div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 min-[1380px]:grid-cols-4 lg:gap-6">{agents.data.map((g, i) => <AgentPost key={g.id} agent={g} index={i} />)}</div>
         </section>
       )}
     </>

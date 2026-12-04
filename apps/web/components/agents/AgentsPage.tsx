@@ -53,7 +53,7 @@ export function AgentsPage() {
   const meta = data?.meta;
   const narrowed = kind !== 'ALL' || !!specialty || !!search;
   const clear = () => { setKind('ALL'); setSpecialty(undefined); setQuery(''); setSearch(''); setPage(1); };
-  const grid = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 min-[1500px]:grid-cols-4 lg:gap-6';
+  const grid = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 min-[1380px]:grid-cols-4 lg:gap-6';
   const solid = 'flex h-12 cursor-pointer items-center rounded-full bg-[var(--s-red)] px-6 text-[15.5px] font-bold text-white hover:bg-[var(--s-red-hover)]';
 
   return (

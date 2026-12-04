@@ -9,7 +9,7 @@ import { ReelsStrip } from '../reels/ReelsStrip';
 
 /** What the rent and sale feeds are built from. */
 
-export const grid = 'grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 min-[1500px]:grid-cols-4 lg:gap-y-12';
+export const grid = 'grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 min-[1380px]:grid-cols-4 lg:gap-y-12';
 export const pill = 'flex h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[14.5px] font-bold transition-colors';
 export const quiet = 'bg-[var(--s-fill)] text-black hover:bg-[var(--s-fill-hover)]';
 export const solid = 'flex h-12 cursor-pointer items-center rounded-full bg-[var(--s-red)] px-6 text-[15.5px] font-bold text-white hover:bg-[var(--s-red-hover)]';
