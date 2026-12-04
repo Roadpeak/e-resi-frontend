@@ -17,9 +17,11 @@ export interface ProfileStat { n: string; label: string; to?: string }
  * they are and how to reach them, then tabs of what they have posted. Every
  * tab is in the page from the start, so search engines read all of it.
  */
-export function Profile({ name, image, verified, meta, stats, actions, bio, website, socials, reelsHref, tabs, wide = false }: {
+export function Profile({ name, image, verified, meta, stats, actions, bio, site, website, socials, reelsHref, tabs, wide = false }: {
   name: string; image?: string | null; verified: boolean; meta: string; stats: ProfileStat[]; actions: React.ReactNode;
-  bio?: string | null; website?: string | null; socials?: Partial<Record<string, string>> | null;
+  bio?: string | null; website?: string | null;
+  /** Their own website that e-resi runs for them. Shown first. */
+  site?: string | null; socials?: Partial<Record<string, string>> | null;
   /** Rings the picture and opens their reels. */
   reelsHref?: string;
   tabs: ProfileTab[];
@@ -62,7 +64,7 @@ export function Profile({ name, image, verified, meta, stats, actions, bio, webs
 
           <div className="mt-5 flex items-start justify-center gap-2 sm:justify-start">{actions}</div>
           {bio?.trim() && <Bio text={bio.trim()} />}
-          <Links website={website} socials={socials} />
+          <Links site={site} website={website} socials={socials} />
         </div>
       </header>
 
@@ -129,14 +131,18 @@ function webAddress(value: string | null | undefined, host?: string): URL | null
   } catch { return null; }
 }
 
-function Links({ website, socials: given }: { website?: string | null; socials?: Partial<Record<string, string>> | null }) {
-  const site = webAddress(website);
+function Links({ site, website, socials: given }: { site?: string | null; website?: string | null; socials?: Partial<Record<string, string>> | null }) {
+  const host = (u: URL) => u.hostname.replace(/^www\./, '');
+  const own = webAddress(site);
+  const other = webAddress(website);
+  // Some agents typed the same address in twice.
+  const sites = [own, other && (!own || host(other) !== host(own)) ? other : null].filter((u): u is URL => !!u);
   const socials = NETWORKS.flatMap((n) => { const u = webAddress(given?.[n.key], n.host); return u ? [{ ...n, href: u.href }] : []; });
-  if (!site && socials.length === 0) return null;
+  if (!sites.length && socials.length === 0) return null;
   const item = 'flex min-h-9 items-center gap-1.5 text-[15px] font-bold hover:opacity-70';
   return (
     <p className="mt-2 flex flex-wrap items-center justify-center gap-x-5 sm:justify-start">
-      {site && <a href={site.href} target="_blank" rel="nofollow noopener noreferrer" className={item}><Globe size={17} aria-hidden /> {site.hostname.replace(/^www\./, '')}</a>}
+      {sites.map((u) => <a key={u.href} href={u.href} target="_blank" rel={u === own ? 'noopener' : 'nofollow noopener noreferrer'} className={item}><Globe size={17} className="shrink-0" aria-hidden /> <span className="[overflow-wrap:anywhere]">{host(u)}</span></a>)}
       {socials.map((s) => <a key={s.key} href={s.href} target="_blank" rel="nofollow noopener noreferrer" className={item}><s.icon size={17} /> {s.label}</a>)}
     </p>
   );

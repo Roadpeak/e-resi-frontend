@@ -49,7 +49,7 @@ export function AgentProfile({ agentId }: { agentId: string }) {
   ];
 
   return (
-    <Profile name={a.displayName} image={a.logoUrl ?? a.photoUrl} verified bio={a.bio} website={a.website} socials={a.socials as Partial<Record<string, string>> | null}
+    <Profile name={a.displayName} image={a.logoUrl ?? a.photoUrl} verified bio={a.bio} site={a.siteUrl} website={a.website} socials={a.socials as Partial<Record<string, string>> | null}
       meta={[roleOf(a), a.location, a.yearsExperience && `${a.yearsExperience} year${a.yearsExperience === 1 ? '' : 's'} in property`].filter(Boolean).join(' · ')}
       reelsHref={total > 0 ? `/reels?agent=${a.id}` : undefined} tabs={tabs}
       stats={[

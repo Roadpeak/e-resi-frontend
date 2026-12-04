@@ -143,7 +143,7 @@ export function FindAgentModal({
                 </div>
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {agents.map((a, i) => <AgentPost key={a.id} agent={a} index={i} />)}
+                  {agents.map((a) => <AgentPost key={a.id} agent={a} />)}
                 </div>
               )}
             </div>

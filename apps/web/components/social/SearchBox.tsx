@@ -28,7 +28,7 @@ export function SearchBox({ query, onQuery, live, onGo, focus = false, label, pl
     }}>
       <Search size={19} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--s-faint)]" />
       <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" placeholder={placeholder} aria-label={label}
-        className="h-12 w-full rounded-full border-2 border-transparent bg-[var(--s-fill)] pl-11 pr-11 text-[16px] font-medium text-black outline-none placeholder:font-normal placeholder:text-[var(--s-faint)] focus:border-black focus:bg-white lg:h-11 lg:text-[15px]" />
+        className="h-12 w-full rounded-full border-2 border-transparent bg-[var(--s-fill)] pl-11 pr-11 text-[16px] font-medium text-black outline-none text-ellipsis placeholder:font-normal placeholder:text-[var(--s-faint)] focus:border-black focus:bg-white lg:h-11 lg:text-[15px]" />
       {q && (
         <button type="button" aria-label="Clear search" onClick={() => { setQ(''); onQuery(undefined); input.current?.focus(); }}
           className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[var(--s-muted)] hover:bg-[var(--s-fill-hover)]"><X size={17} /></button>

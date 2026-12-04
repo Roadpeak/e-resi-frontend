@@ -63,6 +63,8 @@ export interface Agent {
   closedVolume: number;
   /** Computed by the API from the track record: "Proven closer", "Highly rated"… */
   badges: string[];
+  /** Their own website on e-resi or their connected domain, once live. Profile only. */
+  siteUrl?: string | null;
   /** What they have up now, with a few pictures. Directory only. */
   showcase?: {
     forSale: number; forRent: number; reels: number; photos: string[];

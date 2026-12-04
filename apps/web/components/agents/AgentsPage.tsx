@@ -7,7 +7,8 @@ import { ArrowRight, Search, UsersRound, X } from 'lucide-react';
 import { agentsApi, type AgentKind, type AgentSpecialty } from '../../lib/api/agents';
 import { cn } from '../../lib/utils';
 import { ReelsStrip } from '../reels/ReelsStrip';
-import { AgentPost, AgentPostSkeleton } from './AgentPost';
+import { PersonCardSkeleton } from '../social/PersonCard';
+import { AgentPost } from './AgentPost';
 
 const PAGE_SIZE = 12;
 
@@ -85,7 +86,7 @@ export function AgentsPage() {
       </p>
 
       {isLoading ? (
-        <div className={grid}>{[0, 1, 2].map((i) => <AgentPostSkeleton key={i} />)}</div>
+        <div className={grid}>{[0, 1, 2, 3].map((i) => <PersonCardSkeleton key={i} />)}</div>
       ) : agents.length === 0 ? (
         <div className="flex flex-col items-center px-6 py-16 text-center">
           <span className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--s-fill)]"><UsersRound size={34} aria-hidden /></span>
@@ -94,7 +95,7 @@ export function AgentsPage() {
           {isError ? <button type="button" onClick={() => void refetch()} className={solid}>Try again</button> : narrowed && <button type="button" onClick={clear} className={solid}>See everyone</button>}
         </div>
       ) : (
-        <div className={cn(grid, 'transition-opacity', isFetching && 'opacity-60')}>{agents.map((a, i) => <AgentPost key={a.id} agent={a} index={i} />)}</div>
+        <div className={cn(grid, 'transition-opacity', isFetching && 'opacity-60')}>{agents.map((a) => <AgentPost key={a.id} agent={a} />)}</div>
       )}
 
       {meta && meta.totalPages > 1 && (

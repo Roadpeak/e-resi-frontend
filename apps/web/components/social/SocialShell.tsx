@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Clapperboard, Heart, House, Search, UserRound } from 'lucide-react';
 import { Logo } from '../brand/Logo';
 import { UserAvatar } from '../account/UserAvatar';
+import { LocationChip } from './LocationChip';
 import { NotificationBell } from '../notifications/NotificationBell';
 import { SocialLinks } from '../layout/SocialLinks';
 import { homeLabelFor, homePathFor } from '../../lib/auth/role-home';
@@ -44,18 +45,20 @@ export function SocialShell({
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b border-[var(--s-hair)] bg-white">
-        <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-4 px-4 sm:px-6 lg:px-12 lg:h-[72px] lg:gap-6 xl:gap-8">
+        <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-12 lg:h-[72px] lg:gap-5 min-[1180px]:gap-6 xl:gap-8">
           <Link href="/" aria-label="e-resi home" className="shrink-0"><Logo markSize={28} textClassName="text-black text-[1.2rem]" /></Link>
 
-          <nav aria-label="Main" className="hidden h-full items-center gap-5 lg:flex xl:gap-7">
+          <nav aria-label="Main" className="hidden h-full items-center gap-3.5 lg:flex min-[1180px]:gap-5 xl:gap-7">
             {[...places.slice(0, 2), { key: 'reels', label: 'Reels', href: links.reels }, ...places.slice(2)].map((k) => (
               <Link key={k.key} href={k.href} aria-current={k.key === section ? 'page' : undefined}
-                className={cn('flex h-full items-center border-b-[3px] pt-[3px] text-[15px] font-bold xl:text-[16px] transition-colors', k.key === section ? 'border-black text-black' : 'border-transparent text-[var(--s-faint)] hover:text-black')}>{k.label}</Link>
+                className={cn('flex h-full items-center border-b-[3px] pt-[3px] text-[14px] font-bold min-[1180px]:text-[15px] xl:text-[16px] transition-colors', k.key === section ? 'border-black text-black' : 'border-transparent text-[var(--s-faint)] hover:text-black')}>{k.label}</Link>
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 lg:flex-1 lg:justify-end lg:gap-3">
-            <div className="hidden min-w-0 max-w-[330px] flex-1 lg:block">{search}</div>
+          <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2 lg:flex-1 lg:justify-end lg:gap-1.5 min-[1180px]:gap-3">
+            {/* Beside the menu; where they are, saved homes and the rest keep to the right. */}
+            {search && <div className="mr-auto hidden min-w-0 max-w-[330px] flex-1 lg:block">{search}</div>}
+            <LocationChip />
             <Link href={links.saved} aria-label={saved ? `Saved homes, ${saved}` : 'Saved homes'} className="relative hidden h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-[var(--s-fill)] lg:flex">
               <Heart size={23} className={tab === 'saved' ? 'fill-black' : ''} aria-hidden /><Dot n={saved} />
             </Link>
@@ -65,7 +68,7 @@ export function SocialShell({
                 <Link href={account} aria-label={homeLabelFor(user.role)} className="shrink-0"><UserAvatar user={user} size={38} /></Link>
               </>
             ) : (
-              <Link href={account} className="flex h-9 shrink-0 items-center rounded-full bg-[var(--s-red)] px-4 text-[14.5px] font-bold text-white transition-colors hover:bg-[var(--s-red-hover)] lg:h-11 lg:px-6 lg:text-[15.5px]">Log in</Link>
+              <Link href={account} className="flex h-9 shrink-0 items-center rounded-full bg-[var(--s-red)] px-4 text-[14.5px] font-bold text-white transition-colors hover:bg-[var(--s-red-hover)] lg:h-11 lg:px-4 lg:text-[15.5px] min-[1180px]:px-6">Log in</Link>
             )}
           </div>
         </div>

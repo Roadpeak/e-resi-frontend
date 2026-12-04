@@ -120,7 +120,7 @@ export function AreaGuide({ slug }: { slug: string }) {
       {!!agents?.data.length && (
         <section id="agents" className="scroll-mt-32 pt-12">
           <Heading title={`Agents who know ${a.name}`} href="/agents" more="All agents" />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 min-[1380px]:grid-cols-4 lg:gap-6">{agents.data.map((g, i) => <AgentPost key={g.id} agent={g} index={i} />)}</div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 min-[1380px]:grid-cols-4 lg:gap-6">{agents.data.map((g) => <AgentPost key={g.id} agent={g} />)}</div>
         </section>
       )}
     </>

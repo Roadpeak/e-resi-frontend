@@ -6,9 +6,9 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Building2, WifiOff } from 'lucide-react';
 import { developersApi } from '../../lib/api/developers';
 import { cn } from '../../lib/utils';
-import { AgentPostSkeleton } from '../agents/AgentPost';
 import { ReelsStrip } from '../reels/ReelsStrip';
 import { DeveloperPost } from './DeveloperPost';
+import { PersonCardSkeleton } from '../social/PersonCard';
 import { SearchBox } from '../social/SearchBox';
 import { Bright, Empty, pill, quiet, solid, white } from '../social/feed';
 
@@ -34,7 +34,7 @@ export function DevelopersPage() {
       <div className="mb-5 flex flex-col gap-4 pt-5 lg:mb-7 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:pt-9">
         <div>
           <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.02em] lg:text-[40px] lg:leading-[46px]">Property developers in Kenya</h1>
-          <p className="mt-1 text-[15.5px] text-[var(--s-muted)] lg:text-[17px]">See who is building, where, and talk to them directly.</p>
+          <p className="mt-1 text-[15.5px] text-[var(--s-muted)] lg:text-[17px]">See who is building, where, and the homes they have.</p>
         </div>
         <div className="w-full lg:max-w-[360px]"><SearchBox query={q} onQuery={setQ} live onGo={() => undefined} label="Search developers" placeholder="Name, building or area" /></div>
       </div>
@@ -44,11 +44,11 @@ export function DevelopersPage() {
           {q && <button type="button" onClick={() => setQ(undefined)} className="ml-3 cursor-pointer py-1 font-bold text-[var(--s-red-text)]">Clear</button>}</p>
       )}
 
-      {isLoading ? <div className={grid}>{[0, 1, 2].map((i) => <AgentPostSkeleton key={i} />)}</div>
+      {isLoading ? <div className={grid}>{[0, 1, 2, 3].map((i) => <PersonCardSkeleton key={i} />)}</div>
         : isError && !data ? <Empty icon={WifiOff} title="Developers did not load" body="Check your connection and try again." action={<button type="button" onClick={() => void refetch()} className={solid}>Try again</button>} />
           : list.length === 0 ? <Empty icon={Building2} title={q ? 'No developers match' : 'No developers yet'} body={q ? 'Try another name or area.' : 'They show up here with their first development.'}
             action={q ? <button type="button" onClick={() => setQ(undefined)} className={solid}>See everyone</button> : <Link href="/properties" className={solid}>See homes for sale</Link>} />
-            : <div className={cn(grid, 'transition-opacity', isFetching && 'opacity-60')}>{list.map((d, i) => <DeveloperPost key={d.id} developer={d} index={i} />)}</div>}
+            : <div className={cn(grid, 'transition-opacity', isFetching && 'opacity-60')}>{list.map((d) => <DeveloperPost key={d.id} developer={d} />)}</div>}
 
       {meta && meta.totalPages > 1 && (
         <div className="mt-8 flex items-center justify-center gap-4 text-[15px]">

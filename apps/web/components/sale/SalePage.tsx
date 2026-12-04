@@ -89,7 +89,7 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
 
   // Homes near the visitor lead, until they pick an order of their own.
   const { position, start } = useVisitorLocation();
-  useEffect(() => { start(); }, [start]);
+  useEffect(() => { start(true); }, [start]);
   const sorted = !!filters.sortBy && filters.sortBy !== 'featured';
   const place = position && !sorted ? { near: `${position.lat},${position.lng}`, ...(position.exact ? {} : { nearApprox: true }) } : {};
 

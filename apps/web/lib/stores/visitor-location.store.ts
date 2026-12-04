@@ -11,7 +11,7 @@ import { propertiesApi } from '../api/properties';
  *
  * Positions are rounded to about 100 metres before they are kept or sent.
  */
-interface Position { lat: number; lng: number; exact: boolean; city?: string | null }
+interface Position { lat: number; lng: number; exact: boolean; city?: string | null; /** The neighbourhood or town, once looked up. Exact positions only. */ name?: string | null }
 
 interface VisitorLocation {
   position: Position | null;
@@ -20,8 +20,13 @@ interface VisitorLocation {
   problem: 'blocked' | 'declined' | 'unavailable' | null;
   /** They asked us to stop using their location. */
   off: boolean;
-  /** Runs once per page load: uses what is already allowed, asks at most once a week. */
-  start: () => void;
+  /** True once there is a position, or we know there is none without asking. */
+  ready: boolean;
+  /**
+   * Uses what is already allowed. With `ask`, on pages that lead with homes
+   * nearby, it also asks the visitor, at most once a week.
+   */
+  start: (ask?: boolean) => void;
   /** The visitor pressed the button. */
   locate: () => void;
   stop: () => void;
@@ -45,7 +50,7 @@ const round = (n: number) => Math.round(n * 1000) / 1000;
 function savedPosition(): Position | null {
   try {
     const s = JSON.parse(read(SAVED) ?? '');
-    return Number.isFinite(s.lat) && Number.isFinite(s.lng) && Date.now() - s.at < KEEP ? { lat: s.lat, lng: s.lng, exact: true } : null;
+    return Number.isFinite(s.lat) && Number.isFinite(s.lng) && Date.now() - s.at < KEEP ? { lat: s.lat, lng: s.lng, exact: true, city: s.city ?? null, name: s.name ?? null } : null;
   } catch { return null; }
 }
 
@@ -88,8 +93,21 @@ async function roughPosition(): Promise<Position | null> {
 }
 
 let started = false;
+let asked = false;
 
 export const useVisitorLocation = create<VisitorLocation>((set, get) => {
+  const keep = (p: Position) => write(SAVED, JSON.stringify({ lat: p.lat, lng: p.lng, name: p.name, city: p.city, at: Date.now() }));
+
+  /** Puts a name to an exact position. Homes nearby never wait for it. */
+  async function nameIt({ lat, lng }: Position) {
+    const place = await propertiesApi.placeName(lat, lng).then((r) => r.place, () => null);
+    const now = get().position;
+    if (!place || !now?.exact || now.lat !== lat || now.lng !== lng) return;
+    const named = { ...now, name: place.name, city: place.city };
+    keep(named);
+    set({ position: named });
+  }
+
   async function fromDevice(pressed: boolean) {
     if (get().locating) return;
     if (typeof navigator === 'undefined' || !navigator.geolocation || !window.isSecureContext) {
@@ -101,9 +119,17 @@ export const useVisitorLocation = create<VisitorLocation>((set, get) => {
       const { coords } = await devicePosition();
       if (get().off) return;
       const exact = coords.accuracy <= EXACT_WITHIN_M;
-      const position = { lat: round(coords.latitude), lng: round(coords.longitude), exact };
-      if (exact) write(SAVED, JSON.stringify({ lat: position.lat, lng: position.lng, at: Date.now() }));
-      set({ position, problem: pressed && !exact ? 'unavailable' : null });
+      const before = get().position;
+      const lat = round(coords.latitude);
+      const lng = round(coords.longitude);
+      const same = exact && before?.exact && before.lat === lat && before.lng === lng;
+      // The old name stays up while the new one is looked up: they are usually the same place.
+      const position: Position = { lat, lng, exact, ...(before?.exact === exact && { name: before.name, city: before.city }) };
+      if (exact) keep(position);
+      // A device that only knows the city is no better than the rough position already shown.
+      if (exact || !before) set({ position });
+      set({ problem: pressed && !exact ? 'unavailable' : null });
+      if (exact && !(same && position.name)) void nameIt(position);
     } catch (err) {
       const refused = (err as GeolocationPositionError).code === 1;
       if (refused) {
@@ -112,28 +138,35 @@ export const useVisitorLocation = create<VisitorLocation>((set, get) => {
       }
       if (pressed) set({ problem: !refused ? 'unavailable' : (await permission()) === 'denied' ? 'blocked' : 'declined' });
     } finally {
-      set({ locating: false });
+      set({ locating: false, ready: true });
     }
   }
 
   return {
-    position: null, locating: false, problem: null, off: false,
+    position: null, locating: false, problem: null, off: false, ready: false,
 
-    start: () => {
-      if (started) return;
+    start: (ask = false) => {
+      const first = !started;
       started = true;
-      if (read(OFF)) { set({ off: true }); return; }
+      if (!first && (!ask || asked)) return;
+      if (ask) asked = true;
+      if (read(OFF)) { set({ off: true, ready: true }); return; }
 
-      const saved = savedPosition();
-      if (saved) set({ position: saved });
-      else {
+      const saved = first ? savedPosition() : null;
+      if (saved) {
+        set({ position: saved, ready: true });
+        if (!saved.name) void nameIt(saved);
+      } else if (first) {
         // Good enough to lead with the right city while the visitor decides.
-        void roughPosition().then((p) => { if (p && !get().position && !get().off) set({ position: p }); });
+        void roughPosition().then((p) => {
+          if (p && !get().position && !get().off) set({ position: p });
+          set({ ready: true });
+        });
       }
 
       void permission().then((state) => {
-        const asked = Number(read(ASKED)) || 0;
-        if (state === 'granted' || (state === 'prompt' && Date.now() - asked > WEEK)) {
+        const last = Number(read(ASKED)) || 0;
+        if ((state === 'granted' && first) || (state === 'prompt' && ask && Date.now() - last > WEEK)) {
           if (state === 'prompt') write(ASKED, String(Date.now()));
           void fromDevice(false);
         } else if (state === 'denied' && saved) {

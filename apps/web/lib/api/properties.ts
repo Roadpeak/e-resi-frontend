@@ -77,6 +77,9 @@ export const propertiesApi = {
     city: string | null; country: string | null; latitude: number | null; longitude: number | null;
   }>('/properties/visitor-area'),
 
+  /** What people call the place at a position, such as Kilimani. */
+  placeName: (lat: number, lng: number) => apiClient.get<{ place: { name: string; city: string | null } | null }>(`/properties/place-name?lat=${lat}&lng=${lng}`),
+
   /**
    * Mini-site branding. Separate from the listing update because these are
    * presentation settings; whiteLabel and customDomain are admin-only and
