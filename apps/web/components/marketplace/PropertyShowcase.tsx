@@ -174,36 +174,26 @@ export function PropertyShowcase({ properties }: { properties: ShowcaseProperty[
             </div>
 
             {/* What it is listed for, top left. */}
-            <div className="absolute left-5 top-5 z-10 flex gap-1.5">
-              {property.deals.map((d) => (
-                <span
-                  key={d}
-                  className={`rounded-full px-3 py-1 font-google text-[11px] font-semibold uppercase tracking-[0.08em] shadow-[0_2px_8px_rgba(0,0,0,0.25)] ${d === 'Selling' ? 'bg-[#FFE345] text-[#14120a]' : 'bg-white text-[#0149FE]'}`}
-                >
-                  {d}
-                </span>
-              ))}
-            </div>
+            <span className="absolute left-5 top-5 z-10 rounded-full bg-white/90 px-3.5 py-1.5 font-google text-[14px] font-medium leading-none text-[#14120a]">
+              {property.deals.length > 1 ? 'For sale and rent' : property.deals[0] === 'Renting' ? 'For rent' : 'For sale'}
+            </span>
 
             {/* Number — positional, so it stays sequential whatever we fetch. */}
             <span className="absolute top-5 right-5 font-display text-5xl font-light text-chalk/10 z-10">
               {String(i + 1).padStart(2, '0')}
             </span>
 
-            {/* Meta */}
-            <div className="card-meta absolute bottom-0 left-0 right-0 p-6 z-10">
-              <h3 className="font-google font-bold tracking-tight text-white text-2xl leading-tight mb-1.5">
-                {property.name}
-              </h3>
-              <p className="flex items-center gap-1.5 text-white/80 text-sm tracking-wide">
-                <MapPin size={14} className="shrink-0 text-[#FFE345]" aria-hidden="true" />
-                {property.location}
-              </p>
-
-              {/* Always shown: phones have no hover to reveal it. */}
-              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#FFE345] px-4 py-2 text-[#14120a] shadow-[0_4px_14px_rgba(0,0,0,0.25)] transition-colors duration-200 group-hover:bg-[#FFDB1F]">
-                <span className="text-xs font-semibold tracking-[0.15em] uppercase">View Property</span>
-                <ArrowRight size={13} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+            {/* The whole card opens the property; the arrow only says so. */}
+            <div className="card-meta absolute bottom-0 left-0 right-0 z-10 flex items-end justify-between gap-4 p-6">
+              <div className="min-w-0">
+                <h3 className="mb-1.5 font-google text-2xl font-bold leading-tight tracking-tight text-white">{property.name}</h3>
+                <p className="flex items-center gap-1.5 text-[16px] text-white/80">
+                  <MapPin size={16} className="shrink-0" aria-hidden="true" />
+                  {property.location}
+                </p>
+              </div>
+              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md transition-colors duration-300 group-hover:bg-white group-hover:text-[#14120a]">
+                <ArrowRight size={19} />
               </span>
             </div>
           </Link>

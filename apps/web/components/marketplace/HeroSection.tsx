@@ -418,33 +418,23 @@ function CinematicHero() {
 
         <p
           ref={subRef}
-          className="font-sans text-stone/80 text-base sm:text-lg max-w-md mb-10 leading-relaxed tracking-wide"
+          className="font-sans text-white/85 text-base sm:text-lg max-w-md mb-10 leading-relaxed tracking-wide"
         >
           Off-plan developments, homes for sale and homes to rent across
           Kenya — toured in cinematic film, 3D and VR before you visit.
         </p>
 
-        <div ref={ctaRef} className="flex flex-wrap items-center gap-4 sm:gap-6">
-          <Link
-            href="/for-developers"
-            className="btn-glow-blue group inline-flex items-center gap-3 rounded-lg border border-[#4A80F5]/80 bg-[#4A80F5]/10 hover:bg-[#4A80F5]/20 backdrop-blur-sm text-chalk text-sm tracking-[0.12em] uppercase px-8 py-4 transition-all duration-500"
-          >
-            List Your Development
-            <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
+        <div ref={ctaRef} className="flex flex-wrap items-center gap-3">
+          {/* One button leads, one is quieter, the last is for the few who list. No outlines: they fight with the film. */}
+          <Link href="/properties" className="inline-flex h-[54px] items-center rounded-full bg-white px-8 text-[17px] font-semibold text-[#14120a] transition-colors hover:bg-white/85">
+            Buy or invest
           </Link>
-          <Link
-            href="/properties"
-            className="btn-glow-warm group inline-flex items-center gap-3 rounded-lg border border-warm-400/80 bg-warm-400/10 hover:bg-warm-400/20 backdrop-blur-sm text-warm-300 text-sm tracking-[0.12em] uppercase px-8 py-4 transition-all duration-500"
-          >
-            Buy / Invest
-            <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
+          <Link href="/rent" className="inline-flex h-[54px] items-center rounded-full bg-white/[0.18] px-8 text-[17px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/30">
+            Rent a home
           </Link>
-          <Link
-            href="/rent"
-            className="btn-glow-blue-late group inline-flex items-center gap-3 rounded-lg border border-[#4A80F5]/80 bg-[#4A80F5]/10 hover:bg-[#4A80F5]/20 backdrop-blur-sm text-chalk text-sm tracking-[0.12em] uppercase px-8 py-4 transition-all duration-500"
-          >
-            Properties for Rent
-            <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
+          <Link href="/for-developers" className="group inline-flex h-[54px] items-center gap-2 px-3 text-[17px] font-medium text-white/90 transition-colors hover:text-white">
+            List your development
+            <ArrowRight size={18} aria-hidden className="transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>
       </div>
@@ -627,10 +617,10 @@ function InterestChooser({ headRef, gridRef }: { headRef?: Ref<HTMLDivElement>; 
             </Link>
           ))}
         </nav>
-        {/* Liquid glass with a yellow frame. */}
+        {/* Glass with a yellow frame over the phone's photo; plain blue on wider screens. */}
         <Link
           href={TOURS.href}
-          className="flex min-h-14 items-center justify-center gap-2.5 rounded-full border-2 border-[#FFE345] bg-[rgba(1,45,160,0.30)] px-5 py-2 text-center text-[15px] font-semibold leading-tight text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(255,255,255,0.12),0_8px_24px_rgba(16,26,58,0.22)] backdrop-blur-xl backdrop-saturate-150 transition-colors [text-shadow:0_1px_2px_rgba(1,20,80,0.35)] hover:bg-[rgba(1,45,160,0.40)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-[60px] sm:text-base [@media(max-height:700px)]:min-h-12"
+          className="flex min-h-14 items-center justify-center gap-2.5 rounded-full border-2 border-[#FFE345] bg-[rgba(1,45,160,0.30)] md:border-0 md:!bg-[#0149FE] md:!shadow-none md:hover:!bg-[#0140dd] px-5 py-2 text-center text-[15px] font-semibold leading-tight text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(255,255,255,0.12),0_8px_24px_rgba(16,26,58,0.22)] backdrop-blur-xl backdrop-saturate-150 transition-colors [text-shadow:0_1px_2px_rgba(1,20,80,0.35)] hover:bg-[rgba(1,45,160,0.40)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-[60px] sm:text-base [@media(max-height:700px)]:min-h-12"
         >
           <TOURS.Icon size={18} strokeWidth={2.2} className="shrink-0 text-[#FFE345]" />
           {TOURS.title}

@@ -211,7 +211,7 @@ export async function fetchFeaturedProperties(limit = 6): Promise<ShowcaseProper
       .map((p): ShowcaseProperty => {
         const address = p.address ?? {};
         const location = [
-          p.neighborhood ?? address.neighborhood,
+          String(p.neighborhood ?? address.neighborhood ?? '').replace(/ ward$/i, ''),
           p.city ?? address.city,
         ]
           .filter(Boolean)

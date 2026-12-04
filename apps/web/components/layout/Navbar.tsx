@@ -20,7 +20,7 @@ const links = [
   { href: '/agents', label: 'Agents' },
   { href: '/neighbourhoods', label: 'Neighbourhoods' },
   { href: '/reels', label: 'Reels' },
-  // Rendered as a small yellow-outlined pill: the live 3D demo.
+  // Rendered as a small soft pill: the live 3D demo.
   { href: '/3d-demo', label: '360-3D Demo' },
 ];
 
@@ -110,7 +110,7 @@ export function Navbar() {
                   // Both are in the page below too, so they give way on narrower screens.
                   (l.href === '/3d-demo' || l.label === 'Off-Plan') && 'hidden min-[1400px]:block',
                   l.href === '/3d-demo'
-                    ? 'rounded-full border border-[#FFE345] px-3.5 py-1.5 text-[#FFE345] hover:bg-[#FFE345] hover:text-[#14120a]'
+                    ? 'rounded-full bg-white/[0.16] px-3.5 py-2 text-white hover:bg-white/30'
                     : pathname === l.href ? 'text-chalk' : 'text-chalk/80 hover:text-chalk',
                 )}
               >
@@ -143,9 +143,9 @@ export function Navbar() {
                 </Link>
                 <Link
                   href="/list-development"
-                  className="border border-chalk/40 text-chalk text-xs tracking-[0.12em] uppercase px-5 py-2.5 hover:bg-chalk/5 transition-all duration-300"
+                  className="rounded-full bg-white px-5 py-2.5 text-[15px] font-semibold text-[#14120a] transition-colors duration-300 hover:bg-white/85"
                 >
-                  List Property
+                  List property
                 </Link>
               </>
             )}
