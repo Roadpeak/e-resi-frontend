@@ -1,5 +1,6 @@
 'use client';
 
+import { useFromUrl } from '../../../../../components/admin/ui';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { billingApi, type Invoice } from '../../../../../lib/api/billing';
@@ -30,6 +31,7 @@ export default function AdminInvoices() {
   const [status, setStatus] = useState('');
   const [kind, setKind] = useState('');
   const [q, setQ] = useState('');
+  useFromUrl('q', setQ);
   const [toast, setToast] = useState('');
   const [error, setError] = useState('');
 

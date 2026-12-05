@@ -1,5 +1,6 @@
 'use client';
 
+import { useFromUrl } from '../../../../components/admin/ui';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -31,6 +32,7 @@ const KIND_FILTERS: { key: AgentKind | ''; label: string }[] = [
 
 export default function AdminAgents() {
   const [kybStatus, setKybStatus] = useState<KybStatus | ''>('PENDING');
+  useFromUrl('kybStatus', setKybStatus as (v: string) => void);
   const [kind, setKind] = useState<AgentKind | ''>('');
 
   const { data, isLoading } = useQuery({

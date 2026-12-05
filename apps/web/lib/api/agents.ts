@@ -105,6 +105,7 @@ export interface AdminAgent extends AgentSelf {
   /** When an admin last emailed them to finish verification (detail only). */
   lastInvitedAt?: string | null;
   user: {
+    id?: string;
     firstName: string | null;
     lastName: string | null;
     email: string;

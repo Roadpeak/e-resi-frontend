@@ -170,7 +170,61 @@ export interface AdminUser {
   suspendedReason?: string | null;
   lastLoginAt?: string | null;
   createdAt: string;
-  developerProfile?: { id: string; companyName?: string | null; kybStatus?: string } | null;
+  developerProfile?: { id: string; companyName?: string | null; kybStatus?: string; logoUrl?: string | null } | null;
+  avatarUrl?: string | null;
+  agentProfile?: { id: string; displayName: string } | null;
+}
+
+type Place = { id: string; name: string; slug: string } | null;
+type Listed = { id: string; name: string; slug: string; status: string; heroImageUrl?: string | null; city?: string | null; neighborhood?: string | null; createdAt: string };
+
+/** One user with what they run and the latest of what they have done. */
+export interface AdminUserDetail extends AdminUser {
+  phoneVerified?: boolean;
+  oauthProvider?: string | null;
+  agentProfile?: { id: string; displayName: string; kind: string; kybStatus: string; photoUrl?: string | null; logoUrl?: string | null; isListed: boolean } | null;
+  staffMembership?: { status: string; pages: string[]; developer?: { id: string; companyName: string } | null; agent?: { id: string; displayName: string } | null } | null;
+  _count: Record<'reservations' | 'savedProperties' | 'payments' | 'inquiries' | 'bookings' | 'invoices' | 'supportThreads' | 'reels' | 'serviceRequests', number>;
+  activity: {
+    reservations: { id: string; stage: string; createdAt: string; expiresAt: string; unit: { name: string; property: Place } }[];
+    bookings: { id: string; date: string; time: string; type: string; status: string; createdAt: string; property: Place; rentListing: Place }[];
+    inquiries: { id: string; message: string; status: string; createdAt: string; property: Place; rentListing: Place }[];
+    invoices: { id: string; number: string; kind: string; status: string; total: number; currency: string; createdAt: string; paidAt?: string | null }[];
+    payments: { id: string; amount: number; currency: string; method: string; status: string; reference?: string | null; createdAt: string }[];
+    saved: { createdAt: string; property: { id: string; name: string; slug: string; heroImageUrl?: string | null } }[];
+    support: { id: string; subject: string; status: string; category: string; lastMessageAt: string }[];
+    visits: number;
+    didActions: { id: string; action: string; summary?: string | null; createdAt: string }[];
+    onActions: { id: string; action: string; summary?: string | null; createdAt: string; actor?: { firstName?: string; lastName?: string } | null }[];
+    properties: Listed[];
+    rentListings: Listed[];
+  };
+}
+
+/** One property as the admin property page shows it. */
+export interface AdminPropertyDetail {
+  id: string; slug: string; name: string; tagline?: string | null; category: string; status: string; heroImageUrl?: string | null;
+  addressLine?: string | null; neighborhood?: string | null; city: string; county?: string | null; latitude?: number | null; longitude?: number | null;
+  priceFrom?: number | null; priceTo?: number | null; currency: string; completionDate?: string | null; isFeatured: boolean;
+  hasCinematicTour: boolean; has3DTour: boolean; hasVRTour: boolean; templateKey?: string | null;
+  customDomain?: string | null; subdomain?: string | null; domainStatus?: string | null; whiteLabel: boolean;
+  listingPlan?: string | null; listingPlanOverride?: string | null; listingPaidThrough?: string | null; listingGraceEndsAt?: string | null;
+  reviewNotes?: string | null; reviewedAt?: string | null; createdAt: string; updatedAt: string;
+  developerName?: string | null; marketingAuthorityConfirmed: boolean; mandateDocUrl?: string | null;
+  developer?: { id: string; companyName: string; logoUrl?: string | null; kybStatus: string; user?: { id: string; email: string; firstName?: string; lastName?: string; phone?: string | null } | null } | null;
+  listedByAgent?: { id: string; displayName: string; kind: string; kybStatus: string; userId: string; photoUrl?: string | null; logoUrl?: string | null } | null;
+  managed?: { id: string; status: string; ownerName: string; email?: string | null; phone?: string | null; openCount: number; transferredAt?: string | null } | null;
+  unitTypes: { id: string; name: string; bedrooms: number; sqm?: number | null; priceFrom?: number | null; priceTo?: number | null; availableCount: number; reservedCount: number; soldCount: number; _count: { units: number } }[];
+  _count: Record<'units' | 'media' | 'inquiries' | 'bookings' | 'savedBy' | 'reels' | 'rentListings' | 'documents' | 'constructionUpdates' | 'cinematicScenes' | 'tourSections3D' | 'tourScenesVR' | 'digitalTwins' | 'floorPlans' | 'invoices', number>;
+  units: Record<string, number>;
+  recent: {
+    inquiries: { id: string; name: string; email?: string | null; message: string; status: string; createdAt: string; userId?: string | null }[];
+    bookings: { id: string; name: string; date: string; time: string; type: string; status: string; createdAt: string; userId?: string | null }[];
+    reservations: { id: string; stage: string; createdAt: string; unit: { name: string }; user: { id: string; firstName?: string; lastName?: string; email: string } }[];
+    invoices: { id: string; number: string; kind: string; status: string; total: number; currency: string; createdAt: string }[];
+    audit: { id: string; action: string; summary?: string | null; createdAt: string; actor?: { firstName?: string; lastName?: string } | null }[];
+  };
+  traffic: { visits30: number; visitors30: number };
 }
 
 export interface AdminDeveloper {
@@ -227,7 +281,7 @@ export const peopleApi = {
     });
     return apiClient.get<Paged<AdminUser>>(`/admin/users${qs.toString() ? `?${qs}` : ''}`);
   },
-  user: (id: string) => apiClient.get<AdminUser>(`/admin/users/${id}`),
+  user: (id: string) => apiClient.get<AdminUserDetail>(`/admin/users/${id}`),
   suspend: (id: string, suspended: boolean, reason?: string) =>
     apiClient.patch<AdminUser>(`/admin/users/${id}/suspend`, { suspended, reason }),
   setRole: (id: string, role: string) =>
@@ -292,6 +346,7 @@ export const adminPropertiesApi = {
       `/admin/properties${qs.toString() ? `?${qs}` : ''}`,
     );
   },
+  get: (slug: string) => apiClient.get<AdminPropertyDetail>(`/admin/properties/${slug}`),
   review: (slug: string, decision: 'APPROVE' | 'REJECT', notes?: string) =>
     apiClient.patch<AdminProperty>(`/admin/properties/${slug}/review`, { decision, notes }),
   setStatus: (slug: string, status: string) =>

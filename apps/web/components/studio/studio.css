@@ -32,3 +32,4 @@ html.dash-dark.studio {
   --s-up: #4aa3f0;
 }
 .studio-type { font-family: var(--font-tiktok), Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; color: var(--s-ink); }
+html.studio body { background-color: var(--s-ground); }

@@ -296,7 +296,7 @@ export default function AdminAgentDetail() {
                 <Field label="Login email" value={owner.email} />
                 <Field label="Login phone" value={owner.phone || '—'} />
                 <Link
-                  href={`/admin/users?q=${encodeURIComponent(owner.email)}`}
+                  href={owner.id ? `/admin/users/${owner.id}` : `/admin/users?q=${encodeURIComponent(owner.email)}`}
                   className="inline-block pt-1 text-[13px] font-medium text-[#1a73e8] hover:underline"
                 >
                   Manage this user

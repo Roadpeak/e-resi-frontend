@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useFromUrl } from '../../../../components/admin/ui';
 import Image from 'next/image';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ConfirmDelete } from '../../../../components/admin/ConfirmDelete';
@@ -35,6 +36,7 @@ export default function AdminProperties() {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState('');
   const [q, setQ] = useState('');
+  useFromUrl('status', setStatus);
   const [toast, setToast] = useState('');
   const [error, setError] = useState('');
   /** The property awaiting delete confirmation, if any. */
@@ -242,7 +244,7 @@ function PropertyRow({
 
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-[16px] font-medium text-[#202124]">
-            {property.name}
+            <Link href={`/admin/properties/${property.slug}`} className="hover:underline">{property.name}</Link>
             {property.isFeatured && (
               <MaterialIcon name="star" size={15} className="text-[#f9ab00]" fill />
             )}
@@ -284,6 +286,12 @@ function PropertyRow({
         </span>
 
         <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/admin/properties/${property.slug}`}
+            className="rounded-full bg-[#202124] px-3.5 py-2 text-[13px] font-medium text-white"
+          >
+            Open
+          </Link>
           <Link
             href={`/admin/properties/${property.slug}/media`}
             className="rounded-full border border-[#dadce0] px-3.5 py-2 text-[13px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff]"

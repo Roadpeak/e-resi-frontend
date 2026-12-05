@@ -293,7 +293,7 @@ export default function AdminDeveloperDetail() {
                   : `Suspended${owner.suspendedReason ? ` — ${owner.suspendedReason}` : ''}`} />
                 <Field label="Last sign-in" value={date(owner.lastLoginAt)} />
                 <Link
-                  href={`/admin/users?q=${encodeURIComponent(owner.email)}`}
+                  href={`/admin/users/${owner.id}`}
                   className="inline-block pt-1 text-[13px] font-medium text-[#1a73e8] hover:underline"
                 >
                   Manage this user

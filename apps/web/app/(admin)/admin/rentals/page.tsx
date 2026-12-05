@@ -1,5 +1,6 @@
 'use client';
 
+import { useFromUrl } from '../../../../components/admin/ui';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MaterialIcon } from '../../../../components/dashboard/MaterialIcon';
@@ -35,11 +36,12 @@ const CHIP: Record<string, string> = {
 
 export default function AdminOperations() {
   const [tab, setTab] = useState<Tab>('rentals');
+  useFromUrl('tab', (v) => { if (TABS.some((t) => t.key === v)) setTab(v as Tab); });
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-normal text-[#202124]">Operations</h1>
+        <h1 className="text-[26px] font-normal text-[#202124]">Leads & rentals</h1>
         <p className="text-[14px] text-[#5f6368]">
           Rentals, leads and conversations across every developer.
         </p>

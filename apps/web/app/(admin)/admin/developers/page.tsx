@@ -1,5 +1,6 @@
 'use client';
 
+import { useFromUrl } from '../../../../components/admin/ui';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -24,6 +25,7 @@ const FILTERS = [
 
 export default function AdminDevelopers() {
   const [kybStatus, setKybStatus] = useState('');
+  useFromUrl('kybStatus', setKybStatus as (v: string) => void);
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-developers', kybStatus],
