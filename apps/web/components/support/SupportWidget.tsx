@@ -25,7 +25,7 @@ const OWN_SECTIONS = new Set([
   '', 'agents', 'apartments', 'commercial', 'developers', 'list-agency', 'list-development',
   'map', 'neighbourhoods', 'notifications', 'properties', 'rent', 'villas',
   'about', 'careers', 'contact', 'faq', 'guides', 'services', 'for-agents', 'for-developers', 'for-investors', 'pricing', 'privacy', 'terms',
-  'login', 'register', 'forgot-password', 'reset-password', 'verify-email', 'staff-invite', 'google',
+  'login', 'register', 'forgot-password', 'reset-password', 'verify-email', 'staff-invite', 'admin-invite', 'google',
   'onboarding', 'dashboard', 'agent', 'account',
 ]);
 

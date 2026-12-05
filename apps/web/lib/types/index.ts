@@ -408,6 +408,9 @@ export interface User {
   isStaff?: boolean;
   /** Dashboard page keys a staff member may open. */
   staffPages?: string[];
+  /** Admins only: their team role, and the pages they may open (null = every page). */
+  adminRole?: string;
+  adminPages?: string[] | null;
   createdAt: string;
 }
 

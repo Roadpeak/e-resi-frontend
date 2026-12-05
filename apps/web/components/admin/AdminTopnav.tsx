@@ -12,7 +12,7 @@ import { Logo } from '../brand/Logo';
 import { UserAvatar } from '../account/UserAvatar';
 import { DashboardThemeToggle } from '../dashboard/DashboardTheme';
 import { NotificationBell } from '../notifications/NotificationBell';
-import { ADMIN_CREATE, ADMIN_NAV } from './AdminNav';
+import { ADMIN_CREATE, ADMIN_NAV, useAdminAccess } from './AdminNav';
 import { CreateList } from '../dashboard/CreateMenu';
 import { Avatar, fullName, words } from './ui';
 
@@ -77,10 +77,11 @@ function FindAnything() {
     document.addEventListener('mousedown', out); window.addEventListener('keydown', key);
     return () => { document.removeEventListener('mousedown', out); window.removeEventListener('keydown', key); };
   }, []);
+  const { can } = useAdminAccess();
   const on = term.length >= 2;
-  const { data: people, isFetching: f1 } = useQuery({ queryKey: ['admin-find', 'users', term], queryFn: () => peopleApi.users({ q: term, limit: 5 }), enabled: on });
-  const { data: places, isFetching: f2 } = useQuery({ queryKey: ['admin-find', 'props', term], queryFn: () => adminPropertiesApi.list({ q: term, limit: 5 }), enabled: on });
-  const pages = on ? ADMIN_NAV.filter((p) => p.label.toLowerCase().includes(term.toLowerCase())).slice(0, 4) : [];
+  const { data: people, isFetching: f1 } = useQuery({ queryKey: ['admin-find', 'users', term], queryFn: () => peopleApi.users({ q: term, limit: 5 }), enabled: on && can('users') });
+  const { data: places, isFetching: f2 } = useQuery({ queryKey: ['admin-find', 'props', term], queryFn: () => adminPropertiesApi.list({ q: term, limit: 5 }), enabled: on && (can('properties') || can('listings')) });
+  const pages = on ? ADMIN_NAV.filter((p) => can(p.page) && p.label.toLowerCase().includes(term.toLowerCase())).slice(0, 4) : [];
   const go = (href: string) => { setOpen(false); setPhone(false); setQ(''); router.push(href); };
   const nothing = on && !f1 && !f2 && !people?.data.length && !places?.data.length && !pages.length;
 
@@ -126,6 +127,8 @@ function Hit({ onClick, lead, title, sub }: { onClick: () => void; lead?: React.
 
 /** The red button: start something new from any page. */
 function Create() {
+  const { can } = useAdminAccess();
+  const items = ADMIN_CREATE.filter((i) => can(i.page));
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -134,13 +137,14 @@ function Create() {
     document.addEventListener('mousedown', away);
     return () => document.removeEventListener('mousedown', away);
   }, [open]);
+  if (!items.length) return null;
   return (
     <div ref={box} className="relative shrink-0">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label="Create"
         className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--s-red)] px-3 text-[14.5px] font-semibold text-white hover:bg-[var(--s-red-hover)] sm:px-4">
         <Plus size={18} strokeWidth={2.6} /><span className="max-sm:hidden">Create</span>
       </button>
-      {open && <div className="absolute right-0 top-11 z-50 w-[300px] max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:w-auto rounded-2xl bg-[var(--s-card)] p-2 shadow-[0_8px_30px_rgba(0,0,0,0.16)]"><CreateList items={ADMIN_CREATE} onPick={() => setOpen(false)} /></div>}
+      {open && <div className="absolute right-0 top-11 z-50 w-[300px] max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:w-auto rounded-2xl bg-[var(--s-card)] p-2 shadow-[0_8px_30px_rgba(0,0,0,0.16)]"><CreateList items={items} onPick={() => setOpen(false)} /></div>}
     </div>
   );
 }
