@@ -2,21 +2,11 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MaterialIcon } from '../../../../../components/dashboard/MaterialIcon';
-import { billingApi, type AdminAgentFeeRun } from '../../../../../lib/api/billing';
+import { billingApi } from '../../../../../lib/api/billing';
 import { ApiError } from '../../../../../lib/api/client';
-import { cn } from '../../../../../lib/utils';
+import { SplitBar } from '../../../../../components/admin/charts';
+import { Avatar, Card, Chip, Empty, Loading, Note, PageHead, Stat, Table, btnRed, card, money } from '../../../../../components/admin/ui';
 
-const cardCls = 'rounded-3xl border border-[#dadce0] bg-white p-5';
-
-const STATUS_STYLES: Record<AdminAgentFeeRun['status'], string> = {
-  PAID: 'bg-[#e6f4ea] text-[#188038]',
-  PENDING: 'bg-[#fef7e0] text-[#b06000]',
-  FAILED: 'bg-[#fce8e6] text-[#c5221f]',
-  SKIPPED: 'bg-[#f1f3f4] text-[#5f6368]',
-};
-
-const money = (n: number, c: string) => `${c} ${n.toLocaleString()}`;
 
 /** Agent fees are billed for the current month on its 1st. */
 function defaultPeriod(): string {
@@ -59,108 +49,36 @@ export default function AdminAgentFees() {
 
   const totals = report?.totals;
 
+  const runs = report?.runs ?? [];
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-medium text-[#202124]">Agent fees</h1>
-          <p className="mt-1 text-[14px] text-[#5f6368]">
-            Flat monthly fee per listed agent, charged on the 1st. Each run raises an
-            invoice first; agents can also settle by card retry or M-Pesa from their
-            own billing page. A manual run never double-charges.
-          </p>
-        </div>
-        <div className="flex items-end gap-2">
-          <label className="flex flex-col gap-1">
-            <span className="text-[12px] text-[#5f6368]">Period</span>
-            <input
-              type="month"
-              value={period}
-              onChange={(e) => setPeriod(e.target.value)}
-              className="rounded-xl border border-[#dadce0] px-3 py-2 text-[14px] text-[#202124]"
-            />
-          </label>
-          <button
-            type="button"
-            onClick={() => run.mutate()}
-            disabled={run.isPending}
-            className="rounded-full bg-[#1a73e8] px-5 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-60"
-          >
-            {run.isPending ? 'Collecting…' : 'Run collection'}
-          </button>
-        </div>
-      </header>
-
-      {toast && (
-        <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{toast}</p>
-      )}
-      {error && (
-        <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</p>
-      )}
+    <div>
+      <PageHead title="Agent fees" sub="Flat monthly fee per listed agent, charged on the 1st. Each run raises an invoice first; agents can also settle by card retry or M-Pesa from their own billing page. A manual run never double-charges.">
+        <input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} aria-label="Month" className="h-9 rounded-lg bg-[var(--s-card)] px-3 text-[14px] font-semibold text-[var(--s-ink)]" />
+        <button type="button" onClick={() => run.mutate()} disabled={run.isPending} className={btnRed}>{run.isPending ? 'Collecting…' : 'Collect now'}</button>
+      </PageHead>
+      <Note note={toast ? { ok: true, text: toast } : error ? { ok: false, text: error } : null} />
 
       {totals && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { label: 'Collected', value: money(totals.collected, totals.currency), tone: 'text-[#188038]' },
-            { label: 'Paid', value: String(totals.paid) },
-            { label: 'Failed', value: String(totals.failed), tone: totals.failed ? 'text-[#c5221f]' : undefined },
-            { label: 'Skipped', value: String(totals.skipped) },
-          ].map((s) => (
-            <div key={s.label} className={cardCls}>
-              <p className="text-[13px] text-[#5f6368]">{s.label}</p>
-              <p className={cn('mt-1 text-[24px] font-medium text-[#202124]', s.tone)}>{s.value}</p>
-            </div>
-          ))}
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-2 gap-3">
+            <Stat label="Collected" value={money(totals.collected, totals.currency)} icon="payments" />
+            <Stat label="Paid" value={totals.paid} icon="task_alt" />
+            <Stat label="Failed" value={totals.failed} icon="error" hot={totals.failed > 0} />
+            <Stat label="Skipped" value={totals.skipped} icon="skip_next" />
+          </div>
+          <Card title="This month at a glance"><SplitBar rows={[{ label: 'Paid', value: totals.paid }, { label: 'Failed', value: totals.failed }, { label: 'Skipped', value: totals.skipped }].filter((r) => r.value)} /></Card>
         </div>
       )}
 
-      <div className={cardCls}>
-        {isLoading ? (
-          <p className="py-8 text-center text-[14px] text-[#5f6368]">Loading…</p>
-        ) : !report?.runs?.length ? (
-          <div className="py-10 text-center">
-            <MaterialIcon name="support_agent" className="text-[32px] text-[#dadce0]" />
-            <p className="mt-2 text-[14px] text-[#5f6368]">
-              No collection has run for {period} yet.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-[14px]">
-              <thead>
-                <tr className="border-b border-[#f1f3f4] text-[12px] uppercase tracking-wide text-[#5f6368]">
-                  <th className="py-2 pr-4 font-medium">Agent</th>
-                  <th className="py-2 pr-4 font-medium">Kind</th>
-                  <th className="py-2 pr-4 font-medium">Amount</th>
-                  <th className="py-2 pr-4 font-medium">Invoice</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 font-medium">Detail</th>
-                </tr>
-              </thead>
-              <tbody>
-                {report.runs.map((r) => (
-                  <tr key={r.id} className="border-b border-[#f8f9fa] last:border-0">
-                    <td className="py-3 pr-4 text-[#202124]">{r.agent.displayName}</td>
-                    <td className="py-3 pr-4 capitalize text-[#5f6368]">{r.agent.kind.toLowerCase()}</td>
-                    <td className="py-3 pr-4 text-[#202124]">
-                      {r.amount > 0 ? money(r.amount, r.currency) : '—'}
-                    </td>
-                    <td className="py-3 pr-4 text-[13px] text-[#5f6368]">{r.invoice?.number ?? '—'}</td>
-                    <td className="py-3 pr-4">
-                      <span className={cn('rounded-full px-2.5 py-1 text-[12px]', STATUS_STYLES[r.status])}>
-                        {r.status}
-                      </span>
-                    </td>
-                    <td className="py-3 text-[13px] text-[#5f6368]">
-                      {r.failureText
-                        ? `${r.failureText}${r.attempts > 1 ? ` · ${r.attempts} attempts` : ''}`
-                        : r.reference ?? '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <div className={`${card} mt-4`}>
+        {isLoading ? <Loading /> : !runs.length ? <Empty>Nothing collected for {period} yet.</Empty> : (
+          <Table rows={runs} rowKey={(r) => r.id}
+            cols={[
+              { label: 'Agent', cell: (r) => <span className="flex items-center gap-3"><Avatar name={r.agent.displayName} size={34} /><span className="min-w-0"><span className="block truncate font-semibold text-[var(--s-ink)]">{r.agent.displayName}</span><span className="block text-[12.5px] text-[var(--s-faint)]">{r.agent.kind === 'COMPANY' ? 'Agency' : 'Independent'}{r.invoice?.number ? ` · ${r.invoice.number}` : ''}</span></span></span> },
+              { label: 'Amount', className: 'text-right tabular-nums font-semibold', cell: (r) => (r.amount > 0 ? money(r.amount, r.currency) : '–') },
+              { label: 'Status', cell: (r) => <Chip status={r.status} /> },
+              { label: 'Detail', hideSm: true, cell: (r) => <span className="text-[13px] text-[var(--s-muted)]">{r.failureText ? `${r.failureText}${r.attempts > 1 ? ` · ${r.attempts} tries` : ''}` : r.reference ?? '–'}</span> },
+            ]} />
         )}
       </div>
     </div>

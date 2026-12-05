@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { MaterialIcon } from '../../../../components/dashboard/MaterialIcon';
 import { adminBillingApi, type ProductionOrder } from '../../../../lib/api/admin';
 import { ApiError } from '../../../../lib/api/client';
+import { Note, PageHead, Stat, btnQuiet } from '../../../../components/admin/ui';
 import { cn } from '../../../../lib/utils';
 import { useState } from 'react';
 
@@ -82,30 +83,14 @@ export default function AdminProduction() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">Production</h1>
-          <p className="text-[14px] text-[#5f6368]">
-            One card per ordered service, from order to delivery.
-          </p>
+      <PageHead title="Production" sub="Each filming job, from order to delivery. Move a card along as the work happens.">
+        <button type="button" onClick={() => backfill.mutate()} disabled={backfill.isPending} title="Make jobs for services chosen before jobs existed" className={btnQuiet}>{backfill.isPending ? 'Importing…' : 'Import older orders'}</button>
+      </PageHead>
+      <Note note={toast ? { ok: true, text: toast } : error ? { ok: false, text: error } : null} />
+      {all.length > 0 && (
+        <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {STAGES.map((st) => <Stat key={st.key} label={st.label} value={all.filter((o) => o.status === st.key).length} icon={st.icon} />)}
         </div>
-        <button
-          type="button"
-          onClick={() => backfill.mutate()}
-          disabled={backfill.isPending}
-          title="Create orders for services selected before per-service orders existed"
-          className="rounded-full border border-[#dadce0] px-4 py-2 text-[13px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff] disabled:opacity-60"
-        >
-          {backfill.isPending ? 'Importing…' : 'Import from submissions'}
-        </button>
-      </div>
-
-      {toast && (
-        <div className="rounded-xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{toast}</div>
-      )}
-
-      {error && (
-        <div className="rounded-xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</div>
       )}
 
       {isLoading ? (
@@ -113,7 +98,7 @@ export default function AdminProduction() {
           <MaterialIcon name="progress_activity" size={26} className="animate-spin text-[#80868b]" />
         </div>
       ) : all.length === 0 ? (
-        <div className="rounded-3xl border border-[#dadce0] bg-white px-6 py-16 text-center">
+        <div className="rounded-2xl bg-[var(--s-card)] px-6 py-16 text-center">
           <MaterialIcon name="movie" size={28} className="text-[#80868b]" />
           <p className="mt-2 text-[15px] text-[#5f6368]">No production orders yet.</p>
           <p className="text-[13px] text-[#80868b]">
@@ -121,11 +106,11 @@ export default function AdminProduction() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-4">
+        <div className="-mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
           {STAGES.map((stage) => {
             const items = all.filter((o) => o.status === stage.key);
             return (
-              <section key={stage.key} className="rounded-3xl border border-[#dadce0] bg-white p-4">
+              <section key={stage.key} className="w-[290px] shrink-0 snap-start rounded-2xl bg-[var(--s-fill)] p-3 lg:w-auto">
                 <div className="mb-3 flex items-center gap-2">
                   <MaterialIcon
                     name={stage.icon}
@@ -133,8 +118,8 @@ export default function AdminProduction() {
                     className={stage.key === 'DELIVERED' ? 'text-[#188038]' : 'text-[#5f6368]'}
                     fill
                   />
-                  <h2 className="text-[15px] font-medium text-[#202124]">{stage.label}</h2>
-                  <span className="ml-auto rounded-full bg-[#f1f3f4] px-2 py-0.5 text-[12px] text-[#5f6368]">
+                  <h2 className="text-[15px] font-bold text-[var(--s-ink)]">{stage.label}</h2>
+                  <span className="ml-auto rounded-full bg-[var(--s-card)] px-2 py-0.5 text-[12px] font-semibold text-[var(--s-muted)]">
                     {items.length}
                   </span>
                 </div>
@@ -211,7 +196,7 @@ function OrderCard({
   const ownerName = [dev?.user?.firstName, dev?.user?.lastName].filter(Boolean).join(' ');
 
   return (
-    <div className="rounded-2xl border border-[#dadce0] p-3">
+    <div className="rounded-xl bg-[var(--s-card)] p-3 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
       <p className="truncate text-[14px] font-medium text-[#202124]">
         {order.property?.name ?? 'Unknown property'}
       </p>

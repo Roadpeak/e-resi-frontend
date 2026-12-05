@@ -30,8 +30,8 @@ export function AdminTopnav() {
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-3 px-4 sm:px-6">
-      <Link href="/admin" aria-label="Admin home" className="shrink-0"><Logo markSize={26} textClassName="text-[var(--s-ink)] text-[1.15rem]" /></Link>
-      <span className="rounded-md bg-[var(--s-ink)] px-2 py-0.5 text-[11.5px] font-bold uppercase tracking-wide text-[var(--s-card)]">Admin</span>
+      <Link href="/admin" aria-label="Admin home" className="shrink-0"><Logo markSize={26} onDark textClassName="text-white text-[1.15rem]" /></Link>
+      <span className="rounded-md bg-[var(--s-red)] px-2 py-0.5 text-[11.5px] font-bold uppercase tracking-wide text-white">Admin</span>
 
       <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
         <FindAnything />

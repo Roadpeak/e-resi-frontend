@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHead } from '../../../../components/admin/ui';
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -16,14 +17,14 @@ import { cn } from '../../../../lib/utils';
  */
 
 const pill = (on: boolean) => cn(
-  'rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
+  'h-8 rounded-full px-3.5 text-[14px] font-semibold transition-colors cursor-pointer',
   on ? 'bg-[#202124] text-white' : 'bg-[#f1f3f4] text-[#3c4043] hover:bg-[#e8eaed]',
 );
 
 function stateOf(m: ManagedListing): [string, string] {
-  if (m.status === 'TRANSFERRED') return ['Handed over', 'bg-[#e8f0fe] text-[#1967d2]'];
-  if (m.live) return ['Live', 'bg-[#e6f4ea] text-[#188038]'];
-  return m.listingStatus === 'ARCHIVED' ? ['Archived', 'bg-[#f1f3f4] text-[#5f6368]'] : ['Draft', 'bg-[#fef7e0] text-[#b06000]'];
+  if (m.status === 'TRANSFERRED') return ['Handed over', 'bg-[#dcefff] text-[#0b4f8a]'];
+  if (m.live) return ['Live', 'bg-[#dff5e1] text-[#11632b]'];
+  return m.listingStatus === 'ARCHIVED' ? ['Archived', 'bg-[var(--s-fill)] text-[var(--s-muted)]'] : ['Draft', 'bg-[#fff1c2] text-[#7a5300]'];
 }
 
 function ownerLine(m: ManagedListing) {
@@ -57,10 +58,7 @@ function Listings() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">Listings</h1>
-          <p className="mt-1 max-w-2xl text-[15px] text-[#5f6368]">
-            Developments and homes we list for developers and landlords. They are free while we run them. Once handed over, the owner manages them and the usual fees apply.
-          </p>
+          <PageHead title="Run for owners" sub={<>Developments and homes we list for developers and landlords. They are free while we run them. Once handed over, the owner manages them and the usual fees apply.</>} />
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/listings/messages" className="rounded-full border border-[#dadce0] bg-white px-5 py-2.5 text-[14px] font-medium text-[#1a73e8] hover:bg-[#f8f9fa]">Messages</Link>
@@ -93,7 +91,7 @@ function Listings() {
       </div>
 
       {isError ? (
-        <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">Listings could not be loaded. Refresh to try again.</p>
+        <p className="rounded-xl bg-[#ffe1e6] px-4 py-3 text-[14px] font-semibold text-[#b3123a]">Listings could not be loaded. Refresh to try again.</p>
       ) : isLoading ? (
         <p className="py-16 text-center text-[14px] text-[#5f6368]">Loading listings…</p>
       ) : rows.length === 0 ? (

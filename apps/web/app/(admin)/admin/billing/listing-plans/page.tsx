@@ -7,9 +7,10 @@ import { agentSiteApi } from '../../../../../lib/api/agent-site';
 import { pricingApi } from '../../../../../lib/api/admin';
 import { ApiError } from '../../../../../lib/api/client';
 import { cn } from '../../../../../lib/utils';
+import { Loading, Note, PageHead, Stat, btnQuiet, btnRed } from '../../../../../components/admin/ui';
 
 type Plan = 'MONTHLY' | 'ONE_TIME';
-const cardCls = 'rounded-3xl border border-[#dadce0] bg-white p-5';
+const cardCls = 'min-w-0 rounded-2xl bg-[var(--s-card)] p-4 sm:p-5';
 
 function Toggle({ on, onChange, label, hint, busy }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string; busy?: boolean }) {
   return (
@@ -69,7 +70,7 @@ function PlanPicker({ value, onPick, busy }: { value: Plan; onPick: (p: Plan) =>
           disabled={busy}
           onClick={() => p !== value && onPick(p)}
           className={cn(
-            'rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors disabled:opacity-50',
+            'h-8 rounded-full px-3.5 text-[14px] font-semibold transition-colors disabled:opacity-50',
             p === value ? 'bg-[#1a73e8] text-white' : 'text-[#5f6368] hover:text-[#202124]',
           )}
         >
@@ -111,53 +112,25 @@ export default function AdminListingPlans() {
     onError: fail,
   });
 
-  if (isLoading || !cfg) return <div className="p-8 text-[14px] text-[#5f6368]">Loading…</div>;
+  if (isLoading || !cfg) return <Loading />;
   const saved = (m: string) => { flash(m); refresh(); };
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-medium text-[#202124]">Listing plans</h1>
-          <p className="mt-1 max-w-2xl text-[14px] text-[#5f6368]">
-            Each development pays before it goes live: once (one-time) or every month from its go-live date.
-            Changing a default gives owners {cfg.noticeDays} days&apos; notice and applies at each listing&apos;s
-            next billing date. Unpaid renewals get {cfg.graceDays} days&apos; grace, then the listing is paused.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => run.mutate()}
-          disabled={run.isPending}
-          className="rounded-full border border-[#dadce0] bg-white px-4 py-2 text-[14px] font-medium text-[#1a73e8] hover:bg-[#f8f9fa] disabled:opacity-50"
-        >
-          {run.isPending ? 'Running…' : 'Run daily job now'}
-        </button>
-      </header>
-
-      {(toast || error) && (
-        <p className={cn('rounded-2xl px-4 py-3 text-[14px]', error ? 'bg-[#fce8e6] text-[#c5221f]' : 'bg-[#e6f4ea] text-[#188038]')}>
-          {error || toast}
-        </p>
-      )}
-
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[
-          ['Awaiting payment', cfg.counts.pendingPayment],
-          ['Paused — unpaid', cfg.counts.paused],
-          ['Plan changes announced', cfg.counts.pendingChanges],
-        ].map(([label, n]) => (
-          <div key={label as string} className={cardCls}>
-            <p className="text-[13px] text-[#5f6368]">{label}</p>
-            <p className="mt-1 text-[26px] text-[#202124] tabular-nums">{n}</p>
-          </div>
-        ))}
+    <div className="space-y-4">
+      <PageHead title="Listing plans" sub={`Each development pays before it goes live, once or every month. A new default gives owners ${cfg.noticeDays} days’ notice; unpaid renewals get ${cfg.graceDays} days, then the listing pauses.`}>
+        <button type="button" onClick={() => run.mutate()} disabled={run.isPending} className={btnQuiet}>{run.isPending ? 'Running…' : 'Run today’s check now'}</button>
+      </PageHead>
+      <Note note={error ? { ok: false, text: error } : toast ? { ok: true, text: toast } : null} />
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Stat label="Waiting to pay" value={cfg.counts.pendingPayment} icon="hourglass_top" />
+        <Stat label="Paused, not paid" value={cfg.counts.paused} icon="pause_circle" hot={cfg.counts.paused > 0} />
+        <Stat label="Plan changes coming" value={cfg.counts.pendingChanges} icon="event_upcoming" />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <section className={cardCls}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[17px] font-medium text-[#202124]">Developer listings</h2>
+            <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Developer listings</h2>
             <PlanPicker value={cfg.developer.plan} busy={setPlan.isPending} onPick={(plan) => setConfirm({ type: 'DEVELOPER', plan })} />
           </div>
           <div className="divide-y divide-[#f1f3f4]">
@@ -177,7 +150,7 @@ export default function AdminListingPlans() {
 
         <section className={cardCls}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[17px] font-medium text-[#202124]">Agent listings</h2>
+            <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Agent listings</h2>
             <PlanPicker value={cfg.agent.plan} busy={setPlan.isPending} onPick={(plan) => setConfirm({ type: 'AGENT', plan })} />
           </div>
           <div className="divide-y divide-[#f1f3f4]">
@@ -199,7 +172,7 @@ export default function AdminListingPlans() {
       </div>
 
       <section className={cardCls}>
-        <h2 className="text-[17px] font-medium text-[#202124]">Agent websites</h2>
+        <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Agent websites</h2>
         <p className="mt-1 text-[13px] text-[#5f6368]">One-time fees for an agent&apos;s site. 0 makes it free.</p>
         {sitePrices && (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -210,7 +183,7 @@ export default function AdminListingPlans() {
       </section>
 
       <section className={cardCls}>
-        <h2 className="text-[17px] font-medium text-[#202124]">Other switches</h2>
+        <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Other switches</h2>
         <div className="divide-y divide-[#f1f3f4]">
           <Toggle
             label="Agent membership fee"
@@ -234,7 +207,7 @@ export default function AdminListingPlans() {
 
       {confirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={() => setConfirm(null)}>
-          <div className="w-full max-w-md rounded-3xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-md rounded-3xl bg-[var(--s-card)] p-6" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-[18px] font-medium text-[#202124]">
               Switch {confirm.type === 'AGENT' ? 'agent' : 'developer'} listings to {confirm.plan === 'ONE_TIME' ? 'one-time' : 'monthly'}?
             </h3>
@@ -253,7 +226,7 @@ export default function AdminListingPlans() {
                 type="button"
                 disabled={setPlan.isPending}
                 onClick={() => setPlan.mutate(confirm)}
-                className="rounded-full bg-[#1a73e8] px-4 py-2 text-[14px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-50"
+                className={btnRed}
               >
                 {setPlan.isPending ? 'Switching…' : 'Switch and notify'}
               </button>

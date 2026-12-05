@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye, Heart, Loader2, MessageCircle, Search, X } from 'lucide-react';
+import { Eye, Heart, MessageCircle, Play, X } from 'lucide-react';
+import { StudioPills } from '../../../../components/studio/studio';
+import { Chip, Empty, Loading, Note, PageHead, SearchBox, Stat, btnInCard, btnQuiet, btnRed, card } from '../../../../components/admin/ui';
 import { compactCount, reelPoster, reelsApi, type Reel } from '../../../../lib/api/reels';
 import { pricingApi } from '../../../../lib/api/admin';
 import { ApiError } from '../../../../lib/api/client';
@@ -46,52 +48,32 @@ export default function AdminReelsPage() {
   const total = Object.values(counts).reduce((a, n) => a + n, 0);
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-medium text-[#202124]">Property reels</h1>
-          <p className="mt-1 text-[14px] text-[#5f6368]">Every reel agents and developers have posted. Remove anything that breaks the guidelines; the owner is notified.</p>
-        </div>
-        <div className="rounded-3xl border border-[#dadce0] bg-white p-4">
-          <p className="text-[13px] font-medium text-[#202124]">Unlock price (one-time)</p>
-          <div className="mt-2 flex items-center gap-2">
-            <span className="flex items-center rounded-xl border border-[#dadce0] focus-within:border-[#1a73e8]">
-              <span className="pl-3 text-[13px] text-[#5f6368]">{data?.currency ?? ''}</span>
-              <input type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} className="w-28 rounded-xl bg-transparent px-2 py-2 text-[14px] tabular-nums outline-none" />
-            </span>
-            <button type="button" onClick={() => savePrice.mutate()} disabled={savePrice.isPending || Number(price) === data?.price}
-              className="rounded-full bg-[#1a73e8] px-4 py-2 text-[13.5px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-40">Save</button>
-          </div>
-          <p className="mt-1.5 text-[12px] text-[#80868b]">0 makes reels free for every agent and developer.</p>
-        </div>
-      </header>
+    <div>
+      <PageHead title="Reels" sub="Every short video agents and developers posted. Remove anything that breaks the rules; the owner is told why." />
+      <Note note={toast ? { ok: true, text: toast } : null} />
 
-      {toast && <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{toast}</p>}
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
-          {TABS.map((t) => {
-            const n = t.key ? counts[t.key] ?? 0 : total;
-            return (
-              <button key={t.key} type="button" onClick={() => { setStatus(t.key); setPage(1); }}
-                className={cn('rounded-full px-3.5 py-1.5 text-[13.5px] font-medium', status === t.key ? 'bg-[#e8f0fe] text-[#1967d2]' : 'text-[#5f6368] hover:bg-[#f1f3f4]')}>
-                {t.label} <span className="tabular-nums opacity-70">{n}</span>
-              </button>
-            );
-          })}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="All reels" value={total} icon="smart_display" />
+        <Stat label="Live" value={counts.PUBLISHED ?? 0} icon="play_circle" />
+        <Stat label="Hidden by owner" value={counts.HIDDEN ?? 0} icon="visibility_off" />
+        <div className={`${card} max-lg:col-span-2`}>
+          <p className="text-[13.5px] font-medium text-[var(--s-muted)]">Price to unlock reels</p>
+          <form onSubmit={(e) => { e.preventDefault(); savePrice.mutate(); }} className="mt-1.5 flex items-center gap-2">
+            <span className="flex h-9 min-w-0 flex-1 items-center rounded-lg bg-[var(--s-fill)] px-3"><span className="text-[13px] text-[var(--s-muted)]">{data?.currency ?? ''}</span>
+              <input type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} aria-label="Unlock price" className="w-full min-w-0 bg-transparent px-2 text-[15px] font-semibold tabular-nums outline-none" /></span>
+            <button type="submit" disabled={savePrice.isPending || Number(price) === data?.price} className={btnRed}>Save</button>
+          </form>
+          <p className="mt-1 text-[12px] text-[var(--s-faint)]">0 makes reels free for everyone.</p>
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); setQuery(q.trim()); setPage(1); }} className="flex items-center gap-2 rounded-full border border-[#dadce0] bg-white px-3.5 py-1.5">
-          <Search size={15} className="text-[#80868b]" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Caption, owner or area" className="w-52 bg-transparent text-[14px] outline-none" />
-        </form>
       </div>
 
-      {isLoading ? (
-        <div className="flex h-48 items-center justify-center"><Loader2 size={22} className="animate-spin text-[#9aa0a6]" /></div>
-      ) : !data?.items.length ? (
-        <p className="rounded-3xl border border-dashed border-[#dadce0] bg-white p-10 text-center text-[14px] text-[#5f6368]">No reels here.</p>
-      ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+      <div className="mb-3 mt-6 flex flex-wrap items-center gap-2">
+        <StudioPills onGround label="Show" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={TABS.map((t) => ({ key: t.key, label: `${t.label} ${t.key ? counts[t.key] ?? 0 : total}` }))} />
+        <form onSubmit={(e) => { e.preventDefault(); setQuery(q.trim()); setPage(1); }} className="ml-auto max-sm:w-full"><SearchBox value={q} onChange={setQ} placeholder="Caption, owner or area" /></form>
+      </div>
+
+      {isLoading ? <Loading /> : !data?.items.length ? <div className={card}><Empty>No reels here.</Empty></div> : (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
           {data.items.map((r) => (
             <AdminReelCard key={r.id} reel={r} onPlay={() => setPlaying(r)} onComments={() => setCommentsFor(r.id)}
               onDone={(m) => { flash(m); qc.invalidateQueries({ queryKey: ['admin-reels'] }); }} />
@@ -100,10 +82,10 @@ export default function AdminReelsPage() {
       )}
 
       {data && data.totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
-          <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="rounded-full border border-[#dadce0] px-4 py-1.5 text-[13.5px] disabled:opacity-40">Previous</button>
+        <div className="mt-5 flex items-center justify-center gap-2">
+          <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className={btnQuiet}>Previous</button>
           <span className="text-[13.5px] text-[#5f6368]">Page {page} of {data.totalPages}</span>
-          <button type="button" disabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)} className="rounded-full border border-[#dadce0] px-4 py-1.5 text-[13.5px] disabled:opacity-40">Next</button>
+          <button type="button" disabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)} className={btnQuiet}>Next</button>
         </div>
       )}
 
@@ -129,43 +111,41 @@ function AdminReelCard({ reel: r, onPlay, onComments, onDone }: { reel: Reel; on
     onSuccess: (_x, s) => { setRemoving(false); setReason(''); onDone(s === 'REMOVED' ? 'Reel removed and owner notified' : 'Reel restored'); },
   });
   const poster = reelPoster(r);
-  const pill = r.status === 'PUBLISHED' ? 'bg-[#e6f4ea] text-[#188038]' : r.status === 'HIDDEN' ? 'bg-[#f1f3f4] text-[#5f6368]' : 'bg-[#fce8e6] text-[#c5221f]';
 
   return (
-    <li className="flex gap-3 rounded-3xl border border-[#dadce0] bg-white p-3">
-      <button type="button" onClick={onPlay} className="relative aspect-[9/16] w-24 shrink-0 overflow-hidden rounded-xl bg-black" aria-label="Play reel">
+    <li className="flex flex-col overflow-hidden rounded-2xl bg-[var(--s-card)]">
+      <button type="button" onClick={onPlay} className="group relative aspect-[9/14] w-full overflow-hidden bg-black" aria-label="Play reel">
         {poster
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={poster} alt="" className="h-full w-full object-cover" />
+          ? <img src={poster} alt="" className={cn('h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]', r.status !== 'PUBLISHED' && 'opacity-50 grayscale')} />
           : <video src={`${r.videoUrl}#t=0.5`} muted playsInline preload="metadata" className="h-full w-full object-cover" />}
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30" />
+        <span className="absolute left-2 top-2"><Chip status={r.status === 'PUBLISHED' ? 'LIVE' : r.status}>{r.status === 'PUBLISHED' ? 'Live' : r.status === 'HIDDEN' ? 'Hidden' : 'Removed'}</Chip></span>
+        <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white opacity-0 transition-opacity group-hover:opacity-100"><Play size={22} className="ml-0.5 fill-white" /></span>
+        <span className="absolute inset-x-2.5 bottom-2 flex items-center gap-3 text-[12.5px] font-semibold text-white">
+          <span className="inline-flex items-center gap-1"><Eye size={13} /> {compactCount(r.viewCount)}</span>
+          <span className="inline-flex items-center gap-1"><Heart size={13} /> {compactCount(r.likeCount)}</span>
+          <span className="ml-auto">{new Date(r.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
+        </span>
       </button>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-start justify-between gap-2">
-          <span className={cn('rounded-full px-2.5 py-0.5 text-[11.5px] font-medium', pill)}>{r.status === 'PUBLISHED' ? 'Live' : r.status === 'HIDDEN' ? 'Hidden' : 'Removed'}</span>
-          <span className="text-[12px] text-[#80868b]">{new Date(r.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
-        </div>
-        {r.owner && <a href={r.owner.href} target="_blank" rel="noreferrer" className="mt-1.5 truncate text-[13.5px] font-medium text-[#1a73e8] hover:underline">{r.owner.name} <span className="font-normal text-[#80868b]">· {r.owner.kind === 'AGENT' ? 'Agent' : 'Developer'}</span></a>}
-        <p className="mt-1 line-clamp-2 text-[13.5px] text-[#202124]">{r.caption || <span className="text-[#80868b]">No caption</span>}</p>
-        {r.link && <p className="mt-0.5 truncate text-[12.5px] text-[#5f6368]">{r.link.deal === 'RENT' ? 'Rent' : 'Sale'} · {r.link.name}</p>}
+      <div className="flex flex-1 flex-col p-3">
+        {r.owner && <a href={r.owner.href} target="_blank" rel="noreferrer" className="truncate text-[14px] font-bold text-[var(--s-ink)] hover:underline">{r.owner.name}</a>}
+        <p className="mt-0.5 line-clamp-2 text-[13px] text-[var(--s-text)]">{r.caption || <span className="text-[var(--s-faint)]">No caption</span>}</p>
+        {r.link && <p className="mt-1 truncate text-[12.5px] text-[var(--s-muted)]">{r.link.deal === 'RENT' ? 'To rent' : 'For sale'} · {r.link.name}</p>}
         <ReelLinkPicker reel={r} admin onDone={onDone} />
-        {r.status === 'REMOVED' && r.removedReason && <p className="mt-0.5 text-[12.5px] text-[#c5221f]">{r.removedReason}</p>}
-        <p className="mt-auto flex items-center gap-3 pt-2 text-[12.5px] text-[#5f6368]">
-          <span className="inline-flex items-center gap-1"><Eye size={12} /> {compactCount(r.viewCount)}</span>
-          <span className="inline-flex items-center gap-1"><Heart size={12} /> {compactCount(r.likeCount)}</span>
-          <button type="button" onClick={onComments} className="inline-flex items-center gap-1 font-medium text-[#1a73e8] hover:underline"><MessageCircle size={12} /> {r.commentCount}</button>
-        </p>
+        {r.status === 'REMOVED' && r.removedReason && <p className="mt-1 text-[12.5px] text-[var(--s-red-text)]">{r.removedReason}</p>}
         {removing ? (
           <div className="mt-2 space-y-1.5">
-            <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason shown to the owner" className="w-full rounded-lg border border-[#dadce0] px-2.5 py-1.5 text-[13px] outline-none focus:border-[#1a73e8]" />
-            <div className="flex gap-1.5">
-              <button type="button" onClick={() => set.mutate('REMOVED')} disabled={set.isPending} className="rounded-full bg-[#c5221f] px-3 py-1 text-[12px] font-medium text-white">Remove</button>
-              <button type="button" onClick={() => setRemoving(false)} className="rounded-full px-3 py-1 text-[12px] font-medium text-[#5f6368] hover:bg-[#f1f3f4]">Cancel</button>
-            </div>
+            <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why? The owner sees this." autoFocus className="h-9 w-full rounded-lg bg-[var(--s-fill)] px-2.5 text-[13px] outline-none" />
+            <div className="flex gap-1.5"><button type="button" onClick={() => set.mutate('REMOVED')} disabled={set.isPending} className={btnRed}>Remove</button><button type="button" onClick={() => setRemoving(false)} className={btnInCard}>Cancel</button></div>
           </div>
-        ) : r.status === 'REMOVED' ? (
-          <button type="button" onClick={() => set.mutate('PUBLISHED')} disabled={set.isPending} className="mt-2 self-start rounded-full border border-[#dadce0] px-3 py-1 text-[12px] font-medium text-[#202124] hover:bg-[#f8f9fa]">Restore</button>
         ) : (
-          <button type="button" onClick={() => setRemoving(true)} className="mt-2 self-start rounded-full px-3 py-1 text-[12px] font-medium text-[#c5221f] hover:bg-[#fce8e6]">Remove</button>
+          <div className="mt-auto flex items-center gap-1.5 pt-2.5">
+            <button type="button" onClick={onComments} className={btnInCard}><MessageCircle size={14} /> {r.commentCount}</button>
+            {r.status === 'REMOVED'
+              ? <button type="button" onClick={() => set.mutate('PUBLISHED')} disabled={set.isPending} className={`${btnInCard} ml-auto`}>Restore</button>
+              : <button type="button" onClick={() => setRemoving(true)} className={`${btnInCard} ml-auto !text-[var(--s-red-text)]`}>Remove</button>}
+          </div>
         )}
       </div>
     </li>

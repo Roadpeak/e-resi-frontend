@@ -122,7 +122,7 @@ export function AdminSupportInbox() {
                     onClick={() => setFilter(f.key)}
                     className={cn(
                       'shrink-0 cursor-pointer rounded-full border px-3 py-1 text-[12.5px] transition-colors',
-                      filter === f.key ? 'border-[#1a73e8] bg-[#e8f0fe] text-[#1967d2]' : 'border-[#dadce0] text-[#3c4043] hover:bg-[#f8f9fa]',
+                      filter === f.key ? 'border-[#1a73e8] bg-[#dcefff] text-[#0b4f8a]' : 'border-[#dadce0] text-[#3c4043] hover:bg-[#f8f9fa]',
                     )}
                   >
                     {f.label}{n !== undefined ? ` · ${n}` : ''}
@@ -157,7 +157,7 @@ export function AdminSupportInbox() {
                         </span>
                         <span className={cn('block truncate text-[13px]', t.adminUnread ? 'text-[#202124]' : 'text-[#3c4043]')}>{t.subject}</span>
                         <span className="mt-1 flex items-center gap-1.5">
-                          <span className={cn('rounded-full px-2 py-px text-[10.5px] font-medium', t.role ? 'bg-[#f1f3f4] text-[#3c4043]' : 'bg-[#fef7e0] text-[#b06000]')}>
+                          <span className={cn('rounded-full px-2 py-px text-[10.5px] font-medium', t.role ? 'bg-[#f1f3f4] text-[#3c4043]' : 'bg-[#fff1c2] text-[#7a5300]')}>
                             {whoLabel(t)}
                           </span>
                           <span className="truncate text-[11.5px] text-[#80868b]">{categoryLabel(t.category)}</span>

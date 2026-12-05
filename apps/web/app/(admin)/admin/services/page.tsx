@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, Clock, Loader2, Search } from 'lucide-react';
+import { ChevronRight, Clock } from 'lucide-react';
+import { SplitBar } from '../../../../components/admin/charts';
+import { Card, Empty, Loading, PageHead, SearchBox, Stat, card } from '../../../../components/admin/ui';
+import { StudioPills } from '../../../../components/studio/studio';
 import {
   money, serviceRequestsApi, STATUS_LABEL, STATUS_STYLE, type ServiceRequestStatus,
 } from '../../../../lib/api/service-requests';
@@ -43,49 +46,40 @@ export default function AdminServiceRequestsPage() {
   const total = Object.values(counts).reduce((a, n) => a + (n ?? 0), 0);
   const waiting = (counts.SUBMITTED ?? 0) + (counts.CHANGES_REQUESTED ?? 0);
 
+  const c = (k: string) => counts[k as ServiceRequestStatus] ?? 0;
   return (
-    <div className="space-y-5">
-      <header>
-        <h1 className="text-[26px] font-medium text-[#202124]">Service requests</h1>
-        <p className="mt-1 text-[14px] text-[#5f6368]">
-          Custom production jobs priced by quote. Customers are promised a quote within 1 hour of sending.
-          {waiting > 0 && <span className="font-medium text-[#b06000]"> {waiting} waiting for a quote.</span>}
-        </p>
-      </header>
+    <div>
+      <PageHead title="Service requests" sub="Filming jobs priced by quote. People are promised a price within an hour." />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Waiting for a price" value={waiting} icon="timer" hot={waiting > 0} />
+        <Stat label="Price sent" value={c('QUOTED')} icon="request_quote" note={`${c('ACCEPTED')} said yes, not paid`} />
+        <Stat label="Being filmed" value={c('PAID') + c('IN_PRODUCTION')} icon="movie" />
+        <Stat label="Delivered" value={c('DELIVERED')} icon="task_alt" note={`${total} requests in all`} />
+      </div>
+      <Card className="mt-4" title="Where requests are">
+        <SplitBar rows={TABS.filter((t) => t.key).map((t) => ({ label: t.label, value: c(t.key) })).filter((r) => r.value).sort((x, y) => y.value - x.value)} />
+      </Card>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
-          {TABS.map((t) => {
-            const n = t.key ? counts[t.key as ServiceRequestStatus] ?? 0 : total;
-            return (
-              <button key={t.key} type="button" onClick={() => setStatus(t.key)}
-                className={cn('rounded-full px-3.5 py-1.5 text-[13.5px] font-medium', status === t.key ? 'bg-[#e8f0fe] text-[#1967d2]' : 'text-[#5f6368] hover:bg-[#f1f3f4]')}>
-                {t.label} <span className="tabular-nums opacity-70">{n}</span>
-              </button>
-            );
-          })}
-        </div>
-        <form onSubmit={(e) => { e.preventDefault(); setQuery(q.trim()); }} className="flex items-center gap-2 rounded-full border border-[#dadce0] bg-white px-3 py-1.5">
-          <Search size={15} className="text-[#5f6368]" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Number, name, email, place" className="w-56 bg-transparent text-[14px] outline-none" />
-        </form>
+      <div className="mb-3 mt-6 flex flex-wrap items-center gap-2">
+        <StudioPills onGround label="Show" value={status} onChange={setStatus} options={TABS.map((t) => ({ key: t.key, label: `${t.label} ${t.key ? c(t.key) : total}` }))} />
+        <form onSubmit={(e) => { e.preventDefault(); setQuery(q.trim()); }} className="ml-auto max-sm:w-full"><SearchBox value={q} onChange={setQ} placeholder="Number, name, email or place" /></form>
       </div>
 
-      {isLoading && <div className="flex justify-center py-16"><Loader2 className="animate-spin text-[#5f6368]" /></div>}
-      {data && data.rows.length === 0 && <p className="rounded-3xl border border-[#dadce0] bg-white px-6 py-12 text-center text-[14px] text-[#5f6368]">No requests here.</p>}
+      {isLoading && <Loading />}
+      {data && data.rows.length === 0 && <div className={card}><Empty>No requests here.</Empty></div>}
 
-      <div className="overflow-hidden rounded-3xl border border-[#dadce0] bg-white">
+      <div className="overflow-hidden rounded-2xl bg-[var(--s-card)]">
         {data?.rows.map((r) => {
           const late = NEEDS_QUOTE.includes(r.status) && new Date(r.quoteDueBy).getTime() < now;
           const minsLeft = Math.round((new Date(r.quoteDueBy).getTime() - now) / 60_000);
           return (
-            <Link key={r.id} href={`/admin/services/${r.id}`} className="flex items-center gap-4 border-b border-[#f1f3f4] px-5 py-4 last:border-0 hover:bg-[#f8f9fa]">
+            <Link key={r.id} href={`/admin/services/${r.id}`} className="flex items-center gap-4 border-b border-[var(--s-hair)] px-5 py-3.5 last:border-0 hover:bg-[var(--s-tile)]">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[14.5px] font-medium text-[#202124]">{r.number}</span>
+                  <span className="text-[15px] font-bold text-[var(--s-ink)]">{r.number}</span>
                   <span className={cn('rounded-full px-2.5 py-0.5 text-[12px] font-medium', STATUS_STYLE[r.status])}>{STATUS_LABEL[r.status]}</span>
                   {NEEDS_QUOTE.includes(r.status) && r.status === 'SUBMITTED' && (
-                    <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-medium', late ? 'bg-[#fce8e6] text-[#c5221f]' : 'bg-[#fef7e0] text-[#b06000]')}>
+                    <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-medium', late ? 'bg-[#ffe1e6] text-[#b3123a]' : 'bg-[#fff1c2] text-[#7a5300]')}>
                       <Clock size={12} /> {late ? `${-minsLeft} min late` : `${minsLeft} min left`}
                     </span>
                   )}

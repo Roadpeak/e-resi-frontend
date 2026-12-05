@@ -43,7 +43,7 @@ export function InviteAgentCard({ agent }: { agent: AdminAgent }) {
 
   return (
     <section className="rounded-3xl border border-[#dadce0] bg-white p-5">
-      <h2 className="text-[16px] font-medium text-[#202124]">Invite to finish setup</h2>
+      <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Invite to finish setup</h2>
       <p className="mt-1 text-[13px] text-[#5f6368]">
         {last
           ? `Last invited ${last.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}.${recent ? ' You can send another after 24 hours.' : ''}`

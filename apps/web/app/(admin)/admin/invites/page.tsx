@@ -11,6 +11,9 @@ import {
 import { ApiError } from '../../../../lib/api/client';
 import { uploadFile } from '../../../../lib/api/media';
 import { cn } from '../../../../lib/utils';
+import { StudioPills } from '../../../../components/studio/studio';
+import { Funnel } from '../../../../components/admin/charts';
+import { Avatar, Card, Chip, Empty, Loading, Modal, MoreMenu, PageHead, SearchBox, btnInCard, btnQuiet, btnRed } from '../../../../components/admin/ui';
 
 /**
  * Personal invites for agents and developers.
@@ -21,20 +24,14 @@ import { cn } from '../../../../lib/utils';
  * exactly which invites were opened, which converted and who sent them.
  */
 
-const card = 'rounded-3xl border border-[#dadce0] bg-white';
+const card = 'min-w-0 rounded-2xl bg-[var(--s-card)]';
 const field = 'w-full rounded-xl border border-[#dadce0] bg-white px-3.5 py-2.5 text-[14px] text-[#202124] outline-none placeholder:text-[#9aa0a6] focus:border-[#1a73e8]';
 const label = 'mb-1.5 block text-[13px] font-medium text-[#3c4043]';
 const pill = (on: boolean) => cn(
-  'rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
+  'h-8 rounded-full px-3.5 text-[14px] font-semibold transition-colors cursor-pointer',
   on ? 'bg-[#202124] text-white' : 'bg-[#f1f3f4] text-[#3c4043] hover:bg-[#e8eaed]',
 );
 
-const STATE_STYLE: Record<InviteState, string> = {
-  pending: 'bg-[#f1f3f4] text-[#5f6368]',
-  opened: 'bg-[#fef7e0] text-[#b06000]',
-  signed_up: 'bg-[#e6f4ea] text-[#188038]',
-  revoked: 'bg-[#fce8e6] text-[#c5221f]',
-};
 const STATE_LABEL: Record<InviteState, string> = { pending: 'Not opened', opened: 'Opened', signed_up: 'Signed up', revoked: 'Revoked' };
 
 function suggestMessage(kind: InviteKind, name: string, contact: string, agentKind: 'COMPANY' | 'INDIVIDUAL' = 'COMPANY') {
@@ -109,9 +106,9 @@ function CreateInvite({ onCreated, lastReferrer }: { onCreated: (inv: PartnerInv
   const ready = form.name.trim().length >= 2 && form.referrer.trim().length >= 2 && form.message.trim().length >= 10;
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (ready) create.mutate(); }} className={cn(card, 'p-6')}>
+    <form onSubmit={(e) => { e.preventDefault(); if (ready) create.mutate(); }}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[18px] font-normal text-[#202124]">New personal invite</h2>
+        <span className="text-[14px] font-semibold text-[var(--s-muted)]">Who is it for?</span>
         <div className="flex gap-2">
           {(['AGENT', 'DEVELOPER'] as const).map((k) => (
             <button key={k} type="button" onClick={() => set('kind', k)} className={pill(form.kind === k)}>
@@ -202,7 +199,7 @@ function CreateInvite({ onCreated, lastReferrer }: { onCreated: (inv: PartnerInv
 
       <div className="mt-6 flex items-center justify-end gap-3 border-t border-[#f1f3f4] pt-5">
         <button type="submit" disabled={!ready || create.isPending}
-          className="rounded-full bg-[#1a73e8] px-6 py-2.5 text-[14px] font-medium text-white hover:bg-[#1765cc] disabled:opacity-40">
+          className={btnRed}>
           {create.isPending ? 'Creating…' : 'Create invite link'}
         </button>
       </div>
@@ -230,68 +227,33 @@ function Row({ inv }: { inv: PartnerInvite }) {
     : inv.signedUpUser?.developerProfileId ? `/admin/developers/${inv.signedUpUser.developerProfileId}` : null;
 
   return (
-    <li className="grid gap-3 px-5 py-4 lg:grid-cols-[2fr_1fr_1fr_1.2fr_auto] lg:items-center">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e8eaed] bg-[#f8f9fa]">
-          {inv.logoUrl
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={inv.logoUrl} alt="" className="h-full w-full object-cover" />
-            : <span className="text-[15px] font-medium text-[#5f6368]">{inv.name.slice(0, 1).toUpperCase()}</span>}
-        </div>
-        <div className="min-w-0">
-          <p className="truncate text-[15px] text-[#202124]">{inv.name}</p>
-          <p className="truncate text-[12.5px] text-[#5f6368]">
-            {inv.kind === 'AGENT' ? (inv.agentKind === 'COMPANY' ? 'Agency' : 'Individual agent') : 'Developer'}
-            {inv.contactName && ` · ${inv.contactName}`}
-            {inv.email && ` · ${inv.email}`}
-          </p>
-        </div>
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
+      <Avatar name={inv.name} src={inv.logoUrl} size={44} square={inv.kind === 'DEVELOPER' || inv.agentKind === 'COMPANY'} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-semibold text-[var(--s-ink)]">{inv.name}</p>
+        <p className="truncate text-[13px] text-[var(--s-muted)]">{inv.kind === 'AGENT' ? (inv.agentKind === 'COMPANY' ? 'Agency' : 'Independent agent') : 'Developer'}{inv.contactName && ` · ${inv.contactName}`} · sent by {inv.referrer}</p>
+        {err && <p className="text-[12.5px] text-[var(--s-red-text)]">{err}</p>}
       </div>
-      <div className="text-[13.5px] text-[#3c4043]"><span className="text-[#80868b] lg:hidden">Shared by </span>{inv.referrer}</div>
-      <div>
-        <span className={cn('inline-flex rounded-full px-2.5 py-1 text-[12px] font-medium', STATE_STYLE[inv.state])}>{STATE_LABEL[inv.state]}</span>
-        {inv.openCount > 0 && <span className="ml-2 text-[12px] text-[#80868b]">{inv.openCount} open{inv.openCount === 1 ? '' : 's'}</span>}
+      <div className="flex items-center gap-2 text-[12.5px] text-[var(--s-muted)]">
+        <Chip tone={inv.state === 'signed_up' ? 'good' : inv.state === 'opened' ? 'info' : inv.state === 'revoked' ? 'bad' : 'quiet'}>{STATE_LABEL[inv.state]}</Chip>
+        {inv.signedUpUser && profileHref ? <Link href={profileHref} className="font-semibold text-[var(--s-ink)] underline">{inv.signedUpUser.name}</Link>
+          : <span className="max-md:hidden">{inv.openCount > 0 ? `${inv.openCount} opens · ` : ''}sent {fmtDate(inv.createdAt)}</span>}
       </div>
-      <div className="text-[12.5px] text-[#5f6368]">
-        {inv.signedUpUser && profileHref ? (
-          <Link href={profileHref} className="text-[#1a73e8] hover:underline">{inv.signedUpUser.name} · {fmtDate(inv.signedUpAt)}</Link>
-        ) : (
-          <>Created {fmtDate(inv.createdAt)}{inv.openedAt && ` · opened ${fmtDate(inv.openedAt)}`}</>
-        )}
-        {err && <p className="text-[#c5221f]">{err}</p>}
-      </div>
-      <div className="flex flex-wrap items-center gap-1">
-        <button type="button" onClick={async () => { if (await copy(inv.url)) { setCopied(true); setTimeout(() => setCopied(false), 1500); } }}
-          className="inline-flex items-center gap-1 rounded-full border border-[#dadce0] px-3 py-1.5 text-[12.5px] font-medium text-[#1a73e8] hover:bg-[#f8f9fa]">
-          <MaterialIcon name={copied ? 'check' : 'link'} size={15} /> {copied ? 'Copied' : 'Copy link'}
+      <div className="flex items-center gap-1.5">
+        <button type="button" onClick={async () => { if (await copy(inv.url)) { setCopied(true); setTimeout(() => setCopied(false), 1500); } }} className={btnInCard}>
+          <MaterialIcon name={copied ? 'check' : 'link'} size={16} /> {copied ? 'Copied' : 'Copy'}
         </button>
-        <a href={inv.url} target="_blank" rel="noreferrer" className="rounded-full p-2 text-[#5f6368] hover:bg-[#f1f3f4]" aria-label="Open the invite page"><MaterialIcon name="open_in_new" size={17} /></a>
-        {!inv.signedUpAt && (
-          <button type="button" onClick={() => revoke.mutate()} disabled={revoke.isPending} className="rounded-full p-2 text-[#5f6368] hover:bg-[#f1f3f4]" aria-label={inv.status === 'REVOKED' ? 'Reactivate' : 'Revoke'}>
-            <MaterialIcon name={inv.status === 'REVOKED' ? 'restart_alt' : 'block'} size={17} />
-          </button>
-        )}
-        {!inv.signedUpAt && (
-          <button type="button" onClick={() => { if (confirm(`Delete the invite for ${inv.name}?`)) remove.mutate(); }} disabled={remove.isPending} className="rounded-full p-2 text-[#5f6368] hover:bg-[#fce8e6] hover:text-[#c5221f]" aria-label="Delete">
-            <MaterialIcon name="delete" size={17} />
-          </button>
-        )}
+        <MoreMenu items={[
+          { label: 'Open their page', icon: 'open_in_new', onClick: () => window.open(inv.url, '_blank') },
+          !inv.signedUpAt && { label: inv.status === 'REVOKED' ? 'Start again' : 'Stop this link', icon: inv.status === 'REVOKED' ? 'restart_alt' : 'block', onClick: () => revoke.mutate() },
+          !inv.signedUpAt && { label: 'Delete', icon: 'delete', danger: true, onClick: () => { if (confirm(`Delete the invite for ${inv.name}?`)) remove.mutate(); } },
+        ]} />
       </div>
     </li>
   );
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────
-
-function Stat({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
-  return (
-    <div className={cn(card, 'px-5 py-4')}>
-      <p className="text-[12.5px] text-[#5f6368]">{label}</p>
-      <p className="mt-1 text-[26px] font-normal leading-none text-[#202124]">{value}</p>
-      {sub && <p className="mt-1.5 text-[12.5px] text-[#80868b]">{sub}</p>}
-    </div>
-  );
-}
 
 export default function AdminInvitesPage() {
   const qc = useQueryClient();
@@ -313,125 +275,78 @@ export default function AdminInvitesPage() {
   const t = stats?.total;
   const conversion = t && t.created ? Math.round((t.signedUp / t.created) * 100) : 0;
 
+  const created_ = t?.created ?? 0;
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">Partner invites</h1>
-          <p className="max-w-3xl text-[14px] text-[#5f6368]">
-            Personal invitation links for agents and developers. Whoever opens one sees a welcome written to them;
-            signing up through it needs no email code or documents, and their free website goes live as they join.
-          </p>
-        </div>
-        <button type="button" onClick={() => { setShowForm((v) => !v); setCreated(null); }}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-5 py-2.5 text-[14px] font-medium text-white hover:bg-[#1765cc]">
-          <MaterialIcon name={showForm ? 'close' : 'add'} size={18} /> {showForm ? 'Close' : 'New invite'}
-        </button>
-      </div>
+    <div>
+      <PageHead title="Invites" sub="Personal links for agents and developers. They see a welcome written to them, join without codes or papers, and get their website straight away.">
+        <button type="button" onClick={() => { setShowForm(true); setCreated(null); }} className={btnRed}><MaterialIcon name="add" size={18} /> New invite</button>
+      </PageHead>
 
       {created && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#c8e6c9] bg-[#e6f4ea] px-5 py-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#dff5e1] px-5 py-4">
           <div className="min-w-0">
-            <p className="text-[14px] font-medium text-[#188038]">Invite for {created.name} is ready — share this link with them</p>
-            <p className="truncate font-mono text-[13px] text-[#202124]">{created.url}</p>
+            <p className="text-[14.5px] font-bold text-[#11632b]">{created.name}’s invite is ready. Send them this link.</p>
+            <p className="truncate font-mono text-[13px] text-black">{created.url}</p>
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={async () => { if (await copy(created.url)) { setCopiedNew(true); setTimeout(() => setCopiedNew(false), 1500); } }}
-              className="inline-flex items-center gap-1 rounded-full bg-[#188038] px-4 py-2 text-[13px] font-medium text-white">
+            <button type="button" onClick={async () => { if (await copy(created.url)) { setCopiedNew(true); setTimeout(() => setCopiedNew(false), 1500); } }} className={btnRed}>
               <MaterialIcon name={copiedNew ? 'check' : 'content_copy'} size={16} /> {copiedNew ? 'Copied' : 'Copy link'}
             </button>
-            <a href={created.url} target="_blank" rel="noreferrer" className="rounded-full border border-[#188038]/30 px-4 py-2 text-[13px] font-medium text-[#188038]">Preview</a>
+            <a href={created.url} target="_blank" rel="noreferrer" className={`${btnInCard} bg-white text-black`}>Preview</a>
           </div>
         </div>
       )}
 
-      {showForm && (
+      <Modal open={showForm} title="New invite" wide onClose={() => setShowForm(false)}>
         <CreateInvite
           lastReferrer={stats?.referrers[0]?.referrer ?? ''}
           onCreated={(inv) => {
             setCreated(inv);
+            setShowForm(false);
             qc.invalidateQueries({ queryKey: ['admin-invites'] });
             qc.invalidateQueries({ queryKey: ['admin-invites-stats'] });
           }}
         />
-      )}
+      </Modal>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Invites created" value={t?.created ?? 0} sub={t ? `${stats.byKind.AGENT.created} agents · ${stats.byKind.DEVELOPER.created} developers` : undefined} />
-        <Stat label="Opened" value={t?.opened ?? 0} sub={t ? `${t.opens} total opens` : undefined} />
-        <Stat label="Signed up" value={t?.signedUp ?? 0} sub={t ? `${t.agents} agents · ${t.developers} developers` : undefined} />
-        <Stat label="Conversion" value={`${conversion}%`} sub="signed up ÷ created" />
-      </div>
-
-      {!!stats?.referrers.length && (
-        <section className={cn(card, 'overflow-hidden')}>
-          <div className="flex items-center justify-between px-5 py-4">
-            <h2 className="text-[16px] font-medium text-[#202124]">By team member</h2>
-            <p className="text-[12.5px] text-[#80868b]">Click a name to filter the list</p>
-          </div>
-          <table className="w-full text-[13.5px]">
-            <thead className="bg-[#f8f9fa] text-left text-[12px] uppercase tracking-wide text-[#5f6368]">
-              <tr>
-                <th className="px-5 py-2 font-medium">Shared by</th>
-                <th className="px-5 py-2 font-medium">Invites</th>
-                <th className="px-5 py-2 font-medium">Opened</th>
-                <th className="px-5 py-2 font-medium">Signed up</th>
-                <th className="px-5 py-2 font-medium">Agents</th>
-                <th className="px-5 py-2 font-medium">Developers</th>
-                <th className="px-5 py-2 font-medium">Conversion</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#f1f3f4]">
-              {stats.referrers.map((r) => (
-                <tr key={r.referrer} className={cn('hover:bg-[#f8f9fa]', referrer.toLowerCase() === r.referrer.toLowerCase() && 'bg-[#e8f0fe]')}>
-                  <td className="px-5 py-2.5">
-                    <button type="button" className="font-medium text-[#1a73e8] hover:underline" onClick={() => { setReferrer(referrer.toLowerCase() === r.referrer.toLowerCase() ? '' : r.referrer); setPage(1); }}>{r.referrer}</button>
-                  </td>
-                  <td className="px-5 py-2.5 text-[#3c4043]">{r.created}</td>
-                  <td className="px-5 py-2.5 text-[#3c4043]">{r.opened}</td>
-                  <td className="px-5 py-2.5 font-medium text-[#188038]">{r.signedUp}</td>
-                  <td className="px-5 py-2.5 text-[#3c4043]">{r.agents}</td>
-                  <td className="px-5 py-2.5 text-[#3c4043]">{r.developers}</td>
-                  <td className="px-5 py-2.5 text-[#3c4043]">{r.created ? Math.round((r.signedUp / r.created) * 100) : 0}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      )}
-
-      <div className="flex flex-wrap items-center gap-2">
-        {([['', 'All'], ['AGENT', 'Agents'], ['DEVELOPER', 'Developers']] as const).map(([v, l]) => (
-          <button key={v || 'all'} type="button" onClick={() => { setKind(v); setPage(1); }} className={pill(kind === v)}>{l}</button>
-        ))}
-        <span className="mx-1 h-5 w-px bg-[#dadce0]" />
-        {([['all', 'Any state'], ['pending', 'Not opened'], ['opened', 'Opened'], ['signed_up', 'Signed up'], ['revoked', 'Revoked']] as const).map(([v, l]) => (
-          <button key={v} type="button" onClick={() => { setState(v); setPage(1); }} className={pill(state === v)}>{l}</button>
-        ))}
-        <div className="ml-auto flex items-center gap-2">
-          {referrer && (
-            <button type="button" onClick={() => setReferrer('')} className="inline-flex items-center gap-1 rounded-full bg-[#e8f0fe] px-3 py-1.5 text-[12.5px] font-medium text-[#1967d2]">
-              {referrer} <MaterialIcon name="close" size={14} />
-            </button>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <Card title="How invites do">
+          <Funnel steps={[{ label: 'Sent', value: created_ }, { label: 'Opened', value: t?.opened ?? 0 }, { label: 'Joined', value: t?.signedUp ?? 0 }]} />
+          {t && <p className="mt-3 text-[13px] text-[var(--s-muted)]">{stats.byKind.AGENT.created} to agents, {stats.byKind.DEVELOPER.created} to developers · {t.opens} opens in all · {conversion}% joined</p>}
+        </Card>
+        <Card title="By team member" action={<span className="text-[12.5px] text-[var(--s-faint)]">Tap a name to filter</span>}>
+          {!stats?.referrers.length ? <Empty>No invites sent yet.</Empty> : (
+            <ul className="space-y-1">
+              {stats.referrers.map((r) => {
+                const on = referrer.toLowerCase() === r.referrer.toLowerCase();
+                return (
+                  <li key={r.referrer}>
+                    <button type="button" onClick={() => { setReferrer(on ? '' : r.referrer); setPage(1); }} className={cn('grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-[var(--s-fill)]', on && 'bg-[var(--s-fill)]')}>
+                      <span className="flex min-w-0 items-center gap-2.5"><Avatar name={r.referrer} size={32} /><span className="min-w-0"><span className="block truncate text-[14.5px] font-semibold text-[var(--s-ink)]">{r.referrer}</span>
+                        <span className="mt-1 flex h-1.5 w-full max-w-[220px] gap-[2px] overflow-hidden rounded-full bg-[var(--s-fill)]"><span style={{ width: `${(r.signedUp / Math.max(1, r.created)) * 100}%`, background: 'var(--c1)' }} /><span style={{ width: `${((r.opened - r.signedUp) / Math.max(1, r.created)) * 100}%`, background: 'var(--c3)' }} /></span></span></span>
+                      <span className="text-right text-[13px] tabular-nums text-[var(--s-muted)]"><b className="text-[var(--s-ink)]">{r.signedUp}</b> of {r.created} joined</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           )}
-          <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search name, email or code"
-            className="w-60 rounded-full border border-[#dadce0] bg-white px-4 py-2 text-[13.5px] outline-none focus:border-[#1a73e8]" />
-        </div>
+        </Card>
       </div>
 
-      <section className={cn(card, 'overflow-hidden')}>
-        <div className="hidden grid-cols-[2fr_1fr_1fr_1.2fr_auto] gap-3 bg-[#f8f9fa] px-5 py-2 text-[12px] uppercase tracking-wide text-[#5f6368] lg:grid">
-          <span>Who</span><span>Shared by</span><span>Status</span><span>Signed up / dates</span><span className="w-[200px]">Link</span>
-        </div>
-        {isLoading ? (
-          <p className="px-5 py-8 text-[14px] text-[#5f6368]">Loading…</p>
-        ) : items.length === 0 ? (
-          <p className="px-5 py-10 text-center text-[14px] text-[#5f6368]">No invites yet. Create one and share the link.</p>
-        ) : (
-          <ul className="divide-y divide-[#f1f3f4]">{items.map((inv) => <Row key={inv.id} inv={inv} />)}</ul>
+      <div className="mb-3 mt-6 flex flex-wrap items-center gap-2">
+        <StudioPills onGround label="Who" value={kind} onChange={(v) => { setKind(v as InviteKind | ''); setPage(1); }} options={[{ key: '', label: 'Everyone' }, { key: 'AGENT', label: 'Agents' }, { key: 'DEVELOPER', label: 'Developers' }]} />
+        <StudioPills onGround label="State" value={state} onChange={(v) => { setState(v as InviteState | 'all'); setPage(1); }} options={[{ key: 'all', label: 'Any' }, { key: 'pending', label: 'Not opened' }, { key: 'opened', label: 'Opened' }, { key: 'signed_up', label: 'Joined' }, { key: 'revoked', label: 'Stopped' }]} />
+        {referrer && <button type="button" onClick={() => setReferrer('')} className={btnQuiet}>{referrer} <MaterialIcon name="close" size={15} /></button>}
+        <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Name, email or code" className="ml-auto max-sm:w-full" />
+      </div>
+
+      <section className={cn(card, '!p-0')}>
+        {isLoading ? <Loading /> : items.length === 0 ? <Empty>No invites here. Make one and send the link.</Empty> : (
+          <ul className="divide-y divide-[var(--s-hair)]">{items.map((inv) => <Row key={inv.id} inv={inv} />)}</ul>
         )}
       </section>
-      {data && data.meta.totalPages > 1 && <Pagination page={page} totalPages={data.meta.totalPages} onChange={setPage} />}
+      {data && data.meta.totalPages > 1 && <div className="mt-4"><Pagination page={page} totalPages={data.meta.totalPages} onChange={setPage} /></div>}
     </div>
   );
 }

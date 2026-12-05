@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { StudioPills } from '../../../../components/studio/studio';
+import { Chip, Empty, Loading, MoreMenu, Note, PageHead, SearchBox, Verified, btnInCard, btnRed, card } from '../../../../components/admin/ui';
 import { useFromUrl } from '../../../../components/admin/ui';
 import Image from 'next/image';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,19 +16,10 @@ import { cleanDomain, isApexDomain } from '../../../../components/dashboard/Cust
 import { ApiError } from '../../../../lib/api/client';
 import { cn } from '../../../../lib/utils';
 
-const STATUS_STYLES: Record<string, string> = {
-  ACTIVE: 'bg-[#e6f4ea] text-[#188038]',
-  DRAFT: 'bg-[#fef7e0] text-[#b06000]',
-  OFF_PLAN: 'bg-[#e8f0fe] text-[#1967d2]',
-  SOLD_OUT: 'bg-[#f1f3f4] text-[#5f6368]',
-  ARCHIVED: 'bg-[#f1f3f4] text-[#5f6368]',
-  PENDING_PAYMENT: 'bg-[#fef7e0] text-[#b06000]',
-  PAUSED: 'bg-[#fce8e6] text-[#c5221f]',
-};
 
 const FILTERS = [
   { key: '', label: 'All' },
-  { key: 'DRAFT', label: 'Awaiting review' },
+  { key: 'DRAFT', label: 'To approve' },
   { key: 'ACTIVE', label: 'Live' },
   { key: 'OFF_PLAN', label: 'Off plan' },
   { key: 'ARCHIVED', label: 'Archived' },
@@ -110,66 +103,20 @@ export default function AdminProperties() {
   const properties = data?.data ?? [];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-[26px] font-normal text-[#202124]">Properties</h1>
-        <p className="text-[14px] text-[#5f6368]">
-          {data?.meta.total ?? 0} listings across all developers.
-        </p>
-      </div>
-
-      {toast && (
-        <div className="flex items-center gap-2 rounded-xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">
-          <MaterialIcon name="check_circle" size={18} fill /> {toast}
-        </div>
-      )}
-      {error && (
-        <div className="rounded-xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</div>
-      )}
-
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              onClick={() => setStatus(f.key)}
-              className={cn(
-                'rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
-                status === f.key
-                  ? 'bg-[#202124] text-white'
-                  : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
-              )}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-        <div className="relative ml-auto min-w-[220px]">
-          <MaterialIcon
-            name="search"
-            size={18}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#80868b]"
-          />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search name or city…"
-            className="h-10 w-full rounded-full border border-[#dadce0] bg-white pl-10 pr-4 text-[15px] outline-none focus:border-[#1a73e8]"
-          />
-        </div>
+    <div>
+      <PageHead title="Properties" sub={`${data?.meta.total ?? 0} developments from every developer and agent.`} />
+      <Note note={toast ? { ok: true, text: toast } : error ? { ok: false, text: error } : null} />
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <StudioPills onGround label="Show" value={status} onChange={setStatus} options={FILTERS} />
+        <SearchBox value={q} onChange={setQ} placeholder="Search by name or place" className="ml-auto max-sm:w-full" />
       </div>
 
       {isLoading ? (
-        <div className="flex h-40 items-center justify-center">
-          <MaterialIcon name="progress_activity" size={26} className="animate-spin text-[#80868b]" />
-        </div>
+        <Loading />
       ) : properties.length === 0 ? (
-        <div className="rounded-3xl border border-[#dadce0] bg-white px-6 py-16 text-center">
-          <MaterialIcon name="domain" size={28} className="text-[#80868b]" />
-          <p className="mt-2 text-[15px] text-[#5f6368]">No properties match.</p>
-        </div>
+        <div className={card}><Empty>No developments match.</Empty></div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {properties.map((p) => (
             <PropertyRow
               key={p.id}
@@ -229,144 +176,52 @@ function PropertyRow({
   const isDraft = property.status === 'DRAFT';
   const [domainOpen, setDomainOpen] = useState(false);
 
+  const owner = property.listedByAgent?.displayName ?? property.developer?.companyName ?? property.developerName ?? 'No owner';
+  const ownerOk = property.listedByAgent ? property.listedByAgent.kybStatus === 'APPROVED' : !!property.developer;
   return (
-    <div className="rounded-3xl border border-[#dadce0] bg-white p-4">
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-2xl bg-[#f1f3f4]">
-          {property.heroImageUrl ? (
-            <Image src={property.heroImageUrl} alt="" fill className="object-cover" sizes="96px" />
-          ) : (
-            <div className="flex h-full items-center justify-center text-[#80868b]">
-              <MaterialIcon name="domain" size={20} />
-            </div>
-          )}
-        </div>
+    <div className={cn(card, '!p-3 sm:!p-3.5', isDraft && 'ring-2 ring-[#f2a600]')}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <Link href={`/admin/properties/${property.slug}`} className="flex min-w-0 flex-1 items-center gap-4">
+          <span className="relative h-[72px] w-[96px] shrink-0 overflow-hidden rounded-xl bg-[var(--s-fill)]">
+            {property.heroImageUrl ? <Image src={property.heroImageUrl} alt="" fill className="object-cover" sizes="96px" /> : <MaterialIcon name="domain" size={22} className="absolute inset-0 m-auto text-[var(--s-faint)]" />}
+          </span>
+          <span className="min-w-0">
+            <span className="flex items-center gap-1.5 text-[16px] font-bold text-[var(--s-ink)]"><span className="truncate">{property.name}</span>{property.isFeatured && <MaterialIcon name="star" size={16} fill className="text-[#f2a600]" />}</span>
+            <span className="mt-0.5 flex items-center gap-1 truncate text-[13.5px] text-[var(--s-muted)]">
+              {property.listedByAgent && <span className="font-semibold">Agent:</span>}<span className="truncate">{owner}</span>{ownerOk && property.listedByAgent && <Verified size={14} />}
+              {property.city && <span className="truncate"> · {[property.neighborhood?.replace(/ ward$/i, ''), property.city].filter(Boolean).join(', ')}</span>}
+            </span>
+            <span className="mt-1 flex flex-wrap gap-x-3 text-[12.5px] text-[var(--s-faint)]">
+              <span>{property._count?.units ?? 0} homes</span><span>{property._count?.media ?? 0} photos</span><span>{property._count?.inquiries ?? 0} enquiries</span>
+              {property.latitude == null && <span className="font-semibold text-[var(--s-red-text)]">No map pin</span>}
+              {property.listedByAgent && !property.marketingAuthorityConfirmed && <span className="font-semibold text-[var(--s-red-text)]">Permission not confirmed</span>}
+            </span>
+          </span>
+        </Link>
 
-        <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 text-[16px] font-medium text-[#202124]">
-            <Link href={`/admin/properties/${property.slug}`} className="hover:underline">{property.name}</Link>
-            {property.isFeatured && (
-              <MaterialIcon name="star" size={15} className="text-[#f9ab00]" fill />
-            )}
-          </p>
-          <p className="text-[13px] text-[#5f6368]">
-            {property.listedByAgent ? (
-              <>
-                <span className="mr-1.5 rounded-full bg-[#fef7e0] px-2 py-0.5 text-[11.5px] font-medium text-[#b06000]">Agent listing</span>
-                {property.listedByAgent.displayName}
-                {property.listedByAgent.kybStatus !== 'APPROVED' && <span className="text-[#c5221f]"> (agent not verified)</span>}
-                {' · developer: '}{property.developerName || '—'}
-              </>
-            ) : (property.developer?.companyName ?? 'Unknown developer')}
-            {property.city && ` · ${[property.neighborhood, property.city].filter(Boolean).join(', ')}`}
-          </p>
-          {property.listedByAgent && (
-            <p className="mt-0.5 text-[12px] text-[#5f6368]">
-              {property.marketingAuthorityConfirmed ? 'Agent confirmed authority to market' : 'Authority not confirmed'}
-              {property.mandateDocUrl && <> · <a href={property.mandateDocUrl} target="_blank" rel="noreferrer" className="font-medium text-[#1a73e8] hover:underline">View mandate letter</a></>}
-            </p>
-          )}
-          <p className="mt-0.5 text-[12px] text-[#80868b]">
-            {property._count?.units ?? 0} units · {property._count?.media ?? 0} media ·{' '}
-            {property._count?.inquiries ?? 0} inquiries
-            {property.latitude == null && ' · no map location'}
-          </p>
-          {property.reviewNotes && (
-            <p className="mt-1 text-[12px] text-[#b06000]">Note: {property.reviewNotes}</p>
-          )}
-        </div>
-
-        <span
-          className={cn(
-            'rounded-full px-3 py-1 text-[12px] font-medium',
-            STATUS_STYLES[property.status] ?? STATUS_STYLES.DRAFT,
-          )}
-        >
-          {property.status.replace(/_/g, ' ').toLowerCase()}
-        </span>
-
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href={`/admin/properties/${property.slug}`}
-            className="rounded-full bg-[#202124] px-3.5 py-2 text-[13px] font-medium text-white"
-          >
-            Open
-          </Link>
-          <Link
-            href={`/admin/properties/${property.slug}/media`}
-            className="rounded-full border border-[#dadce0] px-3.5 py-2 text-[13px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff]"
-          >
-            Media
-          </Link>
-          <button
-            onClick={() => setDomainOpen((o) => !o)}
-            className={cn(
-              'rounded-full border border-[#dadce0] px-3.5 py-2 text-[13px] font-medium transition-colors hover:bg-[#f1f3f4] cursor-pointer',
-              property.customDomain ? 'text-[#188038]' : 'text-[#5f6368]',
-            )}
-            title={property.customDomain ?? 'Serve this development on its own domain'}
-          >
-            {property.customDomain ? 'Domain' : 'Add domain'}
-          </button>
-          {isDraft ? (
+        <div className="flex items-center gap-2 max-sm:w-full">
+          {isDraft ? <Chip tone="warn">To approve</Chip> : <Chip status={property.status} />}
+          <span className="flex-1 sm:hidden" />
+          {isDraft && (
             <>
-              <button
-                onClick={() => onReview('APPROVE')}
-                disabled={busy}
-                className="rounded-full bg-[#188038] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#137333] cursor-pointer disabled:opacity-50"
-              >
-                Approve
-              </button>
-              {/* A submitted listing sits in DRAFT — there is no separate
-                  pending status — so rejecting one leaves the status where it
-                  is and only sends the developer the reason. Labelled for what
-                  it does, because "Reject" on a draft looked like a dead
-                  button: nothing on the row changed after pressing it. */}
-              <button
-                onClick={() => {
-                  const notes = window.prompt('Why is this being sent back? (shown to the developer)');
-                  if (notes !== null) onReview('REJECT', notes || undefined);
-                }}
-                disabled={busy}
-                title="Send back to the developer with a reason. The listing stays a draft."
-                className="rounded-full border border-[#dadce0] px-3.5 py-2 text-[13px] font-medium text-[#c5221f] transition-colors hover:bg-[#fce8e6] cursor-pointer disabled:opacity-50"
-              >
-                Send back
-              </button>
+              <button type="button" onClick={() => onReview('APPROVE')} disabled={busy} className={btnRed}>Approve</button>
+              <button type="button" disabled={busy} className={btnInCard}
+                onClick={() => { const notes = window.prompt('What should they fix? They will see this.'); if (notes !== null) onReview('REJECT', notes || undefined); }}>Send back</button>
             </>
-          ) : (
-            <button
-              onClick={() => onFeature(!property.isFeatured)}
-              disabled={busy}
-              className="rounded-full border border-[#dadce0] px-3.5 py-2 text-[13px] font-medium text-[#5f6368] transition-colors hover:bg-[#f1f3f4] cursor-pointer disabled:opacity-50"
-            >
-              {property.isFeatured ? 'Unfeature' : 'Feature'}
-            </button>
           )}
-          <select
-            aria-label={`Listing plan for ${property.name}`}
-            title={property.listingPendingPlan
-              ? `Moving to ${property.listingPendingPlan === 'ONE_TIME' ? 'one-time' : 'monthly'} on ${new Date(property.listingPendingPlanAt ?? '').toLocaleDateString()}`
-              : 'Listing plan for this development'}
-            value={property.listingPlanOverride ?? ''}
-            onChange={(e) => onPlan((e.target.value || null) as 'MONTHLY' | 'ONE_TIME' | null)}
-            className="rounded-full border border-[#dadce0] bg-white px-3 py-2 text-[13px] font-medium text-[#5f6368] hover:bg-[#f1f3f4]"
-          >
-            <option value="">Plan: follow default</option>
-            <option value="MONTHLY">Plan: always monthly</option>
-            <option value="ONE_TIME">Plan: always one-time</option>
-          </select>
-          <button
-            onClick={onDelete}
-            disabled={busy}
-            aria-label={`Delete ${property.name}`}
-            title="Delete permanently"
-            className="rounded-full border border-[#dadce0] p-2 text-[#5f6368] transition-colors hover:border-[#f5c6c4] hover:bg-[#fce8e6] hover:text-[#c5221f] disabled:opacity-50"
-          >
-            <MaterialIcon name="delete" size={18} />
-          </button>
+          <MoreMenu items={[
+            { label: 'Open', icon: 'open_in_new', href: `/admin/properties/${property.slug}` },
+            { label: 'Photos and tours', icon: 'photo_library', href: `/admin/properties/${property.slug}/media` },
+            !isDraft && { label: property.isFeatured ? 'Stop featuring' : 'Feature it', icon: 'star', onClick: () => onFeature(!property.isFeatured) },
+            { label: property.customDomain ? 'Web address' : 'Add a web address', icon: 'language', onClick: () => setDomainOpen((o) => !o) },
+            { label: 'Fee: follow default', icon: property.listingPlanOverride ? 'radio_button_unchecked' : 'radio_button_checked', onClick: () => onPlan(null) },
+            { label: 'Fee: always monthly', icon: property.listingPlanOverride === 'MONTHLY' ? 'radio_button_checked' : 'radio_button_unchecked', onClick: () => onPlan('MONTHLY') },
+            { label: 'Fee: always one-time', icon: property.listingPlanOverride === 'ONE_TIME' ? 'radio_button_checked' : 'radio_button_unchecked', onClick: () => onPlan('ONE_TIME') },
+            { label: 'Delete', icon: 'delete', danger: true, onClick: onDelete },
+          ]} />
         </div>
       </div>
+      {property.reviewNotes && <p className="mt-2 rounded-lg bg-[var(--s-fill)] px-3 py-2 text-[13px] text-[var(--s-text)]">Note: {property.reviewNotes}</p>}
       {domainOpen && (
         <DomainPanel
           property={property}

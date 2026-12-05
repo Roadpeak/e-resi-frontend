@@ -5,9 +5,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MaterialIcon } from '../../../../components/dashboard/MaterialIcon';
 import { adminSystemApi } from '../../../../lib/api/admin';
 import { ApiError } from '../../../../lib/api/client';
+import { Note, PageHead, btnInCard, btnRed, card, words } from '../../../../components/admin/ui';
 import { cn } from '../../../../lib/utils';
 
-const cardCls = 'rounded-3xl border border-[#dadce0] bg-white p-5';
 const inputCls =
   'w-full rounded-xl border border-[#dadce0] bg-white px-3.5 py-2 text-[15px] text-[#202124] focus:border-[#1a73e8] focus:outline-none focus:ring-2 focus:ring-[#1a73e8]/20';
 
@@ -71,60 +71,32 @@ export default function AdminSystem() {
 
   const canSend = title.trim().length > 0 && body.trim().length > 0;
 
+  const checks = health?.checks ?? [];
+  const bad = checks.filter((c) => !c.ok).length;
+  const groups = Object.entries((settings ?? []).reduce<Record<string, typeof settings>>((m, x) => ({ ...m, [x!.group]: [...(m[x!.group] ?? []), x] }), {}));
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-[26px] font-normal text-[#202124]">System</h1>
-        <p className="text-[14px] text-[#5f6368]">Platform health, settings and announcements.</p>
+    <div>
+      <PageHead title="System" sub={health ? `${words(health.environment)} · running for ${health.uptimeSeconds > 86400 ? `${Math.floor(health.uptimeSeconds / 86400)} days` : `${Math.floor(health.uptimeSeconds / 3600)} hours`}` : 'Health, settings and notices.'} />
+      <Note note={toast ? { ok: true, text: toast } : error ? { ok: false, text: error } : null} />
+
+      <div className={cn(card, 'mb-4 flex items-center gap-3', bad ? 'ring-2 ring-[#f2a600]' : '')}>
+        <span className={cn('flex h-11 w-11 items-center justify-center rounded-full', bad ? 'bg-[#fff1c2] text-[#7a5300]' : 'bg-[#dff5e1] text-[#11632b]')}><MaterialIcon name={bad ? 'warning' : 'check_circle'} size={24} fill /></span>
+        <div><p className="text-[16px] font-bold text-[var(--s-ink)]">{!health ? 'Checking…' : bad ? `${bad} thing${bad === 1 ? '' : 's'} need a look` : 'Everything is working'}</p><p className="text-[13px] text-[var(--s-muted)]">Checked every minute</p></div>
+      </div>
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {checks.map((c) => (
+          <div key={c.name} className={cn(card, 'flex items-start gap-3', !c.ok && 'ring-2 ring-[#f2a600]')}>
+            <span className={cn('mt-1 h-2.5 w-2.5 shrink-0 rounded-full', c.ok ? 'bg-[#0f7b3a]' : 'bg-[#f2a600]')} />
+            <div className="min-w-0"><p className="text-[14.5px] font-semibold text-[var(--s-ink)]">{c.name}</p><p className="text-[13px] text-[var(--s-muted)] [overflow-wrap:anywhere]">{c.detail}</p></div>
+          </div>
+        ))}
       </div>
 
-      {toast && (
-        <div className="flex items-center gap-2 rounded-xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">
-          <MaterialIcon name="check_circle" size={18} fill /> {toast}
-        </div>
-      )}
-      {error && (
-        <div className="rounded-xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</div>
-      )}
-
-      {/* Health */}
-      <section className={cardCls}>
-        <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="text-[18px] font-normal text-[#202124]">Health</h2>
-          {health && (
-            <p className="text-[13px] text-[#5f6368]">
-              {health.environment} · up {Math.floor(health.uptimeSeconds / 60)}m
-            </p>
-          )}
-        </div>
-        <div className="space-y-2">
-          {(health?.checks ?? []).map((c) => (
-            <div
-              key={c.name}
-              className={cn(
-                'flex items-start gap-3 rounded-2xl px-4 py-3',
-                c.ok ? 'bg-[#f8f9fa]' : 'border border-[#f9ab00] bg-[#fffbf0]',
-              )}
-            >
-              <MaterialIcon
-                name={c.ok ? 'check_circle' : 'warning'}
-                size={18}
-                className={cn('mt-0.5', c.ok ? 'text-[#188038]' : 'text-[#b06000]')}
-                fill
-              />
-              <div>
-                <p className="text-[14px] font-medium text-[#202124]">{c.name}</p>
-                <p className="text-[13px] text-[#5f6368]">{c.detail}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         {/* Broadcast */}
-        <section className={cardCls}>
-          <h2 className="text-[18px] font-normal text-[#202124]">Send an announcement</h2>
+        <section id="broadcast" className={cn(card, 'scroll-mt-40')}>
+          <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Send a notice</h2>
           <p className="mb-4 text-[13px] text-[#5f6368]">
             Delivered in-app to every active account in the segment.
           </p>
@@ -167,27 +139,28 @@ export default function AdminSystem() {
               }
             }}
             disabled={!canSend || broadcast.isPending}
-            className="rounded-full bg-[#1a73e8] px-6 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] cursor-pointer disabled:opacity-40"
+            className={btnRed}
           >
             {broadcast.isPending ? 'Sending…' : 'Send announcement'}
           </button>
         </section>
 
         {/* Settings */}
-        <section className={cardCls}>
-          <h2 className="mb-4 text-[18px] font-normal text-[#202124]">Platform settings</h2>
+        <section className={card}>
+          <h2 className="mb-4 text-[17px] font-bold text-[var(--s-ink)]">Platform settings</h2>
           {!settings?.length ? (
             <p className="text-[14px] text-[#80868b]">
               No settings yet — seed them from the Pricing page.
             </p>
           ) : (
-            <div className="space-y-3">
-              {settings.map((s) => (
-                <SettingRow
-                  key={s.key}
-                  setting={s}
-                  onSave={(value) => saveSetting.mutate({ key: s.key, value })}
-                />
+            <div className="space-y-5">
+              {groups.map(([g, list]) => (
+                <div key={g}>
+                  <p className="mb-1 text-[13px] font-bold text-[var(--s-muted)]">{words(g)}</p>
+                  <div className="divide-y divide-[var(--s-hair)]">
+                    {list!.map((x) => <SettingRow key={x!.key} setting={x!} onSave={(value) => saveSetting.mutate({ key: x!.key, value })} />)}
+                  </div>
+                </div>
               ))}
             </div>
           )}
@@ -195,8 +168,8 @@ export default function AdminSystem() {
       </div>
 
       {/* Delivery log */}
-      <section className={cardCls}>
-        <h2 className="mb-3 text-[18px] font-normal text-[#202124]">Recently delivered</h2>
+      <section className={card}>
+        <h2 className="mb-3 text-[17px] font-bold text-[var(--s-ink)]">Recently delivered</h2>
         {!delivered?.length ? (
           <p className="py-6 text-center text-[14px] text-[#80868b]">No notifications sent yet.</p>
         ) : (
@@ -231,13 +204,24 @@ function SettingRow({
   const [value, setValue] = useState(setting.value);
   const dirty = value !== setting.value;
 
+  const bool = setting.value === 'true' || setting.value === 'false';
+  if (bool) {
+    const on = setting.value === 'true';
+    return (
+      <div className="flex items-center gap-3 py-2.5">
+        <p className="min-w-0 flex-1 text-[14px] text-[var(--s-ink)]">{setting.label}</p>
+        <button type="button" role="switch" aria-checked={on} aria-label={setting.label} onClick={() => onSave(on ? 'false' : 'true')}
+          className={cn('relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors', on ? 'bg-[#0f7b3a]' : 'bg-[var(--s-line)]')}>
+          <span className={cn('absolute top-1 h-5 w-5 rounded-full bg-white transition-all', on ? 'left-6' : 'left-1')} />
+        </button>
+      </div>
+    );
+  }
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-3 py-2.5">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] text-[#202124]">{setting.label}</p>
-        <p className="truncate text-[12px] text-[#80868b]">
-          {setting.group} · {setting.key}
-        </p>
+        <p className="text-[14px] text-[var(--s-ink)]">{setting.label}</p>
+        <p className="truncate font-mono text-[11.5px] text-[var(--s-faint)]">{setting.key}</p>
       </div>
       <input
         value={value}
@@ -248,7 +232,7 @@ function SettingRow({
       <button
         onClick={() => onSave(value)}
         disabled={!dirty}
-        className="rounded-full bg-[#1a73e8] px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#1765cc] cursor-pointer disabled:opacity-40"
+        className={btnInCard}
       >
         Save
       </button>

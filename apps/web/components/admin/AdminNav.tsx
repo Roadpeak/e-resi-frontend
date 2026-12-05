@@ -72,7 +72,7 @@ export function AdminTabs() {
     const box = row.current;
     if (!el || !box) return;
     const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
-    if (r.left < b.left || r.right > b.right) box.scrollTo({ left: el.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2 });
+    if (r.left < b.left || r.right > b.right) box.scrollBy({ left: r.left - b.left - b.width / 2 + r.width / 2 });
   }, [active]);
   return (
     <nav ref={row} aria-label="Admin pages" className="scrollbar-hide flex items-center gap-1 overflow-x-auto px-4 pb-2.5 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -84,7 +84,7 @@ export function AdminTabs() {
             {i > 0 && s.group !== ADMIN_NAV[i - 1].group && <span aria-hidden className="mx-1.5 h-5 w-px shrink-0 bg-[var(--s-line)]" />}
             <Link href={s.href} aria-current={on ? 'page' : undefined} title={s.group ? `${s.group}: ${s.label}` : s.label}
               className={cn('flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14px] font-semibold transition-colors',
-                on ? 'bg-[var(--s-ink)] text-[var(--s-card)]' : 'text-[var(--s-muted)] hover:bg-[var(--s-card)] hover:text-[var(--s-ink)]')}>
+                on ? 'bg-[#ffffff] text-[#000000]' : 'text-[var(--s-muted)] hover:bg-[var(--s-card)] hover:text-white')}>
               <MaterialIcon name={s.icon} size={18} fill={on} />
               {s.label}
               {n > 0 && <span className="rounded-full bg-[var(--s-red)] px-1.5 text-[11px] font-bold leading-[18px] text-white">{n > 99 ? '99+' : n}</span>}

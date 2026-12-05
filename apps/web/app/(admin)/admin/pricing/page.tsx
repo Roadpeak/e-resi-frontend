@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHead } from '../../../../components/admin/ui';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MaterialIcon } from '../../../../components/dashboard/MaterialIcon';
@@ -14,7 +15,7 @@ import {
 import { ApiError } from '../../../../lib/api/client';
 import { cn } from '../../../../lib/utils';
 
-const cardCls = 'rounded-3xl border border-[#dadce0] bg-white';
+const cardCls = 'min-w-0 rounded-2xl bg-[var(--s-card)]';
 const inputCls =
   'w-full rounded-xl border border-[#dadce0] bg-white px-3.5 py-2 text-[15px] text-[#202124] focus:border-[#1a73e8] focus:outline-none focus:ring-2 focus:ring-[#1a73e8]/20';
 
@@ -71,10 +72,7 @@ export default function AdminPricing() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">Pricing</h1>
-          <p className="text-[14px] text-[#5f6368]">
-            What developers pay — production tiers, à-la-carte services and the monthly listing fee.
-          </p>
+          <PageHead title="Pricing" sub={<>What developers pay — production tiers, à-la-carte services and the monthly listing fee.</>} />
         </div>
         <button
           onClick={() => seed.mutate()}
@@ -86,7 +84,7 @@ export default function AdminPricing() {
       </div>
 
       {toast && (
-        <div className="flex items-center gap-2 rounded-xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">
+        <div className="flex items-center gap-2 rounded-xl bg-[#dff5e1] px-4 py-3 text-[14px] font-semibold text-[#11632b]">
           <MaterialIcon name="check_circle" size={18} fill /> {toast}
         </div>
       )}

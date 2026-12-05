@@ -463,6 +463,9 @@ export interface AdminRental {
   createdAt: string;
   developer?: { companyName?: string | null } | null;
   property?: { slug: string; name: string } | null;
+  heroImageUrl?: string | null;
+  neighborhood?: string | null;
+  city?: string | null;
   rentUnits?: { id: string; label: string; floor?: number | null; available: number; total: number; pricePerMonth: number }[];
 }
 
@@ -473,6 +476,8 @@ export interface AdminInquiry {
   message: string;
   status: string;
   createdAt: string;
+  phone?: string | null;
+  userId?: string | null;
   property?: { slug: string; name: string; developer?: { companyName?: string | null } | null } | null;
 }
 
@@ -480,6 +485,12 @@ export interface AdminBooking {
   id: string;
   status: string;
   scheduledAt?: string | null;
+  date?: string | null;
+  time?: string | null;
+  type?: string | null;
+  name?: string | null;
+  email?: string | null;
+  userId?: string | null;
   createdAt: string;
   property?: { slug: string; name: string; developer?: { companyName?: string | null } | null } | null;
   user?: { email: string; firstName?: string; lastName?: string } | null;
@@ -494,14 +505,25 @@ export interface AdminConversation {
   rentListing?: { slug: string; name: string } | null;
   customer?: { id: string; email: string; firstName?: string; lastName?: string } | null;
   developer?: { id: string; email: string; firstName?: string; lastName?: string } | null;
+  /** Who started it and who they wrote to: a customer, developer or agent either way. */
+  initiator?: { id: string; email: string; firstName?: string; lastName?: string; role?: string } | null;
+  counterparty?: { id: string; email: string; firstName?: string; lastName?: string; role?: string } | null;
+  agent?: { id: string; displayName: string } | null;
   _count?: { messages: number };
 }
 
 export interface AdminFunnel {
   funnel: { views: number; inquiries: number; bookings: number; reservations: number };
+  totals: Record<'views' | 'inquiries' | 'bookings' | 'reservations' | 'signups' | 'revenue', number>;
+  previous: Record<'views' | 'inquiries' | 'bookings' | 'reservations' | 'signups' | 'revenue', number>;
+  daily: { date: string; views: number; inquiries: number; bookings: number; reservations: number; signups: number; revenue: number }[];
+  signupsByRole: { label: string; value: number }[];
+  inquiriesByArea: { label: string; value: number }[];
+  listingsByStatus: { label: string; value: number }[];
   topProperties: {
     views: number;
-    property?: { slug: string; name: string; developer?: { companyName?: string | null } | null } | null;
+    inquiries: number;
+    property?: { slug: string; name: string; heroImageUrl?: string | null; developer?: { companyName?: string | null } | null } | null;
   }[];
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { MaterialIcon } from '../dashboard/MaterialIcon';
@@ -172,4 +172,124 @@ export function useFromUrl(key: string, set: (v: string) => void) {
     if (v !== null) set(v);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+}
+
+/** Checked by e-resi: a blue tick, like on the public pages. */
+export function Verified({ size = 17, label = 'Verified' }: { size?: number; label?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} role="img" aria-label={label} className="inline-block shrink-0 align-[-3px]">
+      <title>{label}</title>
+      <path fill="#20a7f4" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3L2.6 15.8l1-3.1-1-3.1 2.6-1.9 1-3 3.2.1z" />
+      <path fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M7.8 12.3l2.8 2.8 5.6-5.8" />
+    </svg>
+  );
+}
+
+/** Where a business stands with its checks: a tick once approved, otherwise a word. */
+export function KybMark({ status, size }: { status?: string | null; size?: number }) {
+  if (status === 'APPROVED') return <Verified size={size} />;
+  if (status === 'PENDING') return <Chip tone="warn">To check</Chip>;
+  if (status === 'REJECTED') return <Chip tone="bad">Rejected</Chip>;
+  return <Chip tone="quiet">Not sent</Chip>;
+}
+
+/** A search box for the top of a list. */
+export function SearchBox({ value, onChange, placeholder, className }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string }) {
+  return (
+    <label className={cn('dash-search flex h-10 min-w-[220px] items-center gap-2.5 rounded-full bg-[var(--s-card)] px-4', className)}>
+      <MaterialIcon name="search" size={19} className="text-[var(--s-faint)]" />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--s-ink)] outline-none placeholder:text-[var(--s-faint)]" />
+    </label>
+  );
+}
+
+/** A short message at the top of a page after something is done. */
+export function Note({ note }: { note: { ok: boolean; text: string } | null }) {
+  if (!note) return null;
+  return <p role="status" className={cn('mb-4 rounded-xl px-4 py-3 text-[14px] font-semibold', note.ok ? 'bg-[#dff5e1] text-[#11632b]' : 'bg-[#ffe1e6] text-[#b3123a]')}>{note.text}</p>;
+}
+
+/** A dialog over the page. */
+export function Modal({ open, title, onClose, children, wide = false }: { open: boolean; title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-6" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
+        className={cn('max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-[var(--s-card)] p-5 shadow-2xl sm:rounded-3xl sm:p-6', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
+        <div className="mb-4 flex items-start justify-between gap-4">
+          <h2 className="text-[19px] font-bold text-[var(--s-ink)]">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="-mr-1 -mt-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--s-fill)]"><MaterialIcon name="close" size={20} /></button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** A plain table in a card: header row, then rows that can each open a page. */
+export function Table<T>({ cols, rows, rowKey, href, onRow, empty = 'Nothing here.' }: {
+  cols: { label: string; cell: (r: T) => React.ReactNode; className?: string; hideSm?: boolean }[];
+  rows: T[]; rowKey: (r: T) => string; href?: (r: T) => string | undefined; onRow?: (r: T) => void; empty?: string;
+}) {
+  if (!rows.length) return <Empty>{empty}</Empty>;
+  return (
+    <div className="-mx-4 overflow-x-auto sm:-mx-5">
+      <table className="w-full text-left text-[14px] md:min-w-[560px]">
+        <thead><tr className="border-b border-[var(--s-hair)] text-[12.5px] text-[var(--s-faint)]">
+          {cols.map((c) => <th key={c.label} className={cn('px-4 py-2.5 font-semibold first:pl-4 sm:first:pl-5 last:pr-4 sm:last:pr-5', c.hideSm && 'max-md:hidden', c.className)}>{c.label}</th>)}
+        </tr></thead>
+        <tbody className="divide-y divide-[var(--s-hair)]">
+          {rows.map((r) => {
+            const link = href?.(r);
+            return (
+              <tr key={rowKey(r)} onClick={link ? undefined : onRow ? () => onRow(r) : undefined}
+                className={cn('align-middle', link && 'relative', (link || onRow) && 'cursor-pointer transition-colors hover:bg-[var(--s-tile)]')}>
+                {cols.map((c, i) => (
+                  <td key={c.label} className={cn('px-4 py-3 first:pl-4 sm:first:pl-5 last:pr-4 sm:last:pr-5', c.hideSm && 'max-md:hidden', c.className)}>
+                    {link && i === 0 ? <Link href={link} className="block after:absolute after:inset-0 ">{c.cell(r)}</Link> : c.cell(r)}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** A "more" button with a short list of actions. */
+export function MoreMenu({ items, label = 'More actions' }: { items: ({ label: string; icon?: string; onClick?: () => void; href?: string; danger?: boolean } | false | null | undefined)[]; label?: string }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', away);
+    return () => document.removeEventListener('mousedown', away);
+  }, [open]);
+  const list = items.filter(Boolean) as { label: string; icon?: string; onClick?: () => void; href?: string; danger?: boolean }[];
+  return (
+    <div ref={box} className="relative">
+      <button type="button" aria-label={label} aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-[var(--s-fill)] text-[var(--s-ink)] hover:bg-[var(--s-fill-hover)]">
+        <MaterialIcon name="more_horiz" size={20} />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-10 z-30 min-w-[200px] rounded-xl bg-[var(--s-card)] p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.18)]">
+          {list.map((i) => {
+            const cls = cn('flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[14px] font-medium hover:bg-[var(--s-fill)]', i.danger ? 'text-[var(--s-red-text)]' : 'text-[var(--s-ink)]');
+            const body = <>{i.icon && <MaterialIcon name={i.icon} size={18} />}{i.label}</>;
+            return i.href ? <Link key={i.label} href={i.href} className={cls} onClick={() => setOpen(false)}>{body}</Link>
+              : <button key={i.label} type="button" className={cls} onClick={() => { setOpen(false); i.onClick?.(); }}>{body}</button>;
+          })}
+        </div>
+      )}
+    </div>
+  );
 }

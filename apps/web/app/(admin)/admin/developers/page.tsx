@@ -1,123 +1,59 @@
 'use client';
 
-import { useFromUrl } from '../../../../components/admin/ui';
 import { useState } from 'react';
-import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { MaterialIcon } from '../../../../components/dashboard/MaterialIcon';
 import { peopleApi, type AdminDeveloper } from '../../../../lib/api/admin';
-import { cn } from '../../../../lib/utils';
-
-const KYB_STYLES: Record<string, string> = {
-  APPROVED: 'bg-[#e6f4ea] text-[#188038]',
-  PENDING: 'bg-[#fef7e0] text-[#b06000]',
-  REJECTED: 'bg-[#fce8e6] text-[#c5221f]',
-  NOT_SUBMITTED: 'bg-[#f1f3f4] text-[#5f6368]',
-};
+import { StudioPills } from '../../../../components/studio/studio';
+import { Avatar, Chip, KybMark, Loading, PageHead, Stat, Table, card, day, useFromUrl } from '../../../../components/admin/ui';
 
 const FILTERS = [
-  { key: '', label: 'All' },
-  { key: 'PENDING', label: 'Awaiting review' },
-  { key: 'APPROVED', label: 'Approved' },
-  { key: 'REJECTED', label: 'Rejected' },
-  { key: 'NOT_SUBMITTED', label: 'Not submitted' },
+  { key: '', label: 'All' }, { key: 'PENDING', label: 'To check' }, { key: 'APPROVED', label: 'Verified' },
+  { key: 'REJECTED', label: 'Rejected' }, { key: 'NOT_SUBMITTED', label: 'Not sent' },
 ];
 
 export default function AdminDevelopers() {
   const [kybStatus, setKybStatus] = useState('');
-  useFromUrl('kybStatus', setKybStatus as (v: string) => void);
-
-  const { data, isLoading } = useQuery({
-    queryKey: ['admin-developers', kybStatus],
-    queryFn: () => peopleApi.developers({ kybStatus, limit: 50 }),
-  });
-
-  const developers = data?.data ?? [];
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-[26px] font-normal text-[#202124]">Developers</h1>
-        <p className="text-[14px] text-[#5f6368]">
-          {data?.meta.total ?? 0} developer accounts. Review each submission before approving — approving lets them publish listings.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <button
-            key={f.key}
-            onClick={() => setKybStatus(f.key)}
-            className={cn(
-              'rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
-              kybStatus === f.key
-                ? 'bg-[#202124] text-white'
-                : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
-            )}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      {isLoading ? (
-        <div className="flex h-40 items-center justify-center">
-          <MaterialIcon name="progress_activity" size={26} className="animate-spin text-[#80868b]" />
-        </div>
-      ) : developers.length === 0 ? (
-        <div className="rounded-3xl border border-[#dadce0] bg-white px-6 py-16 text-center">
-          <MaterialIcon name="apartment" size={28} className="text-[#80868b]" />
-          <p className="mt-2 text-[15px] text-[#5f6368]">No developers match this filter.</p>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {developers.map((d) => (
-            <DeveloperRow key={d.id} developer={d} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function DeveloperRow({ developer }: { developer: AdminDeveloper }) {
-  const pending = developer.kybStatus === 'PENDING';
+  useFromUrl('kybStatus', setKybStatus);
+  const { data, isLoading } = useQuery({ queryKey: ['admin-developers', kybStatus], queryFn: () => peopleApi.developers({ kybStatus, limit: 100 }) });
+  const { data: waiting } = useQuery({ queryKey: ['admin-developers', 'PENDING'], queryFn: () => peopleApi.developers({ kybStatus: 'PENDING', limit: 1 }) });
+  const { data: all } = useQuery({ queryKey: ['admin-developers', ''], queryFn: () => peopleApi.developers({ limit: 100 }) });
+  const list = data?.data ?? [];
+  const everyone = all?.data ?? [];
+  const verified = everyone.filter((d) => d.kybStatus === 'APPROVED').length;
+  const listings = everyone.reduce((n, d) => n + (d._count?.properties ?? 0), 0);
 
   return (
-    <div className="rounded-3xl border border-[#dadce0] bg-white p-5">
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="min-w-0 flex-1">
-          <p className="text-[16px] font-medium text-[#202124]">{developer.companyName}</p>
-          <p className="text-[13px] text-[#5f6368]">
-            {developer.user?.email ?? '—'}
-            {developer.user && !developer.user.isActive && (
-              <span className="ml-2 text-[#c5221f]">account suspended</span>
-            )}
-          </p>
-          <p className="mt-1 text-[12px] text-[#80868b]">
-            {developer._count?.properties ?? 0} propert
-            {(developer._count?.properties ?? 0) === 1 ? 'y' : 'ies'} ·{' '}
-            {developer._count?.rentListings ?? 0} rent listing
-            {(developer._count?.rentListings ?? 0) === 1 ? '' : 's'} · joined{' '}
-            {new Date(developer.createdAt).toLocaleDateString()}
-          </p>
-        </div>
-
-        <span
-          className={cn(
-            'rounded-full px-3 py-1 text-[12px] font-medium',
-            KYB_STYLES[developer.kybStatus] ?? KYB_STYLES.NOT_SUBMITTED,
-          )}
-        >
-          {developer.kybStatus.replace(/_/g, ' ').toLowerCase()}
-        </span>
-
-        <Link
-          href={`/admin/developers/${developer.id}`}
-          className="rounded-full bg-[#1a73e8] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#1765cc]"
-        >
-          {pending ? 'Review submission' : 'View details'}
-        </Link>
+    <div>
+      <PageHead title="Developers" sub="Companies that build and sell. Check their papers before they can publish." />
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Companies" value={all?.meta.total ?? '–'} icon="apartment" />
+        <Stat label="Verified" value={verified} icon="verified" />
+        <Stat label="To check" value={waiting?.meta.total ?? '–'} icon="pending_actions" hot={!!waiting?.meta.total} />
+        <Stat label="Developments" value={listings} icon="domain" />
+      </div>
+      <div className="mb-3"><StudioPills onGround label="Show" value={kybStatus} onChange={setKybStatus} options={FILTERS} /></div>
+      <div className={card}>
+        {isLoading ? <Loading /> : (
+          <Table<AdminDeveloper>
+            rows={list} rowKey={(d) => d.id} href={(d) => `/admin/developers/${d.id}`} empty="No companies here."
+            cols={[
+              { label: 'Company', cell: (d) => (
+                <span className="flex min-w-0 items-center gap-3">
+                  <Avatar name={d.companyName} src={(d as AdminDeveloper & { logoUrl?: string | null }).logoUrl} size={40} />
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1.5 font-semibold text-[var(--s-ink)]"><span className="truncate">{d.companyName}</span>{d.kybStatus === 'APPROVED' && <KybMark status="APPROVED" size={16} />}</span>
+                    <span className="block truncate text-[13px] text-[var(--s-muted)]">{d.user?.email ?? 'No account'}</span>
+                  </span>
+                </span>
+              ) },
+              { label: 'Check', cell: (d) => (d.kybStatus === 'APPROVED' ? <span className="text-[13.5px] text-[var(--s-muted)]">Verified</span> : <KybMark status={d.kybStatus} />) },
+              { label: 'Developments', className: 'text-right tabular-nums', cell: (d) => d._count?.properties ?? 0 },
+              { label: 'Rentals', className: 'text-right tabular-nums', hideSm: true, cell: (d) => d._count?.rentListings ?? 0 },
+              { label: 'Account', hideSm: true, cell: (d) => (d.user && !d.user.isActive ? <Chip tone="bad">Suspended</Chip> : <span className="text-[13.5px] text-[var(--s-muted)]">Active</span>) },
+              { label: 'Joined', hideSm: true, cell: (d) => <span className="text-[13.5px] text-[var(--s-muted)]">{day(d.createdAt)}</span> },
+            ]}
+          />
+        )}
       </div>
     </div>
   );

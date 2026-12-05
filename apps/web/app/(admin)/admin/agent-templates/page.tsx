@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHead } from '../../../../components/admin/ui';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { agentTemplatesAdminApi, type AdminAgentTemplate } from '../../../../lib/api/agent-site';
@@ -67,12 +68,7 @@ export default function AdminAgentTemplatesPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="text-[26px] font-medium text-[#202124]">Agent templates</h1>
-        <p className="mt-1 max-w-3xl text-[14px] text-[#5f6368]">
-          Designs agents can choose for their website. Premium templates are unlocked with a one-time payment (card or
-          M-Pesa); a premium template priced at 0 unlocks at no charge. Agents keep templates they have paid for.
-          Classic always stays free as the fallback.
-        </p>
+        <PageHead title="Agent templates" sub={<>Designs agents can choose for their website. Premium templates are unlocked with a one-time payment (card or M-Pesa); a premium template priced at 0 unlocks at no charge. Agents keep templates they have paid for. Classic always stays free as the fallback.</>} />
       </div>
       {isLoading || !data ? (
         <p className="text-[14px] text-[#5f6368]">Loading…</p>

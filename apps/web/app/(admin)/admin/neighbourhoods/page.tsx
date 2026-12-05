@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHead } from '../../../../components/admin/ui';
 import { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -43,12 +44,7 @@ export default function AdminNeighbourhoods() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">Neighbourhoods</h1>
-          <p className="text-[14px] text-[#5f6368]">
-            Area guides for the marketplace. Search for the area so the name and pin
-            match listings — a guide picks up every property whose area starts with its
-            name, e.g. &ldquo;Kilimani&rdquo; includes &ldquo;Kilimani Estate, Nairobi&rdquo;.
-          </p>
+          <PageHead title="Neighbourhoods" sub={<>Area guides for the marketplace. Search for the area so the name and pin match listings — a guide picks up every property whose area starts with its name, e.g. &ldquo;Kilimani&rdquo; includes &ldquo;Kilimani Estate, Nairobi&rdquo;.</>} />
         </div>
         <button
           onClick={() => { setCreating(true); setEditing(null); }}

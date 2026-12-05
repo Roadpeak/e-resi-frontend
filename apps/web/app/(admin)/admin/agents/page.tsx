@@ -1,170 +1,62 @@
 'use client';
 
-import { useFromUrl } from '../../../../components/admin/ui';
 import { useState } from 'react';
-import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { MaterialIcon } from '../../../../components/dashboard/MaterialIcon';
 import { agentsApi, type AdminAgent, type AgentKind, type KybStatus } from '../../../../lib/api/agents';
-import { cn } from '../../../../lib/utils';
+import { StudioPills } from '../../../../components/studio/studio';
+import { Avatar, Chip, KybMark, Loading, PageHead, Stat, Table, card, day, useFromUrl } from '../../../../components/admin/ui';
 
-const KYB_STYLES: Record<string, string> = {
-  APPROVED: 'bg-[#e6f4ea] text-[#188038]',
-  PENDING: 'bg-[#fef7e0] text-[#b06000]',
-  REJECTED: 'bg-[#fce8e6] text-[#c5221f]',
-  NOT_SUBMITTED: 'bg-[#f1f3f4] text-[#5f6368]',
-};
-
-// Awaiting review leads: it is the only filter with work attached to it.
-const STATUS_FILTERS: { key: KybStatus | ''; label: string }[] = [
-  { key: 'PENDING', label: 'Awaiting review' },
-  { key: '', label: 'All' },
-  { key: 'APPROVED', label: 'Approved' },
-  { key: 'REJECTED', label: 'Rejected' },
-  { key: 'NOT_SUBMITTED', label: 'Not submitted' },
+const STATUS = [
+  { key: 'PENDING', label: 'To check' }, { key: '', label: 'All' }, { key: 'APPROVED', label: 'Verified' },
+  { key: 'REJECTED', label: 'Rejected' }, { key: 'NOT_SUBMITTED', label: 'Not sent' },
 ];
-
-const KIND_FILTERS: { key: AgentKind | ''; label: string }[] = [
-  { key: '', label: 'Companies & individuals' },
-  { key: 'COMPANY', label: 'Companies' },
-  { key: 'INDIVIDUAL', label: 'Individuals' },
-];
+const KIND = [{ key: '', label: 'Agencies and agents' }, { key: 'COMPANY', label: 'Agencies' }, { key: 'INDIVIDUAL', label: 'Independent agents' }];
 
 export default function AdminAgents() {
-  const [kybStatus, setKybStatus] = useState<KybStatus | ''>('PENDING');
-  useFromUrl('kybStatus', setKybStatus as (v: string) => void);
-  const [kind, setKind] = useState<AgentKind | ''>('');
-
-  const { data, isLoading } = useQuery({
-    queryKey: ['admin-agents', kybStatus, kind],
-    queryFn: () => agentsApi.adminQueue({ kybStatus, kind, limit: 50 }),
-  });
-
-  const agents = data?.data ?? [];
+  const [kybStatus, setKybStatus] = useState('PENDING');
+  useFromUrl('kybStatus', setKybStatus);
+  const [kind, setKind] = useState('');
+  const { data, isLoading } = useQuery({ queryKey: ['admin-agents', kybStatus, kind], queryFn: () => agentsApi.adminQueue({ kybStatus: kybStatus as KybStatus | '', kind: kind as AgentKind | '', limit: 100 }) });
+  const { data: all } = useQuery({ queryKey: ['admin-agents', '', ''], queryFn: () => agentsApi.adminQueue({ kybStatus: '', kind: '', limit: 100 }) });
+  const everyone = all?.data ?? [];
+  const n = (f: (a: AdminAgent) => boolean) => everyone.filter(f).length;
+  const list = data?.data ?? [];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-[26px] font-normal text-[#202124]">Agents</h1>
-        <p className="text-[14px] text-[#5f6368]">
-          {data?.meta.total ?? 0} agent {(data?.meta.total ?? 0) === 1 ? 'account' : 'accounts'}.
-          Review the submitted documents before approving — approval is what lets an agent be
-          listed publicly and take on clients.
-        </p>
+    <div>
+      <PageHead title="Agents" sub="Agencies and independent agents. Approving lets them appear on e-resi and take clients." />
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Agents" value={all?.meta.total ?? '–'} icon="support_agent" note={`${n((a) => a.kind === 'COMPANY')} agencies`} />
+        <Stat label="Verified" value={n((a) => a.kybStatus === 'APPROVED')} icon="verified" />
+        <Stat label="To check" value={n((a) => a.kybStatus === 'PENDING')} icon="pending_actions" hot={n((a) => a.kybStatus === 'PENDING') > 0} />
+        <Stat label="Hidden from search" value={n((a) => a.kybStatus === 'APPROVED' && !a.isListed)} icon="visibility_off" />
       </div>
-
-      <div className="flex flex-wrap gap-2">
-        {STATUS_FILTERS.map((f) => (
-          <button
-            key={f.key || 'all'}
-            onClick={() => setKybStatus(f.key)}
-            className={cn(
-              'rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
-              kybStatus === f.key
-                ? 'bg-[#202124] text-white'
-                : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
-            )}
-          >
-            {f.label}
-          </button>
-        ))}
+      <div className="mb-3 flex flex-wrap gap-2">
+        <StudioPills onGround label="Check" value={kybStatus} onChange={setKybStatus} options={STATUS} />
+        <StudioPills onGround label="Kind" value={kind} onChange={setKind} options={KIND} />
       </div>
-
-      <div className="flex flex-wrap gap-2">
-        {KIND_FILTERS.map((f) => (
-          <button
-            key={f.key || 'both'}
-            onClick={() => setKind(f.key)}
-            className={cn(
-              'rounded-full px-3.5 py-1 text-[12px] font-medium transition-colors cursor-pointer',
-              kind === f.key
-                ? 'border border-[#1a73e8] bg-[#e8f0fe] text-[#1a73e8]'
-                : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
-            )}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      {isLoading ? (
-        <div className="flex h-40 items-center justify-center">
-          <MaterialIcon name="progress_activity" size={26} className="animate-spin text-[#80868b]" />
-        </div>
-      ) : agents.length === 0 ? (
-        <div className="rounded-3xl border border-[#dadce0] bg-white px-6 py-16 text-center">
-          <MaterialIcon name="support_agent" size={28} className="text-[#80868b]" />
-          <p className="mt-2 text-[15px] text-[#5f6368]">
-            {kybStatus === 'PENDING'
-              ? 'Nothing awaiting review — the queue is clear.'
-              : 'No agents match this filter.'}
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {agents.map((a) => (
-            <AgentRow key={a.id} agent={a} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function AgentRow({ agent }: { agent: AdminAgent }) {
-  const pending = agent.kybStatus === 'PENDING';
-  const docCount = agent.kybDocuments?.length ?? 0;
-  const avatar = agent.kind === 'COMPANY' ? agent.logoUrl : agent.photoUrl;
-
-  return (
-    <div className={cn('rounded-3xl border bg-white p-5', pending ? 'border-[#fdd663]' : 'border-[#dadce0]')}>
-      <div className="flex flex-wrap items-center gap-4">
-        {avatar ? (
-          // eslint-disable-next-line @next/next/no-img-element -- arbitrary uploaded host
-          <img src={avatar} alt="" className="h-12 w-12 shrink-0 rounded-2xl object-cover" />
-        ) : (
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f1f3f4]">
-            <MaterialIcon
-              name={agent.kind === 'COMPANY' ? 'business' : 'person'}
-              className="text-[22px] text-[#5f6368]"
-            />
-          </div>
+      <div className={card}>
+        {isLoading ? <Loading /> : (
+          <Table<AdminAgent>
+            rows={list} rowKey={(a) => a.id} href={(a) => `/admin/agents/${a.id}`} empty="No agents here."
+            cols={[
+              { label: 'Agent', cell: (a) => (
+                <span className="flex min-w-0 items-center gap-3">
+                  <Avatar name={a.displayName} src={a.kind === 'COMPANY' ? a.logoUrl ?? a.photoUrl : a.photoUrl ?? a.logoUrl} size={40} />
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1.5 font-semibold text-[var(--s-ink)]"><span className="truncate">{a.displayName}</span>{a.kybStatus === 'APPROVED' && <KybMark status="APPROVED" size={16} />}</span>
+                    <span className="block truncate text-[13px] text-[var(--s-muted)]">{a.user?.email ?? 'No account'}</span>
+                  </span>
+                </span>
+              ) },
+              { label: 'Kind', hideSm: true, cell: (a) => <span className="text-[13.5px] text-[var(--s-text)]">{a.kind === 'COMPANY' ? 'Agency' : 'Independent'}</span> },
+              { label: 'Check', cell: (a) => (a.kybStatus === 'APPROVED' ? (a.isListed ? <span className="text-[13.5px] text-[var(--s-muted)]">Verified</span> : <Chip tone="warn">Hidden</Chip>) : <KybMark status={a.kybStatus} />) },
+              { label: 'Papers', className: 'text-right tabular-nums', hideSm: true, cell: (a) => a.kybDocuments?.length ?? 0 },
+              { label: 'Areas', hideSm: true, cell: (a) => <span className="line-clamp-1 text-[13.5px] text-[var(--s-muted)]">{a.serviceAreas.join(', ') || '–'}</span> },
+              { label: 'Joined', hideSm: true, cell: (a) => <span className="text-[13.5px] text-[var(--s-muted)]">{day(a.createdAt)}</span> },
+            ]}
+          />
         )}
-
-        <div className="min-w-0 flex-1">
-          <p className="text-[16px] font-medium text-[#202124]">{agent.displayName}</p>
-          <p className="text-[13px] text-[#5f6368]">
-            {agent.user?.email ?? '—'} · {agent.kind === 'COMPANY' ? 'Company' : 'Individual'}
-          </p>
-          <p className="mt-1 text-[12px] text-[#80868b]">
-            {docCount} document{docCount === 1 ? '' : 's'} ·{' '}
-            {agent.specialties.length} specialt{agent.specialties.length === 1 ? 'y' : 'ies'} ·{' '}
-            joined {new Date(agent.createdAt).toLocaleDateString()}
-          </p>
-        </div>
-
-        <div className="flex flex-col items-end gap-1">
-          <span
-            className={cn(
-              'rounded-full px-3 py-1 text-[12px] font-medium',
-              KYB_STYLES[agent.kybStatus] ?? KYB_STYLES.NOT_SUBMITTED,
-            )}
-          >
-            {agent.kybStatus.replace(/_/g, ' ').toLowerCase()}
-          </span>
-          {/* Verified but hidden is a real state — non-payment delists without
-              un-verifying — so it needs to be visible at a glance. */}
-          {agent.kybStatus === 'APPROVED' && !agent.isListed && (
-            <span className="text-[11px] text-[#b06000]">not listed publicly</span>
-          )}
-        </div>
-
-        <Link
-          href={`/admin/agents/${agent.id}`}
-          className="rounded-full bg-[#1a73e8] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#1765cc]"
-        >
-          {pending ? 'Review submission' : 'View details'}
-        </Link>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHead } from '../../../../components/admin/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Box, Loader2, Trash2, Upload } from 'lucide-react';
@@ -47,7 +48,7 @@ function Slot({ label, hint, url, onUploaded, onRemove }: {
   return (
     <div className="rounded-3xl border border-[#dadce0] bg-white p-5">
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8f0fe] text-[#1a73e8]"><Box size={19} /></span>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#dcefff] text-[#0b4f8a]"><Box size={19} /></span>
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-medium text-[#202124]">{label}</p>
           <p className="text-[13px] text-[#5f6368]">{hint}</p>
@@ -103,15 +104,10 @@ export default function AdminHomepagePage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-[26px] font-medium text-[#202124]">Homepage 3D showcase</h1>
-        <p className="mt-1 max-w-3xl text-[14px] text-[#5f6368]">
-          Shown beside “Our Vision” on the homepage. Visitors drag to turn the model, scroll or pinch to zoom, and switch between
-          Outside and Inside. Upload glTF Binary (.glb) files of any size: each is made small enough to open quickly on a phone.
-          With one model the switch is hidden; with none the section shows text only.
-        </p>
+        <PageHead title="Homepage 3D" sub={<>Shown beside “Our Vision” on the homepage. Visitors drag to turn the model, scroll or pinch to zoom, and switch between Outside and Inside. Upload glTF Binary (.glb) files of any size: each is made small enough to open quickly on a phone. With one model the switch is hidden; with none the section shows text only.</>} />
       </header>
-      {toast && <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{toast}</p>}
-      {error && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</p>}
+      {toast && <p className="rounded-xl bg-[#dff5e1] px-4 py-3 text-[14px] font-semibold text-[#11632b]">{toast}</p>}
+      {error && <p className="rounded-xl bg-[#ffe1e6] px-4 py-3 text-[14px] font-semibold text-[#b3123a]">{error}</p>}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <div className="space-y-4">

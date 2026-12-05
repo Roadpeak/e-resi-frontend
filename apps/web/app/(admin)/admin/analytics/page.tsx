@@ -1,127 +1,91 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { MaterialIcon } from '../../../../components/dashboard/MaterialIcon';
-import { adminOpsApi } from '../../../../lib/api/admin';
-import { cn } from '../../../../lib/utils';
+import { adminOpsApi, type AdminFunnel } from '../../../../lib/api/admin';
+import { StudioPills } from '../../../../components/studio/studio';
+import { BarList, Change, Funnel, Spark, SplitBar, TrendChart } from '../../../../components/admin/charts';
+import { Avatar, Card, Empty, Loading, PageHead, Table, card, money, words } from '../../../../components/admin/ui';
 
-const cardCls = 'rounded-3xl border border-[#dadce0] bg-white p-5';
-
-const STEPS = [
-  { key: 'views', label: 'Page views', icon: 'visibility', tone: 'bg-[#1a73e8]' },
-  { key: 'inquiries', label: 'Inquiries', icon: 'forum', tone: 'bg-[#188038]' },
-  { key: 'bookings', label: 'Viewings booked', icon: 'event', tone: 'bg-[#b06000]' },
-  { key: 'reservations', label: 'Reservations', icon: 'vpn_key', tone: 'bg-[#8430ce]' },
+type K = keyof AdminFunnel['totals'];
+const METRICS: { key: K; label: string; money?: boolean }[] = [
+  { key: 'views', label: 'Page views' }, { key: 'inquiries', label: 'Enquiries' }, { key: 'bookings', label: 'Viewings booked' },
+  { key: 'reservations', label: 'Reservations' }, { key: 'signups', label: 'Sign-ups' }, { key: 'revenue', label: 'Money in', money: true },
+];
+const VIEWS = [
+  { key: 'leads', label: 'Leads' }, { key: 'traffic', label: 'Visits' }, { key: 'growth', label: 'Sign-ups' }, { key: 'money', label: 'Money' },
 ] as const;
+type View = (typeof VIEWS)[number]['key'];
 
 export default function AdminAnalytics() {
-  const [days, setDays] = useState(30);
-  const { data, isLoading } = useQuery({
-    queryKey: ['admin-funnel', days],
-    queryFn: () => adminOpsApi.funnel(days),
-  });
+  const [days, setDays] = useState('30');
+  const [view, setView] = useState<View>('leads');
+  const { data, isLoading } = useQuery({ queryKey: ['admin-funnel', days], queryFn: () => adminOpsApi.funnel(Number(days)), placeholderData: (p) => p });
 
-  if (isLoading || !data) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <MaterialIcon name="progress_activity" size={30} className="animate-spin text-[#80868b]" />
-      </div>
-    );
-  }
-
-  const top = data.funnel.views || 1;
+  if (isLoading || !data) return <Loading />;
+  const dates = data.daily.map((d) => d.date);
+  const col = (k: K) => data.daily.map((d) => d[k]);
+  const fmt = (m: { money?: boolean }) => (n: number) => (m.money ? money(n) : n.toLocaleString());
+  const series = {
+    leads: [{ key: 'inquiries', label: 'Enquiries', values: col('inquiries') }, { key: 'bookings', label: 'Viewings', values: col('bookings') }, { key: 'reservations', label: 'Reservations', values: col('reservations') }],
+    traffic: [{ key: 'views', label: 'Page views', values: col('views') }],
+    growth: [{ key: 'signups', label: 'Sign-ups', values: col('signups') }],
+    money: [{ key: 'revenue', label: 'Money in', values: col('revenue'), format: (n: number) => money(n) }],
+  }[view];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">Analytics</h1>
-          <p className="text-[14px] text-[#5f6368]">How interest turns into commitment.</p>
-        </div>
-        <div className="flex gap-2">
-          {[7, 30, 90].map((d) => (
-            <button
-              key={d}
-              onClick={() => setDays(d)}
-              className={cn(
-                'rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
-                days === d
-                  ? 'bg-[#202124] text-white'
-                  : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
-              )}
-            >
-              {d} days
-            </button>
-          ))}
-        </div>
+    <div>
+      <PageHead title="Analytics" sub="How people find homes on e-resi, and what they do next.">
+        <StudioPills onGround label="Period" value={days} onChange={setDays} options={[{ key: '7', label: '7 days' }, { key: '30', label: '30 days' }, { key: '90', label: '90 days' }, { key: '365', label: 'Year' }]} />
+      </PageHead>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {METRICS.map((m) => (
+          <div key={m.key} className={card}>
+            <p className="truncate text-[13.5px] font-medium text-[var(--s-muted)]">{m.label}</p>
+            <p className="mt-1 text-[24px] font-bold leading-8 tabular-nums text-[var(--s-ink)]">{fmt(m)(data.totals[m.key])}</p>
+            <Change now={data.totals[m.key]} before={data.previous[m.key]} />
+            <Spark values={col(m.key)} className="mt-2" />
+          </div>
+        ))}
       </div>
 
-      {/* Funnel — each bar is proportional to views, so drop-off is visible */}
-      <section className={cardCls}>
-        <h2 className="mb-4 text-[18px] font-normal text-[#202124]">Conversion funnel</h2>
-        <div className="space-y-3">
-          {STEPS.map((s) => {
-            const value = data.funnel[s.key];
-            const pct = (value / top) * 100;
-            return (
-              <div key={s.key} className="flex items-center gap-3">
-                <MaterialIcon name={s.icon} size={18} className="shrink-0 text-[#5f6368]" />
-                <span className="w-32 shrink-0 text-[13px] text-[#5f6368]">{s.label}</span>
-                <span className="h-6 flex-1 overflow-hidden rounded-full bg-[#f1f3f4]">
-                  <span
-                    className={cn('block h-full rounded-full transition-all', s.tone)}
-                    style={{ width: `${Math.max(pct, value > 0 ? 2 : 0)}%` }}
-                  />
-                </span>
-                <span className="w-20 shrink-0 text-right text-[15px] font-medium text-[#202124]">
-                  {value.toLocaleString()}
-                </span>
-                <span className="w-14 shrink-0 text-right text-[12px] text-[#80868b]">
-                  {s.key === 'views' ? '' : `${pct.toFixed(1)}%`}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      <Card className="mt-4" title="Over time" action={<StudioPills label="Show" value={view} onChange={setView} options={[...VIEWS]} />}>
+        <TrendChart key={view} dates={dates} series={series} height={260} label={`${VIEWS.find((v) => v.key === view)?.label} by day`} />
+      </Card>
 
-      {/* Most-viewed */}
-      <section className={cardCls}>
-        <h2 className="mb-3 text-[18px] font-normal text-[#202124]">Most-viewed properties</h2>
-        {data.topProperties.length === 0 ? (
-          <p className="py-8 text-center text-[14px] text-[#80868b]">
-            No page views recorded in this window.
-          </p>
-        ) : (
-          <ul className="divide-y divide-[#f1f3f4]">
-            {data.topProperties.map((t, i) => (
-              <li key={t.property?.slug ?? i} className="flex items-center gap-3 py-2.5">
-                <span className="w-6 text-[13px] text-[#80868b]">{i + 1}</span>
-                <span className="min-w-0 flex-1">
-                  {t.property ? (
-                    <Link
-                      href={`/${t.property.slug}`}
-                      className="block truncate text-[14px] font-medium text-[#1a73e8] hover:underline"
-                    >
-                      {t.property.name}
-                    </Link>
-                  ) : (
-                    <span className="text-[14px] text-[#5f6368]">Removed property</span>
-                  )}
-                  <span className="block truncate text-[12px] text-[#80868b]">
-                    {t.property?.developer?.companyName ?? '—'}
-                  </span>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <Card title="From looking to reserving">
+          <Funnel steps={[{ label: 'Page views', value: data.funnel.views }, { label: 'Enquiries', value: data.funnel.inquiries }, { label: 'Viewings booked', value: data.funnel.bookings }, { label: 'Reservations', value: data.funnel.reservations }]} />
+        </Card>
+        <Card title="Where enquiries are going">
+          <BarList rows={data.inquiriesByArea} empty="No enquiries in this period." />
+        </Card>
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Card title="Who signed up"><SplitBar rows={data.signupsByRole.map((r) => ({ label: `${words(r.label)}s`, value: r.value }))} /></Card>
+        <Card title="Listings right now"><SplitBar rows={data.listingsByStatus.map((r) => ({ label: words(r.label), value: r.value }))} /></Card>
+      </div>
+
+      <Card className="mt-4" title="Most looked-at developments">
+        {data.topProperties.length === 0 ? <Empty>No page views in this period.</Empty> : (
+          <Table
+            rows={data.topProperties} rowKey={(t) => t.property?.slug ?? String(t.views)} href={(t) => (t.property ? `/admin/properties/${t.property.slug}` : undefined)}
+            cols={[
+              { label: 'Development', cell: (t) => (
+                <span className="flex min-w-0 items-center gap-3">
+                  <Avatar name={t.property?.name ?? '?'} src={t.property?.heroImageUrl} square size={40} />
+                  <span className="min-w-0"><span className="block truncate font-semibold text-[var(--s-ink)]">{t.property?.name ?? 'Removed'}</span><span className="block truncate text-[13px] text-[var(--s-muted)]">{t.property?.developer?.companyName ?? '–'}</span></span>
                 </span>
-                <span className="text-[14px] font-medium text-[#202124]">
-                  {t.views.toLocaleString()}
-                </span>
-              </li>
-            ))}
-          </ul>
+              ) },
+              { label: 'Views', className: 'text-right tabular-nums', cell: (t) => t.views.toLocaleString() },
+              { label: 'Enquiries', className: 'text-right tabular-nums', cell: (t) => t.inquiries.toLocaleString() },
+              { label: 'Enquiries per 100 views', className: 'text-right tabular-nums', hideSm: true, cell: (t) => (t.views ? ((t.inquiries / t.views) * 100).toFixed(1) : '–') },
+            ]}
+          />
         )}
-      </section>
+      </Card>
     </div>
   );
 }

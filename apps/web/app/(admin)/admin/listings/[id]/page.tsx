@@ -81,7 +81,7 @@ export default function ManagedListingPage() {
         </div>
       </div>
 
-      {note && <p role="status" className={`rounded-2xl px-4 py-3 text-[14px] ${note.ok ? 'bg-[#e6f4ea] text-[#188038]' : 'bg-[#fce8e6] text-[#c5221f]'}`}>{note.text}</p>}
+      {note && <p role="status" className={`rounded-2xl px-4 py-3 text-[14px] ${note.ok ? 'bg-[#dff5e1] text-[#11632b]' : 'bg-[#ffe1e6] text-[#b3123a]'}`}>{note.text}</p>}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {([['views', 'Views'], ['visitors', 'Visitors'], ['enquiries', 'Enquiries'], ['viewings', 'Viewing requests'], ['contactTaps', 'Call and WhatsApp taps']] as const).map(([k, l]) => (
@@ -97,12 +97,12 @@ export default function ManagedListingPage() {
         <div className="space-y-5">
           {handed ? (
             <section className={card}>
-              <h2 className="text-[18px] font-normal text-[#202124]">Original contact</h2>
+              <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Original contact</h2>
               <p className="mt-2 text-[14px] text-[#3c4043]">{[m.ownerName, m.contactName, m.email, m.phone].filter(Boolean).join(' · ')}</p>
             </section>
           ) : (
             <form onSubmit={submit} className={card}>
-              <h2 className="mb-4 text-[18px] font-normal text-[#202124]">{rental ? 'Landlord' : 'Developer'}</h2>
+              <h2 className="mb-4 text-[17px] font-bold text-[var(--s-ink)]">{rental ? 'Landlord' : 'Developer'}</h2>
               <OwnerContactFields value={form} onChange={setForm} rental={rental} />
               <div className="mt-5 flex justify-end">
                 <button type="submit" className={solid} disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save details'}</button>
@@ -111,7 +111,7 @@ export default function ManagedListingPage() {
           )}
 
           <section className={card}>
-            <h2 className="text-[18px] font-normal text-[#202124]">Interested people</h2>
+            <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Interested people</h2>
             {m.leads.length === 0 ? (
               <p className="mt-2 text-[14px] text-[#5f6368]">No enquiries or viewing requests yet.</p>
             ) : (
@@ -133,7 +133,7 @@ export default function ManagedListingPage() {
         <div className="space-y-5">
           {!handed && <HandOver m={m} onDone={(name) => done(`Handed over to ${name}.`)()} onError={failed} />}
           <section className={card}>
-            <h2 className="text-[18px] font-normal text-[#202124]">Emails to the owner</h2>
+            <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Emails to the owner</h2>
             {!handed && (
               <>
                 <p className="mt-1 text-[14px] text-[#5f6368]">
@@ -191,7 +191,7 @@ function HandOver({ m, onDone, onError }: { m: ManagedListingDetail; onDone: (na
 
   return (
     <section className={card}>
-      <h2 className="text-[18px] font-normal text-[#202124]">Hand it over</h2>
+      <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Hand it over</h2>
       {m.movesWithDevelopment && (
         <p className="mt-2 rounded-2xl bg-[#e8f0fe] px-4 py-3 text-[14px] text-[#174ea6]">This rental is in a development we also run, so the two are handed over together.</p>
       )}

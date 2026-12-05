@@ -6,9 +6,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MaterialIcon } from '../../../../components/dashboard/MaterialIcon';
 import { notificationsApi, type AppNotification } from '../../../../lib/api/notifications';
 import { ApiError } from '../../../../lib/api/client';
+import { StudioPills } from '../../../../components/studio/studio';
+import { Note, PageHead, btnQuiet, btnRed } from '../../../../components/admin/ui';
 import { cn } from '../../../../lib/utils';
 
-const cardCls = 'rounded-3xl border border-[#dadce0] bg-white';
+const cardCls = 'min-w-0 rounded-2xl bg-[var(--s-card)]';
 
 /**
  * Icon and tint per event type. Anything unmapped falls back to a neutral
@@ -33,10 +35,6 @@ const LOOK: Record<string, { icon: string; bg: string; fg: string }> = {
   GENERAL: { icon: 'notifications', bg: 'bg-[#f1f3f4]', fg: 'text-[#5f6368]' },
 };
 
-const FILTERS = [
-  { key: 'all', label: 'All' },
-  { key: 'unread', label: 'Unread' },
-];
 
 /** Relative for the last day, then absolute — "3d ago" stops being useful fast. */
 function when(iso: string): string {
@@ -101,55 +99,17 @@ export default function AdminNotifications() {
   const unread = data?.unreadCount ?? 0;
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-medium text-[#202124]">Notifications</h1>
-          <p className="mt-1 text-[14px] text-[#5f6368]">
-            {unread > 0
-              ? `${unread} unread · everything happening across the platform`
-              : 'Everything happening across the platform.'}
-          </p>
-        </div>
-        {unread > 0 && (
-          <button
-            type="button"
-            onClick={() => markAll.mutate()}
-            disabled={markAll.isPending}
-            className="rounded-full border border-[#dadce0] px-4 py-2 text-[14px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f0f4f9] disabled:opacity-60"
-          >
-            {markAll.isPending ? 'Marking…' : 'Mark all read'}
-          </button>
-        )}
-      </header>
-
-      {error && (
-        <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</p>
-      )}
-
-      <div className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <button
-            key={f.key}
-            onClick={() => setFilter(f.key as 'all' | 'unread')}
-            className={cn(
-              'rounded-full border px-4 py-2 text-[13px] font-medium transition-colors',
-              filter === f.key
-                ? 'border-[#202124] bg-[#202124] text-white'
-                : 'border-[#dadce0] text-[#5f6368] hover:bg-[#f1f3f4]',
-            )}
-          >
-            {f.label}
-            {f.key === 'unread' && unread > 0 && (
-              <span className="ml-1.5 text-[12px] opacity-80">{unread}</span>
-            )}
-          </button>
-        ))}
-      </div>
+    <div>
+      <PageHead title="Notifications" sub={unread > 0 ? `${unread} not read yet` : 'You’re all caught up.'}>
+        {unread > 0 && <button type="button" onClick={() => markAll.mutate()} disabled={markAll.isPending} className={btnQuiet}>{markAll.isPending ? 'Marking…' : 'Mark all as read'}</button>}
+        <Link href="/admin/system#broadcast" className={btnRed}>Send a notice</Link>
+      </PageHead>
+      <Note note={error ? { ok: false, text: error } : null} />
+      <div className="mb-3"><StudioPills onGround label="Show" value={filter} onChange={(v) => setFilter(v as 'all' | 'unread')} options={[{ key: 'all', label: 'All' }, { key: 'unread', label: `Not read${unread ? ` ${unread}` : ''}` }]} /></div>
 
       <div className={cardCls}>
         {isLoading ? (
-          <p className="py-12 text-center text-[14px] text-[#5f6368]">Loading…</p>
+          <p className="py-12 text-center text-[14px] text-[var(--s-faint)]">Loading…</p>
         ) : rows.length === 0 ? (
           <div className="py-16 text-center">
             <MaterialIcon name="notifications_off" className="text-[32px] text-[#dadce0]" />
@@ -185,7 +145,7 @@ export default function AdminNotifications() {
                   {!n.read && (
                     <span
                       aria-label="Unread"
-                      className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#1a73e8]"
+                      className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--s-red)]"
                     />
                   )}
                 </div>
@@ -194,13 +154,13 @@ export default function AdminNotifications() {
               return (
                 <li
                   key={n.id}
-                  className={cn('px-5 py-4 transition-colors', !n.read && 'bg-[#f8fbff]')}
+                  className={cn('px-2 py-1 transition-colors', !n.read && 'rounded-xl bg-[var(--s-tile)]')}
                 >
                   {href ? (
                     <Link
                       href={href}
                       onClick={() => { if (!n.read) markOne.mutate(n.id); }}
-                      className="block rounded-xl transition-colors hover:bg-[#f1f3f4]/60"
+                      className="block rounded-xl px-2 py-2.5 transition-colors hover:bg-[var(--s-fill)]"
                     >
                       {body}
                     </Link>
@@ -208,7 +168,7 @@ export default function AdminNotifications() {
                     <button
                       type="button"
                       onClick={() => { if (!n.read) markOne.mutate(n.id); }}
-                      className="block w-full text-left"
+                      className="block w-full rounded-xl px-2 py-2.5 text-left hover:bg-[var(--s-fill)]"
                     >
                       {body}
                     </button>

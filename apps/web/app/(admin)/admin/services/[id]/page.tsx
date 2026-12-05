@@ -83,12 +83,12 @@ export default function AdminServiceRequestPage({ params }: { params: Promise<{ 
     <div className="space-y-5">
       <Link href="/admin/services" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#1a73e8]"><ArrowLeft size={16} /> Service requests</Link>
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="text-[26px] font-medium text-[#202124]">{r.number}</h1>
+        <h1 className="text-[24px] font-bold leading-8 text-[var(--s-ink)]">{r.number}</h1>
         <span className={cn('rounded-full px-3 py-1 text-[13px] font-medium', STATUS_STYLE[r.status])}>{STATUS_LABEL[r.status]}</span>
         {r.status === 'SUBMITTED' && <span className="text-[13.5px] text-[#5f6368]">Quote promised by {fmt(r.quoteDueBy)}</span>}
       </header>
-      {toast && <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{toast}</p>}
-      {error && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{error}</p>}
+      {toast && <p className="rounded-xl bg-[#dff5e1] px-4 py-3 text-[14px] font-semibold text-[#11632b]">{toast}</p>}
+      {error && <p className="rounded-xl bg-[#ffe1e6] px-4 py-3 text-[14px] font-semibold text-[#b3123a]">{error}</p>}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
         <div className="space-y-5">
@@ -203,14 +203,14 @@ export default function AdminServiceRequestPage({ params }: { params: Promise<{ 
         {/* The request */}
         <aside className="space-y-5">
           <section className={box}>
-            <h2 className="text-[16px] font-medium text-[#202124]">Customer</h2>
+            <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Customer</h2>
             <p className="mt-2 text-[14px] text-[#202124]">{r.user.firstName} {r.user.lastName}</p>
             <p className="text-[13.5px] text-[#5f6368]">{r.user.email}</p>
             {(r.contactPhone || r.user.phone) && <p className="text-[13.5px] text-[#5f6368]">{r.contactPhone ?? r.user.phone}</p>}
             <p className="mt-1 text-[13px] text-[#80868b]">Says they are: {r.requesterType.toLowerCase()} · account: {r.user.role.toLowerCase()}</p>
           </section>
           <section className={box}>
-            <h2 className="text-[16px] font-medium text-[#202124]">Request</h2>
+            <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Request</h2>
             <dl className="mt-3 space-y-3 text-[13.5px]">
               <div><dt className="text-[#5f6368]">Services</dt><dd className="text-[#202124]">{[...r.serviceLabels, ...(r.otherService ? [`Other: ${r.otherService}`] : [])].join(', ')}</dd></div>
               <div><dt className="text-[#5f6368]">Location</dt><dd className="text-[#202124]">{r.location}{r.address ? ` — ${r.address}` : ''}</dd></div>
@@ -223,7 +223,7 @@ export default function AdminServiceRequestPage({ params }: { params: Promise<{ 
             </dl>
           </section>
           <section className={box}>
-            <h2 className="text-[16px] font-medium text-[#202124]">Timeline</h2>
+            <h2 className="text-[17px] font-bold text-[var(--s-ink)]">Timeline</h2>
             <ol className="mt-3 space-y-3">
               {[...r.events].reverse().map((e) => (
                 <li key={e.id} className="text-[13px]">

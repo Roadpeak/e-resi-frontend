@@ -7,12 +7,13 @@ import {
   trafficApi, type SiteVisit, type TrafficUser, type VisitFilters,
 } from '../../../../lib/api/traffic';
 import { cn } from '../../../../lib/utils';
-import {
-  BarList, Stat, Trend, ago, cardCls, countryName, duration, flag, place, stamp,
-} from '../../../../components/analytics/TrafficWidgets';
+import { ago, countryName, duration, flag, place, stamp } from '../../../../components/analytics/TrafficWidgets';
+import { BarList, SplitBar, TrendChart } from '../../../../components/admin/charts';
+import { Card, card, Loading, PageHead, Stat as UiStat, words } from '../../../../components/admin/ui';
+import { StudioPills } from '../../../../components/studio/studio';
 
 const inputCls =
-  'rounded-full border border-[#dadce0] bg-white px-3.5 py-1.5 text-[13px] text-[#202124] outline-none focus:border-[#1a73e8]';
+  'h-9 rounded-full border bg-[var(--s-fill)] px-3.5 text-[13.5px] text-[var(--s-ink)] outline-none';
 
 const RANGES = [
   { days: 1, label: '24 hours' },
@@ -44,125 +45,59 @@ export default function AdminTraffic() {
     refetchInterval: 60_000,
   });
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">Traffic</h1>
-          <p className="text-[14px] text-[#5f6368]">
-            Everyone visiting e-resi — where they come from, what they use and where they go.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {RANGES.map((r) => (
-            <button
-              key={r.days}
-              onClick={() => setDays(r.days)}
-              className={cn(
-                'cursor-pointer rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors',
-                days === r.days
-                  ? 'bg-[#202124] text-white'
-                  : 'border border-[#dadce0] bg-white text-[#5f6368] hover:bg-[#f1f3f4]',
-              )}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-      </div>
+  const t = data?.totals;
+  const tops = data ? [
+    { title: 'Top pages', rows: data.pages.map((r) => ({ label: r.label ?? '/', value: r.views, sub: `${r.visitors} people` })) },
+    ...(data.properties ? [{ title: 'Top developments', rows: data.properties.map((r) => ({ label: r.label ?? r.slug, value: r.views, sub: `${r.visitors} people`, href: `/admin/properties/${r.slug}` })) }] : []),
+    { title: 'Where they came from', rows: data.sources.map((r) => ({ label: r.label ?? 'Direct', value: r.views })) },
+    { title: 'Countries', rows: data.countries.map((r) => ({ label: `${flag(r.label)} ${countryName(r.label)}`, value: r.visitors })) },
+    { title: 'Cities', rows: data.cities.map((r) => ({ label: `${flag(r.country)} ${r.label ?? 'Unknown'}`, value: r.visitors })) },
+  ] : [];
 
-      {isLoading || !data ? (
-        <div className="flex h-64 items-center justify-center">
-          <MaterialIcon name="progress_activity" size={30} className="animate-spin text-[#80868b]" />
-        </div>
-      ) : (
-        <>
+  return (
+    <div>
+      <PageHead title="Traffic" sub="Everyone who visits e-resi: where from, on what, and where they go.">
+        <StudioPills onGround label="Period" value={String(days)} onChange={(v) => setDays(Number(v))} options={RANGES.map((r) => ({ key: String(r.days), label: r.label }))} />
+      </PageHead>
+
+      {isLoading || !data || !t ? <Loading /> : (
+        <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label="Page views" value={data.totals.views.toLocaleString()} icon="visibility" />
-            <Stat label="Unique visitors" value={data.totals.visitors.toLocaleString()} icon="group" />
-            <Stat
-              label="Signed in · anonymous"
-              value={`${data.totals.signedInVisitors.toLocaleString()} · ${data.totals.anonymousVisitors.toLocaleString()}`}
-              hint={`${data.totals.signedInUsers.toLocaleString()} distinct accounts`}
-              icon="badge"
-            />
-            <Stat
-              label="On the site now"
-              value={data.totals.liveNow.toLocaleString()}
-              hint="Active in the last 5 minutes"
-              icon="radio_button_checked"
-              live
-            />
-            <Stat label="Sessions" value={data.totals.sessions.toLocaleString()} icon="timeline" />
-            <Stat
-              label="Pages per session"
-              value={data.totals.sessions ? (data.totals.views / data.totals.sessions).toFixed(1) : '—'}
-              icon="layers"
-            />
-            <Stat
-              label="Bounce rate"
-              value={`${Math.round(data.totals.bounceRate * 100)}%`}
-              hint="Sessions that saw one page"
-              icon="logout"
-            />
-            <Stat label="Avg. time on page" value={duration(data.totals.avgTimeOnPageMs)} icon="schedule" />
+            <UiStat label="Page views" value={t.views.toLocaleString()} icon="visibility" />
+            <UiStat label="People" value={t.visitors.toLocaleString()} icon="group" note={`${t.signedInUsers.toLocaleString()} signed in`} />
+            <UiStat label="On the site now" value={t.liveNow.toLocaleString()} icon="radio_button_checked" hot={t.liveNow > 0} note="Last 5 minutes" />
+            <UiStat label="Pages per visit" value={t.sessions ? (t.views / t.sessions).toFixed(1) : '–'} icon="layers" note={`${t.sessions.toLocaleString()} visits`} />
           </div>
 
-          <Trend series={data.series} hourly={data.days === 1} />
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <Card title={days === 1 ? 'By the hour' : 'By day'}>
+              <TrendChart dates={data.series.map((r) => (days === 1 ? r.t : r.t.slice(0, 10)))} label="Page views and people over time"
+                series={[{ key: 'views', label: 'Page views', values: data.series.map((r) => r.views) }, { key: 'visitors', label: 'People', values: data.series.map((r) => r.visitors) }]} />
+            </Card>
+            <Card title="How they visit">
+              <p className="mb-2 text-[13px] font-semibold text-[var(--s-muted)]">Devices</p>
+              <SplitBar rows={data.devices.map((r) => ({ label: words(r.label ?? 'Other'), value: r.visitors }))} />
+              <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[var(--s-hair)] pt-4 text-[14px]">
+                <div><p className="text-[13px] text-[var(--s-muted)]">Left after one page</p><p className="text-[20px] font-bold text-[var(--s-ink)]">{Math.round(t.bounceRate * 100)}%</p></div>
+                <div><p className="text-[13px] text-[var(--s-muted)]">Time on a page</p><p className="text-[20px] font-bold text-[var(--s-ink)]">{duration(t.avgTimeOnPageMs)}</p></div>
+              </div>
+            </Card>
+          </div>
 
           <LiveNow />
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <BarList title="Top pages" rows={data.pages} mono />
-            {data.properties && (
-              <BarList
-                title="Top developments"
-                rows={data.properties}
-                hint="every address · views · visitors"
-                empty="No development visits in this window."
-              />
-            )}
-            <BarList title="Traffic sources" rows={data.sources} hint="UTM source, else referring site" />
-            <BarList
-              title="Countries"
-              rows={data.countries}
-              render={(r) => (
-                <span className="flex items-center gap-2">
-                  <span>{flag(r.label)}</span>
-                  {countryName(r.label)}
-                </span>
-              )}
-            />
-            <BarList
-              title="Cities"
-              rows={data.cities}
-              render={(r) => (
-                <span className="flex items-center gap-2">
-                  <span>{flag(r.country)}</span>
-                  {r.label}
-                </span>
-              )}
-              empty="City data appears once Cloudflare's visitor location headers are on."
-            />
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-3">
-            <BarList
-              title="Devices"
-              rows={data.devices}
-              render={(r) => (
-                <span className="flex items-center gap-2 capitalize">
-                  <MaterialIcon name={DEVICE_ICON[r.label ?? ''] ?? 'devices'} size={16} className="text-[#5f6368]" />
-                  {r.label}
-                </span>
-              )}
-            />
-            <BarList title="Operating systems" rows={data.os} />
-            <BarList title="Browsers" rows={data.browsers} />
+            {tops.map((g) => <Card key={g.title} title={g.title}><BarList rows={g.rows} limit={10} /></Card>)}
+            <Card title="Systems and browsers">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <BarList rows={data.os.map((r) => ({ label: r.label ?? 'Other', value: r.visitors }))} tone="var(--c2)" limit={6} />
+                <BarList rows={data.browsers.map((r) => ({ label: r.label ?? 'Other', value: r.visitors }))} tone="var(--c3)" limit={6} />
+              </div>
+            </Card>
           </div>
 
           <VisitFeed days={days} onVisitor={setVisitor} />
-        </>
+        </div>
       )}
 
       {visitor && <VisitorDrawer visitorId={visitor} onClose={() => setVisitor(null)} />}
@@ -180,9 +115,9 @@ function LiveNow() {
   });
   const rows = data?.rows ?? [];
   return (
-    <section className={cardCls}>
+    <section className={card}>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-[18px] font-normal text-[#202124]">Live now</h2>
+        <h2 className="flex items-center gap-2 text-[17px] font-bold text-[var(--s-ink)]"><span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#0f7b3a]" />Live now</h2>
         <span className="text-[12px] text-[#80868b]">Refreshes every 15 seconds</span>
       </div>
       {rows.length === 0 ? (
@@ -225,9 +160,9 @@ function VisitFeed({ days, onVisitor }: { days: number; onVisitor: (id: string) 
   const page = filters.page ?? 1;
 
   return (
-    <section className={cardCls}>
+    <section className={card}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[18px] font-normal text-[#202124]">
+        <h2 className="text-[17px] font-bold text-[var(--s-ink)]">
           Every visit
           {data && <span className="ml-2 text-[14px] text-[#80868b]">{data.meta.total.toLocaleString()}</span>}
           {isFetching && <MaterialIcon name="progress_activity" size={16} className="ml-2 inline animate-spin text-[#80868b]" />}
@@ -417,7 +352,7 @@ function VisitorDrawer({ visitorId, onClose }: { visitorId: string; onClose: () 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl bg-[#f8f9fa] px-3 py-2">
-      <dt className="text-[11px] uppercase tracking-wide text-[#80868b]">{label}</dt>
+      <dt className="text-[12px] text-[var(--s-faint)]">{label}</dt>
       <dd className="mt-0.5 truncate text-[#202124]">{value}</dd>
     </div>
   );

@@ -69,7 +69,7 @@ export default function AdminPropertyMedia({ params }: { params: Promise<{ slug:
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-normal text-[#202124]">{property.name}</h1>
+          <h1 className="text-[24px] font-bold leading-8 text-[var(--s-ink)]">{property.name}</h1>
           <p className="text-[14px] text-[#5f6368]">
             {property.developer?.companyName ?? 'Unknown developer'}
             {property.city && ` · ${[property.neighborhood, property.city].filter(Boolean).join(', ')}`}

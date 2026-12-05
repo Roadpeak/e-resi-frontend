@@ -33,3 +33,11 @@ html.dash-dark.studio {
 }
 .studio-type { font-family: var(--font-tiktok), Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; color: var(--s-ink); }
 html.studio body { background-color: var(--s-ground); }
+/* Chart colours: blue, orange, aqua, stepped for each surface. */
+.studio { --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #6a4ce2; --c-grid: #ececee; --c-axis: #8a8b91; }
+html.dash-dark.studio { --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #9887ef; --c-grid: #2c2d31; --c-axis: #8f9096; }
+/* The admin bar: a dark band across the top, in both themes. */
+.studio .admin-bar {
+  --s-ground: #141416; --s-card: #26272b; --s-ink: #ffffff; --s-text: #e3e3e6; --s-muted: #b4b5ba; --s-faint: #8f9096;
+  --s-fill: #2c2d31; --s-fill-hover: #37383d; --s-tile: #222326; --s-hair: #2f3035; --s-line: #404147;
+}
