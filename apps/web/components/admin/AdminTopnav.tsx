@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { Globe, LayoutDashboard, LogOut, Search, X } from 'lucide-react';
+import { Globe, LayoutDashboard, LogOut, Plus, Search, X } from 'lucide-react';
 import { adminPropertiesApi, peopleApi } from '../../lib/api/admin';
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn } from '../../lib/utils';
@@ -12,12 +12,12 @@ import { Logo } from '../brand/Logo';
 import { UserAvatar } from '../account/UserAvatar';
 import { DashboardThemeToggle } from '../dashboard/DashboardTheme';
 import { NotificationBell } from '../notifications/NotificationBell';
-import { ADMIN_NAV } from './AdminRail';
+import { ADMIN_CREATE, ADMIN_NAV } from './AdminNav';
+import { CreateList } from '../dashboard/CreateMenu';
 import { Avatar, fullName, words } from './ui';
 
 /** The admin console's top bar: where you are, one search for everything, and you. */
 export function AdminTopnav() {
-  const pathname = usePathname();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const [open, setOpen] = useState(false);
@@ -28,17 +28,15 @@ export function AdminTopnav() {
     return () => document.removeEventListener('mousedown', out);
   }, []);
 
-  const here = ADMIN_NAV.filter((i) => (i.href === '/admin' ? pathname === '/admin' : pathname.startsWith(i.href))).sort((a, b) => b.href.length - a.href.length)[0];
-
   return (
     <header className="flex h-16 shrink-0 items-center gap-3 px-4 sm:px-6">
       <Link href="/admin" aria-label="Admin home" className="shrink-0"><Logo markSize={26} textClassName="text-[var(--s-ink)] text-[1.15rem]" /></Link>
       <span className="rounded-md bg-[var(--s-ink)] px-2 py-0.5 text-[11.5px] font-bold uppercase tracking-wide text-[var(--s-card)]">Admin</span>
-      {here && <span className="hidden truncate text-[15px] font-medium text-[var(--s-muted)] lg:inline">{here.label}</span>}
 
       <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
         <FindAnything />
-        <DashboardThemeToggle />
+        <Create />
+        <span className="max-sm:hidden"><DashboardThemeToggle /></span>
         <NotificationBell size={36} />
         <div className="relative" ref={menu}>
           <button type="button" onClick={() => setOpen((v) => !v)} aria-label="Account menu" className="cursor-pointer rounded-full">
@@ -123,5 +121,26 @@ function Hit({ onClick, lead, title, sub }: { onClick: () => void; lead?: React.
     <button type="button" onClick={onClick} className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-[var(--s-fill)]">
       {lead}<span className="min-w-0"><span className="block truncate text-[14.5px] font-semibold text-[var(--s-ink)]">{title}</span><span className="block truncate text-[12.5px] text-[var(--s-faint)]">{sub}</span></span>
     </button>
+  );
+}
+
+/** The red button: start something new from any page. */
+function Create() {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', away);
+    return () => document.removeEventListener('mousedown', away);
+  }, [open]);
+  return (
+    <div ref={box} className="relative shrink-0">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label="Create"
+        className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--s-red)] px-3 text-[14.5px] font-semibold text-white hover:bg-[var(--s-red-hover)] sm:px-4">
+        <Plus size={18} strokeWidth={2.6} /><span className="max-sm:hidden">Create</span>
+      </button>
+      {open && <div className="absolute right-0 top-11 z-50 w-[300px] max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:w-auto rounded-2xl bg-[var(--s-card)] p-2 shadow-[0_8px_30px_rgba(0,0,0,0.16)]"><CreateList items={ADMIN_CREATE} onPick={() => setOpen(false)} /></div>}
+    </div>
   );
 }
