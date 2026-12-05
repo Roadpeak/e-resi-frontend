@@ -38,6 +38,7 @@ export const ADMIN_NAV: { label: string; href: string; icon: string; group: stri
   { label: 'Audit log', href: '/admin/audit', page: 'audit', icon: 'history', group: 'Insights' },
   { label: 'Support', href: '/admin/support', page: 'support', icon: 'contact_support', group: 'Help' },
   { label: 'Notifications', href: '/admin/notifications', page: 'notifications', icon: 'campaign', group: 'Help' },
+  { label: 'Emails', href: '/admin/comms', page: 'comms', icon: 'mail', group: 'Help' },
   { label: 'Team', href: '/admin/team', page: 'team', icon: 'admin_panel_settings', group: 'Help' },
   { label: 'System', href: '/admin/system', page: 'system', icon: 'settings', group: 'Help' },
 ];
@@ -46,7 +47,8 @@ export const ADMIN_CREATE: (CreateItem & { page: string })[] = [
   { label: 'Invite someone', desc: 'An agent or developer, with a personal link', href: '/admin/invites', page: 'invites', icon: 'forward_to_inbox' },
   { label: 'List a development', desc: 'For an owner, run by e-resi', href: '/admin/listings/developments/new', page: 'listings', icon: 'apartment' },
   { label: 'List a rental', desc: 'For an owner, run by e-resi', href: '/admin/listings/rentals/new', page: 'listings', icon: 'key' },
-  { label: 'Send a notice', desc: 'To everyone, or one group', href: '/admin/notifications', page: 'notifications', icon: 'campaign' },
+  { label: 'Send an email', desc: 'To people on e-resi, or anyone else', href: '/admin/comms/new', page: 'comms', icon: 'mail' },
+  { label: 'Send a notice', desc: 'In-app, to everyone or one group', href: '/admin/notifications', page: 'notifications', icon: 'campaign' },
 ];
 
 /** What this admin may open: every page, or the ones on their team role. */
