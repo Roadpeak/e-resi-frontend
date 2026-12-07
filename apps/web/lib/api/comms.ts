@@ -54,3 +54,26 @@ export const commsApi = {
 };
 
 export const SOURCE_LABEL: Record<string, string> = { USER: 'On e-resi', CONTACT: 'Contacts', OWNER: 'Owners we list for', INVITE: 'Invited, not joined', MANUAL: 'Typed in' };
+
+// ─── Automatic emails ──────────────────────────────────────────────────────
+
+export interface AutoSettings { enabled: boolean; gapSeconds: number; dailyLimit: number; startHour: number; endHour: number; restDays: number; verifiedOnly: boolean }
+export interface AutoCopy { subject: string; preheader: string; heading: string; body: string; ctaLabel: string; cooldownDays: number; maxPerPerson: number | null }
+export interface AutoRule extends AutoCopy {
+  key: string; id: string; name: string; group: 'PRO' | 'SEEKER'; when: string; roles: string[]; priority: number; urgent: boolean;
+  variables: { name: string; about: string }[];
+  enabled: boolean; edited: boolean; sent: number; opened: number; clicked: number; week: number; lastSentAt: string | null; waiting: number;
+}
+export interface AutoOverview { settings: AutoSettings; state: string; sentToday: number; waiting: number; nextAt: string | null; rules: AutoRule[] }
+export interface AutoSend { id: string; userId: string; email: string; name: string | null; subject: string; status: string; error: string | null; sentAt: string; openedAt: string | null; clickedAt: string | null; key: string; summary: string | null }
+export interface AutoPreview { real: boolean; fits: boolean; name: string; summary?: string; subject: string; html: string }
+
+export const autoApi = {
+  overview: () => apiClient.get<AutoOverview>('/admin/comms/automations'),
+  settings: (body: Partial<AutoSettings>) => apiClient.patch<AutoSettings>('/admin/comms/automations/settings', body),
+  save: (key: string, body: Partial<AutoCopy> & { enabled?: boolean }) => apiClient.patch<{ ok: true }>(`/admin/comms/automations/${key}`, body),
+  reset: (key: string) => apiClient.post<{ ok: true }>(`/admin/comms/automations/${key}/reset`),
+  preview: (key: string, body: Partial<AutoCopy> & { email?: string }) => apiClient.post<AutoPreview>(`/admin/comms/automations/${key}/preview`, body),
+  test: (key: string, body: Partial<AutoCopy> & { to: string }) => apiClient.post<{ ok: true; name: string }>(`/admin/comms/automations/${key}/test`, body),
+  sends: (key?: string, page = 1) => apiClient.get<{ total: number; rows: AutoSend[]; next: { userId: string; key: string; name: string; role: string | null }[] }>(`/admin/comms/automations/sends?page=${page}${key ? `&key=${key}` : ''}`),
+};
