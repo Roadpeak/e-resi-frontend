@@ -114,7 +114,7 @@ function Cards({ cards }: { cards: AdvisorCard[] }) {
  * homes, agents and developers on e-resi. Picks up the last conversation in
  * this browser.
  */
-export function AdvisorChat({ about, page = false, onReady }: { about?: string; page?: boolean; onReady?: (ok: boolean) => void }) {
+export function AdvisorChat({ about, page = false, onReady, initial }: { about?: string; page?: boolean; onReady?: (ok: boolean) => void; /** A question to ask as soon as it opens. */ initial?: string }) {
   const path = usePathname() ?? '/';
   const [entries, setEntries] = useState<AdvisorEntry[]>([]);
   const [conv, setConv] = useState<{ id: string; secret: string } | null>(null);
@@ -139,6 +139,15 @@ export function AdvisorChat({ about, page = false, onReady }: { about?: string; 
   useEffect(() => { advisorApi.status().then((s) => onReady?.(s.available)).catch(() => onReady?.(false)); }, [onReady]);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end', behavior: busy ? 'auto' : 'smooth' }); }, [entries, live, status, busy]);
   useEffect(() => () => stop.current?.abort(), []);
+  // A question passed in (from a teaser elsewhere): ask it once, then tidy the address.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (loading || asked.current || !initial?.trim()) return;
+    asked.current = true;
+    window.history.replaceState(null, '', window.location.pathname);
+    void send(initial);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, initial]);
 
   const send = async (text: string) => {
     const message = text.trim();

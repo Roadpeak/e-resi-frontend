@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Clapperboard, Heart, MapPin, MapPinned, SearchX, SlidersHorizontal, UserSearch, WifiOff } from 'lucide-react';
+import { ArrowRight, Clapperboard, Heart, MapPin, MapPinned, SearchX, SlidersHorizontal, Sparkles, UserSearch, WifiOff } from 'lucide-react';
 import { neighborhoodsApi } from '../../lib/api/neighborhoods';
 import { useProperties } from '../../lib/api/queries';
 import { weightedShuffle } from '../../lib/marketplace/shuffle';
@@ -16,6 +16,7 @@ import { useVisitorLocation } from '../../lib/stores/visitor-location.store';
 import type { Property, PropertyCategory, PropertyFilters } from '../../lib/types';
 import { cn } from '../../lib/utils';
 import { NeedAgentHelp } from '../agents/NeedAgentHelp';
+import { AdvisorTeaser } from '../advisor/AdvisorTeaser';
 import { NearYouBar } from '../marketplace/NearYouBar';
 import { BROWSE_RETURN_KEY } from '../property/BackToBrowse';
 import { RentCardSkeleton as PostSkeleton } from '../rent/RentCard';
@@ -132,9 +133,15 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
   return (
     <>
       <div className="flex flex-col gap-4 pt-5 lg:pt-9">
-        <div>
-          <h1 className={title}>{heading} in Kenya</h1>
-          <p className="mt-1 text-[15.5px] text-[var(--s-muted)] lg:text-[17px]">Swipe through, save the ones you like and book a visit.</p>
+        <div className="lg:flex lg:items-center lg:justify-between lg:gap-8">
+          <div className="min-w-0">
+            <h1 className={title}>{heading} in Kenya</h1>
+            <p className="mt-1 text-[15.5px] text-[var(--s-muted)] lg:text-[17px]">Swipe through, save the ones you like and book a visit.</p>
+            <Link href="/advisor" className="mt-1.5 inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2f6bff] lg:hidden">
+              <Sparkles size={16} aria-hidden /> Smart property consultant <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
+          <AdvisorTeaser className="hidden shrink-0 lg:block" />
         </div>
         <div className="lg:hidden"><SaleSearch focus={searching} /></div>
       </div>

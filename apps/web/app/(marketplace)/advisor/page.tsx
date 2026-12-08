@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { ExploreShell } from '../../../components/social/ExploreShell';
 import { AdvisorPage } from '../../../components/advisor/AdvisorPage';
 
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function Advisor() {
-  return <ExploreShell section="advisor"><AdvisorPage /></ExploreShell>;
+  return <ExploreShell section="advisor"><Suspense><AdvisorPage /></Suspense></ExploreShell>;
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
 import { AdvisorChat } from './AdvisorChat';
 
@@ -9,6 +10,7 @@ import { AdvisorChat } from './AdvisorChat';
 export function AdvisorPage() {
   const [ready, setReady] = useState<boolean | null>(null);
   const onReady = useCallback((ok: boolean) => setReady(ok), []);
+  const question = useSearchParams()?.get('q')?.slice(0, 300) ?? undefined;
   return (
     <div className="flex h-[calc(100dvh-190px)] min-h-[520px] flex-col pt-4 lg:h-[calc(100dvh-110px)] lg:pt-6">
       {ready === false ? (
@@ -21,7 +23,7 @@ export function AdvisorPage() {
             <Link href="/rent" className="rounded-full bg-[var(--s-fill)] px-5 py-3 text-[15px] font-bold">Homes to rent</Link>
           </div>
         </div>
-      ) : <AdvisorChat page onReady={onReady} />}
+      ) : <AdvisorChat page onReady={onReady} initial={question} />}
     </div>
   );
 }
