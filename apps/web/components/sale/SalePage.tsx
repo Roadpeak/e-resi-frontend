@@ -141,7 +141,7 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
               <Sparkles size={16} aria-hidden /> Smart property consultant <ArrowRight size={16} aria-hidden />
             </Link>
           </div>
-          <AdvisorTeaser className="hidden shrink-0 lg:block" />
+          <AdvisorTeaser className="hidden shrink-0 lg:flex" />
         </div>
         <div className="lg:hidden"><SaleSearch focus={searching} /></div>
       </div>
