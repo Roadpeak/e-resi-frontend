@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { advisorAdminApi, type AdvisorConversationRow } from '../../../../lib/api/advisor';
+import { advisorAdminApi, type AdvisorConversationRow, type AdvisorMode } from '../../../../lib/api/advisor';
+import { AnswersTab } from '../../../../components/admin/advisor/AnswersTab';
 import { ApiError } from '../../../../lib/api/client';
 import { MaterialIcon } from '../../../../components/dashboard/MaterialIcon';
 import { BarList, TrendChart } from '../../../../components/admin/charts';
@@ -11,7 +12,7 @@ import {
 } from '../../../../components/admin/ui';
 import { cn } from '../../../../lib/utils';
 
-type Tab = 'overview' | 'conversations' | 'guide';
+type Tab = 'overview' | 'answers' | 'conversations' | 'guide';
 const usd = (n: number) => `$${n < 10 ? n.toFixed(2) : Math.round(n).toLocaleString()}`;
 const TOOL_NAME: Record<string, string> = {
   search_homes_for_sale: 'Homes for sale', search_rentals: 'Rentals', listing_details: 'Listing details',
@@ -22,12 +23,13 @@ const errText = (e: unknown) => (e instanceof ApiError ? e.message : 'That didn�
 /** The Property Advisor: what people ask, what it costs, and the guide it answers from. */
 export default function AdminAdvisor() {
   const [tab, setTab] = useState<Tab>('overview');
-  useFromUrl('tab', (v) => { if (['overview', 'conversations', 'guide'].includes(v)) setTab(v as Tab); });
+  useFromUrl('tab', (v) => { if (['overview', 'answers', 'conversations', 'guide'].includes(v)) setTab(v as Tab); });
   return (
     <div>
       <PageHead title="Property Advisor" sub="The AI helper on e-resi: answers about property in Kenya and finds homes, agents and developers. See what people ask and keep its guide up to date." />
-      <Tabs value={tab} onChange={setTab} tabs={[{ key: 'overview', label: 'Overview' }, { key: 'conversations', label: 'Conversations' }, { key: 'guide', label: 'Guide' }]} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ key: 'overview', label: 'Overview' }, { key: 'answers', label: 'Answers' }, { key: 'conversations', label: 'Conversations' }, { key: 'guide', label: 'Guide' }]} />
       {tab === 'overview' && <Overview />}
+      {tab === 'answers' && <AnswersTab />}
       {tab === 'conversations' && <Conversations />}
       {tab === 'guide' && <Guide />}
     </div>
@@ -46,17 +48,20 @@ function Overview() {
   });
   if (isLoading || !data) return <Loading />;
   const share = Math.min(100, Math.round((data.month.costUsd / data.budgetUsd) * 100));
-  const state = data.available ? { tone: 'good' as const, text: 'On' }
-    : data.reason === 'not_configured' ? { tone: 'warn' as const, text: 'Waiting for its key' } : { tone: 'bad' as const, text: 'Paused: monthly limit reached' };
-
+  const WHY: Record<string, string> = {
+    basic_mode: 'you chose answers without AI', not_configured: 'no AI key is set', over_budget: 'this month’s AI spend limit is reached',
+    no_credit: 'the Anthropic account has no credit', ai_account: 'the AI key was refused', ai_busy: 'the AI service is busy',
+  };
+  const state = data.answering === 'ai' ? { tone: 'good' as const, text: 'Answering with AI' } : { tone: 'warn' as const, text: 'Answering without AI' };
   return (
     <div className="space-y-5">
       <Note note={note} />
-      {data.reason === 'not_configured' && (
+      {data.answering === 'basic' && (
         <p className="rounded-2xl bg-[#fff1c2] px-4 py-3 text-[14px] text-[#7a5300]">
-          <b>Not switched on yet.</b> Add the Anthropic API key to the API server as <code className="rounded bg-white/60 px-1">ANTHROPIC_API_KEY</code> and restart it. Until then, visitors don’t see the advisor.
+          <b>Answering without AI</b> because {WHY[data.reason ?? ''] ?? 'the AI isn’t available'}. People still get answers from the written answers, the guide and live searches. {data.reason === 'no_credit' && 'Add credit in the Claude Console (Plans & Billing) and the AI takes over again within 10 minutes.'}
         </p>
       )}
+      <ModePicker mode={data.mode} />
       {data.lastError && (
         <p className="rounded-2xl bg-[#ffe1e6] px-4 py-3 text-[14px] text-[#b3123a]">
           <b>Last failed answer, {ago(data.lastError.createdAt)}:</b> {data.lastError.error}
@@ -66,7 +71,7 @@ function Overview() {
         <Stat label="Status" value={<Chip tone={state.tone}>{state.text}</Chip>} icon="auto_awesome" />
         <Stat label="Questions today" value={data.today.questions.toLocaleString()} icon="chat" note={`${usd(data.today.costUsd)} spent`} />
         <Stat label="This month" value={data.month.questions.toLocaleString()} icon="calendar_month" note={`${usd(data.month.costUsd)} of ${usd(data.budgetUsd)} limit`} />
-        <Stat label="Conversations" value={data.conversations30.toLocaleString()} icon="forum" note={`last 30 days${data.failed30 ? ` · ${data.failed30} didn’t finish` : ''}`} />
+        <Stat label="Conversations" value={data.conversations30.toLocaleString()} icon="forum" note={`last 30 days · ${data.basic30.toLocaleString()} answers without AI${data.unanswered30 ? ` · ${data.unanswered30} unanswered` : ''}`} />
       </div>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card title="Questions per day">
@@ -97,6 +102,31 @@ function Overview() {
         </div>
       </div>
     </div>
+  );
+}
+
+const MODES: { mode: AdvisorMode; title: string; body: string }[] = [
+  { mode: 'auto', title: 'AI, with a fallback', body: 'AI answers when it can; written answers and searches when it can’t (no credit, limits, outages).' },
+  { mode: 'basic', title: 'Without AI', body: 'Only written answers, the guide and live searches. Costs nothing.' },
+  { mode: 'ai', title: 'AI only', body: 'Like the first, but past daily limits people still get basic answers.' },
+];
+
+function ModePicker({ mode }: { mode: AdvisorMode }) {
+  const qc = useQueryClient();
+  const set = useMutation({ mutationFn: (m: AdvisorMode) => advisorAdminApi.mode(m), onSuccess: () => void qc.invalidateQueries({ queryKey: ['advisor', 'overview'] }) });
+  return (
+    <section className={card}>
+      <h3 className="mb-2 text-[16px] font-bold text-[var(--s-ink)]">How it answers</h3>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {MODES.filter((m) => m.mode !== 'ai').map((m) => (
+          <button key={m.mode} type="button" onClick={() => set.mutate(m.mode)} aria-pressed={mode === m.mode || (m.mode === 'auto' && mode === 'ai')} disabled={set.isPending}
+            className={cn('cursor-pointer rounded-xl border-2 p-3 text-left', mode === m.mode || (m.mode === 'auto' && mode === 'ai') ? 'border-[var(--s-ink)]' : 'border-transparent bg-[var(--s-fill)]')}>
+            <span className="block text-[14.5px] font-bold text-[var(--s-ink)]">{m.title}</span>
+            <span className="block text-[12.5px] leading-[17px] text-[var(--s-muted)]">{m.body}</span>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 

@@ -12,14 +12,14 @@ export interface AdvisorCard {
   verified?: boolean;
 }
 export type AdvisorLinks = Record<string, { title: string; url: string }>;
-export interface AdvisorEntry { role: 'user' | 'assistant'; text: string; cards?: AdvisorCard[]; links?: AdvisorLinks; at: string }
+export interface AdvisorEntry { role: 'user' | 'assistant'; text: string; cards?: AdvisorCard[]; links?: AdvisorLinks; at: string; mode?: 'ai' | 'basic' }
 
 export type AdvisorEvent =
   | { type: 'meta'; conversationId: string; secret: string }
   | { type: 'status'; text: string }
   | { type: 'text'; text: string }
   | { type: 'reset' }
-  | { type: 'done'; text: string; cards: AdvisorCard[]; links: AdvisorLinks }
+  | { type: 'done'; text: string; cards: AdvisorCard[]; links: AdvisorLinks; mode?: 'ai' | 'basic' }
   | { type: 'error'; code?: string; message: string };
 
 const STORE = 'eresi-advisor';
@@ -64,7 +64,7 @@ export async function askAdvisor(
 }
 
 export const advisorApi = {
-  status: () => apiClient.get<{ available: boolean; reason?: string }>('/advisor/status', { skipAuth: true }),
+  status: () => apiClient.get<{ available: boolean; answering?: 'ai' | 'basic'; reason?: string }>('/advisor/status', { skipAuth: true }),
   conversation: (id: string, secret?: string) =>
     apiClient.get<{ id: string; title: string | null; transcript: AdvisorEntry[] }>(`/advisor/conversations/${id}${secret ? `?secret=${encodeURIComponent(secret)}` : ''}`),
 };
@@ -72,12 +72,15 @@ export const advisorApi = {
 // ─── Admin ───────────────────────────────────────────────────────────────────
 
 export interface AdvisorOverview {
-  available: boolean; reason?: string;
+  available: boolean; answering: 'ai' | 'basic'; reason?: string; mode: AdvisorMode; unanswered30: number; basic30: number;
   lastError: { error: string; createdAt: string } | null;
   today: { questions: number; costUsd: number }; month: { questions: number; costUsd: number };
   budgetUsd: number; conversations30: number; failed30: number;
   daily: { date: string; questions: number; cost: number }[]; tools: Record<string, number>;
 }
+export type AdvisorMode = 'auto' | 'ai' | 'basic';
+export interface AdvisorAnswer { id: string; key: string | null; question: string; keywords: string[]; answer: string; enabled: boolean; hits: number; updatedAt: string }
+export interface Unanswered { question: string; count: number; last: string; conversationId: string; ids: string[] }
 export interface AdvisorConversationRow {
   id: string; title: string | null; userId: string | null; startedOn: string | null; turns: number; costMicros: number; createdAt: string; updatedAt: string;
   user: { id: string; firstName: string; lastName: string; role: string } | null;
@@ -96,4 +99,13 @@ export const advisorAdminApi = {
   saveGuide: (body: string) => apiClient.put<{ body: string; edited: boolean; updatedAt: string | null }>('/admin/advisor/guide', { body }),
   resetGuide: () => apiClient.delete<{ body: string; edited: boolean; updatedAt: string | null }>('/admin/advisor/guide'),
   budget: (budgetUsd: number) => apiClient.patch<{ budgetUsd: number }>('/admin/advisor/budget', { budgetUsd }),
+  mode: (mode: AdvisorMode) => apiClient.patch<{ mode: AdvisorMode }>('/admin/advisor/mode', { mode }),
+  answers: () => apiClient.get<AdvisorAnswer[]>('/admin/advisor/answers'),
+  saveAnswer: (id: string | null, body: { question: string; keywords: string[]; answer: string; enabled?: boolean }) =>
+    (id ? apiClient.patch<AdvisorAnswer>(`/admin/advisor/answers/${id}`, body) : apiClient.post<AdvisorAnswer>('/admin/advisor/answers', body)),
+  deleteAnswer: (id: string) => apiClient.delete<{ ok: true }>(`/admin/advisor/answers/${id}`),
+  resetAnswer: (id: string) => apiClient.post<AdvisorAnswer>(`/admin/advisor/answers/${id}/reset`),
+  unanswered: () => apiClient.get<Unanswered[]>('/admin/advisor/unanswered'),
+  dismiss: (ids: string[]) => apiClient.post<{ ok: true }>('/admin/advisor/unanswered/dismiss', { ids }),
+  tryIt: (question: string) => apiClient.post<{ text: string; cards: AdvisorCard[]; matched: string | null; answered: boolean }>('/admin/advisor/try', { question }),
 };

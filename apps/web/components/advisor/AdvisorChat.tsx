@@ -155,7 +155,7 @@ export function AdvisorChat({ about, page = false, onReady }: { about?: string; 
         else if (e.type === 'reset') setLive('');
         else if (e.type === 'done') {
           setLive(''); setStatus(null);
-          setEntries((x) => [...x, { role: 'assistant', text: e.text, cards: e.cards, links: e.links, at: new Date().toISOString() }]);
+          setEntries((x) => [...x, { role: 'assistant', text: e.text, cards: e.cards, links: e.links, at: new Date().toISOString(), mode: e.mode }]);
         } else if (e.type === 'error') {
           setLive(''); setStatus(null); setError(e.message);
           if (e.code === 'gone') { rememberConversation(null); setConv(null); }
@@ -197,6 +197,7 @@ export function AdvisorChat({ about, page = false, onReady }: { about?: string; 
               <div key={i} className="text-[15px] leading-[23px] text-[#2b2c31]">
                 <Rich text={m.text} links={m.links} cards={m.cards} />
                 <Cards cards={m.cards ?? []} />
+                {m.mode === 'basic' && <p className="mt-2 text-[11.5px] text-[var(--s-faint)]">Quick answer from e-resi’s guide and listings</p>}
               </div>
             )))}
             {busy && (
