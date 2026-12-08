@@ -19,6 +19,7 @@ const links = [
   { href: '/rent', label: 'Rent' },
   { href: '/agents', label: 'Agents' },
   { href: '/neighbourhoods', label: 'Neighbourhoods' },
+  { href: '/advisor', label: 'Advisor' },
   { href: '/reels', label: 'Reels' },
   // Rendered as a small soft pill: the live 3D demo.
   { href: '/3d-demo', label: '360-3D Demo' },

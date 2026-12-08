@@ -13,7 +13,7 @@ import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn } from '../../lib/utils';
 
 export type SocialTab = 'home' | 'search' | 'saved' | 'me';
-export type SocialSection = 'rent' | 'buy' | 'agents' | 'developers' | 'areas' | 'notifications';
+export type SocialSection = 'rent' | 'buy' | 'agents' | 'developers' | 'areas' | 'advisor' | 'notifications';
 
 /**
  * The frame of e-resi's public browsing pages: an app-like top bar, and on
@@ -43,6 +43,7 @@ export function SocialShell({
   const places = [
     { key: 'rent', label: 'Rent', href: '/rent' }, { key: 'buy', label: 'Buy', href: '/properties' }, { key: 'agents', label: 'Agents', href: '/agents' },
     { key: 'developers', label: 'Developers', href: '/developers' }, { key: 'areas', label: 'Neighbourhoods', href: '/neighbourhoods' },
+    { key: 'advisor', label: 'Advisor', href: '/advisor' },
   ];
 
   return (

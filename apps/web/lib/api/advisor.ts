@@ -1,0 +1,98 @@
+import { BASE_URL, apiClient } from './client';
+import { useAuthStore } from '../stores/auth.store';
+
+export interface AdvisorCard {
+  ref: string;
+  kind: 'home' | 'rental' | 'agent' | 'developer';
+  title: string;
+  subtitle: string | null;
+  price: string | null;
+  image: string | null;
+  url: string;
+  verified?: boolean;
+}
+export type AdvisorLinks = Record<string, { title: string; url: string }>;
+export interface AdvisorEntry { role: 'user' | 'assistant'; text: string; cards?: AdvisorCard[]; links?: AdvisorLinks; at: string }
+
+export type AdvisorEvent =
+  | { type: 'meta'; conversationId: string; secret: string }
+  | { type: 'status'; text: string }
+  | { type: 'text'; text: string }
+  | { type: 'reset' }
+  | { type: 'done'; text: string; cards: AdvisorCard[]; links: AdvisorLinks }
+  | { type: 'error'; code?: string; message: string };
+
+const STORE = 'eresi-advisor';
+export function savedConversation(): { id: string; secret: string } | null {
+  try { const v = JSON.parse(localStorage.getItem(STORE) ?? 'null'); return v?.id && v?.secret ? v : null; } catch { return null; }
+}
+export function rememberConversation(v: { id: string; secret: string } | null) {
+  try { if (v) localStorage.setItem(STORE, JSON.stringify(v)); else localStorage.removeItem(STORE); } catch { /* private mode */ }
+}
+
+/** Sends one question and calls `on` for each streamed event. */
+export async function askAdvisor(
+  body: { message: string; conversationId?: string; secret?: string; page?: string; about?: string },
+  on: (e: AdvisorEvent) => void,
+  signal?: AbortSignal,
+) {
+  const token = useAuthStore.getState().accessToken;
+  const res = await fetch(`${BASE_URL}/advisor/chat`, {
+    method: 'POST', credentials: 'include', signal,
+    headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', ...(token && { Authorization: `Bearer ${token}` }) },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok || !res.body) {
+    on({ type: 'error', code: String(res.status), message: res.status === 429 ? 'You’re asking quickly. Wait a moment and try again.' : 'The advisor couldn’t be reached. Try again.' });
+    return;
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let cut: number;
+    while ((cut = buffer.indexOf('\n\n')) >= 0) {
+      const chunk = buffer.slice(0, cut); buffer = buffer.slice(cut + 2);
+      const line = chunk.split('\n').find((l) => l.startsWith('data: '));
+      if (!line) continue;
+      try { on(JSON.parse(line.slice(6)) as AdvisorEvent); } catch { /* a broken line is skipped */ }
+    }
+  }
+}
+
+export const advisorApi = {
+  status: () => apiClient.get<{ available: boolean; reason?: string }>('/advisor/status', { skipAuth: true }),
+  conversation: (id: string, secret?: string) =>
+    apiClient.get<{ id: string; title: string | null; transcript: AdvisorEntry[] }>(`/advisor/conversations/${id}${secret ? `?secret=${encodeURIComponent(secret)}` : ''}`),
+};
+
+// ─── Admin ───────────────────────────────────────────────────────────────────
+
+export interface AdvisorOverview {
+  available: boolean; reason?: string;
+  today: { questions: number; costUsd: number }; month: { questions: number; costUsd: number };
+  budgetUsd: number; conversations30: number; failed30: number;
+  daily: { date: string; questions: number; cost: number }[]; tools: Record<string, number>;
+}
+export interface AdvisorConversationRow {
+  id: string; title: string | null; userId: string | null; startedOn: string | null; turns: number; costMicros: number; createdAt: string; updatedAt: string;
+  user: { id: string; firstName: string; lastName: string; role: string } | null;
+}
+export interface AdvisorTurnRow { inputTokens: number; outputTokens: number; cacheRead: number; cacheWrite: number; costMicros: number; tools: string[]; outcome: string; createdAt: string; userId: string | null }
+
+export const advisorAdminApi = {
+  overview: () => apiClient.get<AdvisorOverview>('/admin/advisor/overview'),
+  conversations: (page = 1, q?: string) => apiClient.get<{ total: number; rows: AdvisorConversationRow[] }>(`/admin/advisor/conversations?page=${page}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
+  conversation: (id: string) => apiClient.get<{
+    id: string; title: string | null; startedOn: string | null; createdAt: string; costMicros: number;
+    user: { id: string; firstName: string; lastName: string; email: string; role: string } | null;
+    transcript: AdvisorEntry[]; turns: AdvisorTurnRow[];
+  }>(`/admin/advisor/conversations/${id}`),
+  guide: () => apiClient.get<{ body: string; edited: boolean; updatedAt: string | null }>('/admin/advisor/guide'),
+  saveGuide: (body: string) => apiClient.put<{ body: string; edited: boolean; updatedAt: string | null }>('/admin/advisor/guide', { body }),
+  resetGuide: () => apiClient.delete<{ body: string; edited: boolean; updatedAt: string | null }>('/admin/advisor/guide'),
+  budget: (budgetUsd: number) => apiClient.patch<{ budgetUsd: number }>('/admin/advisor/budget', { budgetUsd }),
+};

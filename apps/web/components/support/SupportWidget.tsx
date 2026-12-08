@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Building2, ChevronDown, ChevronRight, CircleHelp, Loader2, MessageCircle, ReceiptText, UserRound, X } from 'lucide-react';
+import { ArrowLeft, Building2, ChevronDown, ChevronRight, CircleHelp, Loader2, MessageCircle, ReceiptText, Sparkles, UserRound, X } from 'lucide-react';
+import { advisorApi } from '../../lib/api/advisor';
+import { AdvisorChat } from '../advisor/AdvisorChat';
 import {
   categoryLabel, rememberVisitorToken, supportApi, visitorTokens, type SupportCategory, type SupportThread,
 } from '../../lib/api/support';
@@ -23,7 +25,7 @@ import '../social/social.css';
  */
 const OWN_SECTIONS = new Set([
   '', 'agents', 'apartments', 'commercial', 'developers', 'list-agency', 'list-development',
-  'map', 'neighbourhoods', 'notifications', 'properties', 'rent', 'villas',
+  'map', 'neighbourhoods', 'notifications', 'properties', 'rent', 'villas', 'advisor',
   'about', 'careers', 'contact', 'faq', 'guides', 'services', 'for-agents', 'for-developers', 'for-investors', 'pricing', 'privacy', 'terms',
   'login', 'register', 'forgot-password', 'reset-password', 'verify-email', 'staff-invite', 'admin-invite', 'unsubscribe', 'google',
   'onboarding', 'dashboard', 'agent', 'account',
@@ -45,7 +47,7 @@ export function supportPathFor(role?: string | null) {
   return '/account/support';
 }
 
-type View = { name: 'home' } | { name: 'new'; category?: SupportCategory } | { name: 'thread'; id: string; fresh?: boolean };
+type View = { name: 'home' } | { name: 'new'; category?: SupportCategory } | { name: 'thread'; id: string; fresh?: boolean } | { name: 'advisor'; about?: string };
 
 /** Floating "Help" button on every e-resi page — write to the team, signed in or not. */
 export function SupportWidget() {
@@ -85,6 +87,13 @@ export function SupportWidget() {
     window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
   }, []);
 
+  // "Ask the advisor" buttons open it on the Property Advisor, optionally about one listing.
+  useEffect(() => {
+    const onAdvisor = (e: Event) => { setView({ name: 'advisor', about: (e as CustomEvent<{ about?: string } | undefined>).detail?.about }); setOpen(true); };
+    window.addEventListener('eresi:advisor', onAdvisor);
+    return () => window.removeEventListener('eresi:advisor', onAdvisor);
+  }, []);
+
   // "Chat to us" buttons on e-resi's own pages open it on a new message.
   useEffect(() => {
     const onAsk = (e: Event) => { setView({ name: 'new', category: (e as CustomEvent<SupportCategory | undefined>).detail }); setOpen(true); };
@@ -94,7 +103,7 @@ export function SupportWidget() {
 
   const section = pathname.split('/')[1] ?? '';
   // Its own page, and the chats, whose Send button it would cover.
-  const onSupportPage = pathname.endsWith('/support') || pathname === '/account/messages';
+  const onSupportPage = pathname.endsWith('/support') || pathname === '/account/messages' || pathname === '/advisor';
   const visible = host !== null && isOwnHost(host) && OWN_SECTIONS.has(section) && !onSupportPage;
 
   const { data: unread } = useQuery({
@@ -209,13 +218,13 @@ function Panel({ view, setView, onClose }: { view: View; setView: (v: View) => v
           <button type="button" onClick={() => setView({ name: 'home' })} aria-label="Back" className={round}><ArrowLeft size={20} strokeWidth={2.4} /></button>
         )}
         <p className="min-w-0 flex-1 truncate text-[19px] font-extrabold tracking-[-0.01em]">
-          {view.name === 'new' ? 'New message' : view.name === 'thread' ? 'e-resi team' : 'Help'}
+          {view.name === 'new' ? 'New message' : view.name === 'thread' ? 'e-resi team' : view.name === 'advisor' ? 'Property Advisor' : 'Help'}
         </p>
         <button type="button" onClick={onClose} aria-label="Close" className={round}><ChevronDown size={22} strokeWidth={2.4} /></button>
       </header>
 
       {view.name === 'home' && (
-        <Home firstName={firstName} onNew={(category) => setView({ name: 'new', category })} onOpen={(id) => setView({ name: 'thread', id })} />
+        <Home firstName={firstName} onNew={(category) => setView({ name: 'new', category })} onOpen={(id) => setView({ name: 'thread', id })} onAdvisor={() => setView({ name: 'advisor' })} />
       )}
       {view.name === 'new' && (
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-lenis-prevent>
@@ -227,6 +236,7 @@ function Panel({ view, setView, onClose }: { view: View; setView: (v: View) => v
         </div>
       )}
       {view.name === 'thread' && <ThreadView key={view.id} id={view.id} fresh={view.fresh} />}
+      {view.name === 'advisor' && <AdvisorChat about={view.about} />}
     </>
   );
 }
@@ -239,8 +249,9 @@ const TOPICS: { category: SupportCategory; label: string; icon: typeof X; tint: 
 ];
 
 /** Recent conversations — from the account, or from this browser for a visitor. */
-function Home({ firstName, onNew, onOpen }: { firstName?: string; onNew: (category?: SupportCategory) => void; onOpen: (id: string) => void }) {
+function Home({ firstName, onNew, onOpen, onAdvisor }: { firstName?: string; onNew: (category?: SupportCategory) => void; onOpen: (id: string) => void; onAdvisor: () => void }) {
   const user = useAuthStore((s) => s.user);
+  const { data: advisor } = useQuery({ queryKey: ['advisor', 'status'], queryFn: advisorApi.status, staleTime: 5 * 60_000 });
   const { data: threads, isLoading } = useQuery({
     queryKey: ['support', 'widget-list', user?.id ?? 'visitor'],
     refetchOnMount: 'always',
@@ -259,6 +270,17 @@ function Home({ firstName, onNew, onOpen }: { firstName?: string; onNew: (catego
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5" data-lenis-prevent>
         <p className="mt-1 text-[28px] font-extrabold leading-[1.15] tracking-[-0.02em]">{firstName ? `Hi ${firstName}, how` : 'How'} can we help?</p>
         <p className="mt-2 text-[15px] text-[var(--s-muted)]">We usually reply within a few hours.</p>
+
+        {advisor?.available && (
+          <button type="button" onClick={onAdvisor} className="mt-5 flex w-full cursor-pointer items-center gap-3.5 rounded-2xl bg-black p-4 text-left text-white hover:bg-[#2b2c31]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15"><Sparkles size={22} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[16px] font-bold">Ask the Property Advisor</span>
+              <span className="block text-[13.5px] text-white/75">Instant answers on buying, renting, mortgages and areas</span>
+            </span>
+            <ChevronRight size={20} strokeWidth={2.4} className="text-white/60" />
+          </button>
+        )}
 
         {isLoading && <div className="flex justify-center pt-6"><Loader2 size={20} className="animate-spin text-[var(--s-faint)]" /></div>}
         {!!threads?.length && (

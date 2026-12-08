@@ -39,6 +39,7 @@ export const ADMIN_NAV: { label: string; href: string; icon: string; group: stri
   { label: 'Support', href: '/admin/support', page: 'support', icon: 'contact_support', group: 'Help' },
   { label: 'Notifications', href: '/admin/notifications', page: 'notifications', icon: 'campaign', group: 'Help' },
   { label: 'Emails', href: '/admin/comms', page: 'comms', icon: 'mail', group: 'Help' },
+  { label: 'Advisor', href: '/admin/advisor', page: 'advisor', icon: 'auto_awesome', group: 'Help' },
   { label: 'Team', href: '/admin/team', page: 'team', icon: 'admin_panel_settings', group: 'Help' },
   { label: 'System', href: '/admin/system', page: 'system', icon: 'settings', group: 'Help' },
 ];
