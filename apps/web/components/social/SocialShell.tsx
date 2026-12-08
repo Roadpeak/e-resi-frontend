@@ -70,7 +70,7 @@ export function SocialShell({
 
   return (
     <div className="min-h-screen">
-      <header className={cn('sticky top-0 z-40 border-b border-[var(--s-hair)] bg-white transition-transform duration-300 ease-out', tucked && 'max-lg:-translate-y-full')}>
+      <header className={cn('app-chrome sticky top-0 z-40 border-b border-[var(--s-hair)] bg-white transition-transform duration-300 ease-out', tucked && 'max-lg:-translate-y-full')}>
         <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-12 lg:h-[72px] lg:gap-5 min-[1180px]:gap-6 xl:gap-8">
           <Link href="/" aria-label="e-resi home" className="shrink-0"><Logo markSize={28} textClassName="text-black text-[1.2rem]" /></Link>
 
@@ -101,7 +101,7 @@ export function SocialShell({
       </header>
 
       {/* Phones get the same places in a row of their own, which scrolls away with the page. */}
-      <nav aria-label="Main" className="scrollbar-hide flex overflow-x-auto border-b border-[var(--s-hair)] px-2 sm:justify-center sm:gap-4 lg:hidden">
+      <nav aria-label="Main" className="app-chrome scrollbar-hide flex overflow-x-auto border-b border-[var(--s-hair)] px-2 sm:justify-center sm:gap-4 lg:hidden">
         {places.map((k) => (
           <Link key={k.key} href={k.href} aria-current={k.key === section ? 'page' : undefined}
             className={cn('-mb-px flex h-11 shrink-0 items-center border-b-[3px] px-[7px] pt-[3px] text-[14.5px] font-bold', k.key === section ? 'border-black text-black' : 'border-transparent text-[var(--s-faint)]')}>{k.label}</Link>
@@ -110,7 +110,7 @@ export function SocialShell({
 
       <main className={cn('mx-auto max-w-[1560px] px-4 sm:px-6 lg:px-12', bottomBar ? 'pb-10' : 'pb-8')}>{children}</main>
 
-      <footer className="border-t border-[var(--s-hair)]">
+      <footer className="app-chrome border-t border-[var(--s-hair)]">
         {fullFooter && (
           <nav aria-label="All pages" className="mx-auto grid max-w-[1560px] grid-cols-2 gap-x-6 gap-y-9 px-4 pb-4 pt-12 sm:grid-cols-3 sm:px-6 lg:grid-cols-5 lg:px-12">
             {FOOTER_COLUMNS.map((col) => (
@@ -134,7 +134,7 @@ export function SocialShell({
       </footer>
 
       {bottomBar && (
-        <nav aria-label="Browse" className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--s-hair)] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <nav aria-label="Browse" className="app-chrome fixed inset-x-0 bottom-0 z-40 border-t border-[var(--s-hair)] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
           <div className="mx-auto flex h-14 max-w-lg items-stretch px-1">
             <Tab href={links.home} label="Home" on={tab === 'home'} icon={<House size={25} strokeWidth={tab === 'home' ? 2.6 : 2} className={tab === 'home' ? 'fill-black' : ''} />} />
             <Tab href={links.search} label="Search" on={tab === 'search'} icon={<Search size={25} strokeWidth={tab === 'search' ? 3 : 2} />} />

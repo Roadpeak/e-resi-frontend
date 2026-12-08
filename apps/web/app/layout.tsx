@@ -116,6 +116,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={ROOT_FONT_VARIABLES} suppressHydrationWarning>
       <head>
+        {/* Inside the e-resi phone app the app draws its own bars, so pages hide theirs (html.in-app). */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(/eresi-app/i.test(navigator.userAgent))document.documentElement.classList.add('in-app')}catch(e){}" }} />
         {/* Stale-deploy recovery. A tab left open across a deploy can load a
             chunk from the new build into the old runtime ("module factory is
             not available", ChunkLoadError). deploymentId only covers

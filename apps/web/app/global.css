@@ -199,3 +199,7 @@ html.vt-in main > :nth-child(n + 4) { animation-delay: 0.18s; }
 }
 @keyframes tour-turn { to { background-position: var(--turn) 50%; } }
 @media (prefers-reduced-motion: reduce) { .tour-turn { animation: none; } }
+
+/* Inside the e-resi phone app: the app has its own top bar, bottom bar and install, so pages leave theirs out. */
+html.in-app .app-chrome { display: none !important; }
+html.in-app { --bar-top: 0px !important; }

@@ -67,7 +67,8 @@ export function InstallPrompt() {
 
   // Once: manifest, service worker, and the browser's install event.
   useEffect(() => {
-    if (!ownHost(window.location.host)) return;
+    // The phone app is already installed, and has nothing to add to a home screen.
+    if (!ownHost(window.location.host) || document.documentElement.classList.contains('in-app')) return;
     setOwn(true);
     addHead();
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
