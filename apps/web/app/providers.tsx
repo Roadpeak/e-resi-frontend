@@ -8,6 +8,7 @@ import { useAuthStore } from '../lib/stores/auth.store';
 import { AccountSwitch } from '../components/auth/AccountSwitch';
 import { SiteTracker } from '../components/analytics/SiteTracker';
 import { SupportWidget } from '../components/support/SupportWidget';
+import { InstallPrompt } from '../components/pwa/InstallPrompt';
 import { PageTransitions } from '../components/transitions/PageTransitions';
 import { Suspense } from 'react';
 import { LanguageScope } from '../lib/i18n/PortalLanguage';
@@ -42,6 +43,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       {/* After the page in the tree, so its effects see the new route rendered. */}
       <Suspense fallback={null}><PageTransitions /></Suspense>
       <SupportWidget />
+      <InstallPrompt />
     </QueryClientProvider>
   );
 }
