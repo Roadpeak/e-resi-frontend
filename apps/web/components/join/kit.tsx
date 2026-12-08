@@ -11,6 +11,7 @@ import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn } from '../../lib/utils';
 import { PosterAvatar } from '../social/actions';
 import { greyPill, redPill } from './styles';
+import { STEP_VH, useScrollSteps, useWide } from './scroll-steps';
 
 /**
  * What e-resi's "join us" and company pages are made from. They are browsed,
@@ -73,15 +74,19 @@ export interface Scene { key: string; title: string; line: string; tint: string;
  * a phone; phones get cards to swipe.
  */
 export function Scenes({ items }: { items: Scene[] }) {
-  const [at, setAt] = useState(0);
+  // Computers: scrolling moves through the list while it stays pinned, like Apple's feature pages.
+  const wide = useWide();
+  const scroll = useScrollSteps(items.length, wide);
+  const at = scroll.at;
   const on = items[at];
   return (
     <>
-      <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center gap-12 lg:grid xl:gap-20">
+      <div ref={scroll.ref} className="relative hidden lg:block" style={{ height: `${items.length * STEP_VH + 60}vh` }}>
+      <div className="sticky top-[max(88px,calc(50vh-330px))] grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center gap-12 xl:gap-20">
         <ul>
           {items.map((s, i) => (
             <li key={s.key}>
-              <button type="button" onClick={() => setAt(i)} onMouseEnter={() => setAt(i)} onFocus={() => setAt(i)} aria-pressed={i === at}
+              <button type="button" onClick={() => scroll.goTo(i)} aria-pressed={i === at}
                 className="block w-full cursor-pointer py-3 text-left">
                 <span className={cn('block text-[30px] font-extrabold leading-9 tracking-[-0.02em] transition-colors xl:text-[34px] xl:leading-10', i === at ? 'text-black' : 'text-[#a3a4a9]')}>{s.title}</span>
                 <span className={cn('grid transition-[grid-template-rows,opacity] duration-300', i === at ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
@@ -94,6 +99,7 @@ export function Scenes({ items }: { items: Scene[] }) {
         <div className="flex h-[640px] items-center justify-center overflow-hidden rounded-[40px] transition-colors duration-300" style={{ background: on.tint }}>
           <div key={on.key} className="join-in">{on.screen}</div>
         </div>
+      </div>
       </div>
 
       <Rail label="What you get" className="lg:hidden">

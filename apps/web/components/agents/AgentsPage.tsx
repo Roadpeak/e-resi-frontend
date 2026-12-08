@@ -72,7 +72,7 @@ export function AgentsPage() {
         </label>
       </div>
 
-      <div className="sticky top-14 z-30 -mx-4 mt-2 bg-white sm:-mx-6 lg:top-[72px] lg:mt-4">
+      <div className="sticky top-[var(--bar-top,3.5rem)] z-30 transition-[top] duration-300 ease-out -mx-4 mt-2 bg-white sm:-mx-6 lg:top-[72px] lg:mt-4">
         <div className="scrollbar-hide relative flex items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6">
           {KINDS.map((k) => <button key={k.key} type="button" aria-pressed={kind === k.key} onClick={() => { setKind(k.key); setPage(1); }} className={cn(pill, tone(kind === k.key))}>{k.label}</button>)}
           <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-[var(--s-line)]" />

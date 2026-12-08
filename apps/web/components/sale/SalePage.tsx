@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Clapperboard, Heart, MapPin, MapPinned, SearchX, SlidersHorizontal, Sparkles, UserSearch, WifiOff } from 'lucide-react';
+import { ArrowRight, Clapperboard, Heart, MapPin, SearchX, SlidersHorizontal, Sparkles, UserSearch, WifiOff } from 'lucide-react';
 import { neighborhoodsApi } from '../../lib/api/neighborhoods';
 import { useProperties } from '../../lib/api/queries';
 import { weightedShuffle } from '../../lib/marketplace/shuffle';
@@ -27,6 +27,7 @@ import { Pagination } from '../ui/Pagination';
 import { SaleCard } from './SaleCard';
 import { SaleFilterSheet } from './SaleFilterSheet';
 import { SaleMap } from './SaleMap';
+import { MapButton } from './MapButton';
 import { SaleSearch } from './SaleShell';
 import { activeCount, places, saleQuery } from './sale-filter';
 import { useSavedHomes } from './saved';
@@ -149,7 +150,7 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
       <Stories all={all} chosen={filters.neighborhood} onPick={(a) => setFilter('neighborhood', a)} />
 
       {/* Filters, always in reach */}
-      <div ref={top} className="sticky top-14 z-30 -mx-4 scroll-mt-14 bg-white sm:-mx-6 lg:top-[72px] lg:scroll-mt-[72px]">
+      <div ref={top} className="sticky top-[var(--bar-top,3.5rem)] z-30 transition-[top] duration-300 ease-out -mx-4 scroll-mt-14 bg-white sm:-mx-6 lg:top-[72px] lg:scroll-mt-[72px]">
         <div ref={strip} className="scrollbar-hide relative flex items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6">
           <button type="button" onClick={() => setSheet(true)} aria-haspopup="dialog" className={cn(pill, active > 0 ? on : quiet)}>
             <SlidersHorizontal size={17} strokeWidth={2.4} aria-hidden /> Filters{active > 0 && <span className="tabular-nums">· {active}</span>}
@@ -213,12 +214,7 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
         </Bright>
       </div>
 
-      {shown.length > 0 && (
-        <button type="button" onClick={() => setMap({ focus: null })} aria-haspopup="dialog"
-          className="fixed bottom-[calc(70px+env(safe-area-inset-bottom))] left-1/2 z-30 flex h-12 -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[15.5px] font-bold text-white shadow-[0_6px_20px_rgba(0,0,0,0.28)] transition-transform hover:scale-105 lg:bottom-7">
-          <MapPinned size={19} strokeWidth={2.3} aria-hidden /> Map
-        </button>
-      )}
+      {shown.length > 0 && <MapButton onOpen={() => setMap({ focus: null })} />}
       {map && <SaleMap properties={(mapped?.items ?? data?.items ?? []) as unknown as Property[]} focusId={map.focus} onClose={() => setMap(null)} />}
       {sheet && <SaleFilterSheet all={all} value={filters} locked={lockedCategory} nearest={!!position?.exact} onClose={() => setSheet(false)}
         onApply={(f) => { resetFilters(); setFilters(f); setSheet(false); }} />}

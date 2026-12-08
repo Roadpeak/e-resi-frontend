@@ -93,7 +93,7 @@ function Feed({ all, loading, searching, heading, category, initialPage, basePat
       <Stories all={all} chosen={filters.neighborhood} onPick={(a) => setFilter('neighborhood', a)} />
 
       {/* Filters, always in reach */}
-      <div ref={top} className="sticky top-14 z-30 -mx-4 scroll-mt-14 bg-white sm:-mx-6 lg:top-[72px] lg:scroll-mt-[72px]">
+      <div ref={top} className="sticky top-[var(--bar-top,3.5rem)] z-30 transition-[top] duration-300 ease-out -mx-4 scroll-mt-14 bg-white sm:-mx-6 lg:top-[72px] lg:scroll-mt-[72px]">
         <div ref={strip} className="scrollbar-hide relative flex items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6">
           <button type="button" onClick={() => setSheet(true)} aria-haspopup="dialog" className={cn(pill, on > 0 ? 'bg-black text-white' : quiet)}>
             <SlidersHorizontal size={17} strokeWidth={2.4} aria-hidden /> Filters{on > 0 && <span className="tabular-nums">· {on}</span>}

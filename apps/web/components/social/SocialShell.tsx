@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { Clapperboard, Heart, House, Search, UserRound } from 'lucide-react';
 import { Logo } from '../brand/Logo';
 import { UserAvatar } from '../account/UserAvatar';
@@ -38,6 +39,27 @@ export function SocialShell({
   children: React.ReactNode;
 }) {
   const { isAuthenticated, user } = useAuthStore();
+  // Phones: the top bar slides away while scrolling down and back on the way up,
+  // and bars pinned under it (filters, tabs) follow it via --bar-top.
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY; let frame = 0;
+    const look = () => {
+      frame = 0;
+      const y = window.scrollY; const d = y - last;
+      if (window.innerWidth >= 1024 || y < 90) setTucked(false);
+      else if (d > 8) setTucked(true);
+      else if (d < -8) setTucked(false);
+      if (Math.abs(d) > 8 || y < 90) last = y;
+    };
+    const on = () => { if (!frame) frame = requestAnimationFrame(look); };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => { window.removeEventListener('scroll', on); if (frame) cancelAnimationFrame(frame); };
+  }, []);
+  useEffect(() => {
+    document.documentElement.style.setProperty('--bar-top', tucked ? '0px' : '3.5rem');
+    return () => { document.documentElement.style.removeProperty('--bar-top'); };
+  }, [tucked]);
   const signedIn = isAuthenticated && user;
   const account = signedIn ? homePathFor(user.role) : `/login?redirect=${encodeURIComponent(links.home)}`;
   const places = [
@@ -48,7 +70,7 @@ export function SocialShell({
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-[var(--s-hair)] bg-white">
+      <header className={cn('sticky top-0 z-40 border-b border-[var(--s-hair)] bg-white transition-transform duration-300 ease-out', tucked && 'max-lg:-translate-y-full')}>
         <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-12 lg:h-[72px] lg:gap-5 min-[1180px]:gap-6 xl:gap-8">
           <Link href="/" aria-label="e-resi home" className="shrink-0"><Logo markSize={28} textClassName="text-black text-[1.2rem]" /></Link>
 

@@ -69,7 +69,7 @@ export function Profile({ name, image, verified, meta, stats, actions, bio, site
       </header>
 
       <div ref={top} className="scroll-mt-14 lg:scroll-mt-[72px]" />
-      <div role="tablist" aria-label={name} className="sticky top-14 z-30 -mx-4 flex border-b border-[var(--s-hair)] bg-white px-1 sm:mx-0 sm:px-0 lg:top-[72px]"
+      <div role="tablist" aria-label={name} className="sticky top-[var(--bar-top,3.5rem)] z-30 transition-[top] duration-300 ease-out -mx-4 flex border-b border-[var(--s-hair)] bg-white px-1 sm:mx-0 sm:px-0 lg:top-[72px]"
         onKeyDown={(e) => {
           const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
           if (!step) return;

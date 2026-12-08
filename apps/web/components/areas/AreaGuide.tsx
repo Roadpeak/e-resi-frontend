@@ -170,7 +170,7 @@ function Jump({ sections }: { sections: { id: string; label: string; n?: number 
   if (sections.length < 2) return null;
   const now = at && ids.split(',').includes(at) ? at : sections[0].id;
   return (
-    <nav aria-label="On this page" className="sticky top-14 z-30 -mx-4 mt-3 bg-white sm:-mx-6 lg:top-[72px]">
+    <nav aria-label="On this page" className="sticky top-[var(--bar-top,3.5rem)] z-30 transition-[top] duration-300 ease-out -mx-4 mt-3 bg-white sm:-mx-6 lg:top-[72px]">
       <div className="scrollbar-hide flex gap-2 overflow-x-auto px-4 py-3 sm:px-6">
         {sections.map((s) => <a key={s.id} href={`#${s.id}`} aria-current={now === s.id ? 'true' : undefined} className={cn(pill, now === s.id ? 'bg-black text-white' : quiet)}>{s.label}{s.n ? <span className="font-medium tabular-nums opacity-70">{s.n}</span> : null}</a>)}
       </div>

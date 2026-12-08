@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/utils';
+import { STEP_VH, useScrollSteps, useWide } from './scroll-steps';
 
 export interface StoryStep { label: string; line: string; screen: React.ReactNode }
 
@@ -22,6 +23,10 @@ export function Story({ kicker, title, line, tint, steps, flip = false }: {
   const [held, setHeld] = useState(false);
   const [still, setStill] = useState(false);
   const box = useRef<HTMLElement>(null);
+  // Computers: scrolling reveals the steps while the story stays pinned. Phones: it plays by itself.
+  const wide = useWide();
+  const scroll = useScrollSteps(steps.length, wide);
+  const dAt = scroll.at;
 
   useEffect(() => {
     setStill(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -45,9 +50,11 @@ export function Story({ kicker, title, line, tint, steps, flip = false }: {
   );
 
   return (
-    <section ref={box} className="mt-20 lg:mt-28" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}>
-      {/* Computers */}
-      <div className={cn('hidden items-center gap-12 lg:grid xl:gap-20', flip ? 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]')}>
+    <section ref={box} className="mt-20 lg:mt-28">
+      {/* Computers: a tall track; the story stays pinned while scrolling walks through the steps. */}
+      <div ref={scroll.ref} className="relative hidden lg:block" style={{ height: `${steps.length * STEP_VH + 60}vh` }}>
+      <div className="sticky top-[max(88px,calc(50vh-330px))]">
+      <div className={cn('grid items-center gap-12 xl:gap-20', flip ? 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]')}>
         <div className={cn(flip && 'order-2')}>
           {kicker && <span className="inline-block rounded-full px-3 py-1 text-[13px] font-bold" style={{ background: tint }}>{kicker}</span>}
           <h2 className="mt-3 text-[38px] font-extrabold tracking-[-0.02em]" style={{ lineHeight: 1.1, textWrap: 'balance' }}>{title}</h2>
@@ -55,14 +62,14 @@ export function Story({ kicker, title, line, tint, steps, flip = false }: {
           <ol className="mt-7 space-y-1">
             {steps.map((s, i) => (
               <li key={s.label}>
-                <button type="button" onClick={() => setAt(i)} aria-current={i === at ? 'step' : undefined} className="flex w-full cursor-pointer gap-4 rounded-2xl py-2.5 text-left">
-                  <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-extrabold transition-colors', i === at ? 'bg-black text-white' : i < at ? 'bg-[var(--s-fill)] text-black' : 'bg-[var(--s-fill)] text-[#a3a4a9]')}>{i + 1}</span>
+                <button type="button" onClick={() => scroll.goTo(i)} aria-current={i === dAt ? 'step' : undefined} className="flex w-full cursor-pointer gap-4 rounded-2xl py-2.5 text-left">
+                  <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-extrabold transition-colors', i === dAt ? 'bg-black text-white' : i < dAt ? 'bg-[var(--s-fill)] text-black' : 'bg-[var(--s-fill)] text-[#a3a4a9]')}>{i + 1}</span>
                   <span className="min-w-0 flex-1">
-                    <span className={cn('block text-[19px] font-extrabold leading-8 transition-colors', i === at ? 'text-black' : 'text-[#a3a4a9]')}>{s.label}</span>
-                    <span className={cn('grid transition-[grid-template-rows,opacity] duration-300', i === at ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
+                    <span className={cn('block text-[19px] font-extrabold leading-8 transition-colors', i === dAt ? 'text-black' : 'text-[#a3a4a9]')}>{s.label}</span>
+                    <span className={cn('grid transition-[grid-template-rows,opacity] duration-300', i === dAt ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
                       <span className="overflow-hidden">
                         <span className="block max-w-[44ch] text-[16px] leading-6 text-[var(--s-muted)]">{s.line}</span>
-                        <span className="relative mt-2.5 block h-[3px] max-w-[260px] overflow-hidden rounded-full bg-[var(--s-fill)]">{i === at && fill()}</span>
+                        <span className="relative mt-2.5 block h-[3px] max-w-[260px] overflow-hidden rounded-full bg-[var(--s-fill)]">{i === dAt && <span className="absolute inset-y-0 left-0 w-full origin-left rounded-full bg-black transition-transform duration-150" style={{ transform: `scaleX(${scroll.within})` }} />}</span>
                       </span>
                     </span>
                   </span>
@@ -72,9 +79,11 @@ export function Story({ kicker, title, line, tint, steps, flip = false }: {
           </ol>
         </div>
         <div className={cn('relative flex h-[640px] items-center justify-center overflow-hidden rounded-[40px]', flip && 'order-1')} style={{ background: tint }}>
-          <div key={at} className="join-in">{step.screen}</div>
-          <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/80 px-3 py-1 text-[12.5px] font-bold backdrop-blur">Step {at + 1} of {steps.length}</span>
+          <div key={dAt} className="join-in">{steps[dAt].screen}</div>
+          <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/80 px-3 py-1 text-[12.5px] font-bold backdrop-blur">Step {dAt + 1} of {steps.length}</span>
         </div>
+      </div>
+      </div>
       </div>
 
       {/* Phones */}
