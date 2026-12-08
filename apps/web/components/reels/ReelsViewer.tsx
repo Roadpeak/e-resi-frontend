@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import {
-  ArrowLeft, ArrowUpRight, ChevronDown, ChevronUp, Heart, Loader2, MapPin, MessageCircle, Share2, Volume2, VolumeX, Clapperboard,
+  ArrowLeft, ArrowUpRight, ChevronDown, ChevronUp, Heart, Loader2, MapPin, MessageCircle, Share2, Volume2, VolumeX, Clapperboard, Maximize2,
 } from 'lucide-react';
 import { compactCount, reelBackdrop, reelPoster, reelsApi, type FeedParams, type Reel } from '../../lib/api/reels';
 import { useAuthStore } from '../../lib/stores/auth.store';
@@ -44,6 +44,13 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
   const [muted, setMuted] = useState(false);
   const [soundBlocked, setSoundBlocked] = useState(false);
   const [landscape, setLandscape] = useState<Record<string, boolean>>({});
+  /** Width over height of each landscape reel, so it is drawn the right size before the video loads. */
+  const [ratio, setRatio] = useState<Record<string, number>>({});
+  const markShape = useCallback((id: string, w: number, h: number) => {
+    if (!w || !h || w <= h * 1.05) return;
+    setLandscape((l) => (l[id] ? l : { ...l, [id]: true }));
+    setRatio((r) => (r[id] ? r : { ...r, [id]: w / h }));
+  }, []);
   const [active, setActive] = useState(0);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const desktop = useDesktop();
@@ -212,6 +219,27 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
 
   useEffect(() => { videos.current.forEach((v) => { v.muted = muted; }); }, [muted]);
 
+  // Read each nearby reel's shape from its still, so a landscape reel shows as
+  // landscape straight away instead of cropped to fill a portrait screen.
+  const probed = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    reels.slice(Math.max(0, active - 1), active + 4).forEach((r) => {
+      const src = reelPoster(r);
+      if (!src || probed.current.has(r.id)) return;
+      probed.current.add(r.id);
+      const img = new Image();
+      img.onload = () => markShape(r.id, img.naturalWidth, img.naturalHeight);
+      img.src = src;
+    });
+  }, [reels, active, markShape]);
+
+  // Leaving full screen hands the screen's rotation back to the phone.
+  useEffect(() => {
+    const off = () => { if (!document.fullscreenElement) (screen.orientation as ScreenOrientation & { unlock?: () => void })?.unlock?.(); };
+    document.addEventListener('fullscreenchange', off);
+    return () => document.removeEventListener('fullscreenchange', off);
+  }, []);
+
   async function toggleLike(r: Reel) {
     if (!isAuthenticated) { flash('Sign in to like reels'); return; }
     const on = !r.likedByMe;
@@ -300,7 +328,7 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
               {/* The stage takes its colour from the video, so the space beside it is not a black hole. */}
               {reelBackdrop(r) && Math.abs(idx - active) <= 1 && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={reelBackdrop(r) ?? undefined} alt="" aria-hidden className="absolute inset-0 -z-10 hidden h-full w-full object-cover opacity-30 lg:block" />
+                <img src={reelBackdrop(r) ?? undefined} alt="" aria-hidden className={cn('absolute inset-0 -z-10 h-full w-full object-cover opacity-30', landscape[r.id] ? 'max-sm:block max-sm:opacity-40 sm:hidden lg:block' : 'hidden lg:block')} />
               )}
               {/* Static on a computer, so the words and buttons below place themselves on the stage, not the video. */}
               <div className={cn('relative h-full w-full sm:h-[calc(100dvh-32px)] sm:w-auto sm:aspect-[9/16] sm:overflow-hidden sm:rounded-2xl lg:static lg:h-full lg:rounded-none',
@@ -310,7 +338,10 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
                   // Streams are attached in an effect; plain MP4s load for nearby reels.
                   src={!r.hlsUrl && Math.abs(idx - active) <= 2 ? r.videoUrl : undefined}
                   poster={reelPoster(r) ?? undefined}
-                  className={cn('h-full w-full bg-black', landscape[r.id] && 'lg:bg-transparent', landscape[r.id] ? 'object-contain' : 'object-cover')}
+                  className={cn('h-full w-full bg-black', landscape[r.id] && 'lg:bg-transparent', landscape[r.id] ? 'object-contain' : 'object-cover',
+                    // Phones: full width and a little above the middle, like TikTok, on the blurred stage.
+                    landscape[r.id] && 'max-sm:absolute max-sm:inset-x-0 max-sm:top-1/2 max-sm:h-auto max-sm:-translate-y-[60%] max-sm:bg-transparent')}
+                  style={landscape[r.id] && ratio[r.id] ? { aspectRatio: String(ratio[r.id]) } : undefined}
                   // Never more than 45 seconds: an untrimmed upload plays its chosen window, then loops it.
                   onTimeUpdate={(e) => {
                     const v = e.currentTarget;
@@ -320,12 +351,19 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
                   onLoadedMetadata={(e) => {
                     const v = e.currentTarget;
                     if (r.trimStartSec) v.currentTime = r.trimStartSec;
-                    if (v.videoWidth > v.videoHeight && !landscape[r.id]) setLandscape((l) => ({ ...l, [r.id]: true }));
+                    markShape(r.id, v.videoWidth, v.videoHeight);
                   }}
                   playsInline loop preload={idx === active || idx === active + 1 ? 'auto' : 'metadata'}
                   onClick={(e) => { const v = e.currentTarget; if (v.paused) void v.play(); else v.pause(); }}
                 />
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                {landscape[r.id] && (
+                  <button type="button" onClick={() => void fullScreen(videos.current.get(idx))}
+                    style={{ top: `calc(50% + ${(40 / (ratio[r.id] ?? 16 / 9)).toFixed(2)}vw + 14px)` }}
+                    className="absolute left-1/2 z-10 flex -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-black/40 px-4 py-2 text-[14px] font-semibold text-white backdrop-blur-sm sm:hidden">
+                    <Maximize2 size={16} /> Full screen
+                  </button>
+                )}
 
                 {/* Right rail */}
                 <div className="absolute bottom-28 right-3 flex flex-col items-center gap-5 sm:bottom-24 lg:bottom-[76px] lg:right-5 lg:gap-4">
@@ -443,4 +481,19 @@ function useDesktop() {
     return () => q.removeEventListener('change', on);
   }, []);
   return is;
+}
+
+/** Plays a landscape reel across the whole screen, turned sideways where the phone allows. */
+async function fullScreen(v?: HTMLVideoElement) {
+  if (!v) return;
+  const ios = v as HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+  try {
+    if (v.requestFullscreen) {
+      await v.requestFullscreen();
+      await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> })?.lock?.('landscape').catch(() => undefined);
+    } else ios.webkitEnterFullscreen?.();
+  } catch {
+    ios.webkitEnterFullscreen?.();
+  }
+  if (v.paused) void v.play().catch(() => undefined);
 }
