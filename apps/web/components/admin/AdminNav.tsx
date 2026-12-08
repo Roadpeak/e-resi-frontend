@@ -18,6 +18,7 @@ export const ADMIN_NAV: { label: string; href: string; icon: string; group: stri
   { label: 'Developers', href: '/admin/developers', page: 'developers', icon: 'apartment', group: 'People' },
   { label: 'Agents', href: '/admin/agents', page: 'agents', icon: 'support_agent', group: 'People' },
   { label: 'Invites', href: '/admin/invites', page: 'invites', icon: 'forward_to_inbox', group: 'People' },
+  { label: 'Teams', href: '/admin/company-teams', page: 'developers', icon: 'groups', group: 'People' },
   { label: 'Properties', href: '/admin/properties', page: 'properties', icon: 'domain', group: 'Listings' },
   { label: 'Run for owners', href: '/admin/listings', page: 'listings', icon: 'add_home_work', group: 'Listings' },
   { label: 'Leads & rentals', href: '/admin/rentals', page: 'rentals', icon: 'forum', group: 'Listings' },

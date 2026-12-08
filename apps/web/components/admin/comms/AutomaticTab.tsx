@@ -12,6 +12,7 @@ import { cn } from '../../../lib/utils';
 const ICON: Record<string, string> = {
   'pro-waiting-enquiries': 'mark_chat_unread', 'pro-finish-verification': 'verified', 'pro-first-listing': 'add_home', 'pro-away': 'waving_hand',
   'pro-weekly-wins': 'trending_up', 'pro-post-more': 'add_business', 'pro-reels': 'movie', 'pro-refresh-listing': 'auto_awesome',
+  'pro-feature-team': 'groups', 'pro-feature-website': 'language', 'pro-feature-open-to-agents': 'handshake', 'pro-feature-own-address': 'public', 'pro-feature-developments': 'apartment',
   'owner-claim-reminder': 'key', 'owner-claim-unfinished': 'how_to_reg',
   'seeker-saved-news': 'construction', 'seeker-new-homes': 'new_releases', 'seeker-saved-follow-up': 'favorite', 'seeker-come-back': 'replay', 'seeker-getting-started': 'explore',
 };
