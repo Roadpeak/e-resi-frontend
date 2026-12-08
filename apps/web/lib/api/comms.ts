@@ -60,11 +60,12 @@ export const SOURCE_LABEL: Record<string, string> = { USER: 'On e-resi', CONTACT
 export interface AutoSettings { enabled: boolean; gapSeconds: number; dailyLimit: number; startHour: number; endHour: number; restDays: number; verifiedOnly: boolean }
 export interface AutoCopy { subject: string; preheader: string; heading: string; body: string; ctaLabel: string; cooldownDays: number; maxPerPerson: number | null }
 export interface AutoRule extends AutoCopy {
-  key: string; id: string; name: string; group: 'PRO' | 'SEEKER'; when: string; roles: string[]; priority: number; urgent: boolean;
+  key: string; id: string; name: string; group: 'PRO' | 'SEEKER' | 'OWNER'; when: string; roles: string[]; priority: number; urgent: boolean;
   variables: { name: string; about: string }[];
   enabled: boolean; edited: boolean; sent: number; opened: number; clicked: number; week: number; lastSentAt: string | null; waiting: number;
 }
-export interface AutoOverview { settings: AutoSettings; state: string; sentToday: number; waiting: number; nextAt: string | null; rules: AutoRule[] }
+export interface AutoOverview { settings: AutoSettings; state: string; sentToday: number; waiting: number; nextAt: string | null; rules: AutoRule[]; owners: AutoRule[]; ownersClaimed: number }
+export interface OwnerSend { id: string; kind: 'REMINDER' | 'UNFINISHED'; subject: string; ok: boolean; at: string; listingId: string; name: string; owner: string; claimed: boolean }
 export interface AutoSend { id: string; userId: string; email: string; name: string | null; subject: string; status: string; error: string | null; sentAt: string; openedAt: string | null; clickedAt: string | null; key: string; summary: string | null }
 export interface AutoPreview { real: boolean; fits: boolean; name: string; summary?: string; subject: string; html: string }
 
@@ -75,5 +76,5 @@ export const autoApi = {
   reset: (key: string) => apiClient.post<{ ok: true }>(`/admin/comms/automations/${key}/reset`),
   preview: (key: string, body: Partial<AutoCopy> & { email?: string }) => apiClient.post<AutoPreview>(`/admin/comms/automations/${key}/preview`, body),
   test: (key: string, body: Partial<AutoCopy> & { to: string }) => apiClient.post<{ ok: true; name: string }>(`/admin/comms/automations/${key}/test`, body),
-  sends: (key?: string, page = 1) => apiClient.get<{ total: number; rows: AutoSend[]; next: { userId: string; key: string; name: string; role: string | null }[] }>(`/admin/comms/automations/sends?page=${page}${key ? `&key=${key}` : ''}`),
+  sends: (key?: string, page = 1) => apiClient.get<{ total: number; rows: AutoSend[]; next: { userId: string; key: string; name: string; role: string | null }[]; owners: OwnerSend[]; ownersNext: { listingId: string; kind: string; name: string; owner: string }[] }>(`/admin/comms/automations/sends?page=${page}${key ? `&key=${key}` : ''}`),
 };

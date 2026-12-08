@@ -12,6 +12,7 @@ import { cn } from '../../../lib/utils';
 const ICON: Record<string, string> = {
   'pro-waiting-enquiries': 'mark_chat_unread', 'pro-finish-verification': 'verified', 'pro-first-listing': 'add_home', 'pro-away': 'waving_hand',
   'pro-weekly-wins': 'trending_up', 'pro-post-more': 'add_business', 'pro-reels': 'movie', 'pro-refresh-listing': 'auto_awesome',
+  'owner-claim-reminder': 'key', 'owner-claim-unfinished': 'how_to_reg',
   'seeker-saved-news': 'construction', 'seeker-new-homes': 'new_releases', 'seeker-saved-follow-up': 'favorite', 'seeker-come-back': 'replay', 'seeker-getting-started': 'explore',
 };
 const ROLE: Record<string, string> = { AGENT: 'Agents', DEVELOPER: 'Developers', BUYER: 'Buyers', INVESTOR: 'Investors', TENANT: 'Tenants' };
@@ -58,6 +59,7 @@ export function AutomaticTab() {
   const groups = [
     { title: 'Agents and developers', sub: 'Keeps them listing, replying and posting.', rules: data.rules.filter((r) => r.group === 'PRO') },
     { title: 'Buyers, investors and tenants', sub: 'Brings them back to homes worth seeing.', rules: data.rules.filter((r) => r.group === 'SEEKER') },
+    { title: 'Owners we list for', sub: `Gets them to claim the listing e-resi runs for them.${data.ownersClaimed ? ` ${data.ownersClaimed} claimed after a reminder.` : ''}`, rules: data.owners ?? [] },
   ];
 
   return (
@@ -117,7 +119,7 @@ export function AutomaticTab() {
                   </span>
                   <span className="block text-[13.5px] leading-5 text-[var(--s-muted)]">{r.when}</span>
                   <span className="mt-0.5 block text-[12.5px] text-[var(--s-faint)]">
-                    {r.roles.map((x) => ROLE[x] ?? x).join(', ')} · {r.sent ? `${r.sent.toLocaleString()} sent, ${pct(r.opened, r.sent)} opened, ${pct(r.clicked, r.sent)} clicked` : 'Not sent yet'}{r.lastSentAt ? ` · last ${ago(r.lastSentAt)}` : ''}
+                    {r.group === 'OWNER' ? 'Owners not on e-resi yet' : r.roles.map((x) => ROLE[x] ?? x).join(', ')} · {r.sent ? (r.group === 'OWNER' ? `${r.sent.toLocaleString()} sent` : `${r.sent.toLocaleString()} sent, ${pct(r.opened, r.sent)} opened, ${pct(r.clicked, r.sent)} clicked`) : 'Not sent yet'}{r.lastSentAt ? ` · last ${ago(r.lastSentAt)}` : ''}
                   </span>
                 </button>
                 <button type="button" onClick={() => setEditing(r)} aria-label={`Edit ${r.name}`} className="hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--s-muted)] hover:bg-[var(--s-fill)] sm:flex"><MaterialIcon name="edit" size={19} /></button>
@@ -212,7 +214,8 @@ function Editor({ rule, onClose, onSaved }: { rule: AutoRule; onClose: () => voi
     requestAnimationFrame(() => { el.focus(); el.setSelectionRange(a + text.length, a + text.length); });
   };
   const p = preview.data;
-  const vars = [{ name: 'firstName', about: 'their first name' }, ...rule.variables];
+  const vars = [{ name: 'firstName', about: 'their first name' }, ...rule.variables].filter((v, i, all) => all.findIndex((x) => x.name === v.name) === i);
+  const owner = rule.group === 'OWNER';
 
   return (
     <Modal open wide title={rule.name} onClose={onClose}>
@@ -221,7 +224,7 @@ function Editor({ rule, onClose, onSaved }: { rule: AutoRule; onClose: () => voi
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-3">
           <label className="block"><span className={label}>Subject</span><input value={copy.subject} onChange={(e) => set('subject', e.target.value)} maxLength={200} className={input} /></label>
-          <label className="block"><span className={label}>Preview line</span><input value={copy.preheader} onChange={(e) => set('preheader', e.target.value)} maxLength={200} className={input} /></label>
+          {!owner && <label className="block"><span className={label}>Preview line</span><input value={copy.preheader} onChange={(e) => set('preheader', e.target.value)} maxLength={200} className={input} /></label>}
           <label className="block"><span className={label}>Heading</span><input value={copy.heading} onChange={(e) => set('heading', e.target.value)} maxLength={200} className={input} /></label>
           <div>
             <span className={label}>Message</span>
@@ -234,10 +237,14 @@ function Editor({ rule, onClose, onSaved }: { rule: AutoRule; onClose: () => voi
               ))}
             </div>
           </div>
-          <label className="block"><span className={label}>Button</span><input value={copy.ctaLabel} onChange={(e) => set('ctaLabel', e.target.value)} maxLength={60} className={input} /><span className="mt-1 block text-[12px] text-[var(--s-faint)]">It links to the right page for each person: their enquiries, their listing, the homes listed.</span></label>
+          {owner ? (
+            <p className="rounded-xl bg-[var(--s-fill)] px-3 py-2.5 text-[12.5px] text-[var(--s-muted)]">Each email shows the listing’s photo and numbers, a <b>Sign up and manage it</b> button with the owner’s claim link, and a link to stop these emails. Paragraphs are plain text.</p>
+          ) : (
+            <label className="block"><span className={label}>Button</span><input value={copy.ctaLabel} onChange={(e) => set('ctaLabel', e.target.value)} maxLength={60} className={input} /><span className="mt-1 block text-[12px] text-[var(--s-faint)]">It links to the right page for each person: their enquiries, their listing, the homes listed.</span></label>
+          )}
           <div className="grid grid-cols-2 gap-3">
-            <label className="block"><span className={label}>Send again after (days)</span><input type="number" min={1} max={365} value={copy.cooldownDays} onChange={(e) => set('cooldownDays', Number(e.target.value))} className={input} /></label>
-            <label className="block"><span className={label}>Most times per person</span><input type="number" min={1} max={50} placeholder="No limit" value={copy.maxPerPerson ?? ''} onChange={(e) => set('maxPerPerson', e.target.value ? Number(e.target.value) : null)} className={input} /></label>
+            <label className="block"><span className={label}>{owner ? 'Days between reminders' : 'Send again after (days)'}</span><input type="number" min={1} max={365} value={copy.cooldownDays} onChange={(e) => set('cooldownDays', Number(e.target.value))} className={input} /></label>
+            <label className="block"><span className={label}>{owner ? 'Most reminders per listing' : 'Most times per person'}</span><input type="number" min={1} max={50} placeholder="No limit" value={copy.maxPerPerson ?? ''} onChange={(e) => set('maxPerPerson', e.target.value ? Number(e.target.value) : null)} className={input} /></label>
           </div>
         </div>
         <div className="lg:sticky lg:top-0 lg:self-start">
@@ -256,10 +263,10 @@ function Editor({ rule, onClose, onSaved }: { rule: AutoRule; onClose: () => voi
             <p className="mb-2 truncate rounded-lg bg-[var(--s-card)] px-3 py-2 text-[13px]"><b className="text-[var(--s-ink)]">{p?.subject ?? copy.subject}</b></p>
             <iframe title="Email preview" sandbox="" srcDoc={p?.html ?? ''} className={cn('mx-auto block h-[470px] rounded-lg bg-white', phone ? 'w-[360px] max-w-full' : 'w-full')} />
           </div>
-          <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); setWhoUsed(who.trim()); }}>
+          {!owner && <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); setWhoUsed(who.trim()); }}>
             <input value={who} onChange={(e) => setWho(e.target.value)} type="email" placeholder="See it for someone: their email" className={cn(input, 'h-9 text-[13.5px]')} />
             <button type="submit" className={btnInCard}>Show</button>
-          </form>
+          </form>}
           {preview.error && <p className="mt-1 text-[12.5px] text-[var(--s-red-text)]">{errText(preview.error)}</p>}
         </div>
       </div>
@@ -322,7 +329,8 @@ function Recent({ rules }: { rules: AutoRule[] }) {
           </>
         )}
       </section>
-      <section className={cn(card, 'xl:self-start')}>
+      <div className="space-y-5 xl:self-start">
+      <section className={card}>
         <h3 className="mb-1 text-[16px] font-bold text-[var(--s-ink)]">Up next</h3>
         <p className="mb-2 text-[12.5px] text-[var(--s-faint)]">Checked again just before sending. If an email no longer fits, it’s skipped.</p>
         {!data?.next.length ? <p className="py-4 text-[13.5px] text-[var(--s-muted)]">Nobody in line.</p> : (
@@ -335,7 +343,28 @@ function Recent({ rules }: { rules: AutoRule[] }) {
             ))}
           </ol>
         )}
+        {!!data?.ownersNext?.length && (
+          <ul className="mt-3 space-y-1.5 border-t border-[var(--s-hair)] pt-3">
+            {data.ownersNext.map((o) => (
+              <li key={o.listingId} className="text-[13px]"><a href={`/admin/listings/${o.listingId}`} className="font-semibold text-[var(--s-ink)] hover:underline">{o.name}</a> <span className="text-[var(--s-faint)]">· {o.owner} · {o.kind === 'UNFINISHED' ? 'Nearly there' : 'Claim your listing'}</span></li>
+            ))}
+          </ul>
+        )}
       </section>
+      {!!data?.owners?.length && (
+        <section className={card}>
+          <h3 className="mb-2 text-[16px] font-bold text-[var(--s-ink)]">Owner reminders sent</h3>
+          <ul className="space-y-2">
+            {data.owners.slice(0, 12).map((o) => (
+              <li key={o.id} className="flex items-start justify-between gap-2 text-[13px]">
+                <span className="min-w-0"><a href={`/admin/listings/${o.listingId}`} className="block truncate font-semibold text-[var(--s-ink)] hover:underline">{o.name}</a><span className="block truncate text-[var(--s-faint)]">{o.owner} · {o.kind === 'UNFINISHED' ? 'Nearly there' : 'Claim your listing'} · {ago(o.at)}</span></span>
+                {o.claimed ? <Chip tone="good">Claimed</Chip> : !o.ok ? <Chip tone="bad">Failed</Chip> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      </div>
     </div>
   );
 }
