@@ -73,6 +73,7 @@ export const advisorApi = {
 
 export interface AdvisorOverview {
   available: boolean; reason?: string;
+  lastError: { error: string; createdAt: string } | null;
   today: { questions: number; costUsd: number }; month: { questions: number; costUsd: number };
   budgetUsd: number; conversations30: number; failed30: number;
   daily: { date: string; questions: number; cost: number }[]; tools: Record<string, number>;

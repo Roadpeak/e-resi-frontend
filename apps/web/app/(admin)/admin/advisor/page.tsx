@@ -57,6 +57,11 @@ function Overview() {
           <b>Not switched on yet.</b> Add the Anthropic API key to the API server as <code className="rounded bg-white/60 px-1">ANTHROPIC_API_KEY</code> and restart it. Until then, visitors don’t see the advisor.
         </p>
       )}
+      {data.lastError && (
+        <p className="rounded-2xl bg-[#ffe1e6] px-4 py-3 text-[14px] text-[#b3123a]">
+          <b>Last failed answer, {ago(data.lastError.createdAt)}:</b> {data.lastError.error}
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Status" value={<Chip tone={state.tone}>{state.text}</Chip>} icon="auto_awesome" />
         <Stat label="Questions today" value={data.today.questions.toLocaleString()} icon="chat" note={`${usd(data.today.costUsd)} spent`} />
