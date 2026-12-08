@@ -183,7 +183,9 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
                 {i === 0 && <PhoneReels deal="SALE" />}
                 {/* A reel stands in the grid where that leaves no gap at the end; a full grid gets a row of them. */}
                 {!row && i === Math.min(1, shown.length - 1) && <ReelsTile deal="SALE" />}
-                {row && i === 5 && <div className="col-span-full hidden sm:block"><ReelsStrip deal="SALE" title="Reels" tone="plain" /></div>}
+                {/* After two full rows: six cards in the 2- and 3-column grid, eight in the 4-column one. */}
+                {row && i === 5 && <div className="col-span-full hidden sm:block min-[1380px]:hidden"><ReelsStrip deal="SALE" title="Reels" tone="plain" /></div>}
+                {row && i === 7 && <div className="col-span-full hidden min-[1380px]:block"><ReelsStrip deal="SALE" title="Reels" tone="plain" /></div>}
               </Fragment>
             ))}
           </div>
