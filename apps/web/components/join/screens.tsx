@@ -50,11 +50,12 @@ export function ProfileScreen({ name, address, team }: { name: string; address: 
 }
 
 /** A website with its own address. */
-export function SiteScreen({ name, address, tower = false, line }: { name: string; address: string; tower?: boolean; line: string }) {
+export function SiteScreen({ name, address, tower = false, line, host }: { name: string; address: string; tower?: boolean; line: string; /** A whole address, when it isn't on e-resi.com. */ host?: string }) {
+  const at = host ?? `${address}.e-resi.com`;
   return (
-    <Phone label={`An example website for ${name} at ${address}.e-resi.com`}>
+    <Phone label={`An example website for ${name} at ${at}`}>
       <div className="flex shrink-0 items-center px-3.5 pb-2.5 pt-9">
-        <span className="flex h-8 w-full items-center justify-center gap-1.5 rounded-full bg-[#f2f2f2] px-3 text-[12px] font-medium"><Lock size={11} className="shrink-0" /><span className="truncate">{address}.e-resi.com</span></span>
+        <span className="flex h-8 w-full items-center justify-center gap-1.5 rounded-full bg-[#f2f2f2] px-3 text-[12px] font-medium"><Lock size={11} className="shrink-0" /><span className="truncate">{at}</span></span>
       </div>
       <span className="relative block flex-1">
         <Pic src={tower ? PIC.tower : PIC.villa} className="absolute inset-0" />

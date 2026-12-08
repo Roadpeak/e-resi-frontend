@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { AskButton, Block, Bye, Faces, Homes, Questions, Title } from '../../../components/join/kit';
 import { TINT, greyPill, redPill } from '../../../components/join/styles';
 import { WhoTiles } from '../../../components/join/WhoTiles';
+import { Story } from '../../../components/join/Story';
+import { ChatScreen, TourScreen } from '../../../components/join/screens';
+import { ReelPostedScreen, ReserveScreen, TapThroughScreen } from '../../../components/join/story-screens';
 import { faqSchema } from '../../../components/seo/ContentShell';
 import { JsonLd, breadcrumbs } from '../../../components/seo/JsonLd';
 import { ExploreShell } from '../../../components/social/ExploreShell';
@@ -70,6 +73,15 @@ export default async function AboutPage() {
       <Block title="And you are?">
         <WhoTiles />
       </Block>
+
+      <Story kicker="How it works" tint={TINT.green} title="From a reel to your new home" line="Find it, look around, ask, visit and reserve, without the running around."
+        steps={[
+          { label: 'Spot it', line: 'Scroll short videos of real homes, made by the people selling them.', screen: <ReelPostedScreen name="Amina Homes" /> },
+          { label: 'Open it', line: 'Price, photos and everything you need, in one tap.', screen: <TapThroughScreen name="Amina Homes" /> },
+          { label: 'Look around', line: 'Walk through in 3D, or on a live video call from anywhere.', screen: <TourScreen guide="Amina" /> },
+          { label: 'Ask and visit', line: 'Chat to the seller and book a visit that suits you.', screen: <ChatScreen from="Amina" about="4 bedroom house" lines={[[true, 'Hi! Can I see it this weekend?'], [false, 'Of course! Saturday at 10?'], [true, 'Perfect, see you then']]} /> },
+          { label: 'Reserve it', line: 'Pick your home and hold it while your advocate checks the papers.', screen: <ReserveScreen /> },
+        ]} />
 
       {homes.length > 0 && <Block title="Have a peek"><Homes homes={homes} label="Homes on e-resi" /></Block>}
       {agents.length + developers.length > 0 && <Block title="The people you’ll meet"><Faces people={[...agents, ...developers]} /></Block>}

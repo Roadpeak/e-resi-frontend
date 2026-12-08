@@ -58,3 +58,6 @@ html.studio.studio .social .bg-\[\#1a73e8\].min-w-5 { background-color: var(--s-
 @keyframes join-in { from { opacity: 0; transform: translateY(12px); } }
 .join-in { animation: join-in 0.28s ease-out; }
 @media (prefers-reduced-motion: reduce) { .join-in { animation: none; } }
+@keyframes story-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.story-fill { transform-origin: left center; animation: story-fill var(--d, 4800ms) linear forwards; }
+@media (prefers-reduced-motion: reduce) { .story-fill { animation: none; transform: scaleX(1); } }

@@ -9,6 +9,11 @@ import { Block, Bye, Everything, FaceStack, Faces, JoinButton, Questions, Scenes
 import { TINT, chip } from './styles';
 import { ChatScreen, DealScreen, ProfileScreen, ReelScreen, ShareScreen, SiteScreen, TourScreen } from './screens';
 import { readAgentStart, toAddress, writeAgentStart } from './start';
+import { Story } from './Story';
+import {
+  AcceptedScreen, AddressScreen, EditorScreen, FilmScreen, LeadScreen, LinkHomeScreen, NewDomainScreen, OwnDomainScreen,
+  PitchScreen, PoolScreen, ReelPostedScreen, ShareReelScreen, TapThroughScreen, TemplatesScreen,
+} from './story-screens';
 
 /** "For agents": say your name, and see your own page, website and chats. */
 export function AgentJoin({ people, questions, everything }: { people: JoinPerson[]; questions: [string, string][]; everything: { title: string; items: string[] }[] }) {
@@ -69,6 +74,35 @@ export function AgentJoin({ people, questions, everything }: { people: JoinPerso
       </section>
 
       <Block title={typed ? `A look around, ${typed.split(' ')[0]}` : 'Have a look around'}><Scenes items={scenes} /></Block>
+
+      <Story kicker="Reels" tint={TINT.pink} title="From a reel to a buyer" line="Film a home in under a minute. Whoever’s watching can go straight to it."
+        steps={[
+          { label: 'Film it', line: 'Walk through the home with your phone. Up to 45 seconds.', screen: <FilmScreen /> },
+          { label: 'Link it to the home', line: 'Pick which of your homes it shows. That’s all.', screen: <LinkHomeScreen /> },
+          { label: 'It goes in the feed', line: 'People scrolling reels see it, with the home and price on it.', screen: <ReelPostedScreen name={shown} /> },
+          { label: 'They tap straight through', line: 'To the home itself, to book a visit, ask, buy or rent.', screen: <TapThroughScreen name={shown} /> },
+          { label: 'They share it', line: 'On WhatsApp and everywhere else. Your name travels with it.', screen: <ShareReelScreen name={shown} /> },
+          { label: 'The buyer comes to you', line: 'Visits and questions land in your chats.', screen: <LeadScreen name={shown} /> },
+        ]} />
+
+      <Story flip kicker="Your website" tint={TINT.cyan} title="A website that looks like you" line="Every home you list is on it, and it’s always up to date."
+        steps={[
+          { label: 'Pick a look', line: 'Choose from ready-made designs. Change it any time.', screen: <TemplatesScreen /> },
+          { label: 'Make it yours', line: 'Your colour, your words, your photos.', screen: <EditorScreen name={shown} /> },
+          { label: 'Choose your address', line: 'A free e-resi address straight away, or one of your own.', screen: <AddressScreen address={address} /> },
+          { label: 'Get a new address', line: 'Pick a name that’s free and we set it all up.', screen: <NewDomainScreen address={address} /> },
+          { label: 'Or use one you own', line: 'We show you what to change, or do it with you.', screen: <OwnDomainScreen address={address} /> },
+          { label: 'You’re live', line: 'Share it on your cards, your posts and your WhatsApp status.', screen: <SiteScreen name={shown} address={address} host={`${address}.co.ke`} line="Homes for sale and to rent" /> },
+        ]} />
+
+      <Story kicker="Work with developers" tint={TINT.yellow} title="Sell new developments, commission agreed first" line="Developers open their projects to agents. You choose what to sell."
+        steps={[
+          { label: 'See what’s open to agents', line: 'New developments, each with its commission shown upfront.', screen: <PoolScreen /> },
+          { label: 'Ask to sell one', line: 'Tell the developer why you’re the right agent.', screen: <PitchScreen name={shown} /> },
+          { label: 'Get accepted', line: 'It joins your listings, with a link that’s only yours.', screen: <AcceptedScreen name={shown} address={address} /> },
+          { label: 'Share your link', line: 'Every buyer who comes through it is credited to you.', screen: <ShareScreen tower title="Riverside Gardens" from={shown} address={address} text="New in Riverside, have a look" reply="Love it. Is there a 2 bedroom?" /> },
+          { label: 'Get what you agreed', line: 'You and the developer see the same record of every sale.', screen: <DealScreen name={shown} /> },
+        ]} />
 
       {people.length > 0 && <Block title="Say hello to the others" line="Tap anyone to see what your page could look like."><Faces people={people} /></Block>}
 

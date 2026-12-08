@@ -6,7 +6,12 @@ import { Building2, Clapperboard, Drone, Glasses, ScanLine } from 'lucide-react'
 import type { JoinHome, JoinPerson } from '../../lib/api/fetch-join';
 import { Block, Bye, Everything, Faces, Homes, JoinButton, Questions, Scenes, Tile, Title, type Scene } from './kit';
 import { TINT, greyPill } from './styles';
-import { ChatScreen, HomesScreen, ProgressScreen, ShareScreen, SiteScreen, TourScreen, VisitorsScreen } from './screens';
+import { ChatScreen, DealScreen, HomesScreen, ProgressScreen, ShareScreen, SiteScreen, TourScreen, VisitorsScreen } from './screens';
+import { Story } from './Story';
+import {
+  AddressScreen, BroughtScreen, EditorScreen, FilmScreen, LeadScreen, LinkHomeScreen, NewDomainScreen, OpenToAgentsScreen, OwnDomainScreen,
+  ReelPostedScreen, RequestsScreen, ShareReelScreen, TapThroughScreen, TemplatesScreen,
+} from './story-screens';
 import { toAddress } from './start';
 
 /** "For developers": name the building, and see it as buyers would. */
@@ -44,6 +49,35 @@ export function DeveloperJoin({ people, homes, questions, everything }: { people
       </section>
 
       <Block title="Have a look around"><Scenes items={scenes} /></Block>
+
+      <Story kicker="Agents" tint={TINT.yellow} title="Let agents sell it for you" line="Open it to verified agents, choose who you work with, and see who brings every buyer."
+        steps={[
+          { label: 'Open it to agents', line: 'Say what you pay and how many agents you want.', screen: <OpenToAgentsScreen name={shown} /> },
+          { label: 'Verified agents ask', line: 'Each one tells you why. Or invite agents you already know.', screen: <RequestsScreen /> },
+          { label: 'They share it everywhere', line: 'Each agent gets a link of their own to send to buyers.', screen: <ShareScreen tower title={shown} from="Amina Homes" address="aminahomes" text="New launch, have a look inside" reply="Is the 3 bedroom still free?" /> },
+          { label: 'See who brought each buyer', line: 'Every visit, question and sale is linked to the agent who sent it.', screen: <BroughtScreen name={shown} /> },
+          { label: 'One record of every sale', line: 'You and the agent see the same thing. No arguments later.', screen: <DealScreen name="Amina Homes" /> },
+        ]} />
+
+      <Story flip kicker="Reels" tint={TINT.pink} title="From a reel to a buyer" line="Short videos people watch for fun, that lead straight to your homes."
+        steps={[
+          { label: 'Film it', line: 'The view, the kitchen, the pool. Up to 45 seconds.', screen: <FilmScreen /> },
+          { label: 'Link it to the home', line: 'Pick which home or unit type it shows.', screen: <LinkHomeScreen /> },
+          { label: 'It goes in the feed', line: 'People scrolling reels see it, with the price on it.', screen: <ReelPostedScreen name={shown} /> },
+          { label: 'They tap straight through', line: 'To book a visit, ask a question or reserve.', screen: <TapThroughScreen name={shown} /> },
+          { label: 'They share it', line: 'Every share brings new people to your page.', screen: <ShareReelScreen name={shown} /> },
+          { label: 'Buyers come to you', line: 'Visits and questions land in one place.', screen: <LeadScreen name={shown} /> },
+        ]} />
+
+      <Story kicker="Your website" tint={TINT.cyan} title={typed ? `${typed} gets its own website` : 'Each development gets its own website'} line="Your name, your look, your address. Buyers never see a crowded listing page."
+        steps={[
+          { label: 'Pick a look', line: 'Choose a ready-made design for the development.', screen: <TemplatesScreen /> },
+          { label: 'Make it yours', line: 'Your colours, your words, the sections you want.', screen: <EditorScreen name={shown} /> },
+          { label: 'Choose the address', line: 'A free e-resi address now, or one of your own.', screen: <AddressScreen address={address} /> },
+          { label: 'Get a new address', line: 'Pick a name that’s free and we set it all up.', screen: <NewDomainScreen address={address} /> },
+          { label: 'Or use one you own', line: 'We show you what to change, or do it with you.', screen: <OwnDomainScreen address={address} /> },
+          { label: 'Now selling', line: 'Put it on your billboards, brochures and adverts.', screen: <SiteScreen name={shown} address={address} host={`${address}.co.ke`} tower line="Now selling" /> },
+        ]} />
 
       <Block title="No photos? We’ll come and film" line="Pick what you need. You pay once, and it’s yours to use.">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
