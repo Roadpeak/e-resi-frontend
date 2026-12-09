@@ -10,6 +10,7 @@ import { ConfirmDelete } from '../../../../../components/admin/ConfirmDelete';
 import {
   Avatar, Card, Chip, Empty, Facts, Loading, PageHead, Row, Stat, ago, btnInCard, btnQuiet, btnRed, day, fullName, money, words,
 } from '../../../../../components/admin/ui';
+import { FreeAccountCard } from '../../../../../components/admin/FreeAccountCard';
 
 const ROLES = ['BUYER', 'INVESTOR', 'TENANT', 'AGENT', 'DEVELOPER', 'ADMIN'];
 
@@ -106,6 +107,7 @@ export default function AdminUserPage() {
             </Card>
           )}
 
+          {(u.role === 'AGENT' || u.role === 'DEVELOPER') && <FreeAccountCard userId={u.id} />}
         </div>
 
         <div className="space-y-4">

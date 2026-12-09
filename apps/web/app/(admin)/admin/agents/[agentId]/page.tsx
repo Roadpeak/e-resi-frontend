@@ -15,6 +15,7 @@ import {
 import { ApiError } from '../../../../../lib/api/client';
 import { InviteAgentCard } from '../../../../../components/admin/InviteAgentCard';
 import { Avatar, Card, Empty, Facts, KybMark, Loading, Note, PageHead, Row, Verified, btnInCard, btnQuiet, btnRed, card, fullName } from '../../../../../components/admin/ui';
+import { FreeAccountCard } from '../../../../../components/admin/FreeAccountCard';
 
 const date = (v?: string | null) =>
   v ? new Date(v).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -172,6 +173,7 @@ export default function AdminAgentDetail() {
           <Card title="Account owner">
             {owner ? <Row href={owner.id ? `/admin/users/${owner.id}` : `/admin/users?q=${encodeURIComponent(owner.email)}`} lead={<Avatar name={fullName(owner)} size={40} />} title={fullName(owner)} sub={[owner.email, owner.phone].filter(Boolean).join(' · ')} /> : <Empty>No account linked.</Empty>}
           </Card>
+          {owner?.id && <FreeAccountCard userId={owner.id} />}
           <Card title="How people reach them">
             <Facts items={[['Phone', agent.phone || '–'], ['WhatsApp', agent.whatsapp || '–'], ['Email', agent.email || '–']]} />
           </Card>

@@ -9,6 +9,7 @@ import { ConfirmDelete } from '../../../../../components/admin/ConfirmDelete';
 import { peopleApi } from '../../../../../lib/api/admin';
 import { ApiError } from '../../../../../lib/api/client';
 import { Avatar, Card, Loading, Chip, Empty, Facts, KybMark, Note, PageHead, Row, Verified, btnInCard, btnQuiet, btnRed, card, fullName } from '../../../../../components/admin/ui';
+import { FreeAccountCard } from '../../../../../components/admin/FreeAccountCard';
 
 
 /** Documents are stored as bare URLs, so the type has to come from the name. */
@@ -232,6 +233,7 @@ export default function AdminDeveloperDetail() {
             )}
           </Card>
 
+          {owner?.id && <FreeAccountCard userId={owner.id} />}
           <Card title="Account owner">
             {owner ? (
               <>
