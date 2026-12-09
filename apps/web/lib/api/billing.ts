@@ -21,6 +21,8 @@ export interface LinkedMethod {
 }
 
 export interface BillingSummary {
+  /** Set when the team made this account free: no listing fees are owed. */
+  freeAccount?: { until: string | null } | null;
   feePerListing: number;
   currency: string;
   monthly: { liveCount: number; total: number };
@@ -39,6 +41,8 @@ export interface BillingSummary {
 
 export const billingApi = {
   summary: () => apiClient.get<BillingSummary>('/billing/summary'),
+  /** Whether the signed-in account is free (everything but production), and until when. */
+  freeAccount: () => apiClient.get<{ freeAccount: { until: string | null } | null }>('/billing/free-account'),
   listMethods: () => apiClient.get<LinkedMethod[]>('/billing/methods'),
   /**
    * Begin card linking on Paystack's hosted checkout. Card details are entered

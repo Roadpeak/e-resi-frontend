@@ -10,6 +10,7 @@ import { PaymentMethodsCard } from '../../../../components/dashboard/PaymentMeth
 import { InvoicesSection } from '../../../../components/billing/InvoicesSection';
 import type { Invoice } from '../../../../lib/api/billing';
 import { cn } from '../../../../lib/utils';
+import { FreeAccountBanner } from '../../../../components/billing/FreeAccountBanner';
 
 /**
  * Agent billing: what the plan costs and whether anything is owed, side by
@@ -132,6 +133,7 @@ export default function AgentBilling() {
           <HelpCircle size={15} /> Question about a charge?
         </Link>
       </div>
+      <FreeAccountBanner />
 
       <AgentStatusBanner />
       {notice && <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{notice}</p>}
@@ -145,6 +147,11 @@ export default function AgentBilling() {
               <p className="text-[13px] font-medium text-[#5f6368]">Your plan</p>
               {isLoading ? (
                 <Loader2 size={20} className="mt-4 animate-spin text-[#80868b]" />
+              ) : data?.freeAccount ? (
+                <>
+                  <p className="mt-2 text-[30px] font-normal leading-none text-[#202124]">Free</p>
+                  <p className="mt-2 text-[14px] text-[#5f6368]">{data.freeAccount.until ? `No membership or listing fees until ${new Date(data.freeAccount.until).toLocaleDateString('en-KE', { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'No membership or listing fees on your account.'}</p>
+                </>
               ) : !next ? (
                 <p className="mt-2 text-[14px] text-[#5f6368]">No billing set up yet.</p>
               ) : (

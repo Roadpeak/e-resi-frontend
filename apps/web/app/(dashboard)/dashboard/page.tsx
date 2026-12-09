@@ -26,6 +26,7 @@ import {
 import { dateLocale, tr } from '../../../lib/i18n';
 import { cdnImage } from '../../../lib/media/cdn';
 import { cn, formatPrice } from '../../../lib/utils';
+import { FreeAccountBanner } from '../../../components/billing/FreeAccountBanner';
 
 /**
  * The developer's home, in the same studio layout as the agent's: this week's
@@ -128,6 +129,7 @@ export default function DashboardOverview() {
   return (
     <div className="studio-type">
       <WelcomeDeveloperModal />
+      <FreeAccountBanner className="mb-3" />
 
       <header className="flex items-center gap-3 px-1 pb-2 pt-2 sm:px-0 sm:pb-3 sm:pt-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--s-card)] text-[18px] font-bold">

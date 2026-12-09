@@ -14,6 +14,7 @@ import { serviceById } from '../../../../lib/onboarding/catalog';
 import { useCatalog } from '../../../../lib/onboarding/useCatalog';
 import { cn } from '../../../../lib/utils';
 import { dateLocale, tr } from '../../../../lib/i18n';
+import { FreeAccountBanner } from '../../../../components/billing/FreeAccountBanner';
 
 /**
  * Developer billing, organised around the one question people open it with:
@@ -128,12 +129,13 @@ export default function BillingPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[26px] font-normal text-[#202124]">{tr('Billing')}</h1>
-          <p className="text-[14px] text-[#5f6368]">{tr('A monthly listing fee per live development, plus any production you order.')}</p>
+          <p className="text-[14px] text-[#5f6368]">{summary?.freeAccount ? tr('Your account is free: you pay only for production you order.') : tr('A monthly listing fee per live development, plus any production you order.')}</p>
         </div>
         <Link href="/dashboard/support" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#1a73e8] hover:underline">
           <HelpCircle size={15} /> {tr('Question about a charge?')}
         </Link>
       </div>
+      <FreeAccountBanner />
 
       {toast && <p className="rounded-2xl bg-[#e6f4ea] px-4 py-3 text-[14px] text-[#188038]">{tr(toast)}</p>}
       {error && <p className="rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{tr(error)}</p>}
@@ -251,7 +253,7 @@ export default function BillingPage() {
                 ) : (
                   <>
                     <p className="mb-4 text-[13.5px] text-[#5f6368]">
-                      {tr('{feePerListing} a month per development, starting only once it goes live.', { feePerListing: money(summary.feePerListing, summary.currency) })}
+                      {summary.freeAccount ? tr('Listing is free on your account.') : tr('{feePerListing} a month per development, starting only once it goes live.', { feePerListing: money(summary.feePerListing, summary.currency) })}
                     </p>
                     <ul className="divide-y divide-[#f1f3f4] rounded-2xl border border-[#f1f3f4]">
                       {summary.listings.map((l) => {

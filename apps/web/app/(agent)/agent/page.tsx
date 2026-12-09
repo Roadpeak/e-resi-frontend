@@ -24,6 +24,7 @@ import { WelcomeTemplateModal } from '../../../components/agent/WelcomeTemplateM
 import { WhatsAppPrompt } from '../../../components/agent/WhatsAppPrompt';
 import { cdnImage } from '../../../lib/media/cdn';
 import { cn, formatPrice } from '../../../lib/utils';
+import { FreeAccountBanner } from '../../../components/billing/FreeAccountBanner';
 
 /**
  * The agent's home, laid out like a creator studio: this week's numbers, the
@@ -140,6 +141,7 @@ export default function AgentOverview() {
     <div className="studio-type">
       <WelcomeTemplateModal />
       <WhatsAppPrompt me={me} />
+      <FreeAccountBanner className="mb-3" />
 
       <header className="flex items-center gap-3 px-1 pb-2 pt-2 sm:px-0 sm:pb-3 sm:pt-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--s-card)] text-[18px] font-bold">

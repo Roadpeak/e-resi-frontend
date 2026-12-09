@@ -147,6 +147,8 @@ export interface AgentFeeRun {
 export interface AgentBilling {
   agent: { kind: AgentKind; isListed: boolean; suspendedAt: string | null } | null;
   runs: AgentFeeRun[];
+  /** Set when the team made this account free; there is then no next charge. */
+  freeAccount?: { until: string | null } | null;
   nextCharge: {
     amount: number;
     currency: string;
