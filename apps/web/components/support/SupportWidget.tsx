@@ -104,7 +104,7 @@ export function SupportWidget() {
 
   const section = pathname.split('/')[1] ?? '';
   // Its own page, and the chats, whose Send button it would cover.
-  const onSupportPage = pathname.endsWith('/support') || pathname === '/account/messages' || pathname === '/advisor';
+  const onSupportPage = pathname.endsWith('/support') || pathname === '/account/messages' || pathname === '/advisor' || pathname === '/help';
   const visible = host !== null && isOwnHost(host) && OWN_SECTIONS.has(section) && !onSupportPage;
 
   const { data: unread } = useQuery({
@@ -207,6 +207,25 @@ export function SupportWidget() {
 }
 
 const round = 'flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--s-fill)] text-black hover:bg-[var(--s-fill-hover)]';
+
+/**
+ * The help panel on a page of its own, filling the screen: the phone app shows
+ * it in its own sheet. Closing it asks the app to close (eresi://close), or
+ * goes back on the web.
+ */
+export function HelpScreen() {
+  const [view, setView] = useState<View>({ name: 'home' });
+  const close = () => {
+    if (document.documentElement.classList.contains('in-app')) window.location.href = 'eresi://close';
+    else if (window.history.length > 1) window.history.back();
+    else window.location.href = '/';
+  };
+  return (
+    <div className="social fixed inset-0 flex flex-col overflow-hidden bg-white pb-[env(safe-area-inset-bottom)]">
+      <Panel view={view} setView={setView} onClose={close} />
+    </div>
+  );
+}
 
 function Panel({ view, setView, onClose }: { view: View; setView: (v: View) => void; onClose: () => void }) {
   const firstName = useAuthStore((s) => s.user)?.firstName;
