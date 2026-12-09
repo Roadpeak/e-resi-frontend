@@ -3,12 +3,13 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUp, BadgeCheck, Building2, Home, KeyRound, Loader2, RotateCcw, Sparkles, Square, UserRound } from 'lucide-react';
+import { ArrowUp, BadgeCheck, Building2, Home, KeyRound, Loader2, RotateCcw, Square, UserRound } from 'lucide-react';
 import {
   advisorApi, askAdvisor, rememberConversation, savedConversation,
   type AdvisorCard, type AdvisorEntry, type AdvisorLinks,
 } from '../../lib/api/advisor';
 import { cn } from '../../lib/utils';
+import { AdvisorOrb } from './AdvisorOrb';
 
 const STARTERS = [
   'Find me a 2-bedroom in Kilimani under KES 15M',
@@ -188,7 +189,7 @@ export function AdvisorChat({ about, page = false, onReady, initial }: { about?:
       <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain', page ? 'px-1' : 'px-5')} data-lenis-prevent>
         {loading ? <div className="flex justify-center pt-10"><Loader2 size={20} className="animate-spin text-[var(--s-faint)]" /></div> : empty ? (
           <div className={cn(page ? 'pt-6' : 'pt-1')}>
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-black text-white"><Sparkles size={24} /></span>
+            <AdvisorOrb size={56} />
             <p className={cn('mt-4 font-extrabold leading-[1.15] tracking-[-0.02em]', page ? 'text-[32px]' : 'text-[26px]')}>Ask anything about property in Kenya</p>
             <p className="mt-2 text-[15px] text-[var(--s-muted)]">Buying, renting, mortgages, taxes, areas, or finding the right home, agent or developer on e-resi.</p>
             <div className={cn('mt-5 grid gap-2', page && 'sm:grid-cols-2')}>

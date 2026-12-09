@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { AdvisorOrb } from './AdvisorOrb';
 
 const QUESTIONS = [
   '2-bedroom in Kilimani under KES 15M?',
@@ -31,7 +32,7 @@ export function AdvisorTeaser({ className }: { className?: string }) {
     <button type="button" onClick={() => router.push(`/advisor?q=${encodeURIComponent(QUESTIONS[i])}`)}
       aria-label={`Ask the Property Advisor: ${QUESTIONS[i]}`}
       className={cn('group flex h-11 w-[400px] max-w-full cursor-pointer items-center gap-2.5 rounded-full border border-[var(--s-line)] bg-white pl-1.5 pr-1.5 text-left shadow-[0_4px_16px_rgba(0,0,0,0.05)] transition-colors hover:border-black/25', className)}>
-      <span className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-black px-3 text-[12.5px] font-bold text-white"><Sparkles size={13} aria-hidden /> Advisor</span>
+      <span className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-black pl-0.5 pr-3 text-[12.5px] font-bold text-white"><AdvisorOrb size={28} /> Advisor</span>
       {/* The questions stack in one line and slide up in turn. */}
       <span className="relative h-5 min-w-0 flex-1 overflow-hidden text-[14px] text-[#2b2c31]">
         {QUESTIONS.map((q, n) => (

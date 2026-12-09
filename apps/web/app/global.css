@@ -205,3 +205,10 @@ html.in-app .app-chrome { display: none !important; }
 html.in-app { --bar-top: 0px !important; }
 /* The advisor fills the app's screen: no site bars above or below it there (the page keeps 2.5rem below). */
 html.in-app .advisor-frame { height: calc(100dvh - 2.5rem) !important; min-height: 0 !important; }
+
+/* Property Advisor face: the ring turns and the head floats. */
+@keyframes advisor-orb-spin { to { transform: rotate(360deg); } }
+@keyframes advisor-orb-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.advisor-orb-ring { animation: advisor-orb-spin 3s linear infinite; }
+.advisor-orb-face { animation: advisor-orb-float 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .advisor-orb-ring, .advisor-orb-face { animation: none; } }

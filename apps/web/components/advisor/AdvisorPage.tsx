@@ -3,8 +3,8 @@
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Sparkles } from 'lucide-react';
 import { AdvisorChat } from './AdvisorChat';
+import { AdvisorOrb } from './AdvisorOrb';
 
 /** The Property Advisor on a page of its own. */
 export function AdvisorPage() {
@@ -15,7 +15,7 @@ export function AdvisorPage() {
     <div className="advisor-frame flex h-[calc(100dvh-190px)] min-h-[520px] flex-col pt-4 lg:h-[calc(100dvh-110px)] lg:pt-6">
       {ready === false ? (
         <div className="mx-auto max-w-[560px] pt-16 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--s-fill)]"><Sparkles size={24} /></span>
+          <AdvisorOrb size={56} className="mx-auto" />
           <h1 className="mt-4 text-[26px] font-extrabold">The Property Advisor is resting</h1>
           <p className="mt-2 text-[15.5px] text-[var(--s-muted)]">It will be back soon. Meanwhile, browse homes or ask our team in the help chat.</p>
           <div className="mt-6 flex justify-center gap-2">

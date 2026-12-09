@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Clapperboard, Heart, MapPin, SearchX, SlidersHorizontal, Sparkles, UserSearch, WifiOff } from 'lucide-react';
+import { ArrowRight, Clapperboard, Heart, MapPin, SearchX, SlidersHorizontal, UserSearch, WifiOff } from 'lucide-react';
 import { neighborhoodsApi } from '../../lib/api/neighborhoods';
 import { useProperties } from '../../lib/api/queries';
 import { weightedShuffle } from '../../lib/marketplace/shuffle';
@@ -31,6 +31,7 @@ import { MapButton } from './MapButton';
 import { SaleSearch } from './SaleShell';
 import { activeCount, places, saleQuery } from './sale-filter';
 import { useSavedHomes } from './saved';
+import { AdvisorOrb } from '../advisor/AdvisorOrb';
 
 const KINDS = [
   { href: '/properties', label: 'All', category: undefined },
@@ -139,7 +140,7 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
             <h1 className={title}>{heading} in Kenya</h1>
             <p className="mt-1 text-[15.5px] text-[var(--s-muted)] lg:text-[17px]">Swipe through, save the ones you like and book a visit.</p>
             <Link href="/advisor" className="mt-1.5 inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2f6bff] lg:hidden">
-              <Sparkles size={16} aria-hidden /> Smart property consultant <ArrowRight size={16} aria-hidden />
+              <AdvisorOrb size={24} /> Smart property consultant <ArrowRight size={16} aria-hidden />
             </Link>
           </div>
           <AdvisorTeaser className="hidden shrink-0 lg:flex" />

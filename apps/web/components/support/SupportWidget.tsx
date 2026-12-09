@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Building2, ChevronDown, ChevronRight, CircleHelp, Loader2, MessageCircle, ReceiptText, Sparkles, UserRound, X } from 'lucide-react';
+import { ArrowLeft, Building2, ChevronDown, ChevronRight, CircleHelp, Loader2, MessageCircle, ReceiptText, UserRound, X } from 'lucide-react';
 import { advisorApi } from '../../lib/api/advisor';
 import { AdvisorChat } from '../advisor/AdvisorChat';
 import {
@@ -16,6 +16,7 @@ import { cn } from '../../lib/utils';
 import { SupportConversation, timeOf } from './SupportConversation';
 import { SupportForm } from './SupportForm';
 import '../social/social.css';
+import { AdvisorOrb } from '../advisor/AdvisorOrb';
 
 /**
  * e-resi's own pages — the marketplace, marketing pages, sign-in and every
@@ -273,7 +274,7 @@ function Home({ firstName, onNew, onOpen, onAdvisor }: { firstName?: string; onN
 
         {advisor?.available && (
           <button type="button" onClick={onAdvisor} className="mt-5 flex w-full cursor-pointer items-center gap-3.5 rounded-2xl bg-black p-4 text-left text-white hover:bg-[#2b2c31]">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15"><Sparkles size={22} /></span>
+            <AdvisorOrb size={44} />
             <span className="min-w-0 flex-1">
               <span className="block text-[16px] font-bold">Ask the Property Advisor</span>
               <span className="block text-[13.5px] text-white/75">Instant answers on buying, renting, mortgages and areas</span>
