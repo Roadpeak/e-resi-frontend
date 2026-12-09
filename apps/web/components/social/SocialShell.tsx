@@ -126,7 +126,7 @@ export function SocialShell({
         <div className={cn('mx-auto flex max-w-[1560px] flex-wrap items-center justify-between gap-x-6 gap-y-4 px-4 pt-7 text-[14px] text-[var(--s-muted)] sm:px-6 lg:px-12 lg:pb-8', bottomBar ? 'pb-24' : 'pb-32')}>
           <span className="flex items-center gap-4">© {new Date().getFullYear()} e-resi <SocialLinks tone="light" /></span>
           {!fullFooter && <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 font-medium">
-            {[['/contact', 'Help and contact'], ['/list-agency', 'List your homes'], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([href, label]) => (
+            {[['/app', 'Get the app'], ['/contact', 'Help and contact'], ['/list-agency', 'List your homes'], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([href, label]) => (
               <Link key={href} href={href} className="hover:text-black">{label}</Link>
             ))}
           </nav>}

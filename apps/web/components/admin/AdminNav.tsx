@@ -34,6 +34,7 @@ export const ADMIN_NAV: { label: string; href: string; icon: string; group: stri
   { label: 'Service requests', href: '/admin/services', page: 'services', icon: 'request_quote', group: 'Production' },
   { label: 'Homepage 3D', href: '/admin/homepage', page: 'homepage', icon: 'view_in_ar', group: 'Site' },
   { label: 'Agent templates', href: '/admin/agent-templates', page: 'agent-templates', icon: 'web', group: 'Site' },
+  { label: 'Phone app', href: '/admin/app-releases', page: 'system', icon: 'install_mobile', group: 'Site' },
   { label: 'Analytics', href: '/admin/analytics', page: 'analytics', icon: 'monitoring', group: 'Insights' },
   { label: 'Traffic', href: '/admin/traffic', page: 'traffic', icon: 'travel_explore', group: 'Insights' },
   { label: 'Audit log', href: '/admin/audit', page: 'audit', icon: 'history', group: 'Insights' },

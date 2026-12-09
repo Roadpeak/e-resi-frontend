@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Share, SquarePlus, X } from 'lucide-react';
+import { fetchAndroidRelease } from '../../lib/api/app-release';
 
 /**
  * "Add e-resi to your home screen", asked politely: only on a phone, only on
@@ -61,7 +62,9 @@ function addHead() {
 export function InstallPrompt() {
   const path = usePathname() ?? '/';
   const [own, setOwn] = useState(false);
-  const [show, setShow] = useState<null | 'android' | 'ios'>(null);
+  const [show, setShow] = useState<null | 'android' | 'ios' | 'app'>(null);
+  /** On Android, once a build is published, we offer the real app instead. */
+  const appReady = useRef(false);
   const deferred = useRef<BeforeInstall | null>(null);
   const counted = useRef<string | null>(null);
 
@@ -80,6 +83,7 @@ export function InstallPrompt() {
     window.addEventListener('beforeinstallprompt', onPrompt);
     window.addEventListener('appinstalled', onInstalled);
     if (standalone()) write({ ...read(), installed: true });
+    if (/android/i.test(navigator.userAgent)) void fetchAndroidRelease().then((r) => { appReady.current = !!r; });
     return () => { window.removeEventListener('beforeinstallprompt', onPrompt); window.removeEventListener('appinstalled', onInstalled); };
   }, []);
 
@@ -101,7 +105,7 @@ export function InstallPrompt() {
     if (s.visits < 2 && s.pages < 6) return;
 
     const t = setTimeout(() => {
-      const kind = deferred.current ? 'android' : iosSafari() ? 'ios' : null;
+      const kind = appReady.current ? 'app' : deferred.current ? 'android' : iosSafari() ? 'ios' : null;
       if (!kind || document.visibilityState !== 'visible') return;
       write({ ...read(), shownSession: Date.now() });
       setShow(kind);
@@ -131,12 +135,17 @@ export function InstallPrompt() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icons/icon-192.png" alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-[13px]" />
             <div className="min-w-0 flex-1">
-              <p className="text-[16px] font-bold leading-6 text-black">Add e-resi to your home screen</p>
-              <p className="text-[14px] leading-5 text-[#55575d]">Open homes, saves and chats in one tap, full screen.</p>
+              <p className="text-[16px] font-bold leading-6 text-black">{show === 'app' ? 'Get the e-resi app' : 'Add e-resi to your home screen'}</p>
+              <p className="text-[14px] leading-5 text-[#55575d]">{show === 'app' ? 'Homes, reels and your saves, faster, in one tap.' : 'Open homes, saves and chats in one tap, full screen.'}</p>
             </div>
             <button type="button" onClick={notNow} aria-label="Close" className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#55575d] hover:bg-[#f1f1f2]"><X size={18} /></button>
           </div>
-          {show === 'android' ? (
+          {show === 'app' ? (
+            <div className="mt-3 flex gap-2">
+              <button type="button" onClick={notNow} className="h-11 flex-1 cursor-pointer rounded-full bg-[#f1f1f2] text-[15px] font-bold text-black">Not now</button>
+              <a href="/app" onClick={() => { write({ ...read(), dismissedAt: Date.now() }); setShow(null); }} className="flex h-11 flex-1 items-center justify-center rounded-full bg-[#fe2c55] text-[15px] font-bold text-white">Get the app</a>
+            </div>
+          ) : show === 'android' ? (
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={notNow} className="h-11 flex-1 cursor-pointer rounded-full bg-[#f1f1f2] text-[15px] font-bold text-black">Not now</button>
               <button type="button" onClick={() => void add()} className="h-11 flex-1 cursor-pointer rounded-full bg-[#fe2c55] text-[15px] font-bold text-white">Add</button>

@@ -47,6 +47,7 @@ export const FOOTER_COLUMNS: { heading: string; links: { label: string; href: st
       { label: 'Renting in Nairobi', href: '/guides/renting-in-nairobi' },
       { label: 'Buying from abroad', href: '/guides/buying-property-in-kenya-from-abroad' },
       { label: 'FAQ', href: '/faq' },
+      { label: 'Get the app', href: '/app' },
     ],
   },
   {

@@ -10,7 +10,7 @@ export interface UploadedFile {
 }
 
 /** Upload a file (multipart) to the media endpoint — returns its public URL. */
-export type UploadFolder = 'properties' | 'rentals' | 'avatars' | 'logos' | 'documents' | 'tours' | 'reels';
+export type UploadFolder = 'properties' | 'rentals' | 'avatars' | 'logos' | 'documents' | 'tours' | 'reels' | 'apps';
 
 /**
  * Upload the signed-in user's profile photo.
@@ -93,7 +93,7 @@ const TRIES = 6;
  * so films used to fail at the end of a long wait. In parts there is no such
  * limit, and a dropped connection costs one part, sent again by itself.
  */
-async function uploadInParts(file: File, folder: UploadFolder, partBytes: number, options: UploadOptions): Promise<UploadedFile> {
+export async function uploadInParts(file: File, folder: UploadFolder, partBytes: number, options: UploadOptions): Promise<UploadedFile> {
   const { signal, onProgress } = options;
   const started = await apiClient.post<{ ticket: string }>('/media/parts', { fileName: file.name, size: file.size, folder });
   const { ticket } = started;
