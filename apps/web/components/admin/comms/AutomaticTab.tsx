@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { autoApi, type AutoCopy, type AutoRule, type AutoSettings } from '../../../lib/api/comms';
+import { autoApi, type SentEmail, type AutoCopy, type AutoRule, type AutoSettings } from '../../../lib/api/comms';
 import { ApiError } from '../../../lib/api/client';
 import { useAuthStore } from '../../../lib/stores/auth.store';
 import { Chip, Empty, Loading, Modal, Note, ago, btnInCard, btnRed, card } from '../ui';
@@ -285,6 +285,24 @@ function Editor({ rule, onClose, onSaved }: { rule: AutoRule; onClose: () => voi
   );
 }
 
+/** The email exactly as it went out (or rebuilt, for ones sent before copies were kept). */
+function SentEmailModal({ sent, onClose }: { sent: { id: string; owner: boolean } | null; onClose: () => void }) {
+  const { data, isLoading, error } = useQuery<SentEmail>({ queryKey: ['comms', 'sent-email', sent?.id], queryFn: () => autoApi.view(sent!.id, sent!.owner), enabled: !!sent });
+  return (
+    <Modal open={!!sent} title={data?.subject ?? 'Email'} onClose={onClose} wide>
+      {isLoading ? <Loading /> : error || !data ? <Empty>Couldn’t load this email.</Empty> : (
+        <>
+          <p className="mb-2 text-[13px] text-[var(--s-muted)]">To {data.to} · {new Date(data.at).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+          {data.rebuilt && <p className="mb-2 rounded-xl bg-[#fff4d6] px-4 py-3 text-[13.5px] font-semibold text-[#7a5200]">This one went out before e-resi kept copies, so it’s rebuilt with today’s wording{sent?.owner ? ' and numbers' : ''}. Emails from now on show exactly as sent.</p>}
+          {data.html
+            ? <iframe title="Sent email" srcDoc={data.html} sandbox="allow-popups allow-popups-to-escape-sandbox" className="mt-2 h-[70vh] w-full rounded-lg border bg-white" />
+            : <Empty>This email can’t be shown any more.</Empty>}
+        </>
+      )}
+    </Modal>
+  );
+}
+
 /** Who got what, most recent first, and who is next in line. */
 function Recent({ rules }: { rules: AutoRule[] }) {
   const [key, setKey] = useState('');
@@ -295,7 +313,8 @@ function Recent({ rules }: { rules: AutoRule[] }) {
   // Owner reminders live in their own log; they belong in this list too, or
   // "Sent today" counts emails the list doesn't show.
   const ownerKey = (k: string) => (k === 'UNFINISHED' ? 'owner-claim-unfinished' : 'owner-claim-reminder');
-  type Row = { id: string; at: string; key: string; who: string; href: string; line: string; error: string | null; chip: ReactNode };
+  const [open, setOpen] = useState<{ id: string; owner: boolean } | null>(null);
+  type Row = { id: string; owner?: boolean; at: string; key: string; who: string; href: string; line: string; error: string | null; chip: ReactNode };
   const list: Row[] = [
     ...(data?.rows ?? []).map((r) => ({
       id: r.id, at: r.sentAt, key: r.key, who: r.name || r.email, href: `/admin/users/${r.userId}`, line: r.summary ?? r.subject, error: r.error,
@@ -304,7 +323,7 @@ function Recent({ rules }: { rules: AutoRule[] }) {
     ...(page === 1 ? (data?.owners ?? []) : [])
       .filter((o) => !key || ownerKey(o.kind) === key)
       .map((o) => ({
-        id: o.id, at: o.at, key: ownerKey(o.kind), who: o.owner || o.name, href: `/admin/listings/${o.listingId}`, line: `${o.name} · ${o.subject}`, error: null,
+        id: o.id, owner: true, at: o.at, key: ownerKey(o.kind), who: o.owner || o.name, href: `/admin/listings/${o.listingId}`, line: `${o.name} · ${o.subject}`, error: null,
         chip: o.claimed ? <Chip tone="good">Claimed</Chip> : !o.ok ? <Chip tone="bad">Failed</Chip> : <Chip tone="quiet">Delivered</Chip>,
       })),
   ].sort((a, b) => +new Date(b.at) - +new Date(a.at));
@@ -322,7 +341,8 @@ function Recent({ rules }: { rules: AutoRule[] }) {
           <>
             <ul className="divide-y divide-[var(--s-hair)]">
               {list.map((r) => (
-                <li key={r.id} className="flex items-start gap-3 py-2.5">
+                <li key={r.id} onClick={(e) => { if (!(e.target as HTMLElement).closest('a')) setOpen({ id: r.id, owner: !!r.owner }); }}
+                  title="See the email" className="-mx-2 flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2.5 hover:bg-[var(--s-fill)]">
                   <MaterialIcon name={ICON[r.key] ?? 'mail'} size={19} className="mt-0.5 shrink-0 text-[var(--s-faint)]" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px]"><a href={r.href} className="font-semibold text-[var(--s-ink)] hover:underline">{r.who}</a> <span className="text-[var(--s-faint)]">· {name(r.key)}</span></p>
@@ -346,6 +366,7 @@ function Recent({ rules }: { rules: AutoRule[] }) {
           </>
         )}
       </section>
+      <SentEmailModal sent={open} onClose={() => setOpen(null)} />
       <div className="space-y-5 xl:self-start">
       <section className={card}>
         <h3 className="mb-1 text-[16px] font-bold text-[var(--s-ink)]">Up next</h3>
