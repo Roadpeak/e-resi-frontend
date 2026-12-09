@@ -12,7 +12,7 @@ export function AdvisorPage() {
   const onReady = useCallback((ok: boolean) => setReady(ok), []);
   const question = useSearchParams()?.get('q')?.slice(0, 300) ?? undefined;
   return (
-    <div className="flex h-[calc(100dvh-190px)] min-h-[520px] flex-col pt-4 lg:h-[calc(100dvh-110px)] lg:pt-6">
+    <div className="advisor-frame flex h-[calc(100dvh-190px)] min-h-[520px] flex-col pt-4 lg:h-[calc(100dvh-110px)] lg:pt-6">
       {ready === false ? (
         <div className="mx-auto max-w-[560px] pt-16 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--s-fill)]"><Sparkles size={24} /></span>

@@ -203,3 +203,5 @@ html.vt-in main > :nth-child(n + 4) { animation-delay: 0.18s; }
 /* Inside the e-resi phone app: the app has its own top bar, bottom bar and install, so pages leave theirs out. */
 html.in-app .app-chrome { display: none !important; }
 html.in-app { --bar-top: 0px !important; }
+/* The advisor fills the app's screen: no site bars above or below it there (the page keeps 2.5rem below). */
+html.in-app .advisor-frame { height: calc(100dvh - 2.5rem) !important; min-height: 0 !important; }
