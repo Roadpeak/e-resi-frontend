@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { autoApi, type AutoCopy, type AutoRule, type AutoSettings } from '../../../lib/api/comms';
 import { ApiError } from '../../../lib/api/client';
@@ -56,7 +56,7 @@ export function AutomaticTab() {
   const s = data.settings;
   const sentAll = data.rules.reduce((n, r) => n + r.sent, 0);
   const openedAll = data.rules.reduce((n, r) => n + r.opened, 0);
-  const week = data.rules.reduce((n, r) => n + r.week, 0);
+  const week = [...data.rules, ...(data.owners ?? [])].reduce((n, r) => n + r.week, 0);
   const groups = [
     { title: 'Agents and developers', sub: 'Keeps them listing, replying and posting.', rules: data.rules.filter((r) => r.group === 'PRO') },
     { title: 'Buyers, investors and tenants', sub: 'Brings them back to homes worth seeing.', rules: data.rules.filter((r) => r.group === 'SEEKER') },
@@ -131,7 +131,7 @@ export function AutomaticTab() {
         </section>
       ))}
 
-      <Recent rules={data.rules} />
+      <Recent rules={[...data.rules, ...(data.owners ?? [])]} />
 
       <Modal open={confirmOn} title="Turn on automatic emails?" onClose={() => setConfirmOn(false)}>
         <p className="text-[14.5px] leading-6 text-[var(--s-ink)]">e-resi will start writing to people who fit one of the {data.rules.filter((r) => r.enabled).length} emails that are on, using their own numbers.</p>
@@ -292,6 +292,22 @@ function Recent({ rules }: { rules: AutoRule[] }) {
   const { data, isLoading } = useQuery({ queryKey: ['comms', 'auto-sends', key, page], queryFn: () => autoApi.sends(key || undefined, page), refetchInterval: 20_000 });
   const name = (k: string) => rules.find((r) => r.key === k)?.name ?? k;
   const pages = Math.max(1, Math.ceil((data?.total ?? 0) / 50));
+  // Owner reminders live in their own log; they belong in this list too, or
+  // "Sent today" counts emails the list doesn't show.
+  const ownerKey = (k: string) => (k === 'UNFINISHED' ? 'owner-claim-unfinished' : 'owner-claim-reminder');
+  type Row = { id: string; at: string; key: string; who: string; href: string; line: string; error: string | null; chip: ReactNode };
+  const list: Row[] = [
+    ...(data?.rows ?? []).map((r) => ({
+      id: r.id, at: r.sentAt, key: r.key, who: r.name || r.email, href: `/admin/users/${r.userId}`, line: r.summary ?? r.subject, error: r.error,
+      chip: r.status === 'FAILED' ? <Chip tone="bad">Failed</Chip> : r.clickedAt ? <Chip tone="good">Clicked</Chip> : r.openedAt ? <Chip tone="info">Opened</Chip> : <Chip tone="quiet">Delivered</Chip>,
+    })),
+    ...(page === 1 ? (data?.owners ?? []) : [])
+      .filter((o) => !key || ownerKey(o.kind) === key)
+      .map((o) => ({
+        id: o.id, at: o.at, key: ownerKey(o.kind), who: o.owner || o.name, href: `/admin/listings/${o.listingId}`, line: `${o.name} · ${o.subject}`, error: null,
+        chip: o.claimed ? <Chip tone="good">Claimed</Chip> : !o.ok ? <Chip tone="bad">Failed</Chip> : <Chip tone="quiet">Delivered</Chip>,
+      })),
+  ].sort((a, b) => +new Date(b.at) - +new Date(a.at));
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
       <section className={card}>
@@ -302,20 +318,20 @@ function Recent({ rules }: { rules: AutoRule[] }) {
             {rules.map((r) => <option key={r.key} value={r.key}>{r.name}</option>)}
           </select>
         </div>
-        {isLoading ? <Loading /> : !data?.rows.length ? <Empty>Nothing sent yet. Once it’s on, every email shows here with what it told the person.</Empty> : (
+        {isLoading ? <Loading /> : !list.length ? <Empty>Nothing sent yet. Once it’s on, every email shows here with what it told the person.</Empty> : (
           <>
             <ul className="divide-y divide-[var(--s-hair)]">
-              {data.rows.map((r) => (
+              {list.map((r) => (
                 <li key={r.id} className="flex items-start gap-3 py-2.5">
                   <MaterialIcon name={ICON[r.key] ?? 'mail'} size={19} className="mt-0.5 shrink-0 text-[var(--s-faint)]" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px]"><a href={`/admin/users/${r.userId}`} className="font-semibold text-[var(--s-ink)] hover:underline">{r.name || r.email}</a> <span className="text-[var(--s-faint)]">· {name(r.key)}</span></p>
-                    <p className="truncate text-[13px] text-[var(--s-muted)]">{r.summary ?? r.subject}</p>
+                    <p className="truncate text-[14px]"><a href={r.href} className="font-semibold text-[var(--s-ink)] hover:underline">{r.who}</a> <span className="text-[var(--s-faint)]">· {name(r.key)}</span></p>
+                    <p className="truncate text-[13px] text-[var(--s-muted)]">{r.line}</p>
                     {r.error && <p className="truncate text-[12.5px] text-[var(--s-red-text)]">{r.error}</p>}
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="text-[12.5px] text-[var(--s-faint)]">{ago(r.sentAt)}</span>
-                    {r.status === 'FAILED' ? <Chip tone="bad">Failed</Chip> : r.clickedAt ? <Chip tone="good">Clicked</Chip> : r.openedAt ? <Chip tone="info">Opened</Chip> : <Chip tone="quiet">Delivered</Chip>}
+                    <span className="text-[12.5px] text-[var(--s-faint)]">{ago(r.at)}</span>
+                    {r.chip}
                   </div>
                 </li>
               ))}
@@ -352,19 +368,6 @@ function Recent({ rules }: { rules: AutoRule[] }) {
           </ul>
         )}
       </section>
-      {!!data?.owners?.length && (
-        <section className={card}>
-          <h3 className="mb-2 text-[16px] font-bold text-[var(--s-ink)]">Owner reminders sent</h3>
-          <ul className="space-y-2">
-            {data.owners.slice(0, 12).map((o) => (
-              <li key={o.id} className="flex items-start justify-between gap-2 text-[13px]">
-                <span className="min-w-0"><a href={`/admin/listings/${o.listingId}`} className="block truncate font-semibold text-[var(--s-ink)] hover:underline">{o.name}</a><span className="block truncate text-[var(--s-faint)]">{o.owner} · {o.kind === 'UNFINISHED' ? 'Nearly there' : 'Claim your listing'} · {ago(o.at)}</span></span>
-                {o.claimed ? <Chip tone="good">Claimed</Chip> : !o.ok ? <Chip tone="bad">Failed</Chip> : null}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       </div>
     </div>
   );
