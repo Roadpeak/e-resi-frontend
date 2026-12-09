@@ -124,7 +124,9 @@ export default function AppReleases() {
   );
 }
 
+interface AppUserRow { id: string; name: string; email: string; role: string; avatarUrl: string | null; platform: string; version: string | null; lastOpenedAt: string; daysActive: number }
 interface AppStatsData {
+  users: AppUserRow[]; signedInUsers: number; anonymousToday: number;
   downloads: { total: number; week: number; month: number; perDay: Record<string, number> };
   installs: { total: number; week: number; android: number; ios: number };
   active: { today: number; week: number; month: number };
@@ -162,6 +164,28 @@ function AppStats() {
           </p>
         )}
         <p className="mt-1 text-[12.5px] text-[var(--s-faint)]">Downloads count taps on the download link. Installs and use are counted by the app itself, from version 1.0.4.</p>
+      </section>
+      <section className={card}>
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-[15px] font-bold text-[var(--s-ink)]">Who uses the app</h3>
+          <span className="text-[12.5px] text-[var(--s-faint)]">{n(data.signedInUsers)} signed-in people in 90 days · {n(data.anonymousToday)} phones signed out today</span>
+        </div>
+        {!data.users.length ? <p className="py-3 text-[13.5px] text-[var(--s-muted)]">Nobody signed in has opened the app yet. People show here from version 1.0.5.</p> : (
+          <ul className="divide-y divide-[var(--s-hair)]">
+            {data.users.map((u) => (
+              <li key={u.id} className="flex items-center gap-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <a href={`/admin/users/${u.id}`} className="block truncate text-[14px] font-semibold text-[var(--s-ink)] hover:underline">{u.name}</a>
+                  <span className="block truncate text-[12.5px] text-[var(--s-faint)]">{u.email} · {u.role.charAt(0) + u.role.slice(1).toLowerCase()}</span>
+                </div>
+                <div className="shrink-0 text-right">
+                  <span className="block text-[12.5px] text-[var(--s-muted)]">{u.platform === 'ios' ? 'iPhone' : 'Android'}{u.version ? ` ${u.version}` : ''} · {u.daysActive} day{u.daysActive === 1 ? '' : 's'}</span>
+                  <span className="block text-[12.5px] text-[var(--s-faint)]">{ago(u.lastOpenedAt)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

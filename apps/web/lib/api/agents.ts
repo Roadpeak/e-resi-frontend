@@ -232,6 +232,9 @@ export interface RevealedContact { phone: string | null; whatsapp: string | null
 
 export const agentsApi = {
   /** Leave a name and number to see the agent's; the agent receives it as a lead. */
+  /** Any listing's handler (agent, developer or owner), not only an agent. */
+  revealListingContact: (body: { name: string; phone: string; email?: string; rentListingId?: string; propertySlug?: string }) =>
+    apiClient.post<RevealedContact>('/inquiries/reveal-contact', body),
   revealContact: (agentId: string, body: { name: string; phone: string; email?: string; rentListingId?: string; propertySlug?: string }) =>
     apiClient.post<RevealedContact>(`/agents/${agentId}/reveal-contact`, body),
 

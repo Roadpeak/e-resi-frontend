@@ -15,6 +15,7 @@ import { ChatWithDeveloper } from '../../chat/ChatWithDeveloper';
 import { BROWSE_RETURN_KEY } from '../BackToBrowse';
 import { Brand } from '../BrandLogo';
 import { heading, solid, toBooking } from './ui';
+import { CallSeller } from '../CallSeller';
 
 /** The few places a buyer goes to. The rest is found by scrolling, or in the footer. */
 const LINKS: [string, string][] = [['overview', 'Overview'], ['gallery', 'Photos'], ['tours', 'Tours'], ['units', 'Homes'], ['location', 'Location']];
@@ -143,6 +144,7 @@ export function PhoneBar({ property, ctaLabel }: { property: Property; ctaLabel:
           : <span className="block truncate text-[16px] font-semibold">{property.name}</span>}
       </p>
       <ChatWithDeveloper propertySlug={property.slug} variant="icon" label="Chat with the developer" />
+      <CallSeller property={property} />
       <button type="button" onClick={toBooking} className={cn(solid, '!h-12 !px-5 !text-[15.5px]')}>{ctaLabel}</button>
     </div>
   );

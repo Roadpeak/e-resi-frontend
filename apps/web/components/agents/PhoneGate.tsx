@@ -37,12 +37,15 @@ export function PhoneGate({
 }: {
   open: boolean;
   onClose: () => void;
-  agentId: string;
+  /** The agent whose number is asked for. Without one, the listing's own contact (developer or owner). */
+  agentId?: string;
   agentName?: string;
   context?: { rentListingId?: string; propertySlug?: string; label?: string };
   onRevealed?: (c: RevealedContact) => void;
 }) {
   const user = useAuthStore((s) => s.user);
+  /** Remembered per agent, or per listing when there is no agent. */
+  const storeKey = agentId ?? context?.propertySlug ?? context?.rentListingId ?? 'listing';
   const [iso, setIso] = useState('KE');
   const [name, setName] = useState('');
   const [national, setNational] = useState('');
@@ -55,10 +58,10 @@ export function PhoneGate({
   useEffect(() => {
     if (!open) return;
     setError('');
-    setContact(revealedContact(agentId));
+    setContact(revealedContact(storeKey));
     setName((n) => n || [user?.firstName, user?.lastName].filter(Boolean).join(' '));
     setEmail((e) => e || user?.email || '');
-  }, [open, agentId, user]);
+  }, [open, storeKey, user]);
 
   // Signed in with a number on file: no form, the lead is still recorded.
   useEffect(() => {
@@ -71,11 +74,9 @@ export function PhoneGate({
     setBusy(true);
     setError('');
     try {
-      const c = await agentsApi.revealContact(agentId, {
-        name: n, phone, email: e || undefined,
-        rentListingId: context?.rentListingId, propertySlug: context?.propertySlug,
-      });
-      try { sessionStorage.setItem(`${KEY}:${agentId}`, JSON.stringify(c)); } catch { /* private mode */ }
+      const body = { name: n, phone, email: e || undefined, rentListingId: context?.rentListingId, propertySlug: context?.propertySlug };
+      const c = agentId ? await agentsApi.revealContact(agentId, body) : await agentsApi.revealListingContact(body);
+      try { sessionStorage.setItem(`${KEY}:${storeKey}`, JSON.stringify(c)); } catch { /* private mode */ }
       setContact(c);
       onRevealed?.(c);
     } catch (err) {
@@ -88,14 +89,14 @@ export function PhoneGate({
   function submit(ev: React.FormEvent) {
     ev.preventDefault();
     const digits = national.replace(/\D/g, '').replace(/^0+/, '');
-    if (!name.trim()) return setError('Your name, so the agent knows who is calling.');
+    if (!name.trim()) return setError(`Your name, so ${agentId ? 'the agent' : 'they'} know who is calling.`);
     if (digits.length < 6 || digits.length > 13) return setError('Enter a valid phone number.');
     void submitWith(name.trim(), toE164(iso, national), email.trim());
   }
 
   if (!open || typeof document === 'undefined') return null;
   const stop = (e: React.SyntheticEvent) => { e.stopPropagation(); };
-  const who = agentName ?? 'the agent';
+  const who = agentName ?? (agentId ? 'the agent' : 'the seller');
 
   return createPortal(
     <div className="fixed inset-0 z-[95] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="phone-gate-title"
@@ -123,7 +124,7 @@ export function PhoneGate({
                 </a>
               )}
               {!contact.phone && !contact.whatsapp && (
-                <p className="rounded-2xl bg-[#f8f9fa] px-4 py-3 text-[14px] text-[#5c5d63]">This agent has not added a phone number yet. They have your number and will call you back.</p>
+                <p className="rounded-2xl bg-[#f8f9fa] px-4 py-3 text-[14px] text-[#5c5d63]">No phone number has been added yet. They have your number and will call you back.</p>
               )}
             </div>
           </>
@@ -131,7 +132,7 @@ export function PhoneGate({
           <p className="mt-5 flex items-center gap-2 text-[14px] text-[#5c5d63]"><Loader2 size={15} className="animate-spin" /> Getting the number…</p>
         ) : (
           <>
-            <h2 id="phone-gate-title" className="mt-4 text-[22px] leading-7">Verify your phone number to see agent contact</h2>
+            <h2 id="phone-gate-title" className="mt-4 text-[22px] leading-7">Verify your phone number to see {agentId ? 'agent' : 'their'} contact</h2>
             <form onSubmit={submit} className="mt-5 space-y-3">
               <div>
                 <label htmlFor="gate-name" className="mb-1.5 block text-[13px] font-medium text-[#5c5d63]">Your name</label>

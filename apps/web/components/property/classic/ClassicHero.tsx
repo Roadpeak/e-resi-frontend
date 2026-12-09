@@ -11,6 +11,7 @@ import { ChatWithDeveloper } from '../../chat/ChatWithDeveloper';
 import { PropertyMediaLightbox } from '../PropertyMediaLightbox';
 import { factsOf, photosOf, placeOf } from './data';
 import { heading, solid, toBooking, wrap } from './ui';
+import { CallSeller } from '../CallSeller';
 
 interface Props { property: Property; heroStyle: string; ctaLabel: string; overlay: boolean }
 
@@ -54,6 +55,7 @@ function Actions({ property, ctaLabel, onDark }: { property: Property; ctaLabel:
     <div className="flex items-center gap-3">
       <button type="button" onClick={toBooking} className={solid}>{ctaLabel}</button>
       <ChatWithDeveloper propertySlug={property.slug} tone={onDark ? 'dark' : 'light'} variant="icon" label="Chat with the developer" />
+      <CallSeller property={property} tone={onDark ? 'dark' : 'light'} />
     </div>
   );
 }
