@@ -6,7 +6,7 @@ import { Download } from 'lucide-react';
 import { fetchAndroidRelease } from '../../lib/api/app-release';
 
 /**
- * "Get app" in the top bar, for Android phones only, once a build is
+ * "App" in the top bar, for Android phones only, once a build is
  * published. Never inside the app itself, nor on an installed home-screen copy.
  */
 export function GetAppPill() {
@@ -21,8 +21,8 @@ export function GetAppPill() {
   }, []);
   if (!show) return null;
   return (
-    <Link href="/app" className="app-chrome flex h-9 shrink-0 items-center gap-1 rounded-full bg-black px-3 text-[13.5px] font-bold text-white">
-      <Download size={15} strokeWidth={2.6} aria-hidden /> Get app
+    <Link href="/app" aria-label="Get the e-resi app" className="app-chrome flex h-8 shrink-0 items-center gap-1 rounded-full bg-black px-2.5 text-[13px] font-bold text-white">
+      <Download size={14} strokeWidth={2.6} aria-hidden /> App
     </Link>
   );
 }
