@@ -13,16 +13,16 @@ import { tr } from '../../lib/i18n';
 const inputCls = 'w-full rounded-xl border border-[#dadce0] bg-white px-4 py-2.5 text-[15px] text-[#202124] placeholder-[#80868b] focus:border-[#1a73e8] focus:outline-none focus:ring-2 focus:ring-[#1a73e8]/20';
 const labelCls = 'mb-1.5 block text-[13px] font-medium text-[#5f6368]';
 
-export type OwnerForm = Required<{ [K in keyof OwnerContact]: K extends 'showContact' | 'emailsEnabled' ? boolean : string }>;
+export type OwnerForm = Required<{ [K in keyof OwnerContact]: K extends 'showContact' | 'emailsEnabled' ? boolean : K extends 'ownerKind' ? NonNullable<OwnerContact['ownerKind']> : string }>;
 
 export const EMPTY_OWNER: OwnerForm = {
-  ownerName: '', contactName: '', email: '', phone: '', whatsapp: '', website: '',
+  ownerKind: 'DEVELOPER', ownerName: '', contactName: '', email: '', phone: '', whatsapp: '', website: '',
   logoUrl: '', about: '', notes: '', showContact: true, emailsEnabled: true,
 };
 
 export function ownerFormOf(c: OwnerContact): OwnerForm {
   return {
-    ownerName: c.ownerName, contactName: c.contactName ?? '', email: c.email ?? '', phone: c.phone ?? '',
+    ownerKind: c.ownerKind ?? 'DEVELOPER', ownerName: c.ownerName, contactName: c.contactName ?? '', email: c.email ?? '', phone: c.phone ?? '',
     whatsapp: c.whatsapp ?? '', website: c.website ?? '', logoUrl: c.logoUrl ?? '', about: c.about ?? '', notes: c.notes ?? '',
     showContact: c.showContact ?? true, emailsEnabled: c.emailsEnabled ?? true,
   };
@@ -65,6 +65,16 @@ export function OwnerContactFields({ value, onChange, rental }: {
 
   return (
     <div className="space-y-4">
+      <div>
+        <label className={labelCls} htmlFor="owner-kind">{tr('Who owns it')}</label>
+        <select id="owner-kind" value={value.ownerKind} onChange={(e) => set('ownerKind', e.target.value as OwnerForm['ownerKind'])} className={inputCls}>
+          <option value="DEVELOPER">{tr('Developer')}</option>
+          <option value="AGENCY">{tr('Agency (letting or selling for others)')}</option>
+          <option value="AGENT">{tr('Independent agent')}</option>
+          <option value="LANDLORD">{tr('Landlord')}</option>
+        </select>
+        <p className="mt-1 text-[12.5px] text-[#5f6368]">{tr('Agencies and agents take it over into an agent account; developers and landlords into a developer account.')}</p>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {text('ownerName', rental ? 'Landlord or company *' : 'Developer or company *', rental ? 'John Kamau' : 'Pristine Developments Ltd', 120)}
         {text('contactName', 'Contact person', 'Asha Mwangi', 80)}

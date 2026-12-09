@@ -4,6 +4,8 @@ import type { User } from '../types';
 /** Listings the e-resi team runs for a developer or landlord until they take them over. */
 
 export interface OwnerContact {
+  /** Agencies and agents take the listing into an agent account. */
+  ownerKind?: 'DEVELOPER' | 'AGENCY' | 'AGENT' | 'LANDLORD';
   ownerName: string;
   contactName?: string | null;
   email?: string | null;
@@ -53,6 +55,9 @@ export interface TransferTarget {
 
 export interface ClaimView {
   type: 'SALE' | 'RENT';
+  ownerKind?: 'DEVELOPER' | 'AGENCY' | 'AGENT' | 'LANDLORD';
+  /** The account type that takes it over. */
+  account?: 'DEVELOPER' | 'AGENT';
   claimed: boolean;
   name: string;
   heroImageUrl: string | null;

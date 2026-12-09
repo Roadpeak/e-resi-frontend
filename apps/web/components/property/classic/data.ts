@@ -3,6 +3,7 @@ import type { Property } from '../../../lib/types';
 import { typeSize } from '../../../lib/api/unit-types';
 import { formatPrice } from '../../../lib/utils';
 import { groupUnitsByType, priceDisplayFor, typePriceLabel, typeSizeLabel } from '../../../lib/units/unit-types';
+import { ownerLabel } from '../../../lib/owner-role';
 
 /** Every photo once, the main one first. */
 export const photosOf = (p: Property) => [...new Set([p.heroImageUrl, ...(p.galleryImages ?? [])].filter(Boolean))] as string[];
@@ -73,7 +74,7 @@ export function sellerOf(p: Property) {
   const a = p.listedByAgent;
   if (a) return { name: a.displayName, image: a.photoUrl ?? a.logoUrl ?? null, role: a.kind === 'AGENCY' ? 'Agency selling this property' : 'Agent selling this property', href: `/agents/${a.id}` };
   const d = p.developer;
-  return d?.name ? { name: d.name, image: d.logoUrl ?? null, role: 'Developer', href: d.id ? `/developers/${d.id}` : null } : null;
+  return d?.name ? { name: d.name, image: d.logoUrl ?? null, role: ownerLabel(d).seller, href: d.id ? `/developers/${d.id}` : null } : null;
 }
 
 type Resolved = ReturnType<typeof resolveBranding>;

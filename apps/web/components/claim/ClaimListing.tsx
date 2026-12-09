@@ -155,14 +155,17 @@ function TakeOver({ code, v }: { code: string; v: ClaimView }) {
   );
 
   if (isAuthenticated && user) {
-    const developer = user.role === 'DEVELOPER' && !user.isStaff;
+    // Agencies and agents take it into an agent account; developers and landlords into a developer one.
+    const wanted = v.account === 'AGENT' ? 'AGENT' : 'DEVELOPER';
+    const kindWord = wanted === 'AGENT' ? 'an agent or agency' : 'a developer';
+    const developer = user.role === wanted && !user.isStaff;
     return (
       <section className={box}>
-        <h2 className="text-[22px] font-normal">{developer ? 'Add it to your account' : 'Use a developer account'}</h2>
+        <h2 className="text-[22px] font-normal">{developer ? 'Add it to your account' : `Use ${kindWord} account`}</h2>
         <p className="mb-5 mt-1 text-[15px] text-[#5f6368]">
           {developer
             ? `You are signed in as ${user.email}. The listing moves there with its enquiries and numbers.`
-            : `You are signed in as ${user.email}, which cannot manage listings like this one. Sign out to create a developer account here.`}
+            : `You are signed in as ${user.email}, which cannot manage listings like this one. Sign out to create ${kindWord} account here.`}
         </p>
         <div className="space-y-4">
           {developer && <FeeNote v={v} />}

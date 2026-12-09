@@ -202,6 +202,8 @@ export interface Developer {
   establishedYear: number;
   completedProjects: number;
   website?: string;
+  /** Set on listings e-resi runs: who the owner really is (see lib/owner-role). */
+  ownerKind?: 'DEVELOPER' | 'AGENCY' | 'AGENT' | 'LANDLORD';
 }
 
 export interface Property {

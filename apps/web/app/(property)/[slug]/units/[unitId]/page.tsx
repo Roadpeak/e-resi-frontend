@@ -35,7 +35,7 @@ interface UnitDetail {
     completionDate?: string | null; brandColor?: string | null; developerName?: string | null;
     unitFeatures?: string[]; features?: string[];
     listedByAgentId?: string | null;
-    developer?: { id?: string | null; companyName?: string | null; logoUrl?: string | null } | null;
+    developer?: { id?: string | null; companyName?: string | null; logoUrl?: string | null; ownerKind?: string | null } | null;
     listedByAgent?: { id?: string | null; displayName?: string | null } | null;
     media: Media[];
     cinematicScenes: TourScene[];
@@ -136,7 +136,7 @@ export default function UnitPage({ params }: { params: Promise<{ slug: string; u
       completionDate: p.completionDate,
       hasCinematicTour: p.hasCinematicTour, has3DTour: p.has3DTour, hasVRTour: p.hasVRTour,
       unitFeatures: p.unitFeatures ?? [], features: p.features ?? [],
-      agentListed: !!p.listedByAgentId,
+      agentListed: !!p.listedByAgentId || ['AGENCY', 'AGENT'].includes(p.developer?.ownerKind ?? ''),
     },
   };
 

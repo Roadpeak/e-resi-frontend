@@ -106,7 +106,7 @@ export default function UnitTypePage({ params }: { params: Promise<{ slug: strin
       completionDate: p.completionDate,
       hasCinematicTour: p.hasCinematicTour, has3DTour: p.has3DTour, hasVRTour: p.hasVRTour,
       unitFeatures: p.unitFeatures ?? [], features: p.features ?? [],
-      agentListed: !p.developer && !!p.listedByAgent,
+      agentListed: (!p.developer && !!p.listedByAgent) || ['AGENCY', 'AGENT'].includes(p.developer?.ownerKind ?? ''),
     },
   };
 

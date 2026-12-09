@@ -9,6 +9,7 @@ import {
   Accordion, CountUp, FooterColumns, HeroSlides, Marquee, MediaFill, Rise, StickySteps, Wordmark,
   buyerSteps, featureWords, imagePool, pick, placeOf, propertyFaq, shortLine, heroLede, statement, studioStats, videoPool,
 } from './primitives';
+import { ownerLabel } from '../../../../lib/owner-role';
 
 /**
  * Frame — a framed, inset hero with a crossfading slideshow (or the hero
@@ -66,7 +67,7 @@ export function FrameTemplate(p: StudioTemplateProps) {
               <div className="flex items-center gap-3">
                 <PropertyMonogram name={property.developer.name} logoUrl={property.developer.logoUrl} size={52} />
                 <div>
-                  <p className="text-[12px] uppercase tracking-[0.14em] text-neutral-500">Developed by</p>
+                  <p className="text-[12px] uppercase tracking-[0.14em] text-neutral-500">{ownerLabel(property.developer).by}</p>
                   <p className="text-[15px] font-medium text-neutral-900">{property.developer.name}</p>
                 </div>
               </div>

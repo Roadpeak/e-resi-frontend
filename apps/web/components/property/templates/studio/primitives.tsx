@@ -13,6 +13,7 @@ import { playbackVideoUrl } from '../../../../lib/media/video';
 import { SECTIONS } from '../../../../lib/branding/theme';
 import { Brand } from '../../BrandLogo';
 import { PropertyMonogram } from '../../PropertyMonogram';
+import { ownerLabel } from '../../../../lib/owner-role';
 
 /**
  * Building blocks for the "studio" templates (Frame, Prestige, Gallery,
@@ -776,7 +777,7 @@ export function FooterColumns({
         </div>
         {property.developer?.name && (
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: muted }}>Developer</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: muted }}>{ownerLabel(property.developer).title}</p>
             <div className="mt-4 flex items-center gap-3">
               <PropertyMonogram name={property.developer.name} logoUrl={property.developer.logoUrl} size={36} onDark={onDark} />
               <p className="text-[14px] font-medium" style={{ color: strong }}>{property.developer.name}</p>

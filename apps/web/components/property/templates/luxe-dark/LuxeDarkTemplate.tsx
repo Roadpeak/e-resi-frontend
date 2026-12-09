@@ -22,6 +22,7 @@ import {
   LuxeOverview,
   LuxeUnits,
 } from './sections';
+import { ownerLabel } from '../../../../lib/owner-role';
 
 /**
  * Dark Luxury — a complete page, not a wrapper.
@@ -198,7 +199,7 @@ export function LuxeDarkTemplate({
             {property.developer?.name && (
               <div>
                 <MarketedBy property={property} onDark className="mb-6" />
-                <p className="text-[11px] uppercase tracking-[0.2em] text-white/40">Developer</p>
+                <p className="text-[11px] uppercase tracking-[0.2em] text-white/40">{ownerLabel(property.developer).title}</p>
                 <div className="mt-4 flex items-center gap-3">
                   <PropertyMonogram
                     name={property.developer.name}
