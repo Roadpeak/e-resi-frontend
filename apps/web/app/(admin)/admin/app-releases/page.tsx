@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../../../lib/api/client';
 import { uploadInParts } from '../../../../lib/api/media';
-import { Chip, Empty, Loading, PageHead, ago, btnDanger, btnInCard, btnRed, card } from '../../../../components/admin/ui';
+import { Chip, Empty, Loading, PageHead, Stat, ago, btnDanger, btnInCard, btnRed, card } from '../../../../components/admin/ui';
 import { MaterialIcon } from '../../../../components/dashboard/MaterialIcon';
 
 interface Release { id: string; version: string; build: number; url: string; sizeBytes: number; notes: string | null; publishedAt: string }
@@ -73,6 +73,7 @@ export default function AppReleases() {
   return (
     <div className="space-y-5">
       <PageHead title="Phone app" sub={<>The Android app people download from <a href="/app" target="_blank" className="font-semibold underline">e-resi.com/app</a>. Phones with an older build are asked to update.</>} />
+      <AppStats />
 
       <section className={card}>
         <h2 className="mb-1 text-[17px] font-bold text-[var(--s-ink)]">Publish a new build</h2>
@@ -118,6 +119,49 @@ export default function AppReleases() {
             ))}
           </ul>
         )}
+      </section>
+    </div>
+  );
+}
+
+interface AppStatsData {
+  downloads: { total: number; week: number; month: number; perDay: Record<string, number> };
+  installs: { total: number; week: number; android: number; ios: number };
+  active: { today: number; week: number; month: number };
+  versions: { version: string; phones: number }[];
+}
+
+/** Downloads from e-resi.com/app, installs (first launch) and phones using the app. */
+function AppStats() {
+  const { data } = useQuery({ queryKey: ['admin', 'app-stats'], queryFn: () => apiClient.get<AppStatsData>('/admin/app-releases/stats'), refetchInterval: 60_000 });
+  if (!data) return null;
+  const n = (v: number) => v.toLocaleString();
+  const days = Array.from({ length: 30 }, (_, i) => {
+    const d = new Date(Date.now() + 3 * 3_600_000 - (29 - i) * 86_400_000).toISOString().slice(0, 10);
+    return { d, v: data.downloads.perDay[d] ?? 0 };
+  });
+  const top = Math.max(1, ...days.map((x) => x.v));
+  return (
+    <div className="mb-5 space-y-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Downloads" value={n(data.downloads.total)} icon="download" note={`${n(data.downloads.week)} this week · ${n(data.downloads.month)} in 30 days`} />
+        <Stat label="Installs" value={n(data.installs.total)} icon="install_mobile" note={`${n(data.installs.week)} this week · Android ${n(data.installs.android)}, iPhone ${n(data.installs.ios)}`} />
+        <Stat label="Using it today" value={n(data.active.today)} icon="smartphone" note="Phones that opened the app today" />
+        <Stat label="Using it this month" value={n(data.active.month)} icon="group" note={`${n(data.active.week)} in the last 7 days`} />
+      </div>
+      <section className={card}>
+        <h3 className="mb-3 text-[15px] font-bold text-[var(--s-ink)]">Downloads, last 30 days</h3>
+        <div className="flex h-24 items-end gap-[3px]" role="img" aria-label="Downloads per day for the last 30 days">
+          {days.map((x) => (
+            <div key={x.d} title={`${x.d}: ${x.v}`} className="flex-1 rounded-t-[3px] bg-[#fe2c55]" style={{ height: `${Math.max(2, (x.v / top) * 100)}%`, opacity: x.v ? 1 : 0.18 }} />
+          ))}
+        </div>
+        {!!data.versions.length && (
+          <p className="mt-3 text-[13px] text-[var(--s-muted)]">
+            Phones by version (last 30 days): {data.versions.map((v) => `${v.version}: ${n(v.phones)}`).join(' · ')}
+          </p>
+        )}
+        <p className="mt-1 text-[12.5px] text-[var(--s-faint)]">Downloads count taps on the download link. Installs and use are counted by the app itself, from version 1.0.4.</p>
       </section>
     </div>
   );
