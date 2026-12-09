@@ -8,6 +8,7 @@ import { UserAvatar } from '../account/UserAvatar';
 import { LocationChip } from './LocationChip';
 import { NotificationBell } from '../notifications/NotificationBell';
 import { FOOTER_COLUMNS } from '../layout/footer-links';
+import { GetAppPill } from '../pwa/GetAppPill';
 import { SocialLinks } from '../layout/SocialLinks';
 import { homeLabelFor, homePathFor } from '../../lib/auth/role-home';
 import { useAuthStore } from '../../lib/stores/auth.store';
@@ -84,6 +85,7 @@ export function SocialShell({
           <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2 lg:flex-1 lg:justify-end lg:gap-1.5 min-[1180px]:gap-3">
             {/* Beside the menu; where they are, saved homes and the rest keep to the right. */}
             {search && <div className="mr-auto hidden min-w-0 max-w-[330px] flex-1 lg:block">{search}</div>}
+            <GetAppPill />
             <LocationChip />
             <Link href={links.saved} aria-label={saved ? `Saved homes, ${saved}` : 'Saved homes'} className="relative hidden h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-[var(--s-fill)] lg:flex">
               <Heart size={23} className={tab === 'saved' ? 'fill-black' : ''} aria-hidden /><Dot n={saved} />
