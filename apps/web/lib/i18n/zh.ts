@@ -2305,6 +2305,7 @@ export const zh: Dictionary = {
   'Landlord or company *': '房东或公司 *',
   'Developer or company *': '开发商或公司 *',
   'Contact person': '联系人',
+  '{liveProps} live listing{s}': '{liveProps} 个已上线房源',
   'Your account is free: you pay only for production you order.': '您的账户免费：您只需为订购的制作服务付费。',
   'Listing is free on your account.': '您的账户可免费发布房源。',
   'Your account is free until {date}': '您的账户在 {date} 之前免费',

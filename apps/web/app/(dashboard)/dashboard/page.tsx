@@ -26,7 +26,7 @@ import {
 import { dateLocale, tr } from '../../../lib/i18n';
 import { cdnImage } from '../../../lib/media/cdn';
 import { cn, formatPrice } from '../../../lib/utils';
-import { FreeAccountBanner } from '../../../components/billing/FreeAccountBanner';
+import { useFreeAccount } from '../../../components/billing/FreeAccountBanner';
 
 /**
  * The developer's home, in the same studio layout as the agent's: this week's
@@ -129,7 +129,6 @@ export default function DashboardOverview() {
   return (
     <div className="studio-type">
       <WelcomeDeveloperModal />
-      <FreeAccountBanner className="mb-3" />
 
       <header className="flex items-center gap-3 px-1 pb-2 pt-2 sm:px-0 sm:pb-3 sm:pt-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--s-card)] text-[18px] font-bold">
@@ -386,14 +385,16 @@ function SalesCard({ reservations, properties, loaded, className }: {
 }
 
 function BillingCard({ liveProps, pendingServices, className }: { liveProps: number; pendingServices: number; className?: string }) {
+  // An account made free pays no listing fee, so no amount is shown.
+  const free = !!useFreeAccount();
   return (
     <section className={cn(studioCard, className)}>
       <StudioHeading title={tr('Billing')} href="/dashboard/billing" />
       <p className="mt-3 text-[24px] font-bold leading-8 tabular-nums">
-        {fmtUsd(liveProps * LISTING_FEE_MONTHLY)}<span className="text-[14px] font-normal text-[var(--s-muted)]"> {tr('/month')}</span>
+        {free ? tr('Free') : <>{fmtUsd(liveProps * LISTING_FEE_MONTHLY)}<span className="text-[14px] font-normal text-[var(--s-muted)]"> {tr('/month')}</span></>}
       </p>
       <p className="mt-1 text-[13.5px] text-[var(--s-muted)]">
-        {tr('{liveProps} live listing{s} × {LISTINGFEEMONTHLY}', { liveProps, s: liveProps === 1 ? '' : 's', LISTINGFEEMONTHLY: fmtUsd(LISTING_FEE_MONTHLY) })}
+        {free ? tr('{liveProps} live listing{s}', { liveProps, s: liveProps === 1 ? '' : 's' }) : tr('{liveProps} live listing{s} × {LISTINGFEEMONTHLY}', { liveProps, s: liveProps === 1 ? '' : 's', LISTINGFEEMONTHLY: fmtUsd(LISTING_FEE_MONTHLY) })}
         {pendingServices > 0 && <> · {tr('{pendingServices} production pending', { pendingServices: fmtUsd(pendingServices) })}</>}
       </p>
     </section>
