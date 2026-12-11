@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ContentShell, Faq, faqSchema } from '../../../../components/seo/ContentShell';
 import { JsonLd, SITE_URL, breadcrumbs } from '../../../../components/seo/JsonLd';
 import { GUIDES, guideBySlug } from '../../../../lib/guides';
+import { EnglishOnly } from '../../../../lib/i18n/site/EnglishOnly';
 
 interface Props { params: Promise<{ slug: string }> }
 
@@ -45,6 +46,7 @@ export default async function GuidePage({ params }: Props) {
       <JsonLd data={breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }, { name: g.title, path }])} />
       {g.faqs?.length ? <JsonLd data={faqSchema(g.faqs)} /> : null}
 
+      <EnglishOnly>
       <article>
         <h1 className="text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[46px]">{g.title}</h1>
         <p className="mt-3 text-[14px] text-[#71717a]">Updated {updated}</p>
@@ -96,6 +98,7 @@ export default async function GuidePage({ params }: Props) {
           </p>
         </section>
       </article>
+      </EnglishOnly>
     </ContentShell>
   );
 }

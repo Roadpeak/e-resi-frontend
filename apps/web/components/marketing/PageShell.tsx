@@ -1,4 +1,5 @@
 import { ExploreShell } from '../social/ExploreShell';
+import { EnglishOnly } from '../../lib/i18n/site/EnglishOnly';
 
 /** The frame of e-resi's reading pages: terms and privacy. */
 export function PageShell({ title, lede, children }: { title: string; lede?: string; children: React.ReactNode }) {
@@ -45,7 +46,7 @@ export function LegalBody({
         </ol>
       </nav>
 
-      <div className="min-w-0 max-w-[70ch]">{children}</div>
+      <EnglishOnly className="min-w-0 max-w-[70ch]">{children}</EnglishOnly>
     </div>
   );
 }

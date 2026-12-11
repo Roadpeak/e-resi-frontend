@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { SITE_LANGUAGES, readSiteLanguage } from './languages';
+import { loadDictionary, makeLookup } from './dictionaries';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api';
 
@@ -27,10 +28,12 @@ function skipped(el: Element | null): boolean {
 
 /**
  * Reads the whole site in the chosen language. After the page has drawn, its
- * text (and labels, placeholders and alt text) is swapped for translations
- * from our API, which asks Claude once per phrase and language and keeps the
- * answer for everyone. New text, as pages change, is caught as it appears.
- * English needs nothing, so this does nothing for most visitors.
+ * text (and labels, placeholders and alt text) is swapped for the hand-written
+ * translation of that language (public/i18n). Text no dictionary has, such as a
+ * listing's description, goes to our API, which asks Claude once per phrase
+ * and language and keeps the answer for everyone. New text, as pages change,
+ * is caught as it appears. English needs nothing, so this does nothing for
+ * most visitors.
  */
 export function SiteTranslator() {
   useEffect(() => {
@@ -40,6 +43,7 @@ export function SiteTranslator() {
     html.lang = lang;
     html.dir = SITE_LANGUAGES.find((l) => l.code === lang && 'rtl' in l) ? 'rtl' : 'ltr';
 
+    let lookup: (s: string) => string | undefined = () => undefined;
     const store = `eresi-tr-${lang}`;
     const cache = new Map<string, string>();
     try { for (const [k, v] of JSON.parse(localStorage.getItem(store) ?? '[]') as [string, string][]) cache.set(k, v); } catch { /* start empty */ }
@@ -62,7 +66,7 @@ export function SiteTranslator() {
       const cur = node.data;
       if (wroteText.get(node) === cur || !worth(cur)) return;
       const { lead, key, trail } = split(cur);
-      const hit = cache.get(key);
+      const hit = lookup(key) ?? cache.get(key);
       if (hit !== undefined) {
         const out = lead + hit + trail;
         wroteText.set(node, out);
@@ -76,7 +80,7 @@ export function SiteTranslator() {
       const cur = el.getAttribute(name);
       if (!cur || wroteAttr.get(el)?.get(name) === cur || !worth(cur)) return;
       const key = cur.trim();
-      const hit = cache.get(key);
+      const hit = lookup(key) ?? cache.get(key);
       const mark = (v: string) => { const m = wroteAttr.get(el) ?? new Map(); m.set(name, v); wroteAttr.set(el, m); };
       if (hit !== undefined) { mark(hit); if (hit !== cur) el.setAttribute(name, hit); }
       else if (!failed.has(key)) { waitingAttr.push({ el, name, src: cur }); need.add(key); later(); }
@@ -143,12 +147,17 @@ export function SiteTranslator() {
       }
     });
 
-    // After hydration settles, so React's first render is left alone.
-    const start = window.setTimeout(() => {
+    // After hydration settles and the dictionary has arrived, so React's first render is left alone.
+    let stopped = false;
+    let start = 0;
+    const settled = new Promise((ok) => { start = window.setTimeout(ok, 250); });
+    Promise.all([loadDictionary(lang).catch(() => ({})), settled]).then(([dict]) => {
+      if (stopped) return;
+      lookup = makeLookup(dict);
       scan(document.body);
       observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [...ATTRS] });
-    }, 250);
-    return () => { window.clearTimeout(start); window.clearTimeout(timer); observer.disconnect(); };
+    });
+    return () => { stopped = true; window.clearTimeout(start); window.clearTimeout(timer); observer.disconnect(); };
   }, []);
   return null;
 }

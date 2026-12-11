@@ -14,6 +14,15 @@ export const SITE_LANGUAGES = [
 
 export type SiteLanguage = (typeof SITE_LANGUAGES)[number]['code'];
 
+/**
+ * Languages whose hand-written dictionary (public/i18n) is complete enough to
+ * offer. Add a code here once `node scripts/site-i18n.cjs check` shows it full.
+ */
+export const READY: SiteLanguage[] = [];
+
+/** The languages people can pick: English and every ready one. */
+export const PICKABLE = SITE_LANGUAGES.filter((l) => l.code === 'en' || READY.includes(l.code));
+
 const KEY = 'eresi-language';
 /** The dashboard's own Chinese (lib/i18n) follows the site choice. */
 const DASHBOARD_KEY = 'eresi-dashboard-language';
@@ -21,7 +30,7 @@ const DASHBOARD_KEY = 'eresi-dashboard-language';
 export function readSiteLanguage(): SiteLanguage {
   try {
     const v = localStorage.getItem(KEY);
-    return SITE_LANGUAGES.some((l) => l.code === v) ? (v as SiteLanguage) : 'en';
+    return PICKABLE.some((l) => l.code === v) ? (v as SiteLanguage) : 'en';
   } catch {
     return 'en';
   }

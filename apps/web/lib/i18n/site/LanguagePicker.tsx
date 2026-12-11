@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Check, Globe } from 'lucide-react';
-import { SITE_LANGUAGES, chooseSiteLanguage, readSiteLanguage } from './languages';
+import { PICKABLE, chooseSiteLanguage, readSiteLanguage } from './languages';
 import { cn } from '../../utils';
 
 const none = () => () => {};
@@ -21,7 +21,9 @@ export function LanguagePicker({ tone = 'light', label = false, up = false, clas
     document.addEventListener('mousedown', off); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', off); document.removeEventListener('keydown', esc); };
   }, [open]);
-  const name = SITE_LANGUAGES.find((l) => l.code === current)?.name ?? 'English';
+  const name = PICKABLE.find((l) => l.code === current)?.name ?? 'English';
+  // Nothing to choose until a language is ready.
+  if (PICKABLE.length < 2) return null;
   return (
     <div ref={box} translate="no" className={cn('relative notranslate', className)}>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={open} aria-label={`Language: ${name}`}
@@ -32,7 +34,7 @@ export function LanguagePicker({ tone = 'light', label = false, up = false, clas
       {open && (
         <ul role="listbox" aria-label="Language"
           className={cn('absolute z-50 max-h-[70vh] w-48 overflow-y-auto rounded-2xl border border-black/10 bg-white py-2 text-black shadow-xl', up ? 'bottom-12' : 'top-12', 'end-0')}>
-          {SITE_LANGUAGES.map((l) => (
+          {PICKABLE.map((l) => (
             <li key={l.code}>
               <button type="button" role="option" aria-selected={l.code === current} dir={'rtl' in l ? 'rtl' : 'ltr'}
                 onClick={() => { setOpen(false); if (l.code !== current) chooseSiteLanguage(l.code); }}
