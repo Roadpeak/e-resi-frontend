@@ -1,6 +1,6 @@
 'use client';
 
-import { FilmPlayer, GRAD, IMG, Kinetic, Window, clamp, fade, gradText, inOut, out3, prog, typed } from './AdvisorFilm';
+import { Callout, FilmPlayer, GRAD, IMG, Kinetic, Window, clamp, fade, gradText, inOut, out3, prog } from './AdvisorFilm';
 
 /**
  * "e-resi for agents": a 20 second film in the same look as the Advisor one.
@@ -34,35 +34,8 @@ function Phone({ children, style }: { children: React.ReactNode; style?: React.C
 function Frame({ t }: { t: number }) {
   const scenes: React.ReactNode[] = [];
 
-  // 1. Her own website: the address types, her homes fill in (0–2.6)
-  if (t < 2.7) {
-    const a = fade(t, 0, 2.7, 0.4);
-    const tilt = 13 - out3(prog(t, 0, 2.4)) * 7;
-    const homes = [IMG.d, IMG.b, IMG.c, IMG.a, IMG.e, IMG.tower];
-    scenes.push(
-      <div key="s1" style={{ position: 'absolute', inset: 0, perspective: 1800, opacity: a }}>
-        <Window glow={0.5 + out3(prog(t, 0, 2.4)) * 0.7} style={{ left: 240, top: 130, width: 1440, height: 820, transform: `rotateY(${-tilt}deg) rotateX(${tilt * 0.35}deg)` }}>
-          <div style={{ margin: '28px 34px 0', height: 58, borderRadius: 999, background: '#1d1d24', display: 'flex', alignItems: 'center', gap: 14, padding: '0 26px', color: '#fff', fontSize: 26 }}>
-            <span style={{ width: 14, height: 14, borderRadius: 999, background: '#34d399' }} />
-            {typed(SITE, prog(t, 0.2, 1.1))}
-          </div>
-          <div style={{ padding: '30px 50px 0', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <p style={{ fontSize: 56, fontWeight: 700, color: '#fff', letterSpacing: '-0.02em', opacity: prog(t, 0.9, 1.3) }}>{AGENT}</p>
-            <p style={{ fontSize: 24, color: 'rgba(255,255,255,0.55)', opacity: prog(t, 1.1, 1.5) }}>Homes for sale and to rent</p>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 22, padding: '28px 50px' }}>
-            {homes.map((src, i) => {
-              const p = out3(prog(t, 1.2 + i * 0.12, 1.7 + i * 0.12));
-              return <div key={i} style={{ height: 250, borderRadius: 20, overflow: 'hidden', opacity: p, transform: `translateY(${(1 - p) * 30}px)` }}><Pic src={src} style={{ width: '100%', height: '100%' }} /></div>;
-            })}
-          </div>
-        </Window>
-      </div>,
-    );
-  }
-
-  // 2. Kinetic (2.6–4.4)
-  if (t >= 2.5 && t < 4.5) scenes.push(<Kinetic key="s2" t={t} s={2.6} e={4.4} before="Your homes. Your website." hi="Your clients." size={92} />);
+  // 1–2. Call agents out at once (0–4.4)
+  if (t < 4.4) scenes.push(<Callout key="open" t={t} lead="Real estate" who="agents," beats={['More listings.', 'More leads.', 'More deals.']} />);
 
   // 3. A reel: filming, posted, views climb (4.4–7.4)
   if (t >= 4.3 && t < 7.5) {

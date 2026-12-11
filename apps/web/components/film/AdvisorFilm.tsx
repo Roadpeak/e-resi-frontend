@@ -102,6 +102,33 @@ export function Kinetic({ t, s, e, before, hi, after, size = 110 }: { t: number;
   );
 }
 
+/**
+ * An opener that calls the audience out at once: their name with the pill
+ * sweeping across it, three quick promises, then "This one's for you."
+ * Fills 0 to `end` seconds.
+ */
+export function Callout({ t, lead, who, beats, end = 4.4 }: { t: number; lead: string; who: string; beats: string[]; end?: number }) {
+  const nameEnd = 1.6;
+  const beatLen = (end - nameEnd - 0.7) / beats.length;
+  if (t < nameEnd) return <Kinetic t={t} s={0} e={nameEnd} before={lead} hi={who} size={132} />;
+  const i = Math.floor((t - nameEnd) / beatLen);
+  if (i < beats.length) {
+    const s = nameEnd + i * beatLen;
+    const p = prog(t, s, s + beatLen);
+    return (
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <p style={{ fontSize: 150, fontWeight: 650, letterSpacing: '-0.045em', transform: `scale(${1.06 - out3(Math.min(1, p * 3)) * 0.06})`, opacity: Math.min(1, p * 6), ...gradText }}>{beats[i]}</p>
+      </div>
+    );
+  }
+  const s = end - 0.7;
+  return (
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: Math.min(prog(t, s, s + 0.15), 1 - prog(t, end - 0.12, end)) }}>
+      <p style={{ fontSize: 120, fontWeight: 600, letterSpacing: '-0.04em', color: '#fff' }}>This one’s for you.</p>
+    </div>
+  );
+}
+
 export function Home({ src, title, line, price, style }: { src: string; title: string; line: string; price: string; style?: React.CSSProperties }) {
   return (
     <div style={{ position: 'absolute', width: 420, borderRadius: 28, overflow: 'hidden', background: '#17171c', boxShadow: '0 0 0 2px rgba(255,255,255,0.1), 0 0 50px rgba(255,90,120,0.35), 0 40px 80px rgba(0,0,0,0.6)', ...style }}>

@@ -1,6 +1,6 @@
 'use client';
 
-import { FilmPlayer, GRAD, IMG, Kinetic, Window, fade, gradText, inOut, out3, prog, typed } from './AdvisorFilm';
+import { Callout, FilmPlayer, GRAD, Kinetic, fade, gradText, inOut, out3, prog } from './AdvisorFilm';
 
 /**
  * "e-resi for developers": a 20 second film in the same look as the others.
@@ -10,13 +10,6 @@ import { FilmPlayer, GRAD, IMG, Kinetic, Window, fade, gradText, inOut, out3, pr
  */
 export const DEVELOPERS_FILM_LENGTH = 20;
 
-const DEV = 'Amani Heights';
-const ADDRESS = 'amaniheights.co.ke';
-
-function Pic({ src, style }: { src: string; style?: React.CSSProperties }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" style={{ display: 'block', objectFit: 'cover', ...style }} />;
-}
 
 function Heading({ top, children }: { top: number; children: React.ReactNode }) {
   return <p style={{ position: 'absolute', top, left: 0, right: 0, textAlign: 'center', fontSize: 64, fontWeight: 600, color: '#fff', letterSpacing: '-0.025em' }}>{children}</p>;
@@ -25,31 +18,8 @@ function Heading({ top, children }: { top: number; children: React.ReactNode }) 
 function Frame({ t }: { t: number }) {
   const scenes: React.ReactNode[] = [];
 
-  // 1. The development's own website (0–2.6)
-  if (t < 2.7) {
-    const a = fade(t, 0, 2.7, 0.4);
-    const tilt = 13 - out3(prog(t, 0, 2.4)) * 7;
-    scenes.push(
-      <div key="s1" style={{ position: 'absolute', inset: 0, perspective: 1800, opacity: a }}>
-        <Window glow={0.5 + out3(prog(t, 0, 2.4)) * 0.7} style={{ left: 240, top: 130, width: 1440, height: 820, transform: `rotateY(${-tilt}deg) rotateX(${tilt * 0.35}deg)` }}>
-          <Pic src={IMG.tower} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: `scale(${1.15 - prog(t, 0, 2.6) * 0.1})` }} />
-          <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.2) 70%)' }} />
-          <div style={{ position: 'absolute', left: 34, right: 34, top: 28, height: 58, borderRadius: 999, background: 'rgba(20,20,26,0.85)', display: 'flex', alignItems: 'center', gap: 14, padding: '0 26px', color: '#fff', fontSize: 26 }}>
-            <span style={{ width: 14, height: 14, borderRadius: 999, background: '#34d399' }} />{typed(ADDRESS, prog(t, 0.2, 1.1))}
-          </div>
-          <div style={{ position: 'absolute', left: 80, top: 300, color: '#fff' }}>
-            <span style={{ display: 'inline-flex', padding: '10px 20px', borderRadius: 999, background: '#34d399', color: '#04291b', fontSize: 24, fontWeight: 800, opacity: prog(t, 0.9, 1.3) }}>Now selling</span>
-            <p style={{ marginTop: 22, fontSize: 104, fontWeight: 700, letterSpacing: '-0.035em', opacity: prog(t, 1.0, 1.5) }}>{DEV}</p>
-            <p style={{ marginTop: 6, fontSize: 32, opacity: prog(t, 1.2, 1.7) * 0.85 }}>1, 2 and 3 bedroom apartments in Westlands</p>
-            <span style={{ marginTop: 34, display: 'inline-flex', padding: '20px 36px', borderRadius: 999, background: '#fff', color: '#000', fontSize: 28, fontWeight: 800, opacity: prog(t, 1.5, 1.9) }}>Have a look around</span>
-          </div>
-        </Window>
-      </div>,
-    );
-  }
-
-  // 2. Kinetic (2.6–4.4)
-  if (t >= 2.5 && t < 4.5) scenes.push(<Kinetic key="s2" t={t} s={2.6} e={4.4} before="Sell your homes" hi="before they’re built" size={92} />);
+  // 1–2. Call developers out at once (0–4.4)
+  if (t < 4.4) scenes.push(<Callout key="open" t={t} lead="Property" who="developers," beats={['Sell off-plan.', 'Fill every floor.', 'Reach buyers abroad.']} />);
 
   // 3. Tours: a floor plan turning in 3D, a live call from abroad (4.4–7.4)
   if (t >= 4.3 && t < 7.5) {
