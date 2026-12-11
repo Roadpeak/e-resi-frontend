@@ -57,7 +57,7 @@ export function LocationChip() {
           <button type="button" onClick={locate} disabled={locating} className={row}>
             {locating ? <Loader2 size={20} className="animate-spin" aria-hidden /> : <LocateFixed size={20} aria-hidden />} {position?.exact ? 'Update my location' : 'Use my exact location'}
           </button>
-          <Link href="/properties" onClick={() => setOpen(false)} className={row}><MapPin size={20} aria-hidden /> Homes near me</Link>
+          <Link href="/" onClick={() => setOpen(false)} className={row}><MapPin size={20} aria-hidden /> Homes near me</Link>
           {!off && position && <button type="button" onClick={() => { stop(); setOpen(false); }} className={cn(row, 'text-[var(--s-muted)]')}><MapPinOff size={20} aria-hidden /> Stop using my location</button>}
         </div>
       )}

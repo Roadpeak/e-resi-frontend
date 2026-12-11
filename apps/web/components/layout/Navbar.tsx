@@ -11,8 +11,8 @@ import { homeLabelFor, homePathFor } from '../../lib/auth/role-home';
 import { HERO_BLUE_EVENT } from '../../lib/hero-blue';
 
 const links = [
-  { href: '/properties', label: 'Properties' },
-  { href: '/properties?status=off_plan', label: 'Off-Plan' },
+  { href: '/', label: 'Properties' },
+  { href: '/?status=off_plan', label: 'Off-Plan' },
   // The public directory, not /dashboard — that is the signed-in developer's
   // own workspace, so visitors clicking this were sent to a login wall.
   { href: '/developers', label: 'Developers' },

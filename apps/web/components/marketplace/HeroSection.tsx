@@ -21,7 +21,7 @@ const HERO_BLUE_GRADIENT =
 
 /** The end-of-hero chooser: Buy / Rent / List share one segmented white button; the tours offer sits below it on glass. */
 const SEGMENTS = [
-  { href: '/properties', title: 'Buy', Icon: Building2 },
+  { href: '/', title: 'Buy', Icon: Building2 },
   { href: '/rent', title: 'Rent', Icon: KeyRound },
   { href: '/for-agents', title: 'List', Icon: PlusCircle },
 ] as const;
@@ -426,7 +426,7 @@ function CinematicHero() {
 
         <div ref={ctaRef} className="flex flex-wrap items-center gap-3">
           {/* One button leads, one is quieter, the last is for the few who list. No outlines: they fight with the film. */}
-          <Link href="/properties" className="inline-flex h-[54px] items-center rounded-full bg-white px-8 text-[17px] font-semibold text-[#14120a] transition-colors hover:bg-white/85">
+          <Link href="/" className="inline-flex h-[54px] items-center rounded-full bg-white px-8 text-[17px] font-semibold text-[#14120a] transition-colors hover:bg-white/85">
             Buy or invest
           </Link>
           <Link href="/rent" className="inline-flex h-[54px] items-center rounded-full bg-white/[0.18] px-8 text-[17px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/30">
@@ -486,7 +486,7 @@ function CinematicHero() {
               experience the views before a single brick is laid.
             </p>
             <Link
-              href="/properties?hasVRTour=true"
+              href="/?hasVRTour=true"
               className="group inline-flex items-center gap-3 text-warm-400 text-xs tracking-[0.15em] uppercase mt-auto hover:text-chalk transition-colors duration-300"
             >
               Browse VR
@@ -515,7 +515,7 @@ function CinematicHero() {
               and finishes with precision — from anywhere.
             </p>
             <Link
-              href="/properties?has3DTour=true"
+              href="/?has3DTour=true"
               className="group inline-flex items-center gap-3 text-warm-400 text-xs tracking-[0.15em] uppercase mt-auto hover:text-chalk transition-colors duration-300"
             >
               Browse 3D
@@ -544,7 +544,7 @@ function CinematicHero() {
               amenities, aerial views and unit types, all individually selectable.
             </p>
             <Link
-              href="/properties"
+              href="/"
               className="group inline-flex items-center gap-3 text-warm-400 text-xs tracking-[0.15em] uppercase mt-auto hover:text-chalk transition-colors duration-300"
             >
               Browse Cinematic

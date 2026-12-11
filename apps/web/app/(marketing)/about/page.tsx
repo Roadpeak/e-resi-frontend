@@ -88,7 +88,7 @@ export default async function AboutPage() {
 
       <Questions items={QUESTIONS} />
       <Bye title="Come on in." tint={TINT.cyan}>
-        <Link href="/properties" className={redPill}>See the homes</Link>
+        <Link href="/" className={redPill}>See the homes</Link>
         <AskButton label="Say hello" className="bg-white hover:bg-white/80" />
         <Link href="/careers" className={`${greyPill} bg-white hover:bg-white/80`}>Work with us</Link>
       </Bye>

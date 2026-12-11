@@ -39,7 +39,7 @@ export function InvestorJoin({ areas, questions }: { areas: string[]; questions:
           {homes.length > 0 ? (
             <>
               <div className={grid}>{homes.map((p) => <SaleCard key={p.id} property={p} />)}</div>
-              <div className="mt-10 flex justify-center"><Link href="/properties" className={redPill}>See all homes</Link></div>
+              <div className="mt-10 flex justify-center"><Link href="/" className={redPill}>See all homes</Link></div>
             </>
           ) : data ? (
             <div className="rounded-[32px] bg-[var(--s-fill)] px-6 py-14 text-center">
@@ -47,7 +47,7 @@ export function InvestorJoin({ areas, questions }: { areas: string[]; questions:
               <p className="mb-5 mt-1 text-[16px] text-[var(--s-muted)]">Try another area, or a different budget.</p>
               <button type="button" onClick={() => { setArea(''); setBudget('any'); }} className={cn(greyPill, 'bg-white hover:bg-white/80')}>Show me everything</button>
             </div>
-          ) : isError ? <Link href="/properties" className={redPill}>See all homes</Link>
+          ) : isError ? <Link href="/" className={redPill}>See all homes</Link>
             : <div aria-hidden className={grid}>{[0, 1, 2, 3].map((i) => <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-[var(--s-fill)]" />)}</div>}
         </div>
       </section>
@@ -70,7 +70,7 @@ export function InvestorJoin({ areas, questions }: { areas: string[]; questions:
       </Block>
 
       <Questions items={questions} />
-      <Bye title="Your next home is a tap away." tint={TINT.yellow}><Link href="/properties" className={redPill}>Start looking</Link></Bye>
+      <Bye title="Your next home is a tap away." tint={TINT.yellow}><Link href="/" className={redPill}>Start looking</Link></Bye>
     </>
   );
 }

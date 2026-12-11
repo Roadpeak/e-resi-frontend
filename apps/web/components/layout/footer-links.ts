@@ -7,7 +7,7 @@ export const FOOTER_COLUMNS: { heading: string; links: { label: string; href: st
   {
     heading: 'Buy',
     links: [
-      { label: 'Properties for sale', href: '/properties' },
+      { label: 'Properties for sale', href: '/' },
       { label: 'Apartments for sale', href: '/apartments' },
       { label: 'Villas for sale', href: '/villas' },
       { label: 'Commercial property', href: '/commercial' },
@@ -53,6 +53,7 @@ export const FOOTER_COLUMNS: { heading: string; links: { label: string; href: st
   {
     heading: 'Company',
     links: [
+      { label: 'Why e-resi', href: '/why-e-resi' },
       { label: 'About e-resi', href: '/about' },
       { label: 'Contact', href: '/contact' },
       { label: 'Careers', href: '/careers' },

@@ -21,7 +21,7 @@ export default async function DevelopersRoute() {
     queryFn: () => developersApi.list({ page: 1, limit: 12 }),
   }).catch(() => undefined);
   return (
-    <ExploreShell section="developers">
+    <ExploreShell section="developers" fullFooter>
       <HydrationBoundary state={dehydrate(qc)}>
         <DevelopersPage />
       </HydrationBoundary>

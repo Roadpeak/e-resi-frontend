@@ -74,7 +74,7 @@ export function UnitTopbar({
             <span className="hidden items-center sm:flex">
               <span aria-hidden="true" className="mx-2 h-4 w-px bg-gray-200" />
               <Link
-                href="/properties"
+                href="/"
                 className="group flex items-center gap-1.5 text-[13px] text-gray-400 transition-colors hover:text-gray-900"
               >
                 <ArrowLeft size={13} className="transition-transform group-hover:-translate-x-0.5" />

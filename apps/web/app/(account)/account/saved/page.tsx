@@ -34,7 +34,7 @@ export default function Saved() {
       {loading ? <Waiting /> : failed ? <Problem onRetry={() => void (show === 'sale' ? sale : rent).refetch()} />
         : (show === 'sale' ? homes : rentals).length === 0 ? (
           <Nothing icon={Heart} title="Nothing saved yet" body="Tap the heart on a home and it waits for you here.">
-            <Link href={show === 'sale' ? '/properties' : '/rent'} className={primary}>{show === 'sale' ? 'Homes for sale' : 'Homes to rent'}</Link>
+            <Link href={show === 'sale' ? '/' : '/rent'} className={primary}>{show === 'sale' ? 'Homes for sale' : 'Homes to rent'}</Link>
             <Link href="/reels" className={plain}>Watch reels</Link>
           </Nothing>
         ) : (

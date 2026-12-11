@@ -47,7 +47,7 @@ export function DevelopersPage() {
       {isLoading ? <div className={grid}>{[0, 1, 2, 3].map((i) => <PersonCardSkeleton key={i} />)}</div>
         : isError && !data ? <Empty icon={WifiOff} title="Developers did not load" body="Check your connection and try again." action={<button type="button" onClick={() => void refetch()} className={solid}>Try again</button>} />
           : list.length === 0 ? <Empty icon={Building2} title={q ? 'No developers match' : 'No developers yet'} body={q ? 'Try another name or area.' : 'They show up here with their first development.'}
-            action={q ? <button type="button" onClick={() => setQ(undefined)} className={solid}>See everyone</button> : <Link href="/properties" className={solid}>See homes for sale</Link>} />
+            action={q ? <button type="button" onClick={() => setQ(undefined)} className={solid}>See everyone</button> : <Link href="/" className={solid}>See homes for sale</Link>} />
             : <div className={cn(grid, 'transition-opacity', isFetching && 'opacity-60')}>{list.map((d) => <DeveloperPost key={d.id} developer={d} />)}</div>}
 
       {meta && meta.totalPages > 1 && (

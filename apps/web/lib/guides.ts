@@ -114,7 +114,7 @@ export const GUIDES: Guide[] = [
       ['Do I need a lawyer?', 'You should have your own advocate review the sale agreement and handle the transfer. The developer’s lawyer acts for the developer.'],
     ],
     next: [
-      { label: 'Browse off-plan developments', href: '/properties' },
+      { label: 'Browse off-plan developments', href: '/' },
       { label: 'Apartments for sale', href: '/apartments' },
       { label: 'Verified developers', href: '/developers' },
     ],
@@ -247,7 +247,7 @@ export const GUIDES: Guide[] = [
       ['How can I view a property from abroad?', 'Shortlist with video, 3D and VR tours, then book a live guided tour on a video call to see the actual unit in real time.'],
     ],
     next: [
-      { label: 'Developments with 3D and VR tours', href: '/properties' },
+      { label: 'Developments with 3D and VR tours', href: '/' },
       { label: 'Guide to buying off-plan', href: '/guides/buying-off-plan-in-kenya' },
       { label: 'For investors', href: '/for-investors' },
     ],

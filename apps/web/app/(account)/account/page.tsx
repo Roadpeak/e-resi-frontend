@@ -91,7 +91,7 @@ export default function Profile() {
             <p className="text-[21px] font-bold leading-7">{tenant ? 'Find your next home' : user.role === 'INVESTOR' ? 'Find your next investment' : 'Find a home to call yours'}</p>
             <p className="mt-1 max-w-[46ch] text-[15.5px] text-[var(--s-muted)]">Viewings, replies and paperwork show up here once you get started.</p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <Link href={tenant ? '/rent' : '/properties'} className={primary}>{tenant ? 'Homes to rent' : 'Homes for sale'}</Link>
+              <Link href={tenant ? '/rent' : '/'} className={primary}>{tenant ? 'Homes to rent' : 'Homes for sale'}</Link>
               <Link href={tenant ? '/reels?deal=RENT' : '/reels'} className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15.5px] font-bold hover:bg-[var(--s-fill-hover)]">Watch reels</Link>
             </div>
           </div>
@@ -113,7 +113,7 @@ export default function Profile() {
       </nav>
 
       <HomesRow title="Homes you saved" more="/account/saved" tiles={savedTiles} />
-      <HomesRow title={tenant ? 'More homes to rent' : 'More homes for sale'} more={tenant ? '/rent' : '/properties'} tiles={fresh} />
+      <HomesRow title={tenant ? 'More homes to rent' : 'More homes for sale'} more={tenant ? '/rent' : '/'} tiles={fresh} />
     </>
   );
 }

@@ -132,7 +132,7 @@ export default function AgentOverview() {
   ];
   const tools: Tool[] = [
     ...own.filter((t) => can(t.page)),
-    { label: 'Homes for sale', href: '/properties', icon: Home, page: '', external: true },
+    { label: 'Homes for sale', href: '/', icon: Home, page: '', external: true },
     { label: 'Homes for rent', href: '/rent', icon: KeyRound, page: '', external: true },
   ];
 

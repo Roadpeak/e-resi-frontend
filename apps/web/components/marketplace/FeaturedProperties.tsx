@@ -36,7 +36,7 @@ export function FeaturedProperties() {
             viewport={{ once: true }}
           >
             <Link
-              href="/properties"
+              href="/"
               className="hidden sm:inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white transition-colors group"
             >
               View all properties
@@ -55,7 +55,7 @@ export function FeaturedProperties() {
         {/* Mobile view all */}
         <div className="mt-8 text-center sm:hidden">
           <Link
-            href="/properties"
+            href="/"
             className="inline-flex items-center gap-1.5 text-sm text-brand-400 hover:text-brand-300 transition-colors"
           >
             View all properties <ArrowRight size={14} />

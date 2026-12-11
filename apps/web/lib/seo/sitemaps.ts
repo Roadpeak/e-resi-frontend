@@ -19,7 +19,7 @@ export const SITEMAP_TYPES = ['pages', 'developments', 'rentals', 'agents', 'dev
 export type SitemapType = (typeof SITEMAP_TYPES)[number];
 
 const STATIC_PATHS = [
-  '', '/properties', '/apartments', '/villas', '/commercial',
+  '', '/why-e-resi', '/apartments', '/villas', '/commercial',
   '/rent', '/rent/apartments', '/rent/villas', '/rent/commercial',
   '/developers', '/agents', '/neighbourhoods', '/map/locations',
   '/for-developers', '/for-agents', '/for-investors', '/list-agency', '/list-development', '/services', '/3d-demo',

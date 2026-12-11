@@ -46,7 +46,7 @@ function Inner() {
       // Same page, new address: no need to wait for the server.
       onFilters={(next) => window.history.replaceState(null, '', reelsHref(next, agentId, developerId))}
       hrefFor={(next) => reelsHref(next, agentId, developerId)}
-      backHref={rent ? '/rent' : agentId ? `/agents/${agentId}` : developerId ? `/developers/${developerId}` : '/properties'}
+      backHref={rent ? '/rent' : agentId ? `/agents/${agentId}` : developerId ? `/developers/${developerId}` : '/'}
     />
   );
 }

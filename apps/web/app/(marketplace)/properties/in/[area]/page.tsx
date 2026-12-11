@@ -67,7 +67,7 @@ export default async function PropertiesArea({ params }: Props) {
   return (
     <>
       <JsonLd data={breadcrumbs([
-        { name: 'Home', path: '/' }, { name: 'Properties', path: '/properties' }, { name: area.name, path },
+        { name: 'Home', path: '/' }, { name: area.name, path },
       ])} />
       <JsonLd data={placeSchema(area, `${SITE_URL}${path}`)} />
       {list.length > 0 && <JsonLd data={itemList(`Property for sale in ${area.name}`, list.map((p) => ({ url: `/${p.slug}`, name: p.name, image: p.heroImageUrl })))} />}

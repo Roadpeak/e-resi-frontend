@@ -33,7 +33,7 @@ export default async function AgentsRoute() {
     queryFn: () => agentsApi.list({ page: 1, limit: 12, kind: undefined, specialty: undefined, q: undefined }),
   }).catch(() => undefined);
   return (
-    <ExploreShell section="agents">
+    <ExploreShell section="agents" fullFooter>
       <HydrationBoundary state={dehydrate(qc)}>
         <AgentsPage />
       </HydrationBoundary>

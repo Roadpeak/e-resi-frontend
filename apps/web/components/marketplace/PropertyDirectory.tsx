@@ -49,7 +49,8 @@ export async function PropertyDirectory({
   const totalPages = total !== null ? Math.max(1, Math.ceil(total / DIRECTORY_PAGE_SIZE)) : null;
   // A page past the end is not a page: 404 rather than an empty listing.
   if (page > 1 && totalPages !== null && page > totalPages) notFound();
-  const trail = [{ name: 'Home', path: '/' }, { name: label, path }];
+  // On the homepage the list is the home: no trail of one.
+  const trail = path === '/' ? [] : [{ name: 'Home', path: '/' }, { name: label, path }];
 
   const byCity = new Map<string, Row[]>();
   for (const r of rows) {
@@ -60,7 +61,7 @@ export async function PropertyDirectory({
   return (
     <>
       <JsonLd data={itemList(label, rows.map((r) => ({ url: `/${r.slug}`, name: r.name, image: r.heroImageUrl })))} />
-      <JsonLd data={breadcrumbs(trail)} />
+      {trail.length > 0 && <JsonLd data={breadcrumbs(trail)} />}
       {rows.length > 0 && (
         <section className="mt-14 border-t border-[var(--s-hair)]">
           <div className="pt-8">

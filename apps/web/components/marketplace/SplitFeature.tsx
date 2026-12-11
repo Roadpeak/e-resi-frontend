@@ -26,7 +26,7 @@ const features = [
       'Live guided tours with the sales team on video',
       'Floor plans, brochures and documents in one place',
     ],
-    cta: { label: 'Browse homes with 3D tours', href: '/properties?has3DTour=true' },
+    cta: { label: 'Browse homes with 3D tours', href: '/?has3DTour=true' },
   },
   {
     image: '/images/nairobi-skyline-night.jpg',
@@ -39,7 +39,7 @@ const features = [
       'Verified developers and agents',
       'Chat, call or book a viewing in a tap',
     ],
-    cta: { label: 'Explore off-plan developments', href: '/properties?status=off_plan' },
+    cta: { label: 'Explore off-plan developments', href: '/?status=off_plan' },
   },
   {
     image: '/images/nairobi-skyline-dusk.jpg',

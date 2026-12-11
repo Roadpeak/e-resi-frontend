@@ -64,7 +64,7 @@ export function SocialShell({
   const signedIn = isAuthenticated && user;
   const account = signedIn ? homePathFor(user.role) : `/login?redirect=${encodeURIComponent(links.home)}`;
   const places = [
-    { key: 'rent', label: 'Rent', href: '/rent' }, { key: 'buy', label: 'Buy', href: '/properties' }, { key: 'agents', label: 'Agents', href: '/agents' },
+    { key: 'rent', label: 'Rent', href: '/rent' }, { key: 'buy', label: 'Buy', href: '/' }, { key: 'agents', label: 'Agents', href: '/agents' },
     { key: 'developers', label: 'Developers', href: '/developers' }, { key: 'areas', label: 'Neighbourhoods', href: '/neighbourhoods' },
     { key: 'advisor', label: 'Advisor', href: '/advisor' },
   ];

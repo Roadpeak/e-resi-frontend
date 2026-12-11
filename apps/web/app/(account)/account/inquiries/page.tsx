@@ -17,7 +17,7 @@ export default function Enquiries() {
       <PageTitle title="Enquiries" note="Questions you sent about a home, and the answers." />
       {isLoading ? <Waiting /> : isError ? <Problem onRetry={() => void refetch()} /> : !all.length ? (
         <Nothing icon={MessageCircle} title="No enquiries yet" body="Ask about a price, a payment plan or a viewing from any home. Answers land here.">
-          <Link href="/properties" className={primary}>Homes for sale</Link><Link href="/rent" className={plain}>Homes to rent</Link>
+          <Link href="/" className={primary}>Homes for sale</Link><Link href="/rent" className={plain}>Homes to rent</Link>
         </Nothing>
       ) : <ul className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">{all.map((q) => <Enquiry key={q.id} q={q} />)}</ul>}
     </>

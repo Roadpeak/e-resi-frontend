@@ -89,7 +89,7 @@ export function UnitNavbar({
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
           {fromMarketplace && (
-            <Link href="/properties" aria-label="All properties"
+            <Link href="/" aria-label="All properties"
               className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 sm:flex">
               <ArrowLeft size={17} />
             </Link>

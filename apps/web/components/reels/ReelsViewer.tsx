@@ -26,7 +26,7 @@ import { cdnImage } from '../../lib/media/cdn';
  * full height and the words beside it, playback controls, and comments in a
  * panel that stays open and follows the reel on screen.
  */
-export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, backHref = '/properties' }: {
+export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, backHref = '/' }: {
   params: Omit<FeedParams, 'offset' | 'limit'>;
   filters: ReelFilterState;
   /** An area or a price is set. */

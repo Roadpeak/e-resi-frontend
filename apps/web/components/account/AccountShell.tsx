@@ -17,7 +17,7 @@ import { SocialShell } from '../social/SocialShell';
 import { menuFor, ROLE_LABEL } from './menu';
 import { UserAvatar } from './UserAvatar';
 
-const LINKS = { home: '/properties', search: '/properties?view=search', saved: '/account/saved', reels: '/reels' };
+const LINKS = { home: '/', search: '/?view=search', saved: '/account/saved', reels: '/reels' };
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /** New replies, by menu item. */

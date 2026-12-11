@@ -20,7 +20,7 @@ export function AreasPage({ areas }: { areas: Area[] }) {
         <p className="mt-1 max-w-[60ch] text-[15.5px] text-[var(--s-muted)] lg:text-[17px]">What each area is like, what is nearby, and the homes there now.</p>
       </div>
 
-      {areas.length === 0 && <Empty icon={MapPinned} title="Area guides are on their way" body="Until then, browse every home." action={<Link href="/properties" className={solid}>See homes</Link>} />}
+      {areas.length === 0 && <Empty icon={MapPinned} title="Area guides are on their way" body="Until then, browse every home." action={<Link href="/" className={solid}>See homes</Link>} />}
 
       {[...byCity].map(([city, list]) => (
         <section key={city} className="mb-12">

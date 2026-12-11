@@ -34,7 +34,7 @@ import { useSavedHomes } from './saved';
 import { AdvisorOrb } from '../advisor/AdvisorOrb';
 
 const KINDS = [
-  { href: '/properties', label: 'All', category: undefined },
+  { href: '/', label: 'All', category: undefined },
   { href: '/apartments', label: 'Apartments', category: 'APARTMENT' },
   { href: '/villas', label: 'Villas', category: 'VILLA' },
   { href: '/commercial', label: 'Commercial', category: 'COMMERCIAL' },
@@ -138,7 +138,7 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
         <div className="lg:flex lg:items-center lg:justify-between lg:gap-8">
           <div className="min-w-0">
             <h1 className={title}>{heading} in Kenya</h1>
-            <p className="mt-1 text-[15.5px] text-[var(--s-muted)] lg:text-[17px]">Swipe through, save the ones you like and book a visit.</p>
+            <p className="mt-1 text-[15.5px] text-[var(--s-muted)] lg:text-[17px]">Swipe through, save the ones you like and book a visit.{basePath === '/' && <> <Link href="/why-e-resi" className="font-semibold text-black underline-offset-2 hover:underline">Why e-resi?</Link></>}</p>
             <Link href="/advisor" className="mt-1.5 inline-flex items-center gap-1.5 text-[15px] font-bold text-[#2f6bff] lg:hidden">
               <AdvisorOrb size={24} /> Smart property consultant <ArrowRight size={16} aria-hidden />
             </Link>
@@ -182,7 +182,7 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
         <Empty icon={WifiOff} title="Homes did not load" body="Check your connection and try again." action={<button type="button" onClick={() => void refetch()} className={solid}>Try again</button>} />
       ) : shown.length === 0 ? (
         <Empty icon={SearchX} title={narrowed ? 'No homes match yet' : 'No homes here yet'} body={narrowed ? 'Try another area or a wider budget.' : 'New ones show up here as soon as they are listed.'}
-          action={narrowed ? <button type="button" onClick={resetFilters} className={solid}>Clear filters</button> : <Link href="/properties" className={solid}>See all homes</Link>} />
+          action={narrowed ? <button type="button" onClick={resetFilters} className={solid}>Clear filters</button> : <Link href="/" className={solid}>See all homes</Link>} />
       ) : (
         <>
           <div className={cn(grid, 'transition-opacity', isPlaceholderData && 'opacity-60')}>
@@ -276,7 +276,7 @@ function Saved() {
       <h1 className={title}>Saved homes</h1>
       <p className="mb-7 mt-1 text-[15.5px] text-[var(--s-muted)]">For sale. <Link href="/rent?view=saved" className="font-bold text-black">See saved rentals</Link></p>
       {isLoading || !ready ? <div className={grid}>{[0, 1, 2].map((i) => <PostSkeleton key={i} />)}</div>
-        : saved.length === 0 ? <Empty icon={Heart} title="Nothing saved yet" body="Tap the heart on a home and it waits for you here." action={<Link href="/properties" className={solid}>Find homes</Link>} />
+        : saved.length === 0 ? <Empty icon={Heart} title="Nothing saved yet" body="Tap the heart on a home and it waits for you here." action={<Link href="/" className={solid}>Find homes</Link>} />
           : <div className={grid}>{saved.map((p) => <SaleCard key={p.id} property={p} />)}</div>}
     </div>
   );

@@ -107,7 +107,7 @@ export default async function ThreeDDemoPage() {
             <Link href="/services" className="rounded-full bg-[#FFE345] px-6 py-3 text-[15px] font-semibold text-[#14120a] hover:bg-[#FFDB1F]">
               Get 3D and VR tours for your property
             </Link>
-            <Link href="/properties?has3DTour=true" className="rounded-full border border-white/20 px-6 py-3 text-[15px] font-medium text-chalk hover:border-white/40">
+            <Link href="/?has3DTour=true" className="rounded-full border border-white/20 px-6 py-3 text-[15px] font-medium text-chalk hover:border-white/40">
               Browse homes with 3D tours
             </Link>
           </div>

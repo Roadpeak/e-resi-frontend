@@ -23,7 +23,7 @@ export default function Viewings() {
       <PageTitle title="Viewings" note="Homes you asked to see, in person or by video." />
       {isLoading ? <Waiting /> : isError ? <Problem onRetry={() => void refetch()} /> : !all.length ? (
         <Nothing icon={CalendarDays} title="No viewings yet" body="Open a home you like, tap Book, and pick a day and time.">
-          <Link href="/properties" className={primary}>Homes for sale</Link><Link href="/rent" className={plain}>Homes to rent</Link>
+          <Link href="/" className={primary}>Homes for sale</Link><Link href="/rent" className={plain}>Homes to rent</Link>
         </Nothing>
       ) : (
         <>

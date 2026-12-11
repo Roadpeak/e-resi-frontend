@@ -59,7 +59,7 @@ export function VerifyEmailView() {
           You can start touring developments, or head to your dashboard.
         </p>
         <div className="mt-8 flex items-center justify-between">
-          <Link href="/properties" className={quietBtn}>
+          <Link href="/" className={quietBtn}>
             Browse properties
           </Link>
           <Link href="/dashboard" className={primaryBtn}>

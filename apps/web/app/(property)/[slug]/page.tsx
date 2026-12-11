@@ -194,7 +194,7 @@ export default async function PropertyPage({ params }: Props) {
         }}
       >
         <JsonLd data={developmentSchema(property, slug)} />
-        <JsonLd data={breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Properties for sale', path: '/properties' }, { name: property.name, path: `/${slug}` }])} />
+        <JsonLd data={breadcrumbs([{ name: 'Home', path: '/' }, { name: property.name, path: `/${slug}` }])} />
         <TrackPageView propertyId={property.id} />
         <GoogleOneTap propertyId={property.id} />
         <AgentReferralBar propertySlug={property.slug} />
@@ -236,7 +236,7 @@ export default async function PropertyPage({ params }: Props) {
     <ChatAudienceProvider agent={!!property.listedByAgent}>
       <main style={{ ...themeVars(branding.theme), fontFamily: 'var(--brand-font-body)', '--chat-ink': '#141414' } as React.CSSProperties}>
         <JsonLd data={developmentSchema(property, slug)} />
-        <JsonLd data={breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Properties for sale', path: '/properties' }, { name: property.name, path: `/${slug}` }])} />
+        <JsonLd data={breadcrumbs([{ name: 'Home', path: '/' }, { name: property.name, path: `/${slug}` }])} />
         <TrackPageView propertyId={property.id} />
         <GoogleOneTap propertyId={property.id} />
         <AgentReferralBar propertySlug={property.slug} />

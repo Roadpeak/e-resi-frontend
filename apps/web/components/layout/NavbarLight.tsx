@@ -10,8 +10,8 @@ import { Logo } from '../brand/Logo';
 import { homePathFor } from '../../lib/auth/role-home';
 
 const links = [
-  { href: '/properties', label: 'Properties' },
-  { href: '/properties?status=off_plan', label: 'Off-Plan' },
+  { href: '/', label: 'Properties' },
+  { href: '/?status=off_plan', label: 'Off-Plan' },
   { href: '/rent', label: 'Rent' },
   { href: '/dashboard', label: 'Developers' },
 ];

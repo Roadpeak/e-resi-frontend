@@ -31,7 +31,7 @@ export function PricingView({ fees, freeMonths, packs, services, tax }: { fees: 
           <div key={who} className="join-in">
             <p className="text-[44px] font-extrabold tracking-[-0.03em] lg:text-[76px]" style={{ lineHeight: 1 }}>{p.price}</p>
             <p className="mt-3 text-[18px] leading-[25px] lg:text-[21px] lg:leading-7">{p.line}</p>
-            <div className="mt-7">{who === 'home' ? <Link href="/properties" className={redPill}>See the homes</Link> : <JoinButton role={who} label="Join free" />}</div>
+            <div className="mt-7">{who === 'home' ? <Link href="/" className={redPill}>See the homes</Link> : <JoinButton role={who} label="Join free" />}</div>
           </div>
           <ul className="space-y-3.5 text-[17px] font-bold leading-6 lg:text-[19px]">
             {p.gets.map((g) => <li key={g} className="flex gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-black text-white"><Check size={16} strokeWidth={3} aria-hidden /></span>{g}</li>)}

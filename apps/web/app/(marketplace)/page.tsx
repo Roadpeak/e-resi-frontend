@@ -1,51 +1,31 @@
 import type { Metadata } from 'next';
-import { Navbar } from '../../components/layout/Navbar';
-import { Footer } from '../../components/layout/Footer';
-import { HeroSection } from '../../components/marketplace/HeroSection';
-import { PropertyShowcase } from '../../components/marketplace/PropertyShowcase';
-import { ManifestoSection } from '../../components/marketplace/ManifestoSection';
-import { SplitFeature } from '../../components/marketplace/SplitFeature';
-import { AudienceSection } from '../../components/marketplace/AudienceSection';
-import { fetchFeaturedProperties } from '../../lib/api/fetch-property';
-import { fetchHome3D } from '../../lib/api/site';
+import { notFound } from 'next/navigation';
+import { pageFrom, pagedMetadata, propertyFiltersFrom } from '../../lib/seo/paging';
+import { SaleServerPage } from '../../components/sale/SaleServerPage';
 
-export const metadata: Metadata = {
-  // The homepage title IS the full brand title, so it must bypass the root
-  // layout's `%s | E-resi` template (an `absolute` title does that) — a plain
-  // string here would render as "E-resi — ... | E-resi".
-  title: { absolute: 'E-resi — Immersive Property in Kenya: Off-Plan, Sale & Rent' },
-  description:
-    'Tour Kenyan homes before you visit. Off-plan developments, homes for sale and to rent, '
-    + 'verified developers and agents — in cinematic, 3D and VR.',
+const TITLE = 'Houses & Apartments for Sale and Rent in Kenya | e-resi';
+const DESCRIPTION = 'Homes for sale and to rent in Kenya: off-plan and ready apartments, villas and commercial space from verified developers and agents. Tour them in 3D before you visit.';
+
+const BASE: Metadata = {
+  // The full title, not run through the layout's "%s | E-resi" template.
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   alternates: { canonical: '/' },
-  openGraph: {
-    // openGraph is replaced wholesale, not merged, with the layout's — siteName
-    // has to be repeated here or it silently drops off this page's OG tags.
-    siteName: 'E-resi',
-    title: 'E-resi — Immersive Property in Kenya: Off-Plan, Sale & Rent',
-    description:
-      'Tour Kenyan homes before you visit. Off-plan developments, homes for sale and to rent, '
-      + 'verified developers and agents — in cinematic, 3D and VR.',
-    url: '/',
-    type: 'website',
-  },
+  openGraph: { siteName: 'E-resi', title: TITLE, description: DESCRIPTION, url: '/', type: 'website' },
 };
 
-export default async function HomePage() {
-  // Featured developments for the showcase. Fetched here rather than in the
-  // component so the cards are server-rendered; returns [] if the API is
-  // unreachable, and the showcase drops itself when there is nothing to show.
-  const [featured, showcase] = await Promise.all([fetchFeaturedProperties(6), fetchHome3D()]);
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-  return (
-    <main className="relative bg-ink text-chalk">
-      <Navbar />
-      <HeroSection />
-      <PropertyShowcase properties={featured} />
-      <ManifestoSection showcase={showcase} />
-      <SplitFeature />
-      <AudienceSection />
-      <Footer />
-    </main>
-  );
+/** Page N of the list lives at /?page=N with its own canonical and title. */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const page = pageFrom(await searchParams) ?? 1;
+  return page > 1 ? pagedMetadata({ ...BASE, title: 'Homes for sale in Kenya' }, '/', page) : BASE;
+}
+
+/** The homepage is the homes: what people come for, first. The pitch lives at /why-e-resi. */
+export default async function HomePage({ searchParams }: Props) {
+  const sp = await searchParams;
+  const page = pageFrom(sp);
+  if (page === null) notFound();
+  return <SaleServerPage heading="Homes for sale" path="/" label="Homes for sale in Kenya" directoryTitle="All developments for sale in Kenya" page={page} filters={propertyFiltersFrom(sp)} />;
 }

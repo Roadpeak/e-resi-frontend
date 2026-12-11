@@ -22,7 +22,7 @@ export default function Reservations() {
     <>
       <PageTitle title="Reservations" note="Homes held for you, and what happens next." />
       {isLoading ? <Waiting /> : isError ? <Problem onRetry={() => void refetch()} /> : !all.length ? (
-        <Nothing icon={KeyRound} title="Nothing reserved yet" body="When you reserve a home, its steps and paperwork live here until you have the keys."><Link href="/properties" className={primary}>Homes for sale</Link></Nothing>
+        <Nothing icon={KeyRound} title="Nothing reserved yet" body="When you reserve a home, its steps and paperwork live here until you have the keys."><Link href="/" className={primary}>Homes for sale</Link></Nothing>
       ) : <ul className="space-y-5">{all.map((r) => <Held key={r.id} r={r} />)}</ul>}
     </>
   );

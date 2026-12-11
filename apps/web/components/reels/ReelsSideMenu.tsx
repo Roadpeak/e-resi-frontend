@@ -46,7 +46,7 @@ export function ReelsSideMenu({ feed, tight }: { feed: 'all' | 'SALE' | 'RENT' |
     { href: '/reels', label: 'For you', icon: House, active: feed === 'all' },
     { href: '/reels?only=SALE', label: 'For sale', icon: Tag, active: feed === 'SALE' },
     { href: '/reels?only=RENT', label: 'To rent', icon: KeyRound, active: feed === 'RENT' },
-    { href: '/properties', label: 'Explore homes', icon: Compass },
+    { href: '/', label: 'Explore homes', icon: Compass },
     { href: '/agents', label: 'Agents', icon: UsersRound },
     { href: '/developers', label: 'Developers', icon: Building2 },
     ...(upload ? [{ href: upload, label: 'Upload', icon: SquarePlus }] : []),
@@ -80,14 +80,14 @@ export function ReelsSideMenu({ feed, tight }: { feed: 'all' | 'SALE' | 'RENT' |
       </div>
 
       <form role="search" className={cn('mb-3', wide)}
-        onSubmit={(e) => { e.preventDefault(); setFilter('query', query.trim() || undefined); router.push('/properties'); }}>
+        onSubmit={(e) => { e.preventDefault(); setFilter('query', query.trim() || undefined); router.push('/'); }}>
         <label className="flex h-11 items-center gap-2.5 rounded-full bg-white/[0.12] px-4 focus-within:bg-white/[0.18]">
           <Search size={18} className="shrink-0 text-white/60" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search homes" aria-label="Search homes"
             className="min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/55" />
         </label>
       </form>
-      <Link href="/properties" aria-label="Search homes" title="Search homes" className={cn(row, 'mb-1 justify-center', narrow)}><Search size={23} /></Link>
+      <Link href="/" aria-label="Search homes" title="Search homes" className={cn(row, 'mb-1 justify-center', narrow)}><Search size={23} /></Link>
 
       <nav aria-label="Reels menu" className="space-y-1">
         {items.map(({ href, label, icon: Icon, active }) => (

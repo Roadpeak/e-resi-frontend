@@ -19,7 +19,7 @@ export function AdvisorPage() {
           <h1 className="mt-4 text-[26px] font-extrabold">The Property Advisor is resting</h1>
           <p className="mt-2 text-[15.5px] text-[var(--s-muted)]">It will be back soon. Meanwhile, browse homes or ask our team in the help chat.</p>
           <div className="mt-6 flex justify-center gap-2">
-            <Link href="/properties" className="rounded-full bg-black px-5 py-3 text-[15px] font-bold text-white">Homes for sale</Link>
+            <Link href="/" className="rounded-full bg-black px-5 py-3 text-[15px] font-bold text-white">Homes for sale</Link>
             <Link href="/rent" className="rounded-full bg-[var(--s-fill)] px-5 py-3 text-[15px] font-bold">Homes to rent</Link>
           </div>
         </div>

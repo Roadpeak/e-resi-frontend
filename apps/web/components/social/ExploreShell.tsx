@@ -4,7 +4,7 @@ import './social.css';
 import { useSavedHomes } from '../sale/saved';
 import { SocialShell, type SocialSection } from './SocialShell';
 
-const LINKS = { home: '/properties', search: '/properties?view=search', saved: '/properties?view=saved', reels: '/reels' };
+const LINKS = { home: '/', search: '/?view=search', saved: '/?view=saved', reels: '/reels' };
 
 /** The social frame for pages about people and places: agents, developers, neighbourhoods, notifications. */
 export function ExploreShell({ section, fullFooter, children }: { section?: SocialSection; /** Every link on the site, for pages people reach from search. */ fullFooter?: boolean; children: React.ReactNode }) {

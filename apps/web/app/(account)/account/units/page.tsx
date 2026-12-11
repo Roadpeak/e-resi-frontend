@@ -230,7 +230,7 @@ export default function MyHomes() {
       <PageTitle title="Homes I own" note="Rent one out, add photos of the inside, and choose who looks after it." />
       {isLoading ? <Waiting /> : isError ? <Problem onRetry={() => void refetch()} /> : !data?.length ? (
         <Nothing icon={House} title="No homes yet" body="When you finish buying a home on e-resi, or its developer records you as the owner, it shows up here.">
-          <Link href="/properties" className={primary}>Homes for sale</Link>
+          <Link href="/" className={primary}>Homes for sale</Link>
         </Nothing>
       ) : <ul className="space-y-5">{data.map((o) => <OwnedUnitCard key={o.id} o={o} />)}</ul>}
     </>
