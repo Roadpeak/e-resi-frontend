@@ -35,19 +35,19 @@ const cut = (t: number) => {
 const W = 1920, H = 1080;
 
 // ─── Timing helpers ───────────────────────────────────────────────────────────
-const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const prog = (t: number, s: number, e: number) => clamp((t - s) / (e - s));
-const out3 = (x: number) => 1 - Math.pow(1 - x, 3);
-const inOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-const typed = (s: string, p: number) => s.slice(0, Math.round(s.length * clamp(p)));
-const fade = (t: number, s: number, e: number, d = 0.35) => Math.min(prog(t, s, s + d), 1 - prog(t, e - d, e));
+export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const prog = (t: number, s: number, e: number) => clamp((t - s) / (e - s));
+export const out3 = (x: number) => 1 - Math.pow(1 - x, 3);
+export const inOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+export const typed = (s: string, p: number) => s.slice(0, Math.round(s.length * clamp(p)));
+export const fade = (t: number, s: number, e: number, d = 0.35) => Math.min(prog(t, s, s + d), 1 - prog(t, e - d, e));
 
-const GRAD = 'linear-gradient(90deg, #ff3b6b 0%, #ff7a45 35%, #b46bff 70%, #6a8bff 100%)';
-const gradText: React.CSSProperties = { background: GRAD, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
-const IMG = { a: '/images/prop2.jpg', b: '/images/prop3.jpg', c: '/images/prop1.jpg', d: '/images/prop4.jpg', e: '/images/prop5.jpg', night: '/images/nairobi-skyline-night.jpg', dusk: '/images/nairobi-skyline-dusk.jpg', tower: '/images/hero-mobile-tower.jpg' };
+export const GRAD = 'linear-gradient(90deg, #ff3b6b 0%, #ff7a45 35%, #b46bff 70%, #6a8bff 100%)';
+export const gradText: React.CSSProperties = { background: GRAD, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
+export const IMG = { a: '/images/prop2.jpg', b: '/images/prop3.jpg', c: '/images/prop1.jpg', d: '/images/prop4.jpg', e: '/images/prop5.jpg', night: '/images/nairobi-skyline-night.jpg', dusk: '/images/nairobi-skyline-dusk.jpg', tower: '/images/hero-mobile-tower.jpg' };
 
 // ─── The Advisor's face, drawn from t (no timers) ─────────────────────────────
-function Orb({ t, size }: { t: number; size: number }) {
+export function Orb({ t, size }: { t: number; size: number }) {
   const s = size;
   const blink = (t % 3.3) < 0.13;
   const mood = Math.floor(t / 2.2) % 3; // 0 neutral, 1 happy, 2 curious
@@ -70,7 +70,7 @@ function Orb({ t, size }: { t: number; size: number }) {
 }
 
 // ─── Building blocks ──────────────────────────────────────────────────────────
-function Window({ children, glow = 1, style }: { children: React.ReactNode; glow?: number; style?: React.CSSProperties }) {
+export function Window({ children, glow = 1, style }: { children: React.ReactNode; glow?: number; style?: React.CSSProperties }) {
   return (
     <div style={{
       position: 'absolute', borderRadius: 34, background: '#101014', overflow: 'hidden',
@@ -84,7 +84,7 @@ function Window({ children, glow = 1, style }: { children: React.ReactNode; glow
 }
 
 /** Centered words with a gradient pill sweeping over the key phrase. */
-function Kinetic({ t, s, e, before, hi, after, size = 110 }: { t: number; s: number; e: number; before: string; hi: string; after?: string; size?: number }) {
+export function Kinetic({ t, s, e, before, hi, after, size = 110 }: { t: number; s: number; e: number; before: string; hi: string; after?: string; size?: number }) {
   const a = fade(t, s, e, 0.3);
   const sweep = out3(prog(t, s + 0.55, s + 1.25));
   const lift = (1 - out3(prog(t, s, s + 0.5))) * 30;
@@ -102,7 +102,7 @@ function Kinetic({ t, s, e, before, hi, after, size = 110 }: { t: number; s: num
   );
 }
 
-function Home({ src, title, line, price, style }: { src: string; title: string; line: string; price: string; style?: React.CSSProperties }) {
+export function Home({ src, title, line, price, style }: { src: string; title: string; line: string; price: string; style?: React.CSSProperties }) {
   return (
     <div style={{ position: 'absolute', width: 420, borderRadius: 28, overflow: 'hidden', background: '#17171c', boxShadow: '0 0 0 2px rgba(255,255,255,0.1), 0 0 50px rgba(255,90,120,0.35), 0 40px 80px rgba(0,0,0,0.6)', ...style }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -116,7 +116,7 @@ function Home({ src, title, line, price, style }: { src: string; title: string; 
   );
 }
 
-const money = (n: number) => `KES ${Math.round(n).toLocaleString('en-KE')}`;
+export const money = (n: number) => `KES ${Math.round(n).toLocaleString('en-KE')}`;
 
 // ─── The film ─────────────────────────────────────────────────────────────────
 function Frame({ t }: { t: number }) {
@@ -342,12 +342,15 @@ function Frame({ t }: { t: number }) {
 
 declare global { interface Window { __film?: { set: (t: number) => Promise<void>; length: number } } }
 
-export function AdvisorFilm({ record = false }: { record?: boolean }) {
+/**
+ * Plays a film: fitted to the window and looping, or (record) stepped frame by
+ * frame through window.__film.set(t) so it can be captured to a video.
+ */
+export function FilmPlayer({ length, render, record = false }: { length: number; render: (t: number) => React.ReactNode; record?: boolean }) {
   const [t, setT] = useState(0);
   const [scale, setScale] = useState(1);
   const resolveRef = useRef<(() => void) | null>(null);
 
-  // Fit the 1920×1080 stage to the window.
   useEffect(() => {
     const fit = () => setScale(Math.min(window.innerWidth / W, window.innerHeight / H));
     fit();
@@ -355,19 +358,17 @@ export function AdvisorFilm({ record = false }: { record?: boolean }) {
     return () => window.removeEventListener('resize', fit);
   }, []);
 
-  // Plays on its own, looping; in record mode the recorder sets each frame.
   useEffect(() => {
     if (record) {
-      window.__film = { length: FILM_LENGTH, set: (v: number) => new Promise<void>((res) => { resolveRef.current = res; setT(v); }) };
+      window.__film = { length, set: (v: number) => new Promise<void>((res) => { resolveRef.current = res; setT(v); }) };
       return;
     }
     let raf = 0; const start = performance.now();
-    const tick = (now: number) => { setT(((now - start) / 1000) % FILM_LENGTH); raf = requestAnimationFrame(tick); };
+    const tick = (now: number) => { setT(((now - start) / 1000) % length); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [record]);
+  }, [record, length]);
 
-  // A frame is ready once React has painted it.
   useEffect(() => {
     if (!resolveRef.current) return;
     const done = resolveRef.current; resolveRef.current = null;
@@ -377,8 +378,12 @@ export function AdvisorFilm({ record = false }: { record?: boolean }) {
   return (
     <div className="font-google" style={{ position: 'fixed', inset: 0, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       <div style={{ width: W, height: H, flex: 'none', position: 'relative', transform: `scale(${scale})`, transformOrigin: 'center' }}>
-        <Frame t={cut(t)} />
+        {render(t)}
       </div>
     </div>
   );
+}
+
+export function AdvisorFilm({ record = false }: { record?: boolean }) {
+  return <FilmPlayer length={FILM_LENGTH} record={record} render={(t) => <Frame t={cut(t)} />} />;
 }
