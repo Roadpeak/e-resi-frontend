@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * "Meet the e-resi Advisor": a 46 second film, drawn live in the page.
+ * "Meet the e-resi Advisor": a 20 second film, drawn live in the page.
  *
  * Every frame is a pure function of the time `t` (seconds), so it can be
  * played in the browser or stepped frame by frame and recorded to a video
@@ -11,7 +11,27 @@ import { useEffect, useRef, useState } from 'react';
  * illustrations.
  */
 
-export const FILM_LENGTH = 46;
+export const FILM_LENGTH = 20;
+
+/**
+ * The cut: each scene's original stretch of time (left) is played in its new
+ * slot (right), quicker. Scenes not listed are left out of the 20 seconds.
+ */
+const CUT: [number, number, number, number][] = [
+  [0, 4.4, 0, 2.4],        // Hello, Amina
+  [4.4, 7.4, 2.4, 4.2],    // as easy as a conversation
+  [7.4, 11.7, 4.2, 6.6],   // the question
+  [11.6, 18.0, 6.6, 10.4], // the answer and three homes
+  [20.8, 26.4, 10.4, 13.6], // the real cost
+  [29.2, 34.2, 13.6, 16.0], // the mortgage ring
+  [34.2, 36.3, 16.0, 17.4], // buying, renting
+  [42.0, 46.0, 17.4, 20.0], // sign-off
+];
+const cut = (t: number) => {
+  const seg = CUT.find(([, , s, e]) => t >= s && t < e) ?? CUT[CUT.length - 1];
+  const [os, oe, ns, ne] = seg;
+  return os + ((Math.min(t, ne) - ns) / (ne - ns)) * (oe - os);
+};
 const W = 1920, H = 1080;
 
 // ─── Timing helpers ───────────────────────────────────────────────────────────
@@ -357,7 +377,7 @@ export function AdvisorFilm({ record = false }: { record?: boolean }) {
   return (
     <div className="font-google" style={{ position: 'fixed', inset: 0, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       <div style={{ width: W, height: H, flex: 'none', position: 'relative', transform: `scale(${scale})`, transformOrigin: 'center' }}>
-        <Frame t={t} />
+        <Frame t={cut(t)} />
       </div>
     </div>
   );
