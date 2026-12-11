@@ -246,7 +246,7 @@ function Frame({ t }: { t: number }) {
   if (t >= 15.5 && t < 17.5) scenes.push(<Kinetic key="s7" t={t} s={15.6} e={17.4} before="Your commission. We never take" hi="a share" size={90} />);
 
   // 8. Sign-off (17.4–20)
-  if (t >= 17.3) {
+  if (t >= 17.3 && t < 20.1) {
     const a = prog(t, 17.4, 17.9);
     const z = inOut(prog(t, 17.4, 19));
     scenes.push(
