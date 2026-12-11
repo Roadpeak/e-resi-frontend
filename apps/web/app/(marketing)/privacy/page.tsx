@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const UPDATED = '14 November 2026';
+const UPDATED = '11 December 2026';
 
 const CONTENTS = [
   { id: 'who-we-are', label: 'Who we are' },
@@ -68,12 +68,46 @@ export default function PrivacyPage() {
           <p>
             <Term>Enquiries and contact requests.</Term> Your name, phone number, email and
             message when you send an enquiry, book a viewing, reserve a unit, subscribe to an
-            agent&apos;s newsletter, or leave your number to see an agent&apos;s phone number.
+            agent&apos;s newsletter, or leave your number to see the phone number of an agent, developer or owner.
           </p>
           <p>
             <Term>Activity on the platform.</Term> Properties you save, chats with developers,
             agents and owners, reviews you write, and taps on call and WhatsApp buttons, so a
             listing&apos;s manager can see the interest it receives.
+          </p>
+          <p>
+            <Term>Reels, likes and comments.</Term> Videos you post, and the likes and comments
+            you leave on reels. Comments are public and show with your name. Notifications and
+            messages we send you are kept in your account&apos;s notifications page.
+          </p>
+          <p>
+            <Term>Property Advisor.</Term> The questions you ask the Property Advisor, its
+            replies and the page you started from, so you can return to the conversation. If
+            you are not signed in, we keep a hashed form of your network address to apply daily
+            limits. Please do not share sensitive personal details, such as ID or bank numbers,
+            in the chat.
+          </p>
+          <p>
+            <Term>Help and support.</Term> Messages you send through the help button or contact
+            page, and our replies.
+          </p>
+          <p>
+            <Term>The e-resi app.</Term> When you download or open the app we record the
+            platform, the app version and a random identifier created by the app, counted at
+            most once a day, and, if you are signed in, your account. We use this to count
+            downloads and active users and to see which accounts use the app.
+          </p>
+          <p>
+            <Term>Emails we send.</Term> Some emails contain a small image and tracked links
+            that tell us whether the email was opened and which links were clicked. We use this
+            to avoid sending messages that are not wanted and to improve them.
+          </p>
+          <p>
+            <Term>Businesses we list from public information.</Term> To help buyers find new
+            developments, our team may list a development or rental using information its
+            developer, agency or owner has published, such as on their own website, including
+            their business name, email, phone number and website. We contact them so they can
+            take the listing over, correct it or ask us to remove it.
           </p>
           <p>
             <Term>Team activity.</Term> If you are invited as staff on a developer or agency
@@ -111,8 +145,10 @@ export default function PrivacyPage() {
             To run your account and let you use the platform; to verify developers and agents
             before they are listed; to connect buyers, investors and tenants with the people
             who manage the listings they are interested in; to publish agent websites; to
-            process payments and issue invoices; to send messages about your account,
-            enquiries, viewings, reservations and billing; to prevent fraud and abuse; and to
+            process payments and issue invoices; to send messages and notifications about your
+            account, enquiries, viewings, reservations, reels and billing, including automated
+            reminders; to answer questions through the Property Advisor and support; to tell
+            businesses about offers such as free or discounted accounts; to prevent fraud and abuse; and to
             improve the product.
           </p>
           <p>
@@ -130,15 +166,24 @@ export default function PrivacyPage() {
             property, leads may be shared between the two so they can respond.
           </p>
           <p>
+            <Term>Reel owners.</Term> When someone likes or comments on a reel, its owner is
+            told. If you have an investor account, the owner receives your name and your phone
+            number or email, because you may be interested in the property; for everyone else
+            the owner is told only that someone liked it, and sees comments as they are shown
+            publicly.
+          </p>
+          <p>
             <Term>The public</Term> sees what is meant to be public: listings, agent and
             developer profiles, agent websites and reviews, including the reviewer&apos;s first
             name.
           </p>
           <p>
             <Term>Service providers</Term> who act on our instructions: DigitalOcean (hosting),
-            Cloudinary (photo and video storage), Cloudflare (custom domains and DNS), email
-            delivery providers, Google (sign-in), Paystack and Safaricom (payments) and
-            OpenStreetMap services (maps and address search). Some of these process data
+            Cloudinary (photo and video storage), Cloudflare (custom domains and DNS), Resend
+            (email delivery), Google (sign-in), Paystack and Safaricom (payments),
+            OpenStreetMap services (maps and address search) and Anthropic, which processes
+            Property Advisor questions to write its answers and does not use them to train its
+            models. Some of these process data
             outside Kenya, under safeguards required by the Data Protection Act.
           </p>
           <p>
@@ -152,8 +197,11 @@ export default function PrivacyPage() {
             where we are required to retain records. Verification documents for as long as the
             developer or agent is active, plus any statutory retention period. Enquiries,
             messages and leads for as long as the related account is open. Invoices and
-            transaction records for seven years, as tax law requires. Visit analytics for up
-            to 24 months, after which individual visit records are deleted.
+            transaction records for seven years, as tax law requires. Visit analytics and app
+            usage records for up to 24 months, after which individual records are deleted.
+            Property Advisor conversations and support messages for as long as your account is
+            open, or until you ask us to delete them. Business details we gathered from public
+            sources for a listing are removed when the business asks us to.
           </p>
         </Clause>
 
@@ -163,7 +211,7 @@ export default function PrivacyPage() {
             anything inaccurate, deletion, restriction of how it is processed, and a portable
             copy. You can object to processing, and withdraw consent where processing relies
             on it. To stop hearing from a developer, agent or owner you contacted, you can also
-            ask them directly.
+            ask them directly. Every non-essential email we send has an unsubscribe link.
           </p>
           <p>
             Write to <MailLink email="info@e-resi.com" /> and we will respond within the
@@ -185,7 +233,8 @@ export default function PrivacyPage() {
           <p>
             We use cookies that are necessary to keep you signed in, and browser storage to
             remember preferences such as saved homes, your chosen view and whether you have
-            already shared your number with an agent in this session. Analytics use a random
+            already shared your number with an agent, developer or owner in this session. The
+            app stores your sign-in and its random identifier on your phone. Analytics use a random
             visitor identifier kept in your browser&apos;s storage (see Visit analytics above).
             You can clear these at any time by clearing your browser&apos;s site data. We do not
             use advertising cookies.
