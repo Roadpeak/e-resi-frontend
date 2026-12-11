@@ -152,8 +152,8 @@ function Frame({ t }: { t: number }) {
     ];
     scenes.push(
       <div key="s5" style={{ position: 'absolute', inset: 0, opacity: a }}>
-        <p style={{ position: 'absolute', left: 150, top: 330, width: 640, fontSize: 84, fontWeight: 600, color: '#fff', letterSpacing: '-0.03em', lineHeight: 1.05 }}>
-          Every lead, <span style={gradText}>one place</span>
+        <p style={{ position: 'absolute', left: 150, top: 300, width: 700, fontSize: 84, fontWeight: 600, color: '#fff', letterSpacing: '-0.03em', lineHeight: 1.05 }}>
+          Every lead,<br /><span style={gradText}>one place</span>
         </p>
         <p style={{ position: 'absolute', left: 152, top: 540, width: 600, fontSize: 32, color: 'rgba(255,255,255,0.6)', lineHeight: 1.35 }}>
           Questions, visits and calls from every home and every link.
