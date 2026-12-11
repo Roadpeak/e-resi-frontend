@@ -84,7 +84,7 @@ export function Logo({
   textClassName?: string;
 }) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
+    <span translate="no" className={cn('inline-flex items-center gap-2.5', className)}>
       <LogoMark size={markSize} />
       <Wordmark onDark={onDark} className={textClassName} />
     </span>

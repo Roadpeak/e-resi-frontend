@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Logo } from '../brand/Logo';
 import { FOOTER_COLUMNS } from './footer-links';
 import { SocialLinks } from './SocialLinks';
+import { LanguagePicker } from '../../lib/i18n/site/LanguagePicker';
 
 const cols = FOOTER_COLUMNS;
 
@@ -47,6 +48,7 @@ export function Footer() {
           <p className="text-stone/25 text-xs tracking-wide">
             © {new Date().getFullYear()} e-resi. All rights reserved.
           </p>
+          <LanguagePicker tone="dark" label up />
           <p className="text-stone/20 text-xs tracking-wide">
             Nairobi, Kenya
           </p>

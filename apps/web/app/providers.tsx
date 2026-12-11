@@ -12,6 +12,7 @@ import { InstallPrompt } from '../components/pwa/InstallPrompt';
 import { PageTransitions } from '../components/transitions/PageTransitions';
 import { Suspense } from 'react';
 import { LanguageScope } from '../lib/i18n/PortalLanguage';
+import { SiteTranslator } from '../lib/i18n/site/SiteTranslator';
 
 function AuthHydrator() {
   useEffect(() => {
@@ -43,6 +44,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       {/* After the page in the tree, so its effects see the new route rendered. */}
       <Suspense fallback={null}><PageTransitions /></Suspense>
       <SupportWidget />
+      <SiteTranslator />
       <InstallPrompt />
     </QueryClientProvider>
   );

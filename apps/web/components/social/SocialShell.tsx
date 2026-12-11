@@ -9,6 +9,7 @@ import { LocationChip } from './LocationChip';
 import { NotificationBell } from '../notifications/NotificationBell';
 import { FOOTER_COLUMNS } from '../layout/footer-links';
 import { GetAppPill } from '../pwa/GetAppPill';
+import { LanguagePicker } from '../../lib/i18n/site/LanguagePicker';
 import { SocialLinks } from '../layout/SocialLinks';
 import { homeLabelFor, homePathFor } from '../../lib/auth/role-home';
 import { useAuthStore } from '../../lib/stores/auth.store';
@@ -86,6 +87,7 @@ export function SocialShell({
             {/* Beside the menu; where they are, saved homes and the rest keep to the right. */}
             {search && <div className="mr-auto hidden min-w-0 max-w-[330px] flex-1 lg:block">{search}</div>}
             <GetAppPill />
+            <LanguagePicker className="shrink-0" />
             <LocationChip />
             <Link href={links.saved} aria-label={saved ? `Saved homes, ${saved}` : 'Saved homes'} className="relative hidden h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-[var(--s-fill)] lg:flex">
               <Heart size={23} className={tab === 'saved' ? 'fill-black' : ''} aria-hidden /><Dot n={saved} />
@@ -126,7 +128,7 @@ export function SocialShell({
           </nav>
         )}
         <div className={cn('mx-auto flex max-w-[1560px] flex-wrap items-center justify-between gap-x-6 gap-y-4 px-4 pt-7 text-[14px] text-[var(--s-muted)] sm:px-6 lg:px-12 lg:pb-8', bottomBar ? 'pb-24' : 'pb-32')}>
-          <span className="flex items-center gap-4">© {new Date().getFullYear()} e-resi <SocialLinks tone="light" /></span>
+          <span className="flex items-center gap-4">© {new Date().getFullYear()} e-resi <SocialLinks tone="light" /><LanguagePicker label up /></span>
           {!fullFooter && <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 font-medium">
             {[['/app', 'Get the app'], ['/contact', 'Help and contact'], ['/list-agency', 'List your homes'], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([href, label]) => (
               <Link key={href} href={href} className="hover:text-black">{label}</Link>
