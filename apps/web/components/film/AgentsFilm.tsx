@@ -1,6 +1,6 @@
 'use client';
 
-import { Callout, FilmPlayer, GRAD, IMG, Kinetic, Window, clamp, fade, gradText, inOut, out3, prog } from './AdvisorFilm';
+import { Callout, FilmPlayer, makeCut, typed, GRAD, IMG, Kinetic, Window, clamp, fade, gradText, inOut, out3, prog } from './AdvisorFilm';
 
 /**
  * "e-resi for agents": a 20 second film in the same look as the Advisor one.
@@ -9,6 +9,18 @@ import { Callout, FilmPlayer, GRAD, IMG, Kinetic, Window, clamp, fade, gradText,
  * of t, so it records frame by frame. Names, homes and figures are examples.
  */
 export const AGENTS_FILM_LENGTH = 20;
+
+/** The running order: each scene's drawn time, played in its slot (seconds). */
+const cut = makeCut([
+  [0, 4.4, 0, 4.0],       // Real estate agents, …
+  [30, 33.1, 4.0, 6.8],   // a free website for your listings
+  [4.4, 7.4, 6.8, 9.2],   // reels that sell
+  [7.4, 9.8, 9.2, 11.2],  // one link to share
+  [9.8, 12.8, 11.2, 13.4], // every lead, one place
+  [12.8, 15.6, 13.4, 15.6], // developments, commission first
+  [15.6, 17.4, 15.6, 17.2], // we never take a share
+  [17.4, 20, 17.2, 20],   // sign-off
+]);
 
 const AGENT = 'Wanjiru Homes';
 const SITE = 'wanjiru.e-resi.com';
@@ -36,6 +48,50 @@ function Frame({ t }: { t: number }) {
 
   // 1–2. Call agents out at once (0–4.4)
   if (t < 4.4) scenes.push(<Callout key="open" t={t} lead="Real estate" who="agents," beats={['More listings.', 'More leads.', 'More deals.']} />);
+
+  // A free website for her listings (drawn at 30–33, played at 4.0–6.8)
+  if (t >= 29.9 && t < 33.1) {
+    const a = fade(t, 30, 33.1, 0.3);
+    const cards: [string, string, string][] = [[IMG.d, '4 bed, Karen', 'KES 85M'], [IMG.b, '3 bed, Lavington', 'KES 42M'], [IMG.a, '2 bed, Kilimani', 'KES 95K/mo'], [IMG.c, '4 bed, Runda', 'KES 120M']];
+    const site = out3(prog(t, 30.2, 30.8));
+    const free = out3(prog(t, 32.2, 32.6));
+    scenes.push(
+      <div key="web" style={{ position: 'absolute', inset: 0, opacity: a, perspective: 1800 }}>
+        <p style={{ position: 'absolute', top: 70, left: 0, right: 0, textAlign: 'center', fontSize: 70, fontWeight: 600, color: '#fff', letterSpacing: '-0.03em' }}>
+          A <span style={gradText}>free website</span> for your listings
+        </p>
+        <Window glow={0.4 + site * 0.8} style={{ left: 430, top: 210, width: 1060, height: 780, opacity: site, transform: `rotateY(${-8 + site * 4}deg) rotateX(6deg) scale(${0.92 + site * 0.08})` }}>
+          <div style={{ margin: '26px 30px 0', height: 56, borderRadius: 999, background: '#1d1d24', display: 'flex', alignItems: 'center', gap: 14, padding: '0 24px', color: '#fff', fontSize: 26 }}>
+            <span style={{ width: 14, height: 14, borderRadius: 999, background: '#34d399' }} />{typed(SITE, prog(t, 30.4, 31.2))}
+          </div>
+          <div style={{ padding: '26px 44px 0', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+            <p style={{ fontSize: 48, fontWeight: 700, color: '#fff', letterSpacing: '-0.02em' }}>{AGENT}</p>
+            <p style={{ fontSize: 22, color: 'rgba(255,255,255,0.55)' }}>Every home you list shows up here</p>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 20, padding: '24px 44px' }}>
+            {cards.map(([src, title, price], i) => {
+              // Each listing flies in from the left and lands in its slot.
+              const p = out3(prog(t, 30.9 + i * 0.25, 31.6 + i * 0.25));
+              return (
+                <div key={title} style={{ height: 250, borderRadius: 20, overflow: 'hidden', position: 'relative', opacity: p,
+                  transform: `translateX(${(1 - p) * -700}px) rotate(${(1 - p) * -8}deg) scale(${0.85 + p * 0.15})`, boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }}>
+                  <Pic src={src} style={{ width: '100%', height: '100%' }} />
+                  <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.75))' }} />
+                  <span style={{ position: 'absolute', left: 18, bottom: 14, color: '#fff' }}>
+                    <span style={{ display: 'block', fontSize: 24, fontWeight: 700 }}>{title}</span>
+                    <span style={{ display: 'block', fontSize: 22, fontWeight: 800, ...gradText }}>{price}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </Window>
+        <div style={{ position: 'absolute', left: 1400, top: 230, opacity: free, transform: `rotate(-8deg) scale(${0.6 + free * 0.4})`, padding: '18px 34px', borderRadius: 999, background: '#34d399', color: '#04291b', fontSize: 40, fontWeight: 900, boxShadow: '0 0 50px rgba(52,211,153,0.6)' }}>
+          Free
+        </div>
+      </div>,
+    );
+  }
 
   // 3. A reel: filming, posted, views climb (4.4–7.4)
   if (t >= 4.3 && t < 7.5) {
@@ -216,5 +272,5 @@ function Frame({ t }: { t: number }) {
 }
 
 export function AgentsFilm({ record = false }: { record?: boolean }) {
-  return <FilmPlayer length={AGENTS_FILM_LENGTH} record={record} render={(t) => <Frame t={t} />} />;
+  return <FilmPlayer length={AGENTS_FILM_LENGTH} record={record} render={(t) => <Frame t={cut(t)} />} />;
 }

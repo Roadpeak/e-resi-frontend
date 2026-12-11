@@ -1,6 +1,11 @@
 'use client';
 
-import { Callout, FilmPlayer, GRAD, Kinetic, fade, gradText, inOut, out3, prog } from './AdvisorFilm';
+import { Callout, FilmPlayer, GRAD, IMG, Kinetic, Window, fade, gradText, inOut, makeCut, out3, prog, typed } from './AdvisorFilm';
+
+function Pic({ src, style }: { src: string; style?: React.CSSProperties }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" style={{ display: 'block', objectFit: 'cover', ...style }} />;
+}
 
 /**
  * "e-resi for developers": a 20 second film in the same look as the others.
@@ -9,6 +14,18 @@ import { Callout, FilmPlayer, GRAD, Kinetic, fade, gradText, inOut, out3, prog }
  * function of t. The development, names and figures are examples.
  */
 export const DEVELOPERS_FILM_LENGTH = 20;
+
+/** The running order: each scene's drawn time, played in its slot (seconds). */
+const cut = makeCut([
+  [0, 4.4, 0, 4.0],       // Property developers, …
+  [30, 33.5, 4.0, 7.0],   // its own website, in seconds
+  [4.4, 7.4, 7.0, 9.2],   // walk buyers through
+  [7.4, 10.2, 9.2, 11.4], // every home up to date
+  [10.2, 13, 11.4, 13.6], // agents sell it for you
+  [13, 15.6, 13.6, 15.6], // see who's looking
+  [15.6, 17.4, 15.6, 17.2], // your building, not our logo
+  [17.4, 20, 17.2, 20],   // sign-off
+]);
 
 
 function Heading({ top, children }: { top: number; children: React.ReactNode }) {
@@ -20,6 +37,56 @@ function Frame({ t }: { t: number }) {
 
   // 1–2. Call developers out at once (0–4.4)
   if (t < 4.4) scenes.push(<Callout key="open" t={t} lead="Property" who="developers," beats={['Sell off-plan.', 'Fill every floor.', 'Reach buyers abroad.']} />);
+
+  // Its own website, built in seconds (drawn at 30–33.5, played at 4.0–7.0)
+  if (t >= 29.9 && t < 33.6) {
+    const a = fade(t, 30, 33.6, 0.3);
+    const build = prog(t, 30.2, 32.9);
+    const secs = (build * 6.2).toFixed(1);
+    const live = t > 32.9;
+    const hero = out3(prog(t, 30.5, 31.1));
+    const sections = ['Photos', 'Floor plans', 'Location', 'Book a visit'];
+    scenes.push(
+      <div key="web" style={{ position: 'absolute', inset: 0, opacity: a, perspective: 1800 }}>
+        <p style={{ position: 'absolute', top: 70, left: 0, right: 0, textAlign: 'center', fontSize: 66, fontWeight: 600, color: '#fff', letterSpacing: '-0.03em' }}>
+          Every development gets <span style={gradText}>its own website, in seconds</span>
+        </p>
+        <div style={{ position: 'absolute', left: 120, top: 470, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+          <span style={{ width: 210, height: 210, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: `conic-gradient(${live ? '#34d399' : '#ff5a7a'} ${build * 360}deg, rgba(255,255,255,0.08) 0)`, boxShadow: live ? '0 0 60px rgba(52,211,153,0.6)' : '0 0 40px rgba(255,90,120,0.4)' }}>
+            <span style={{ width: 176, height: 176, borderRadius: 999, background: '#0b0b10', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 56, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{secs}s</span>
+          </span>
+          <span style={{ fontSize: 28, fontWeight: 700, color: live ? '#34d399' : 'rgba(255,255,255,0.6)' }}>{live ? 'Live' : 'Building…'}</span>
+        </div>
+        <Window glow={0.5 + build * 0.7} style={{ left: 470, top: 200, width: 1330, height: 800, transform: 'rotateY(-7deg) rotateX(5deg)' }}>
+          <div style={{ position: 'absolute', left: 30, right: 30, top: 24, height: 56, borderRadius: 999, background: 'rgba(20,20,26,0.9)', zIndex: 3, display: 'flex', alignItems: 'center', gap: 14, padding: '0 24px', color: '#fff', fontSize: 25 }}>
+            <span style={{ width: 14, height: 14, borderRadius: 999, background: live ? '#34d399' : 'rgba(255,255,255,0.3)' }} />
+            {typed('amaniheights.co.ke', prog(t, 31.8, 32.6))}
+            {live && <span style={{ marginLeft: 'auto', padding: '6px 16px', borderRadius: 999, background: '#34d399', color: '#04291b', fontSize: 20, fontWeight: 800 }}>Live</span>}
+          </div>
+          {/* The page fills in: photo, name, status, then its sections. */}
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 520, overflow: 'hidden', background: 'rgba(255,255,255,0.04)' }}>
+            <Pic src={IMG.tower} style={{ width: '100%', height: '100%', opacity: hero, transform: `scale(${1.1 - hero * 0.1})` }} />
+            <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(0,0,0,0.7), rgba(0,0,0,0.1) 70%)', opacity: hero }} />
+            <div style={{ position: 'absolute', left: 60, top: 190, color: '#fff' }}>
+              <span style={{ display: 'inline-flex', padding: '8px 18px', borderRadius: 999, background: '#34d399', color: '#04291b', fontSize: 22, fontWeight: 800, opacity: prog(t, 31.3, 31.6) }}>Now selling</span>
+              <p style={{ marginTop: 16, fontSize: 86, fontWeight: 700, letterSpacing: '-0.035em' }}>{typed('Amani Heights', prog(t, 30.8, 31.4))}</p>
+              <p style={{ fontSize: 28, opacity: prog(t, 31.4, 31.8) * 0.85 }}>1, 2 and 3 bedroom apartments in Westlands</p>
+            </div>
+          </div>
+          <div style={{ position: 'absolute', left: 50, right: 50, top: 560, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 18 }}>
+            {sections.map((name, i) => {
+              const p = out3(prog(t, 31.7 + i * 0.22, 32.2 + i * 0.22));
+              return (
+                <div key={name} style={{ height: 170, borderRadius: 20, background: '#1b1b22', boxShadow: '0 0 0 2px rgba(255,255,255,0.08)', opacity: p, transform: `translateY(${(1 - p) * 60}px) scale(${0.9 + p * 0.1})`,
+                  display: 'flex', alignItems: 'flex-end', padding: 20, color: '#fff', fontSize: 28, fontWeight: 700 }}>{name}</div>
+              );
+            })}
+          </div>
+        </Window>
+      </div>,
+    );
+  }
 
   // 3. Tours: a floor plan turning in 3D, a live call from abroad (4.4–7.4)
   if (t >= 4.3 && t < 7.5) {
@@ -191,5 +258,5 @@ function Frame({ t }: { t: number }) {
 }
 
 export function DevelopersFilm({ record = false }: { record?: boolean }) {
-  return <FilmPlayer length={DEVELOPERS_FILM_LENGTH} record={record} render={(t) => <Frame t={t} />} />;
+  return <FilmPlayer length={DEVELOPERS_FILM_LENGTH} record={record} render={(t) => <Frame t={cut(t)} />} />;
 }

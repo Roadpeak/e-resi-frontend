@@ -27,11 +27,13 @@ const CUT: [number, number, number, number][] = [
   [34.2, 36.3, 16.0, 17.4], // buying, renting
   [42.0, 46.0, 17.4, 20.0], // sign-off
 ];
-const cut = (t: number) => {
-  const seg = CUT.find(([, , s, e]) => t >= s && t < e) ?? CUT[CUT.length - 1];
+/** Plays scenes in new slots: [scene start, scene end, slot start, slot end]. */
+export const makeCut = (plan: [number, number, number, number][]) => (t: number) => {
+  const seg = plan.find(([, , s, e]) => t >= s && t < e) ?? plan[plan.length - 1];
   const [os, oe, ns, ne] = seg;
   return os + ((Math.min(t, ne) - ns) / (ne - ns)) * (oe - os);
 };
+const cut = makeCut(CUT);
 const W = 1920, H = 1080;
 
 // ─── Timing helpers ───────────────────────────────────────────────────────────
