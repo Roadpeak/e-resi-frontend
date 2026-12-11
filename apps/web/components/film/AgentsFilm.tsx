@@ -238,7 +238,6 @@ function Frame({ t }: { t: number }) {
   return (
     <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(120% 90% at 50% 110%, #1a0f22 0%, #07070a 55%, #000 100%)', overflow: 'hidden' }}>
       {scenes}
-      <p style={{ position: 'absolute', right: 36, bottom: 26, fontSize: 18, color: 'rgba(255,255,255,0.35)' }}>Names, homes and figures are examples.</p>
     </div>
   );
 }
