@@ -64,13 +64,13 @@ function Window({ children, glow = 1, style }: { children: React.ReactNode; glow
 }
 
 /** Centered words with a gradient pill sweeping over the key phrase. */
-function Kinetic({ t, s, e, before, key: _k, hi, after }: { t: number; s: number; e: number; before: string; key?: string; hi: string; after?: string }) {
+function Kinetic({ t, s, e, before, hi, after, size = 110 }: { t: number; s: number; e: number; before: string; hi: string; after?: string; size?: number }) {
   const a = fade(t, s, e, 0.3);
   const sweep = out3(prog(t, s + 0.55, s + 1.25));
   const lift = (1 - out3(prog(t, s, s + 0.5))) * 30;
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: a, transform: `translateY(${lift}px)` }}>
-      <p style={{ fontSize: 110, fontWeight: 600, letterSpacing: '-0.035em', color: '#fff', whiteSpace: 'nowrap' }}>
+      <p style={{ fontSize: size, fontWeight: 600, letterSpacing: '-0.035em', color: '#fff', whiteSpace: 'nowrap' }}>
         {before}{' '}
         <span style={{ position: 'relative', display: 'inline-block', padding: '0 26px' }}>
           <span style={{ position: 'absolute', inset: '6px 0', borderRadius: 999, background: GRAD, transformOrigin: 'left center', transform: `scaleX(${sweep})`, opacity: 0.95 }} />
@@ -126,7 +126,7 @@ function Frame({ t }: { t: number }) {
   }
 
   // 2. Kinetic words (4.4–7.4)
-  if (t >= 4.3 && t < 7.5) scenes.push(<Kinetic key="s2" t={t} s={4.4} e={7.4} before="Finding a home, as easy as" hi="a conversation" />);
+  if (t >= 4.3 && t < 7.5) scenes.push(<Kinetic key="s2" t={t} s={4.4} e={7.4} before="Finding a home, as easy as" hi="a conversation" size={80} />);
 
   // 3. Push into the window: the question types (7.4–11.6)
   const Q1 = '2 bedroom in Kilimani under 12M, near a good school';
@@ -205,7 +205,7 @@ function Frame({ t }: { t: number }) {
             </div>
           </div>
         </Window>
-        <div style={{ position: 'absolute', left: 1080, top: 300, opacity: pill, transform: `translateY(${(1 - pill) * 20}px) scale(${0.9 + pill * 0.1})`,
+        <div style={{ position: 'absolute', left: 1010, top: 150, opacity: pill, transform: `translateY(${(1 - pill) * 20}px) scale(${0.9 + pill * 0.1})`,
           display: 'flex', alignItems: 'center', gap: 16, padding: '22px 34px', borderRadius: 22, background: '#1b1b22', boxShadow: '0 0 0 2px rgba(255,255,255,0.12), 0 0 60px rgba(180,107,255,0.6)' }}>
           <Orb t={t} size={46} />
           <span style={{ fontSize: 30, color: '#fff' }}>Ask the Advisor: who pays stamp duty?</span>
