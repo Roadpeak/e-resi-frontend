@@ -18,8 +18,10 @@ export interface DeveloperCard {
   whatsapp: string | null;
   establishedYear: number | null;
   completedProjects: number;
-  /** Their own account, checked by e-resi. Others only have listings e-resi runs for them. */
+  /** Shows the blue badge: a checked account whose badge an admin has not paused. */
   verified: boolean;
+  /** Has its own checked account, badge or not. Others only have listings e-resi runs for them. */
+  account?: boolean;
   description: string | null;
   photos: string[];
   areas: string[];
@@ -48,6 +50,7 @@ export interface DeveloperPropertyPreview {
 export interface DeveloperProfileDetail {
   id: string;
   verified: boolean;
+  account?: boolean;
   companyName: string;
   logoUrl: string | null;
   description: string | null;

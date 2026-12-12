@@ -16,7 +16,7 @@ import { ApiError } from '../../../../../lib/api/client';
 import { InviteAgentCard } from '../../../../../components/admin/InviteAgentCard';
 import { Avatar, Card, Empty, Facts, KybMark, Loading, Note, PageHead, Row, Verified, btnInCard, btnQuiet, btnRed, card, fullName } from '../../../../../components/admin/ui';
 import { FreeAccountCard } from '../../../../../components/admin/FreeAccountCard';
-import { AgentBadgeCard } from '../../../../../components/admin/AgentBadgeCard';
+import { AgentBadgeCard } from '../../../../../components/admin/BadgeCard';
 
 const date = (v?: string | null) =>
   v ? new Date(v).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';

@@ -9,6 +9,7 @@ import { ConfirmDelete } from '../../../../../components/admin/ConfirmDelete';
 import { peopleApi } from '../../../../../lib/api/admin';
 import { ApiError } from '../../../../../lib/api/client';
 import { Avatar, Card, Loading, Chip, Empty, Facts, KybMark, Note, PageHead, Row, Verified, btnInCard, btnQuiet, btnRed, card, fullName } from '../../../../../components/admin/ui';
+import { DeveloperBadgeCard } from '../../../../../components/admin/BadgeCard';
 import { FreeAccountCard } from '../../../../../components/admin/FreeAccountCard';
 
 
@@ -143,7 +144,7 @@ export default function AdminDeveloperDetail() {
     <div>
       <PageHead back={{ href: '/admin/developers', label: 'Developers' }}
         title={dev.companyName}
-        sub={<span className="flex flex-wrap items-center gap-2">{approved ? <span className="flex items-center gap-1 font-semibold text-[var(--s-ink)]"><Verified size={16} /> Verified</span> : <KybMark status={dev.kybStatus} />}<span>·</span><span>Joined {date(dev.createdAt)}</span></span>}>
+        sub={<span className="flex flex-wrap items-center gap-2">{approved && !dev.badgeRemovedAt ? <span className="flex items-center gap-1 font-semibold text-[var(--s-ink)]"><Verified size={16} /> Verified</span> : approved ? <span className="font-semibold text-[var(--s-red-text)]">Badge paused</span> : <KybMark status={dev.kybStatus} />}<span>·</span><span>Joined {date(dev.createdAt)}</span></span>}>
         {owner && <Link href={`/admin/users/${owner.id}`} className={btnQuiet}>Open account</Link>}
         {owner && <button type="button" onClick={() => { setError(''); setConfirming(true); }} className={`${btnQuiet} !text-[var(--s-red-text)]`}>Delete</button>}
       </PageHead>
@@ -233,6 +234,7 @@ export default function AdminDeveloperDetail() {
             )}
           </Card>
 
+          <DeveloperBadgeCard developer={dev} />
           {owner?.id && <FreeAccountCard userId={owner.id} />}
           <Card title="Account owner">
             {owner ? (

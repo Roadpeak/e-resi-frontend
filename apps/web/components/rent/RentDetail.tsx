@@ -1,5 +1,6 @@
 'use client';
 
+import { VerifiedBadge } from '../social/VerifiedBadge';
 import { useEffect, useState } from 'react';
 import { PropertyMiniMap } from '../property/PropertyMiniMap';
 import Image from 'next/image';
@@ -205,7 +206,7 @@ function Home({ raw: r, listing }: { raw: Raw; listing: RentListing }) {
               <div className="mt-5 flex items-center gap-3 border-y border-[var(--s-hair)] py-4">
                 <PosterAvatar name={poster.name} imageUrl={avatarImage(poster.imageUrl, 52)} size={52} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[16.5px] font-bold">{poster.name}</p>
+                  <p className="flex items-center gap-1.5 text-[16.5px] font-bold"><span className="truncate">{poster.name}</span>{poster.verified && <VerifiedBadge size={17} />}</p>
                   <p className="truncate text-[14px] text-[var(--s-muted)]" suppressHydrationWarning>{poster.role} · {postedAgo(listing.createdAt)}</p>
                 </div>
                 {poster.href && <Link href={poster.href} className={cn(btn, grey, 'h-10 shrink-0 px-4 text-[14.5px]')}>Profile</Link>}

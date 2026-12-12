@@ -1,5 +1,6 @@
 'use client';
 
+import { VerifiedBadge } from '../social/VerifiedBadge';
 import Link from 'next/link';
 import { useState } from 'react';
 import { MessageCircle, Phone } from 'lucide-react';
@@ -50,7 +51,7 @@ export function RentCard({ listing: l, priority = false }: { listing: RentListin
     <>
       <PosterAvatar name={poster.name} imageUrl={avatarImage(poster.imageUrl, 42)} />
       <span className="min-w-0">
-        <span className="block truncate text-[15px] font-bold leading-5">{poster.name}</span>
+        <span className="flex items-center gap-1 text-[15px] font-bold leading-5"><span className="truncate">{poster.name}</span>{'verified' in poster && poster.verified && <VerifiedBadge size={15} />}</span>
         <span className="block truncate text-[13px] leading-[18px] text-[var(--s-faint)]" suppressHydrationWarning>{poster.role} · {postedAgo(l.createdAt)}</span>
       </span>
     </>

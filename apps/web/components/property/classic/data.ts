@@ -1,4 +1,4 @@
-import { agentVerified } from '../../social/VerifiedBadge';
+import { agentVerified, developerVerified } from '../../social/VerifiedBadge';
 import type { resolveBranding } from '../../../lib/branding/theme';
 import type { Property } from '../../../lib/types';
 import { typeSize } from '../../../lib/api/unit-types';
@@ -75,7 +75,7 @@ export function sellerOf(p: Property) {
   const a = p.listedByAgent;
   if (a) return { verified: agentVerified(a), name: a.displayName, image: a.photoUrl ?? a.logoUrl ?? null, role: a.kind === 'AGENCY' ? 'Agency selling this property' : 'Agent selling this property', href: `/agents/${a.id}` };
   const d = p.developer;
-  return d?.name ? { verified: false, name: d.name, image: d.logoUrl ?? null, role: ownerLabel(d).seller, href: d.id ? `/developers/${d.id}` : null } : null;
+  return d?.name ? { verified: developerVerified(d), name: d.name, image: d.logoUrl ?? null, role: ownerLabel(d).seller, href: d.id ? `/developers/${d.id}` : null } : null;
 }
 
 type Resolved = ReturnType<typeof resolveBranding>;

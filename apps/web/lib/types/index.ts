@@ -204,6 +204,9 @@ export interface Developer {
   website?: string;
   /** Set on listings e-resi runs: who the owner really is (see lib/owner-role). */
   ownerKind?: 'DEVELOPER' | 'AGENCY' | 'AGENT' | 'LANDLORD';
+  kybStatus?: string;
+  /** Set when an admin has paused the developer's verified badge. */
+  badgeRemovedAt?: string | null;
 }
 
 export interface Property {
@@ -350,7 +353,7 @@ export interface RentListing {
   /** Owner's list only: visits and leads. */
   stats?: { views: number; views30d: number; leads: number };
   /** Who the home is from, as its post shows it. */
-  postedBy?: { name: string; role: string; imageUrl: string | null; href: string | null } | null;
+  postedBy?: { name: string; role: string; imageUrl: string | null; href: string | null; verified?: boolean } | null;
   /** Public contact of whoever runs the letting, for call / WhatsApp buttons. */
   contact?: { phone?: string | null; whatsapp?: string | null; agentId?: string | null };
 }

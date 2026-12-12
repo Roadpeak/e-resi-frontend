@@ -2,7 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { agentsApi, BADGE_REQUIREMENT_LABELS, type AgentSelf } from '../../lib/api/agents';
+import { agentsApi, BADGE_REQUIREMENT_LABELS, type AgentSelf, type BadgeRequirement } from '../../lib/api/agents';
+import { apiClient } from '../../lib/api/client';
 import { uploadFile } from '../../lib/api/media';
 import { ApiError } from '../../lib/api/client';
 
@@ -14,6 +15,20 @@ const card = 'rounded-3xl border border-[#f5c6c4] bg-white p-6';
  * reviews it and gives the badge back.
  */
 export function BadgeRequestCard({ me }: { me: AgentSelf }) {
+  return <BadgePausedCard me={me} queryKey={['agent', 'me']} stays="You are still listed and can keep working."
+    submit={(body) => agentsApi.submitBadgeEvidence(body)} />;
+}
+
+interface Paused { badgeRemovedAt?: string | null; badgeRemovedReason?: string | null; badgeRequirements?: BadgeRequirement[]; badgeSubmittedAt?: string | null }
+type Evidence = { note?: string; links?: string[]; documents?: { url: string; label?: string }[] };
+
+/** The developer's version: same request, their own endpoint. */
+export function DeveloperBadgeRequestCard({ me }: { me: Paused }) {
+  return <BadgePausedCard me={me} queryKey={['developer-profile']} stays="Your developments stay live."
+    submit={(body) => apiClient.post('/users/developers/me/badge-evidence', body)} />;
+}
+
+function BadgePausedCard({ me, queryKey, stays, submit }: { me: Paused; queryKey: string[]; stays: string; submit: (body: Evidence) => Promise<unknown> }) {
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState('');
@@ -23,13 +38,13 @@ export function BadgeRequestCard({ me }: { me: AgentSelf }) {
   const [error, setError] = useState('');
 
   const send = useMutation({
-    mutationFn: () => agentsApi.submitBadgeEvidence({
+    mutationFn: () => submit({
       note: note.trim() || undefined,
       links: links.split(/\s+/).map((l) => l.trim()).filter(Boolean),
       documents: docs,
     }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['agent', 'me'] });
+      queryClient.invalidateQueries({ queryKey });
       setNote(''); setLinks(''); setDocs([]); setError('');
     },
     onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not send that'),
@@ -57,7 +72,7 @@ export function BadgeRequestCard({ me }: { me: AgentSelf }) {
   return (
     <div id="badge" className={card}>
       <h2 className="text-[18px] font-normal text-[#202124]">Your verified badge is paused</h2>
-      <p className="mt-1 text-[14px] text-[#5f6368]">You are still listed and can keep working. The blue badge comes back once we have what we asked for.</p>
+      <p className="mt-1 text-[14px] text-[#5f6368]">{stays} The blue badge comes back once we have what we asked for.</p>
       {me.badgeRemovedReason && <p className="mt-3 rounded-2xl bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">{me.badgeRemovedReason}</p>}
       {!!me.badgeRequirements?.length && (
         <ul className="mt-3 list-disc pl-5 text-[14px] text-[#202124]">

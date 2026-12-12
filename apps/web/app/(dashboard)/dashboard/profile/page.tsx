@@ -1,5 +1,6 @@
 'use client';
 
+import { DeveloperBadgeRequestCard } from '../../../../components/agent/BadgeRequestCard';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -38,6 +39,10 @@ interface DeveloperProfile {
   socials?: Socials | null;
   kybStatus: 'NOT_SUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
   onboardingSubmittedAt?: string | null;
+  badgeRemovedAt?: string | null;
+  badgeRemovedReason?: string | null;
+  badgeRequirements?: import('../../../../lib/api/agents').BadgeRequirement[];
+  badgeSubmittedAt?: string | null;
   createdAt: string;
 }
 
@@ -159,7 +164,9 @@ export default function CompanyProfilePage() {
     return <div className="flex h-64 items-center justify-center"><Loader2 size={26} className="animate-spin text-[#80868b]" /></div>;
   }
 
-  const kyb = KYB[profile.kybStatus];
+  const kyb = profile.kybStatus === 'APPROVED' && profile.badgeRemovedAt
+    ? { label: 'Badge paused', cls: 'bg-[#fce8e6] text-[#c5221f]', icon: <ShieldAlert size={14} />, note: 'Your developments stay live. Send what we asked for below to get the badge back.' }
+    : KYB[profile.kybStatus];
   const since = new Date(profile.createdAt).toLocaleDateString(dateLocale('en-KE'), { month: 'long', year: 'numeric' });
 
   return (
@@ -174,6 +181,8 @@ export default function CompanyProfilePage() {
           {tr('View public page')} <ExternalLink size={14} />
         </Link>
       </div>
+
+      <DeveloperBadgeRequestCard me={profile} />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         {/* ── Form ── */}
@@ -305,7 +314,7 @@ export default function CompanyProfilePage() {
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 truncate text-[16px] font-medium text-[#202124]">
                     {form.companyName || tr('Your company')}
-                    {profile.kybStatus === 'APPROVED' && <BadgeCheck size={16} className="shrink-0 text-[#1a73e8]" />}
+                    {profile.kybStatus === 'APPROVED' && !profile.badgeRemovedAt && <BadgeCheck size={16} className="shrink-0 text-[#1a73e8]" />}
                   </p>
                   {form.location && <p className="flex items-center gap-1 truncate text-[12.5px] text-[#5f6368]"><MapPin size={12} />{form.location}</p>}
                 </div>

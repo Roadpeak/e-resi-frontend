@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { agentsApi, BADGE_REQUIREMENT_LABELS, type AdminAgent, type BadgeRequirement } from '../../lib/api/agents';
+import { agentsApi, BADGE_REQUIREMENT_LABELS, type AdminAgent, type BadgeRequirement, type BadgeSubmission } from '../../lib/api/agents';
+import { peopleApi } from '../../lib/api/admin';
 import { ApiError } from '../../lib/api/client';
 import { Card, Verified, btnInCard, btnRed } from './ui';
 
@@ -14,7 +15,24 @@ const date = (v?: string | null) =>
  * in the directory but drops the trust mark until they send what is asked
  * for; the reason and the list go to them by notification and email.
  */
+interface BadgeSubject {
+  id: string; kybStatus: string; badgeRemovedAt?: string | null; badgeRemovedReason?: string | null;
+  badgeRequirements?: BadgeRequirement[]; badgeSubmission?: BadgeSubmission | null; badgeSubmittedAt?: string | null;
+}
+
 export function AgentBadgeCard({ agent }: { agent: AdminAgent }) {
+  return <BadgeCard subject={agent} keys={[['admin-agent', agent.id], ['admin-agents']]}
+    save={(body) => agentsApi.adminSetBadge(agent.id, body)} />;
+}
+
+export function DeveloperBadgeCard({ developer }: { developer: BadgeSubject }) {
+  return <BadgeCard subject={developer} keys={[['admin-developer', developer.id], ['admin-developers']]}
+    save={(body) => peopleApi.setDeveloperBadge(developer.id, body)} />;
+}
+
+type SaveBody = { verified: true } | { verified: false; reason: string; requirements: BadgeRequirement[] };
+
+function BadgeCard({ subject: agent, keys, save: send }: { subject: BadgeSubject; keys: string[][]; save: (body: SaveBody) => Promise<unknown> }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
@@ -22,12 +40,9 @@ export function AgentBadgeCard({ agent }: { agent: AdminAgent }) {
   const [error, setError] = useState('');
 
   const save = useMutation({
-    mutationFn: (verified: boolean) => verified
-      ? agentsApi.adminSetBadge(agent.id, { verified: true })
-      : agentsApi.adminSetBadge(agent.id, { verified: false, reason: reason.trim(), requirements: needs }),
+    mutationFn: (verified: boolean) => send(verified ? { verified: true } : { verified: false, reason: reason.trim(), requirements: needs }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-agent', agent.id] });
-      queryClient.invalidateQueries({ queryKey: ['admin-agents'] });
+      keys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
       setOpen(false); setReason(''); setNeeds([]); setError('');
     },
     onError: (e) => setError(e instanceof ApiError ? e.message : 'Could not change the badge'),
@@ -41,7 +56,7 @@ export function AgentBadgeCard({ agent }: { agent: AdminAgent }) {
     <Card title="Verified badge">
       {!paused ? (
         <>
-          <p className="flex items-center gap-1.5 text-[14px] text-[var(--s-text)]"><Verified size={16} /> Showing on their profile, listings, reels and Advisor results.</p>
+          <p className="flex items-center gap-1.5 text-[14px] text-[var(--s-text)]"><Verified size={16} /> Showing on their page, listings, reels and Advisor results.</p>
           {!open ? (
             <button type="button" onClick={() => setOpen(true)} className={`${btnInCard} mt-3 w-full justify-center !text-[var(--s-red-text)]`}>Remove badge</button>
           ) : (

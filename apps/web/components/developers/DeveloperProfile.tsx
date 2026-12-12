@@ -22,9 +22,9 @@ import { DeveloperContact } from './DeveloperPost';
 export function DeveloperProfile({ id }: { id: string }) {
   const { data: d, isLoading, isError } = useQuery({ queryKey: ['developer-profile', id], queryFn: () => developersApi.get(id), retry: false });
   const { data: homes, isLoading: homesLoading } = useProperties({ developer: d?.id ?? id, limit: 100, sortBy: 'newest' }, { enabled: !!d });
-  const { data: feed } = useQuery({ queryKey: ['reels-strip', '', `developer:${d?.id}`], queryFn: () => reelsApi.feed({ developerId: d!.id, limit: 12 }), enabled: !!d?.verified, staleTime: 2 * 60_000 });
+  const { data: feed } = useQuery({ queryKey: ['reels-strip', '', `developer:${d?.id}`], queryFn: () => reelsApi.feed({ developerId: d!.id, limit: 12 }), enabled: !!(d?.account ?? d?.verified), staleTime: 2 * 60_000 });
   // Same query as the strip on the Agents tab, so it is asked for once.
-  const { data: partners } = useQuery({ queryKey: ['public-partners', 'developer', d?.id], queryFn: () => apiClient.get<{ id: string }[]>(`/partnerships/public/developer/${d!.id}`), enabled: !!d?.verified });
+  const { data: partners } = useQuery({ queryKey: ['public-partners', 'developer', d?.id], queryFn: () => apiClient.get<{ id: string }[]>(`/partnerships/public/developer/${d!.id}`), enabled: !!(d?.account ?? d?.verified) });
   const [ask, setAsk] = useState(false);
 
   if (isLoading) return <ProfileSkeleton />;
@@ -81,7 +81,7 @@ function About({ developer: d, areas }: { developer: DeveloperProfileDetail; are
       )}
       {d.verified
         ? <p className="flex items-start gap-3 rounded-2xl bg-[#e7f5fd] p-4 text-[15px] leading-[21px]"><BadgeCheck size={22} className="shrink-0 fill-[#20a7f4] text-white" aria-hidden /> e-resi has checked this company&apos;s documents.</p>
-        : <p className="flex items-start gap-3 rounded-2xl bg-[var(--s-fill)] p-4 text-[15px] leading-[21px]"><Info size={21} className="shrink-0" aria-hidden /><span>e-resi looks after this page. Is this your company? <Link href="/contact" className="font-bold underline underline-offset-2">Ask to take it over</Link>.</span></p>}
+        : d.account ? null : <p className="flex items-start gap-3 rounded-2xl bg-[var(--s-fill)] p-4 text-[15px] leading-[21px]"><Info size={21} className="shrink-0" aria-hidden /><span>e-resi looks after this page. Is this your company? <Link href="/contact" className="font-bold underline underline-offset-2">Ask to take it over</Link>.</span></p>}
     </div>
   );
 }

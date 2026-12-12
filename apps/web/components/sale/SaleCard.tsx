@@ -1,6 +1,6 @@
 'use client';
 
-import { VerifiedBadge, agentVerified } from '../social/VerifiedBadge';
+import { VerifiedBadge, agentVerified, developerVerified } from '../social/VerifiedBadge';
 import Link from 'next/link';
 import { useState } from 'react';
 import { MapPin, MessageCircle } from 'lucide-react';
@@ -37,7 +37,7 @@ export function SaleCard({ property: p, priority = false, onMap }: {
   const agent = p.listedByAgent;
   const poster = agent
     ? { name: agent.displayName, role: 'Property agent', image: agent.logoUrl ?? agent.photoUrl, href: `/agents/${agent.id}`, verified: agentVerified(agent) }
-    : { name: p.developer?.name || 'e-resi', role: 'Developer', image: p.developer?.logoUrl, href: p.developer?.id ? `/developers/${p.developer.id}` : null, verified: false };
+    : { name: p.developer?.name || 'e-resi', role: 'Developer', image: p.developer?.logoUrl, href: p.developer?.id ? `/developers/${p.developer.id}` : null, verified: developerVerified(p.developer) };
   const who = (
     <>
       <PosterAvatar name={poster.name} imageUrl={avatarImage(poster.image, 42)} />

@@ -1,3 +1,4 @@
+import { agentVerified, developerVerified } from '../../components/social/VerifiedBadge';
 import { apiClient } from './client';
 import { uploadFile } from './media';
 import type { RentListing } from '../types';
@@ -38,8 +39,8 @@ export interface BackendRentListingItem {
   property?: { id: string; slug: string; name: string; heroImageUrl?: string | null } | null;
   media?: Array<{ id?: string; url: string; title?: string | null; type?: string }>;
   managerKind?: string;
-  managingAgent?: { id?: string; displayName?: string; photoUrl?: string | null; logoUrl?: string | null; phone?: string | null; whatsapp?: string | null } | null;
-  developer?: { id?: string | null; companyName?: string; logoUrl?: string | null; phone?: string | null; whatsapp?: string | null } | null;
+  managingAgent?: { id?: string; displayName?: string; photoUrl?: string | null; logoUrl?: string | null; phone?: string | null; whatsapp?: string | null; kybStatus?: string; badgeRemovedAt?: string | null } | null;
+  developer?: { id?: string | null; companyName?: string; logoUrl?: string | null; phone?: string | null; whatsapp?: string | null; kybStatus?: string; badgeRemovedAt?: string | null } | null;
   rentUnits: Array<{
     id?: string;
     label: string;
@@ -82,9 +83,9 @@ export function toRentListing(b: BackendRentListingItem): RentListing {
       agentId: b.managerKind === 'AGENT' ? b.managingAgent?.id ?? null : null,
     },
     postedBy: b.managerKind === 'AGENT' && b.managingAgent?.displayName
-      ? { name: b.managingAgent.displayName, role: 'Letting agent', imageUrl: b.managingAgent.photoUrl ?? b.managingAgent.logoUrl ?? null, href: b.managingAgent.id ? `/agents/${b.managingAgent.id}` : null }
+      ? { name: b.managingAgent.displayName, role: 'Letting agent', imageUrl: b.managingAgent.photoUrl ?? b.managingAgent.logoUrl ?? null, href: b.managingAgent.id ? `/agents/${b.managingAgent.id}` : null, verified: agentVerified(b.managingAgent) }
       : b.developer?.companyName
-        ? { name: b.developer.companyName, role: 'Developer', imageUrl: b.developer.logoUrl ?? null, href: b.developer.id ? `/developers/${b.developer.id}` : null }
+        ? { name: b.developer.companyName, role: 'Developer', imageUrl: b.developer.logoUrl ?? null, href: b.developer.id ? `/developers/${b.developer.id}` : null, verified: developerVerified(b.developer) }
         : null,
     id: b.id,
     slug: b.slug,

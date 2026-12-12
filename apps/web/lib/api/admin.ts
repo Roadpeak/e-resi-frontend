@@ -248,6 +248,11 @@ export interface AdminDeveloperDetail extends AdminDeveloper {
   onboardingSubmittedAt?: string | null;
   /** Uploaded document references, keyed by document type. */
   kybDocuments?: Record<string, unknown> | null;
+  badgeRemovedAt?: string | null;
+  badgeRemovedReason?: string | null;
+  badgeRequirements?: import('./agents').BadgeRequirement[];
+  badgeSubmission?: import('./agents').BadgeSubmission | null;
+  badgeSubmittedAt?: string | null;
   /**
    * How the developer proved the company exists. Documents carry a link that
    * expires in ten minutes; "legacy" submissions only ever stored file names.
@@ -297,6 +302,9 @@ export const peopleApi = {
   },
   developer: (profileId: string) =>
     apiClient.get<AdminDeveloperDetail>(`/admin/developers/${profileId}`),
+  /** Pause a developer's badge (reason + what is needed) or give it back; they stay live. */
+  setDeveloperBadge: (profileId: string, body: { verified: boolean; reason?: string; requirements?: string[] }) =>
+    apiClient.patch<AdminDeveloper>(`/admin/developers/${profileId}/badge`, body),
   reviewKyb: (profileId: string, status: string, notes?: string) =>
     apiClient.patch<AdminDeveloper>(`/admin/developers/${profileId}/kyb`, { status, notes }),
   remove: (id: string) => apiClient.delete<{ message: string }>(`/admin/users/${id}`),
