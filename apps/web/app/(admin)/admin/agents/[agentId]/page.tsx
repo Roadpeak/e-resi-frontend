@@ -16,6 +16,7 @@ import { ApiError } from '../../../../../lib/api/client';
 import { InviteAgentCard } from '../../../../../components/admin/InviteAgentCard';
 import { Avatar, Card, Empty, Facts, KybMark, Loading, Note, PageHead, Row, Verified, btnInCard, btnQuiet, btnRed, card, fullName } from '../../../../../components/admin/ui';
 import { FreeAccountCard } from '../../../../../components/admin/FreeAccountCard';
+import { AgentBadgeCard } from '../../../../../components/admin/AgentBadgeCard';
 
 const date = (v?: string | null) =>
   v ? new Date(v).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -113,7 +114,7 @@ export default function AdminAgentDetail() {
   return (
     <div>
       <PageHead back={{ href: '/admin/agents', label: 'Agents' }} title={agent.displayName}
-        sub={<span className="flex flex-wrap items-center gap-2">{approved ? <span className="flex items-center gap-1 font-semibold text-[var(--s-ink)]"><Verified size={16} /> Verified</span> : <KybMark status={agent.kybStatus} />}<span>·</span><span>{isCompany ? 'Agency' : 'Independent agent'}</span><span>·</span><span>Joined {date(agent.createdAt)}</span></span>}>
+        sub={<span className="flex flex-wrap items-center gap-2">{approved && !agent.badgeRemovedAt ? <span className="flex items-center gap-1 font-semibold text-[var(--s-ink)]"><Verified size={16} /> Verified</span> : approved ? <span className="font-semibold text-[var(--s-red-text)]">Badge paused</span> : <KybMark status={agent.kybStatus} />}<span>·</span><span>{isCompany ? 'Agency' : 'Independent agent'}</span><span>·</span><span>Joined {date(agent.createdAt)}</span></span>}>
         <a href={`/agents/${agent.id}`} target="_blank" rel="noreferrer" className={btnQuiet}>Public page</a>
         {owner?.id && <Link href={`/admin/users/${owner.id}`} className={btnQuiet}>Open account</Link>}
       </PageHead>
@@ -124,7 +125,7 @@ export default function AdminAgentDetail() {
           <section className={`${card} flex flex-wrap items-center gap-4`}>
             <Avatar name={agent.displayName} src={avatar} size={72} square={isCompany} />
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 text-[19px] font-bold text-[var(--s-ink)]">{agent.displayName}{approved && <Verified size={18} />}</p>
+              <p className="flex items-center gap-1.5 text-[19px] font-bold text-[var(--s-ink)]">{agent.displayName}{approved && !agent.badgeRemovedAt && <Verified size={18} />}</p>
               {agent.bio && <p className="mt-1 line-clamp-3 text-[14px] leading-[21px] text-[var(--s-text)]">{agent.bio}</p>}
               {agent.specialties.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{agent.specialties.map((sp: AgentSpecialty) => <span key={sp} className="rounded-full bg-[var(--s-fill)] px-2.5 py-0.5 text-[12.5px] font-medium text-[var(--s-text)]">{SPECIALTY_LABELS[sp] ?? humanise(sp)}</span>)}</div>}
             </div>
@@ -169,6 +170,7 @@ export default function AdminAgentDetail() {
 
         <div className="space-y-4">
           <div className="max-lg:hidden">{decide}</div>
+          <AgentBadgeCard agent={agent} />
           {agent.kybStatus === 'NOT_SUBMITTED' && <InviteAgentCard key={agent.id} agent={agent} />}
           <Card title="Account owner">
             {owner ? <Row href={owner.id ? `/admin/users/${owner.id}` : `/admin/users?q=${encodeURIComponent(owner.email)}`} lead={<Avatar name={fullName(owner)} size={40} />} title={fullName(owner)} sub={[owner.email, owner.phone].filter(Boolean).join(' · ')} /> : <Empty>No account linked.</Empty>}

@@ -1,5 +1,6 @@
 'use client';
 
+import { VerifiedBadge, agentVerified } from '../social/VerifiedBadge';
 import Link from 'next/link';
 import { useState } from 'react';
 import { MapPin, MessageCircle } from 'lucide-react';
@@ -35,13 +36,13 @@ export function SaleCard({ property: p, priority = false, onMap }: {
 
   const agent = p.listedByAgent;
   const poster = agent
-    ? { name: agent.displayName, role: 'Property agent', image: agent.logoUrl ?? agent.photoUrl, href: `/agents/${agent.id}` }
-    : { name: p.developer?.name || 'e-resi', role: 'Developer', image: p.developer?.logoUrl, href: p.developer?.id ? `/developers/${p.developer.id}` : null };
+    ? { name: agent.displayName, role: 'Property agent', image: agent.logoUrl ?? agent.photoUrl, href: `/agents/${agent.id}`, verified: agentVerified(agent) }
+    : { name: p.developer?.name || 'e-resi', role: 'Developer', image: p.developer?.logoUrl, href: p.developer?.id ? `/developers/${p.developer.id}` : null, verified: false };
   const who = (
     <>
       <PosterAvatar name={poster.name} imageUrl={avatarImage(poster.image, 42)} />
       <span className="min-w-0">
-        <span className="block truncate text-[15px] font-bold leading-5">{poster.name}</span>
+        <span className="flex items-center gap-1 text-[15px] font-bold leading-5"><span className="truncate">{poster.name}</span>{poster.verified && <VerifiedBadge size={15} />}</span>
         <span className="block truncate text-[13px] leading-[18px] text-[var(--s-faint)]" suppressHydrationWarning>{poster.role} · {postedAgo(p.createdAt)}</span>
       </span>
     </>

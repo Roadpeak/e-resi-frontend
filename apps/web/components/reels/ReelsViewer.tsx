@@ -1,5 +1,6 @@
 'use client';
 
+import { VerifiedBadge } from '../social/VerifiedBadge';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -393,7 +394,7 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
                           ? <img src={cdnImage(r.owner.imageUrl, 32)} alt="" className="h-full w-full object-cover" />
                           : r.owner.name.slice(0, 1)}
                       </span>
-                      <span className="text-[14.5px] font-semibold">{r.owner.name}</span>
+                      <span className="text-[14.5px] font-semibold">{r.owner.name}</span>{r.owner.verified && <VerifiedBadge size={15} />}
                     </Link>
                   )}
                   {r.caption && <p className="line-clamp-3 whitespace-pre-line text-[14px] leading-snug text-white/95">{r.caption}</p>}

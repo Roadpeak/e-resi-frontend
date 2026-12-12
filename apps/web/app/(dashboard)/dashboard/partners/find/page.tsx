@@ -11,6 +11,7 @@ import {
 import { partnershipsApi } from '../../../../../lib/api/partnerships';
 import { ApiError } from '../../../../../lib/api/client';
 import { StarRating } from '../../../../../components/directory/StarRating';
+import { VerifiedBadge } from '../../../../../components/social/VerifiedBadge';
 import { cn } from '../../../../../lib/utils';
 import { tr } from '../../../../../lib/i18n';
 
@@ -146,7 +147,7 @@ export default function FindAgents() {
                       href={`/agents/${a.id}`}
                       className="block truncate text-[15px] font-medium text-[#202124] hover:text-[#1a73e8]"
                     >
-                      {a.displayName}
+                      {a.displayName}{!a.badgeRemovedAt && <VerifiedBadge size={16} className="ml-1 -translate-y-px" />}
                     </Link>
                     <p className="truncate text-[13px] text-[#5f6368]">
                       {isCompany ? tr('Agency') : tr('Individual')}{a.location ? ` · ${a.location}` : ''}

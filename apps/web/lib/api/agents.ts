@@ -61,6 +61,8 @@ export interface Agent {
   /** Cached track record — completed deals and their summed sale values. */
   dealsCompleted: number;
   closedVolume: number;
+  /** Set when an admin has paused the blue verified badge; the agent stays listed. */
+  badgeRemovedAt?: string | null;
   /** Computed by the API from the track record: "Proven closer", "Highly rated"… */
   badges: string[];
   /** Their own website on e-resi or their connected domain, once live. Profile only. */
@@ -93,7 +95,21 @@ export interface AgentSelf extends Agent {
   kybRejectionReason: string | null;
   isListed: boolean;
   suspendedAt: string | null;
+  /** Why the badge is paused and what to send to get it back. */
+  badgeRemovedReason?: string | null;
+  badgeRequirements?: BadgeRequirement[];
+  badgeSubmission?: BadgeSubmission | null;
+  badgeSubmittedAt?: string | null;
 }
+
+export type BadgeRequirement = 'LICENCE' | 'LINK' | 'DOCUMENT' | 'OTHER';
+export const BADGE_REQUIREMENT_LABELS: Record<BadgeRequirement, string> = {
+  LICENCE: 'Practising licence',
+  LINK: 'Working link (website or social page)',
+  DOCUMENT: 'Supporting document',
+  OTHER: 'Other (see the note)',
+};
+export interface BadgeSubmission { note: string; links: string[]; documents: { url: string; label: string }[] }
 
 /**
  * An agent as an admin sees them: the full record plus the owning user, so a
@@ -381,6 +397,14 @@ export const agentsApi = {
     apiClient.patch<AdminAgent>(`/agents/admin/${id}/review`, { status, rejectionReason }),
 
   /** Show or hide in the public directory, independent of verification. */
+  /** Pause the badge (with a reason and what is needed) or give it back. The agent stays listed. */
+  adminSetBadge: (id: string, body: { verified: true } | { verified: false; reason: string; requirements: BadgeRequirement[] }) =>
+    apiClient.patch<AdminAgent>(`/agents/admin/${id}/badge`, body),
+
+  /** Agent: answer a badge request with links, documents and a note. */
+  submitBadgeEvidence: (body: { note?: string; links?: string[]; documents?: { url: string; label?: string }[] }) =>
+    apiClient.post<AgentSelf>('/agents/me/badge-evidence', body),
+
   adminSetListed: (id: string, isListed: boolean) =>
     apiClient.patch<AdminAgent>(`/agents/admin/${id}/listing`, { isListed }),
 };

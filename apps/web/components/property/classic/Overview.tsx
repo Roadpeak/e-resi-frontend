@@ -1,5 +1,6 @@
 'use client';
 
+import { VerifiedBadge } from '../../social/VerifiedBadge';
 import { useState } from 'react';
 import Link from 'next/link';
 import { avatarImage } from '../../../lib/media/cdn';
@@ -21,7 +22,7 @@ function Face({ name, image, size }: { name: string; image?: string | null; size
 function Seller({ property }: { property: Property }) {
   const s = sellerOf(property);
   if (!s) return null;
-  const body = <><Face name={s.name} image={s.image} size={52} /><span className="min-w-0"><span className="block truncate text-[17px] font-semibold">{s.name}</span><span className="block text-[15px] text-[#63635f]">{s.role}</span></span></>;
+  const body = <><Face name={s.name} image={s.image} size={52} /><span className="min-w-0"><span className="flex items-center gap-1.5 text-[17px] font-semibold"><span className="truncate">{s.name}</span>{s.verified && <VerifiedBadge size={17} />}</span><span className="block text-[15px] text-[#63635f]">{s.role}</span></span></>;
   return s.href ? <Link href={s.href} className="flex items-center gap-3.5 hover:opacity-75">{body}</Link> : <div className="flex items-center gap-3.5">{body}</div>;
 }
 

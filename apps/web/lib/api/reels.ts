@@ -29,7 +29,7 @@ export interface Reel {
   createdAt: string;
   likedByMe: boolean;
   link: ReelLink | null;
-  owner: { kind: 'AGENT' | 'DEVELOPER'; id: string; name: string; imageUrl: string | null; href: string } | null;
+  owner: { kind: 'AGENT' | 'DEVELOPER'; id: string; name: string; imageUrl: string | null; href: string; verified?: boolean } | null;
 }
 
 export interface ReelComment {

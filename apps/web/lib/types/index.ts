@@ -222,6 +222,7 @@ export interface Property {
   listedByAgent?: {
     id: string; kind: string; displayName: string; logoUrl?: string | null; photoUrl?: string | null;
     phone?: string | null; whatsapp?: string | null; email?: string | null; kybStatus?: string;
+    badgeRemovedAt?: string | null;
   } | null;
   address: Address;
   heroVideoUrl?: string;

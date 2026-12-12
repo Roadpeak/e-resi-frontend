@@ -10,7 +10,7 @@ export function AgentPost({ agent: a }: { agent: Agent }) {
     [a.dealsCompleted, a.dealsCompleted === 1 ? 'home closed' : 'homes closed'],
   ].filter(([n]) => !!n).slice(0, 3) as [number, string][];
   return (
-    <PersonCard href={`/agents/${a.id}`} name={a.displayName} image={a.logoUrl ?? a.photoUrl} verified facts={facts} reels={!!show?.reels}
+    <PersonCard href={`/agents/${a.id}`} name={a.displayName} image={a.logoUrl ?? a.photoUrl} verified={!a.badgeRemovedAt} facts={facts} reels={!!show?.reels}
       meta={[roleOf(a), a.serviceAreas.slice(0, 2).join(', ') || a.location].filter(Boolean).join(' · ')}
       about={a.bio?.trim() || a.specialties.map((s) => SPECIALTY_LABELS[s]).join(', ')}
       rating={{ average: a.ratingAverage, count: a.ratingCount }} />

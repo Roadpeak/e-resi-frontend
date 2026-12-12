@@ -69,6 +69,21 @@ export function AgentStatusBanner({ onlyIssues = false }: { /** Say nothing when
     );
   }
 
+  // Listed, but an admin paused the blue badge and asked for something.
+  if (me.badgeRemovedAt) {
+    return (
+      <Banner
+        tone="warn"
+        icon={<AlertTriangle size={16} />}
+        title="Your verified badge is paused"
+        body={me.badgeSubmittedAt
+          ? 'Thanks, we have what you sent and are reviewing it. You are still listed.'
+          : `${me.badgeRemovedReason ?? 'We need a little more to keep your badge.'} You are still listed.`}
+        cta={me.badgeSubmittedAt ? undefined : { label: 'Send what is needed', href: '/agent/profile#badge' }}
+      />
+    );
+  }
+
   if (onlyIssues) return null;
 
   return (

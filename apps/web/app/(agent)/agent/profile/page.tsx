@@ -15,6 +15,7 @@ import {
 import { uploadFile } from '../../../../lib/api/media';
 import { ApiError } from '../../../../lib/api/client';
 import { AgentStatusBanner } from '../../../../components/agent/AgentStatusBanner';
+import { BadgeRequestCard } from '../../../../components/agent/BadgeRequestCard';
 import { cn } from '../../../../lib/utils';
 
 const cardCls = 'rounded-3xl border border-[#dadce0] bg-white p-6';
@@ -101,6 +102,8 @@ export default function AgentProfilePage() {
       </div>
 
       <AgentStatusBanner />
+
+      <BadgeRequestCard me={me} />
 
       <AvatarCard me={me} isCompany={isCompany} />
 
