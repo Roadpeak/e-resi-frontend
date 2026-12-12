@@ -22,10 +22,11 @@ import { BROWSE_RETURN_KEY } from '../property/BackToBrowse';
 import { RentCardSkeleton as PostSkeleton } from '../rent/RentCard';
 import { ReelsStrip } from '../reels/ReelsStrip';
 import { areasOf, rentLabel } from '../rent/rent-filter';
-import { Bright, Empty, PhoneReels, ReelsStory, ReelsTile, Story, grid, pill, quiet, solid, storyRow, white } from '../social/feed';
+import { Bright, Empty, PhoneReels, ReelsStory, Story, grid, pill, quiet, solid, storyRow, white } from '../social/feed';
 import { Pagination } from '../ui/Pagination';
 import { SaleCard } from './SaleCard';
 import { DemoCard } from '../demo/DemoCard';
+import { GridFillers } from './GridFillers';
 import { SaleFilterSheet } from './SaleFilterSheet';
 import { SaleMap } from './SaleMap';
 import { MapButton } from './MapButton';
@@ -116,7 +117,8 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
     return near ? mixed.sort((a, b) => (a.distanceRing ?? 999) - (b.distanceRing ?? 999)) : mixed;
   }, [data, sorted, near, seed, page]);
 
-  const row = shown.length > 6 && shown.length % 3 === 0;
+  // The demo card takes the first place, so a strip after the demo and five homes (or seven) closes complete rows.
+  const row = shown.length > 6;
 
   const active = activeCount(filters, lockedCategory);
   const narrowed = active > 0 || !!filters.query;
@@ -194,12 +196,13 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
                 <SaleCard property={p} priority={i === 0} onMap={() => setMap({ focus: p.id })} />
                 {i === 0 && <PhoneReels deal="SALE" />}
                 {/* A reel stands in the grid where that leaves no gap at the end; a full grid gets a row of them. */}
-                {!row && i === Math.min(1, shown.length - 1) && <ReelsTile deal="SALE" />}
-                {/* After two full rows: six cards in the 2- and 3-column grid, eight in the 4-column one. */}
-                {row && i === 5 && <div className="col-span-full hidden sm:block min-[1380px]:hidden"><ReelsStrip deal="SALE" title="Reels" tone="plain" /></div>}
-                {row && i === 7 && <div className="col-span-full hidden min-[1380px]:block"><ReelsStrip deal="SALE" title="Reels" tone="plain" /></div>}
+                {/* After full rows: the demo card and five homes in the 2- and 3-column grid (six places), the demo and seven in the 4-column one (eight). */}
+                {row && i === 4 && <div className="col-span-full hidden sm:block min-[1380px]:hidden"><ReelsStrip deal="SALE" title="Reels" tone="plain" /></div>}
+                {row && i === 6 && <div className="col-span-full hidden min-[1380px]:block"><ReelsStrip deal="SALE" title="Reels" tone="plain" /></div>}
               </Fragment>
             ))}
+            {/* The demo card plus the homes rarely fill the last row; close it so the grid ends square. */}
+            <GridFillers count={shown.length + 1} onMap={() => setMap({ focus: null })} />
           </div>
           {/* Unfiltered pages have their own addresses; filtered ones turn in place. */}
           <Pagination page={page} totalPages={pages} hrefBase={narrowed || sorted ? undefined : basePath}
