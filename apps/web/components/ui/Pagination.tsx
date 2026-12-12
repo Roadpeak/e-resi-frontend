@@ -42,9 +42,11 @@ export function Pagination({
 }) {
   if (totalPages <= 1) return null;
 
+  // A new page starts at the top, whether it has its own address or turns in place.
+  const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const go = (p: number) => {
     const next = Math.min(Math.max(1, p), totalPages);
-    if (next !== page) onChange?.(next);
+    if (next !== page) { onChange?.(next); toTop(); }
   };
   const href = (p: number) => (p <= 1 ? hrefBase! : `${hrefBase}?page=${p}`);
   const navBtn = 'flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition-colors hover:border-gray-300 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-gray-200';
@@ -57,19 +59,19 @@ export function Pagination({
     return (
       <nav aria-label="Pagination" className={cn('mt-10 flex items-center justify-center gap-1.5', className)}>
         {page > 1
-          ? <Link href={href(page - 1)} rel="prev" aria-label="Previous page" className={navBtn}><ChevronLeft size={16} /></Link>
+          ? <Link href={href(page - 1)} scroll={false} onClick={toTop} rel="prev" aria-label="Previous page" className={navBtn}><ChevronLeft size={16} /></Link>
           : <span aria-hidden className={cn(navBtn, 'cursor-not-allowed opacity-40')}><ChevronLeft size={16} /></span>}
         {pageItems(page, totalPages).map((item, i) =>
           item === 'gap' ? (
             <span key={`gap-${i}`} className="px-1 text-sm text-gray-400">…</span>
           ) : (
-            <Link key={item} href={href(item)} aria-current={item === page ? 'page' : undefined} className={numCls(item === page)}>
+            <Link key={item} href={href(item)} scroll={false} onClick={toTop} aria-current={item === page ? 'page' : undefined} className={numCls(item === page)}>
               {item}
             </Link>
           ),
         )}
         {page < totalPages
-          ? <Link href={href(page + 1)} rel="next" aria-label="Next page" className={navBtn}><ChevronRight size={16} /></Link>
+          ? <Link href={href(page + 1)} scroll={false} onClick={toTop} rel="next" aria-label="Next page" className={navBtn}><ChevronRight size={16} /></Link>
           : <span aria-hidden className={cn(navBtn, 'cursor-not-allowed opacity-40')}><ChevronRight size={16} /></span>}
       </nav>
     );

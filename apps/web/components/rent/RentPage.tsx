@@ -136,7 +136,7 @@ function Feed({ all, loading, searching, heading, category, initialPage, basePat
             ))}
           </div>
           <Pagination page={page} totalPages={pages} hrefBase={basePath && pristine ? basePath : undefined}
-            onChange={(p) => { setPage(p); top.current?.scrollIntoView({ behavior: 'smooth' }); }} />
+            onChange={setPage} />
         </>
       )}
 

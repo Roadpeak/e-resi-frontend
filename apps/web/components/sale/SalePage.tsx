@@ -206,7 +206,7 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
           </div>
           {/* Unfiltered pages have their own addresses; filtered ones turn in place. */}
           <Pagination page={page} totalPages={pages} hrefBase={narrowed || sorted ? undefined : basePath}
-            onChange={(n) => { setPage(n); top.current?.scrollIntoView({ behavior: 'smooth' }); }} />
+            onChange={setPage} />
         </>
       )}
 
