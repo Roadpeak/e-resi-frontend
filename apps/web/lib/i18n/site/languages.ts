@@ -18,7 +18,7 @@ export type SiteLanguage = (typeof SITE_LANGUAGES)[number]['code'];
  * Languages whose hand-written dictionary (public/i18n) is complete enough to
  * offer. Add a code here once `node scripts/site-i18n.cjs check` shows it full.
  */
-export const READY: SiteLanguage[] = [];
+export const READY: SiteLanguage[] = ['zh', 'de', 'fr', 'es', 'pt', 'ar', 'ru', 'ja', 'sw'];
 
 /** The languages people can pick: English and every ready one. */
 export const PICKABLE = SITE_LANGUAGES.filter((l) => l.code === 'en' || READY.includes(l.code));
