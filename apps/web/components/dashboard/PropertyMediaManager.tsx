@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, ImagePlus, Loader2, Trash2 } from 'lucide-react';
+import { Building2, Clapperboard, ImagePlus, Loader2, Trash2 } from 'lucide-react';
 import { apiClient, ApiError } from '../../lib/api/client';
 import { uploadFile, type UploadProgress } from '../../lib/api/media';
 import { FilmsCard, Photos360Card } from './ToursManager';
@@ -24,6 +24,7 @@ interface MediaAsset {
 export function PropertyMediaManager({
   slug,
   heroImageUrl,
+  heroVideoUrl,
   /**
    * Whether the person editing is e-resi staff.
    *
@@ -36,10 +37,12 @@ export function PropertyMediaManager({
 }: {
   slug: string;
   heroImageUrl?: string | null;
+  heroVideoUrl?: string | null;
   isAdmin?: boolean;
 }) {
   return (
     <div className="space-y-6">
+      <HeroVideoCard slug={slug} current={heroVideoUrl ?? null} poster={heroImageUrl ?? null} />
       <GalleryCard slug={slug} />
       <AreaPhotosCard slug={slug} />
       <LogoCard slug={slug} heroImageUrl={heroImageUrl} />
@@ -299,6 +302,80 @@ function GalleryCard({ slug }: { slug: string }) {
             ))}
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+/* ── Hero video ─────────────────────────────────────────────────── */
+
+/**
+ * A film for the top of the property page, in place of the first photo. The
+ * cover photo stays as its poster, shown while the video loads and on slow
+ * connections. Every page design already plays it once it is set.
+ */
+function HeroVideoCard({ slug, current, poster }: { slug: string; current: string | null; poster: string | null }) {
+  const queryClient = useQueryClient();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [url, setUrl] = useState(current);
+  const [progress, setProgress] = useState<UploadProgress | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function save(next: string | null) {
+    await apiClient.patch(`/properties/${slug}`, { heroVideoUrl: next });
+    setUrl(next);
+    queryClient.invalidateQueries({ queryKey: ['property', slug] });
+    queryClient.invalidateQueries({ queryKey: ['dash-property', slug] });
+  }
+
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    if (!file.type.startsWith('video/')) { setError(tr('Choose a video file (MP4 or MOV).')); return; }
+    setBusy(true);
+    try {
+      const uploaded = await uploadFile(file, 'tours', { onProgress: setProgress });
+      await save(uploaded.url);
+    } catch (err) {
+      setError(err instanceof ApiError ? tr(err.message) : tr('The video could not be uploaded. Try again.'));
+    } finally {
+      setBusy(false);
+      setProgress(null);
+      if (inputRef.current) inputRef.current.value = '';
+    }
+  }
+
+  return (
+    <div className="rounded-3xl border border-[#dadce0] bg-white p-6">
+      <h3 className="text-[18px] font-normal text-[#202124]">{tr('Hero video')}</h3>
+      <p className="text-sm text-[#5f6368]">{tr('A short film that plays at the top of your property page instead of the first photo. It plays muted and on a loop; your cover photo shows while it loads.')}</p>
+      <input ref={inputRef} type="file" accept="video/mp4,video/quicktime,video/webm,video/*" className="hidden" onChange={handleFile} />
+      <div className="mt-4 flex flex-wrap items-start gap-4">
+        <div className="relative flex aspect-video w-64 items-center justify-center overflow-hidden rounded-2xl border border-[#dadce0] bg-[#f8f9fa]">
+          {url
+            ? <video src={url} poster={poster ?? undefined} muted loop autoPlay playsInline className="h-full w-full object-cover" />
+            : <Clapperboard size={24} className="text-[#80868b]" />}
+          {busy && <span className="absolute inset-0 flex items-center justify-center bg-white/70"><Loader2 size={20} className="animate-spin text-[#1a73e8]" /></span>}
+        </div>
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => inputRef.current?.click()} disabled={busy}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] bg-white px-4 py-2 text-[14px] font-medium text-[#1a73e8] transition-colors hover:bg-[#f8fbff] disabled:opacity-50 cursor-pointer">
+              <Clapperboard size={14} /> {url ? tr('Replace video') : tr('Upload video')}
+            </button>
+            {url && !busy && (
+              <button type="button" onClick={() => void save(null).catch(() => setError(tr('Could not remove the video.')))}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#dadce0] px-4 py-2 text-[14px] font-medium text-[#c5221f] transition-colors hover:bg-[#fce8e6] cursor-pointer">
+                <Trash2 size={14} /> {tr('Remove')}
+              </button>
+            )}
+          </div>
+          {progress && <UploadProgressBar progress={progress} />}
+          <p className="text-[13px] text-[#80868b]">{tr('Landscape, 15 to 60 seconds, MP4 works best. Keep it free of text and logos so it looks right on phones.')}</p>
+          {error && <p className="text-[13px] text-[#c5221f]">{error}</p>}
+        </div>
       </div>
     </div>
   );

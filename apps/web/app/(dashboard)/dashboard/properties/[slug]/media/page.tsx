@@ -9,7 +9,7 @@ export default function PropertyMediaPage({ params }: { params: Promise<{ slug: 
   const { slug } = use(params);
   return (
     <PropertySubpage slug={slug} title={tr('Media')} description={tr('Gallery images, logo and the videos behind your tours.')}>
-      {(p) => <PropertyMediaManager slug={p.slug} heroImageUrl={p.heroImageUrl} />}
+      {(p) => <PropertyMediaManager slug={p.slug} heroImageUrl={p.heroImageUrl} heroVideoUrl={p.heroVideoUrl} />}
     </PropertySubpage>
   );
 }

@@ -25,6 +25,7 @@ import { areasOf, rentLabel } from '../rent/rent-filter';
 import { Bright, Empty, PhoneReels, ReelsStory, ReelsTile, Story, grid, pill, quiet, solid, storyRow, white } from '../social/feed';
 import { Pagination } from '../ui/Pagination';
 import { SaleCard } from './SaleCard';
+import { DemoCard } from '../demo/DemoCard';
 import { SaleFilterSheet } from './SaleFilterSheet';
 import { SaleMap } from './SaleMap';
 import { MapButton } from './MapButton';
@@ -188,6 +189,8 @@ function Feed({ lockedCategory, heading, initialPage, basePath, initialFilters, 
           <div className={cn(grid, 'transition-opacity', isPlaceholderData && 'opacity-60')}>
             {shown.map((p, i) => (
               <Fragment key={p.id}>
+                {/* The first card is the property on autopilot: a guided demo of everything a listing can do. */}
+                {i === 0 && <DemoCard />}
                 <SaleCard property={p} priority={i === 0} onMap={() => setMap({ focus: p.id })} />
                 {i === 0 && <PhoneReels deal="SALE" />}
                 {/* A reel stands in the grid where that leaves no gap at the end; a full grid gets a row of them. */}

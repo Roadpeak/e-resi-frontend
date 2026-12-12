@@ -20,6 +20,7 @@ export interface SubpageProperty {
   status: string;
   currency: string;
   heroImageUrl?: string | null;
+  heroVideoUrl?: string | null;
   latitude?: number | null;
   longitude?: number | null;
   customDomain?: string | null;

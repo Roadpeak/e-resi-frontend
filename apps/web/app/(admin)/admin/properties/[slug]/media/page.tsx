@@ -9,6 +9,7 @@ import { DigitalTwinManager } from '../../../../../../components/admin/DigitalTw
 import { apiClient } from '../../../../../../lib/api/client';
 
 interface PropertyDetail {
+  heroVideoUrl?: string | null;
   slug: string;
   name: string;
   status: string;
@@ -116,7 +117,7 @@ export default function AdminPropertyMedia({ params }: { params: Promise<{ slug:
       </div>
 
       {tab === 'media' ? (
-        <PropertyMediaManager slug={property.slug} heroImageUrl={property.heroImageUrl} isAdmin />
+        <PropertyMediaManager slug={property.slug} heroImageUrl={property.heroImageUrl} heroVideoUrl={property.heroVideoUrl} isAdmin />
       ) : (
         <DigitalTwinManager slug={property.slug} />
       )}
