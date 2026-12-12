@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MaterialIcon } from '../dashboard/MaterialIcon';
@@ -9,6 +10,7 @@ import { useState as useStateReact } from 'react';
 import { propertiesApi } from '../../lib/api/properties';
 import { parseHumanNumber } from '../../lib/parse-number';
 import { partnershipsApi } from '../../lib/api/partnerships';
+import { chatApi } from '../../lib/api/chat';
 import { ApiError } from '../../lib/api/client';
 import { formatPrice, cn } from '../../lib/utils';
 import { dateLocale, tr } from '../../lib/i18n';
@@ -56,6 +58,15 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
   });
 
   const backHref = side === 'agent' ? '/agent/partners' : '/dashboard/partners';
+  const router = useRouter();
+
+  // One thread per partnership, shared by both sides: opening it again
+  // resumes the same conversation in each side's own inbox.
+  const chat = useMutation({
+    mutationFn: () => chatApi.start({ partnershipId }),
+    onSuccess: (c) => router.push(side === 'agent' ? `/agent/messages?conversation=${c.id}` : `/dashboard/messages?c=${c.id}`),
+    onError: (e) => setError(e instanceof ApiError ? tr(e.message) : tr('Could not open the chat')),
+  });
 
   const end = useMutation({
     mutationFn: () => partnershipsApi.end(partnershipId),
@@ -168,7 +179,18 @@ export function PartnershipDetail({ partnershipId, side }: Props) {
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {p.status === 'ACTIVE' && (
+            <button
+              type="button"
+              onClick={() => { setError(''); chat.mutate(); }}
+              disabled={chat.isPending}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#1a73e8] px-4 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#1765cc] disabled:opacity-40 cursor-pointer"
+            >
+              <MaterialIcon name="chat" className="text-[16px]" />
+              {chat.isPending ? tr('Opening…') : tr('Message {name}', { name: partnerName ?? tr('Partner') })}
+            </button>
+          )}
           {partnerHref && (
             <a
               href={partnerHref}

@@ -34,6 +34,8 @@ export interface Conversation {
   rentListingId?: string | null;
   /** Set when the thread is with an agent rather than about a listing. */
   agentId?: string | null;
+  /** Set on a developer and agent's chat about their partnership. */
+  partnershipId?: string | null;
   /** Set once the business side captured the other party as a lead. */
   leadDealId?: string | null;
   leadInquiryId?: string | null;
@@ -60,7 +62,7 @@ export const chatApi = {
       {},
     ),
 
-  start: (opts: { propertySlug?: string; rentListingSlug?: string; agentId?: string }) =>
+  start: (opts: { propertySlug?: string; rentListingSlug?: string; agentId?: string; partnershipId?: string }) =>
     apiClient.post<Conversation>('/chat/conversations', opts),
   list: () => apiClient.get<Conversation[]>('/chat/conversations'),
   messages: (conversationId: string) =>
