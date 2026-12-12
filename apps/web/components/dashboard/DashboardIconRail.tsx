@@ -27,6 +27,7 @@ const NAV: SideRailItem[] = [
   { label: 'Agent Partners', href: '/dashboard/partners', icon: 'handshake', group: 'Agents' },
   { label: 'Agent Deals', href: '/dashboard/deals', icon: 'payments', group: 'Agents' },
   { label: 'Mandates', href: '/dashboard/mandates', icon: 'campaign', group: 'Agents' },
+  { label: 'Website', href: '/dashboard/website', icon: 'language', group: 'Marketing' },
   { label: 'Reels', href: '/dashboard/reels', icon: 'smart_display', group: 'Marketing' },
   { label: 'Performance', href: '/dashboard/performance', icon: 'query_stats', group: 'Marketing' },
   { label: 'Analytics', href: '/dashboard/analytics', icon: 'monitoring', group: 'Marketing' },

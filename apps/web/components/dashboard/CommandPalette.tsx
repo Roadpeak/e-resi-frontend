@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   UserSearch,
   BadgeCheck, BarChart3, Building2, CalendarDays, DoorOpen, FileText,
-  Home, LayoutDashboard, MessageSquare, MessagesSquare, Plus, Receipt, Search, Settings,
+  Home, LayoutDashboard, MessageSquare, MessagesSquare, Plus, Receipt, Search, Settings, Globe,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useMyProperties } from '../../lib/api/queries';
@@ -24,6 +24,7 @@ const PAGES = [
   { label: 'Documents', href: '/dashboard/documents', icon: FileText },
   { label: 'Billing', href: '/dashboard/billing', icon: Receipt },
   { label: 'Company Profile', href: '/dashboard/profile', icon: BadgeCheck },
+  { label: 'Your website', href: '/dashboard/website', icon: Globe },
   { label: 'Settings', href: '/dashboard/settings', icon: Settings },
   { label: 'Add Development', href: '/dashboard/developments/new', icon: Plus },
 ];
