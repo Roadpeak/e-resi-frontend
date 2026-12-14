@@ -28,7 +28,8 @@ export default function AdminUserPage() {
   const failed = (e: unknown) => setNote({ ok: false, text: e instanceof ApiError ? e.message : 'That didn’t work. Try again.' });
 
   const suspend = useMutation({ mutationFn: (on: boolean) => peopleApi.suspend(id, on, on ? reason.trim() || undefined : undefined), onSuccess: (r) => { setSuspending(false); setReason(''); done(r.isActive ? 'Account reinstated.' : 'Account suspended.'); }, onError: failed });
-  const role = useMutation({ mutationFn: (r: string) => peopleApi.setRole(id, r), onSuccess: (r) => done(`Now a ${words(r.role).toLowerCase()}.`), onError: failed });
+  const [nextRole, setNextRole] = useState('');
+  const role = useMutation({ mutationFn: (r: string) => peopleApi.setRole(id, r), onSuccess: (r) => { setNextRole(''); done(`Now ${/^[AEIOU]/.test(r.role) ? 'an' : 'a'} ${words(r.role).toLowerCase()}. We emailed them about the change.`); }, onError: failed });
   const verify = useMutation({ mutationFn: () => peopleApi.verify(id), onSuccess: () => done('Email marked as confirmed.'), onError: failed });
   const remove = useMutation({ mutationFn: () => peopleApi.remove(id), onSuccess: () => { void qc.invalidateQueries({ queryKey: ['admin-users'] }); router.push('/admin/users'); } });
 
@@ -89,10 +90,26 @@ export default function AdminUserPage() {
             </div>
             <label className="mt-4 block">
               <span className="mb-1.5 block text-[13.5px] font-semibold text-[var(--s-muted)]">Role</span>
-              <select value={u.role} disabled={role.isPending} onChange={(e) => role.mutate(e.target.value)} className="h-10 w-full cursor-pointer rounded-lg border bg-[var(--s-fill)] px-3 text-[15px]">
+              <select value={nextRole || u.role} disabled={role.isPending} onChange={(e) => setNextRole(e.target.value === u.role ? '' : e.target.value)} className="h-10 w-full cursor-pointer rounded-lg border bg-[var(--s-fill)] px-3 text-[15px]">
                 {ROLES.map((r) => <option key={r} value={r}>{words(r)}</option>)}
               </select>
             </label>
+            {nextRole && (
+              <div className="mt-3 rounded-xl bg-[var(--s-fill)] p-4">
+                <p className="text-[14.5px] leading-snug">
+                  Change {u.firstName || 'them'} from {words(u.role).toLowerCase()} to {words(nextRole).toLowerCase()}?{' '}
+                  {nextRole === 'DEVELOPER' ? 'Their developer dashboard opens with a company profile to complete and verify.'
+                    : nextRole === 'AGENT' ? 'Their agent dashboard opens with a profile to complete and verify.'
+                    : nextRole === 'ADMIN' ? 'They get full access to this admin console.'
+                    : 'They keep their saved homes and messages.'}
+                  {nextRole !== 'ADMIN' && ' We email and notify them.'}
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" disabled={role.isPending} onClick={() => role.mutate(nextRole)} className="h-9 cursor-pointer rounded-full bg-black px-4 text-[14px] font-semibold text-white disabled:opacity-50">{role.isPending ? 'Changing…' : 'Change role'}</button>
+                  <button type="button" onClick={() => setNextRole('')} className="h-9 cursor-pointer rounded-full px-4 text-[14px] font-semibold">Cancel</button>
+                </div>
+              </div>
+            )}
           </Card>
 
           {(business || u.agentProfile || u.staffMembership) && (
