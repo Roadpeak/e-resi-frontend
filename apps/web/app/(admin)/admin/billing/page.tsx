@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { PdfButton } from '../../../../components/admin/PdfButton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { adminApi, adminBillingApi, type AdminPayment } from '../../../../lib/api/admin';
 import { ApiError } from '../../../../lib/api/client';
@@ -17,6 +18,7 @@ export default function AdminBilling() {
   const qc = useQueryClient();
   const [status, setStatus] = useState('');
   const [range, setRange] = useState('90');
+  const ref = useRef<HTMLDivElement>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const { data: summary } = useQuery({ queryKey: ['admin-billing-summary'], queryFn: adminBillingApi.summary });
   const { data: trends } = useQuery({ queryKey: ['admin-trends', Number(range)], queryFn: () => adminApi.trends(Number(range)) });
@@ -33,9 +35,10 @@ export default function AdminBilling() {
     .map(([label, value]) => ({ label: words(label), value })).sort((a, b) => b.value - a.value);
 
   return (
-    <div>
+    <div ref={ref}>
       <PageHead title="Billing" sub="Money coming in, and every payment.">
-        <Link href="/admin/billing/invoices" className={btnInCard}>Invoices</Link>
+        <Link href="/admin/billing/invoices" className={btnInCard} data-pdf-hide>Invoices</Link>
+        <PdfButton target={ref} title="Payments" period={`Chart: last ${range === '365' ? 'year' : `${range} days`} · Payments: ${FILTERS.find((f) => f.key === status)?.label ?? 'All'}`} />
       </PageHead>
       <Note note={note} />
 
@@ -67,8 +70,8 @@ export default function AdminBilling() {
               { label: 'Status', cell: (p) => <Chip status={p.status} tone={p.status === 'COMPLETED' ? 'good' : undefined}>{p.status === 'COMPLETED' ? 'Paid' : undefined}</Chip> },
               { label: 'When', hideSm: true, cell: (p) => <span className="text-[var(--s-muted)]">{day(p.createdAt)}</span> },
               { label: '', className: 'text-right', cell: (p) => (
-                p.status === 'FAILED' ? <button type="button" onClick={() => retry.mutate(p.id)} className={btnInCard}>Try again</button>
-                  : p.status === 'COMPLETED' ? <button type="button" onClick={() => { if (window.confirm(`Mark ${money(p.amount, p.currency)} as refunded?`)) refund.mutate(p.id); }} className={`${btnInCard} !text-[var(--s-red-text)]`}>Refund</button> : null
+                p.status === 'FAILED' ? <button type="button" data-pdf-hide onClick={() => retry.mutate(p.id)} className={btnInCard}>Try again</button>
+                  : p.status === 'COMPLETED' ? <button type="button" data-pdf-hide onClick={() => { if (window.confirm(`Mark ${money(p.amount, p.currency)} as refunded?`)) refund.mutate(p.id); }} className={`${btnInCard} !text-[var(--s-red-text)]`}>Refund</button> : null
               ) },
             ]} />
         )}

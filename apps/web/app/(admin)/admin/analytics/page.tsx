@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { PdfButton } from '../../../../components/admin/PdfButton';
 import { useQuery } from '@tanstack/react-query';
 import { adminOpsApi, type AdminFunnel } from '../../../../lib/api/admin';
 import { StudioPills } from '../../../../components/studio/studio';
@@ -20,6 +21,7 @@ type View = (typeof VIEWS)[number]['key'];
 export default function AdminAnalytics() {
   const [days, setDays] = useState('30');
   const [view, setView] = useState<View>('leads');
+  const ref = useRef<HTMLDivElement>(null);
   const { data, isLoading } = useQuery({ queryKey: ['admin-funnel', days], queryFn: () => adminOpsApi.funnel(Number(days)), placeholderData: (p) => p });
 
   if (isLoading || !data) return <Loading />;
@@ -33,10 +35,12 @@ export default function AdminAnalytics() {
     money: [{ key: 'revenue', label: 'Money in', values: col('revenue'), format: (n: number) => money(n) }],
   }[view];
 
+  const periodLabel = ({ '7': 'Last 7 days', '30': 'Last 30 days', '90': 'Last 90 days', '365': 'Last year' } as Record<string, string>)[days];
   return (
-    <div>
+    <div ref={ref}>
       <PageHead title="Analytics" sub="How people find homes on e-resi, and what they do next.">
         <StudioPills onGround label="Period" value={days} onChange={setDays} options={[{ key: '7', label: '7 days' }, { key: '30', label: '30 days' }, { key: '90', label: '90 days' }, { key: '365', label: 'Year' }]} />
+        <PdfButton target={ref} title="Analytics" period={periodLabel} />
       </PageHead>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
