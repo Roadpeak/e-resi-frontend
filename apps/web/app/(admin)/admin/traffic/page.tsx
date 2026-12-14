@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PdfButton } from '../../../../components/admin/PdfButton';
+import { trafficReport } from '../../../../lib/admin-reports';
 import { useQuery } from '@tanstack/react-query';
 import { MaterialIcon } from '../../../../components/dashboard/MaterialIcon';
 import {
@@ -39,7 +40,6 @@ const who = (u?: TrafficUser | null) => (u ? `${u.firstName} ${u.lastName}`.trim
 export default function AdminTraffic() {
   const [days, setDays] = useState(7);
   const [visitor, setVisitor] = useState<string | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-traffic', days],
@@ -57,10 +57,10 @@ export default function AdminTraffic() {
   ] : [];
 
   return (
-    <div ref={ref}>
+    <div>
       <PageHead title="Traffic" sub="Everyone who visits e-resi: where from, on what, and where they go.">
         <StudioPills onGround label="Period" value={String(days)} onChange={(v) => setDays(Number(v))} options={RANGES.map((r) => ({ key: String(r.days), label: r.label }))} />
-        <PdfButton target={ref} title="Traffic" period={`Last ${RANGES.find((r) => r.days === days)?.label}`} />
+        <PdfButton disabled={!data} make={async () => { if (data) await trafficReport(data, `Last ${RANGES.find((r) => r.days === days)?.label}`); }} />
       </PageHead>
 
       {isLoading || !data || !t ? <Loading /> : (
