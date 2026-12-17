@@ -204,7 +204,7 @@ html.vt-in main > :nth-child(n + 4) { animation-delay: 0.18s; }
 html.in-app .app-chrome { display: none !important; }
 html.in-app { --bar-top: 0px !important; }
 /* The advisor fills the app's screen: no site bars above or below it there (the page keeps 2.5rem below). */
-html.in-app .advisor-frame { height: calc(100dvh - 2.5rem) !important; min-height: 0 !important; }
+@media (min-width: 1024px) { html.in-app .advisor-frame { height: calc(100dvh - 2.5rem) !important; min-height: 0 !important; } }
 
 /* Property Advisor face: the ring turns and the head floats. */
 @keyframes advisor-orb-spin { to { transform: rotate(360deg); } }
@@ -239,3 +239,18 @@ html.in-app .advisor-frame { height: calc(100dvh - 2.5rem) !important; min-heigh
 }
 @keyframes advisor-drawer { from { transform: translateX(-100%); } to { transform: none; } }
 .advisor-drawer { animation: advisor-drawer 260ms cubic-bezier(.2,.7,.2,1) both; }
+
+/* The advisor's own page on phones: a full-height panel over the page. With the
+   site's bars showing it sits between them; while reading down or typing it
+   slides over them for room, and slides back when scrolling up. */
+@media (max-width: 1023px) {
+  .advisor-mobile {
+    position: fixed; left: 0; right: 0; z-index: 45; background: #fff; padding-left: 12px; padding-right: 12px;
+    top: 100px; bottom: calc(56px + env(safe-area-inset-bottom));
+    transition: top 280ms cubic-bezier(.2,.7,.2,1), bottom 280ms cubic-bezier(.2,.7,.2,1);
+  }
+  .advisor-mobile.advisor-tucked { top: env(safe-area-inset-top); bottom: 0; }
+  html.in-app .advisor-mobile { top: 0; bottom: 2.5rem; }
+  html.in-app .advisor-mobile.advisor-tucked { bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .advisor-mobile { transition: none; } }

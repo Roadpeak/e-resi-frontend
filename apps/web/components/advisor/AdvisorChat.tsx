@@ -120,7 +120,7 @@ function Cards({ cards }: { cards: AdvisorCard[] }) {
  * homes, agents and developers on e-resi. Picks up the last conversation in
  * this browser.
  */
-export function AdvisorChat({ about, page = false, onReady, initial, conversation, onConversation, onNew, starters, intro, compact = false }: {
+export function AdvisorChat({ about, page = false, onReady, initial, conversation, onConversation, onNew, starters, intro, compact = false, onTuck }: {
   about?: string; page?: boolean; onReady?: (ok: boolean) => void; /** A question to ask as soon as it opens. */ initial?: string;
   /** Set by a page that keeps a history: which chat to show (null for a new one). Left out, the chat picks up the last one itself. */
   conversation?: AdvisorChatRef | null;
@@ -132,6 +132,8 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
   intro?: React.ReactNode;
   /** Tighter spacing for a sheet or side panel. */
   compact?: boolean;
+  /** Phones: reading down or typing asks the page to tuck its bars away; scrolling up brings them back. */
+  onTuck?: (tucked: boolean) => void;
 }) {
   const controlled = conversation !== undefined;
   const path = usePathname() ?? '/';
@@ -147,6 +149,7 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
   const stop = useRef<AbortController | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const lastY = useRef(0);
 
   const convRef = useRef<{ id: string; secret: string } | null>(null);
   convRef.current = conv;
@@ -241,7 +244,12 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
   return (
     <div className={cn('relative flex min-h-0 flex-1 flex-col', page && 'mx-auto w-full max-w-[760px]')}>
       <div aria-hidden className={cn('advisor-glow pointer-events-none absolute inset-0 -z-0', glow ? 'opacity-100' : 'opacity-0')} />
-      <div className={cn('relative min-h-0 flex-1 overflow-y-auto overscroll-contain', page ? 'px-1' : compact ? 'px-4' : 'px-5')} data-lenis-prevent>
+      <div className={cn('relative min-h-0 flex-1 overflow-y-auto overscroll-contain', page ? 'px-1' : compact ? 'px-4' : 'px-5')} data-lenis-prevent
+        onScroll={onTuck ? (e) => {
+          const y = e.currentTarget.scrollTop; const d = y - lastY.current;
+          if (y < 24) onTuck(false); else if (d > 10) onTuck(true); else if (d < -10) onTuck(false);
+          if (Math.abs(d) > 10 || y < 24) lastY.current = y;
+        } : undefined}>
         {loading ? <div className="flex justify-center pt-10"><Loader2 size={20} className="animate-spin text-[var(--s-faint)]" /></div> : empty && starters ? (
           <div className="pt-1">
             {intro}
@@ -288,18 +296,19 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
         <div ref={end} />
       </div>
 
-      <div className={cn('shrink-0 pt-2', page ? 'pb-2' : 'border-t border-[var(--s-hair)] px-4 pb-[max(env(safe-area-inset-bottom),12px)]')}>
+      <div className={cn('shrink-0 pt-2', page ? 'pb-[max(env(safe-area-inset-bottom),10px)] lg:pb-2' : 'border-t border-[var(--s-hair)] px-4 pb-[max(env(safe-area-inset-bottom),12px)]')}>
         <form onSubmit={(e) => { e.preventDefault(); void send(draft); }} className="flex items-end gap-2 rounded-[24px] bg-[var(--s-fill)] p-1.5 pl-4">
-          <textarea ref={input} value={draft} onChange={(e) => setDraft(e.target.value.slice(0, 2000))} rows={1} placeholder="Ask about homes, areas, mortgages…" aria-label="Your question"
+          <textarea ref={input} value={draft} onFocus={() => { if (onTuck && window.innerWidth < 1024) onTuck(true); }} onChange={(e) => setDraft(e.target.value.slice(0, 2000))} rows={1} placeholder="Ask about homes, areas, mortgages…" aria-label="Your question"
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(draft); } }}
             className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-[22px] outline-none placeholder:text-[var(--s-faint)]" />
           {busy
             ? <button type="button" onClick={() => stop.current?.abort()} aria-label="Stop" className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black text-white"><Square size={14} className="fill-current" /></button>
             : <button type="submit" disabled={!draft.trim()} aria-label="Send" className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--s-red)] text-white disabled:cursor-default disabled:opacity-40"><ArrowUp size={20} strokeWidth={2.6} /></button>}
         </form>
-        <div className="mt-1.5 flex items-center justify-between gap-3 px-1">
+        {/* On the advisor's own page the chats panel has New chat, and phones need the room: this line is for computers and the help widget. */}
+        <div className={cn('mt-1.5 flex items-center justify-between gap-3 px-1', page && 'hidden lg:flex')}>
           <p className="text-[11.5px] leading-4 text-[var(--s-faint)]">{compact ? 'General information, not advice.' : 'General information, not legal or financial advice. Check important details with a professional.'}</p>
-          {!!entries.length && !busy && (
+          {!!entries.length && !busy && !page && (
             <button type="button" onClick={restart} className="flex shrink-0 cursor-pointer items-center gap-1 text-[12.5px] font-bold text-[var(--s-muted)] hover:text-black"><RotateCcw size={13} /> New chat</button>
           )}
         </div>

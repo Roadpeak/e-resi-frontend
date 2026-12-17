@@ -2933,4 +2933,6 @@ export const zh: Dictionary = {
   'Use this caption': '使用此文案',
   'Quick answer': '快速解答',
   'Tips': '建议',
+  'Choose your listing': '选择您的房源',
+  'Put a home live first: reels show one of your live listings.': '请先上线一套房源：短视频需关联您已上线的房源。',
 };

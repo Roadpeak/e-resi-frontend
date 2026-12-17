@@ -6,7 +6,7 @@ import { Check } from 'lucide-react';
 import { commsApi, SOURCE_LABEL, type Audience, type EmailKind } from '../../../lib/api/comms';
 import { cn } from '../../../lib/utils';
 
-const ROLES: [string, string][] = [['BUYER', 'Buyers'], ['INVESTOR', 'Investors'], ['TENANT', 'Tenants'], ['AGENT', 'Agents'], ['DEVELOPER', 'Developers']];
+const ROLES: [string, string][] = [['BUYER', 'Buyers'], ['INVESTOR', 'Investors'], ['TENANT', 'Tenants'], ['LANDLORD', 'Landlords'], ['AGENT', 'Agents'], ['DEVELOPER', 'Developers']];
 const KYB: [string, string][] = [['APPROVED', 'Verified'], ['PENDING', 'Being checked'], ['NOT_SUBMITTED', 'Not sent papers'], ['REJECTED', 'Rejected']];
 const pill = (on: boolean) => cn('h-8 cursor-pointer rounded-full px-3 text-[13.5px] font-semibold transition-colors', on ? 'bg-[var(--s-ink)] text-[var(--s-card)]' : 'bg-[var(--s-fill)] text-[var(--s-muted)] hover:bg-[var(--s-fill-hover)]');
 

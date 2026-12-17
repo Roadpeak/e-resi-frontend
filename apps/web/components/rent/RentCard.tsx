@@ -68,6 +68,7 @@ export function RentCard({ listing: l, priority = false }: { listing: RentListin
         wrap={(photo, i) => <Link href={href} tabIndex={i ? -1 : undefined} aria-label={i ? undefined : l.name} className={cn('absolute inset-0', letOut && 'grayscale')}>{photo}</Link>}>
         <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
           {badge && <span className={cn('rounded-full px-3 py-1.5 text-[13px] font-bold', letOut ? 'bg-black text-white' : 'bg-[var(--s-red)] text-white')}>{badge}</span>}
+          {l.landlord && <span className="rounded-full bg-[#0b1220] px-3 py-1.5 text-[13px] font-bold text-white">Landlord listing</span>}
           <span className="rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-black">{FURNISHING[l.furnishing] ?? 'To rent'}</span>
           {(l.show3DTour || l.showCinematicTour) && <span className="rounded-full bg-[#fbeb4f] px-3 py-1.5 text-[13px] font-bold text-black">{l.show3DTour ? '3D tour' : 'Video tour'}</span>}
         </div>

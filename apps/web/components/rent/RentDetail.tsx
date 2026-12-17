@@ -106,6 +106,8 @@ function Home({ raw: r, listing }: { raw: Raw; listing: RentListing }) {
   // An agent's number is behind the contact gate until the visitor leaves theirs.
   const [gate, setGate] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  /** A landlord's number, once the visitor has left theirs. */
+  const [landlordContact, setLandlordContact] = useState<{ phone: string | null; whatsapp: string | null } | null>(null);
 
   const { data: plans = [] } = useQuery({
     queryKey: ['floor-plans', listing.propertySlug], queryFn: () => floorPlansApi.list(listing.propertySlug), enabled: !!listing.propertySlug,
@@ -115,7 +117,14 @@ function Home({ raw: r, listing }: { raw: Raw; listing: RentListing }) {
   useEffect(() => { track({ type: 'PAGE_VIEW', rentListingId: listing.id }); }, [listing.id]);
   const agent = r.managerKind === 'AGENT' ? r.managingAgent : null;
   const agentId: string | null = agent?.id ?? null;
+  const landlord = !!listing.landlord;
   useEffect(() => { if (agentId) setRevealed(!!revealedContact(agentId)); }, [agentId]);
+  // A landlord's number is remembered per listing for the session, like an agent's.
+  useEffect(() => {
+    if (!landlord) return;
+    const c = revealedContact(listing.id);
+    if (c) { setLandlordContact(c); setRevealed(true); }
+  }, [landlord, listing.id]);
 
   const property = r.property ?? {};
   const own: Media[] = r.media ?? [];
@@ -155,11 +164,11 @@ function Home({ raw: r, listing }: { raw: Raw; listing: RentListing }) {
   const about = listing.description || listing.tagline;
 
   const poster = listing.postedBy;
-  const phone: string | null = listing.contact?.phone ?? null;
-  const digits = listing.contact?.whatsapp?.replace(/[^\d]/g, '').replace(/^0/, '254');
+  const phone: string | null = landlord ? landlordContact?.phone ?? null : listing.contact?.phone ?? null;
+  const digits = (landlord ? landlordContact?.whatsapp : listing.contact?.whatsapp)?.replace(/[^\d]/g, '').replace(/^0/, '254');
   const path = `/rent/${listing.slug}`;
   const waHref = digits ? `https://wa.me/${digits}?text=${encodeURIComponent(`Hi, I'm interested in ${listing.name} on e-resi: https://e-resi.com${path}`)}` : null;
-  const gated = !!agentId && !revealed;
+  const gated = (!!agentId || landlord) && !revealed;
   const click = (channel: string) => track({ type: 'CONTACT_CLICK', rentListingId: listing.id, metadata: { channel } });
   const rent = listing.priceFrom ? formatRent(listing.priceFrom, listing.currency) : null;
   const status = letOut ? 'Fully let' : total > 1 ? `${left} of ${total} available` : 'Available';
@@ -195,6 +204,7 @@ function Home({ raw: r, listing }: { raw: Raw; listing: RentListing }) {
               <span className={cn('rounded-full px-3 py-1.5', letOut ? 'bg-black text-white' : 'bg-[#e3f9ec] text-[#0b7a3b]')}>{status}</span>
               <span className="rounded-full bg-[var(--s-fill)] px-3 py-1.5">{FURNISHING[listing.furnishing] ?? 'To rent'}</span>
               {!letOut && <span className="rounded-full bg-[var(--s-fill)] px-3 py-1.5">{later ? `From ${moveIn}` : 'Move in now'}</span>}
+              {landlord && <span className="rounded-full bg-[#0b1220] px-3 py-1.5 text-white">Landlord listing</span>}
             </p>
             <h1 className="text-[26px] font-extrabold leading-[31px] tracking-[-0.02em] lg:text-[30px] lg:leading-9">{listing.name}</h1>
             {where && <p className="mt-1.5 flex items-center gap-1.5 text-[16px] text-[var(--s-muted)]"><MapPin size={17} aria-hidden /> {where}</p>}
@@ -336,6 +346,10 @@ function Home({ raw: r, listing }: { raw: Raw; listing: RentListing }) {
       </div>
 
       {agentId && <PhoneGate open={gate} onClose={() => setGate(false)} agentId={agentId} agentName={agent?.displayName} context={{ rentListingId: listing.id, label: listing.name }} onRevealed={() => setRevealed(true)} />}
+      {landlord && !agentId && (
+        <PhoneGate open={gate} onClose={() => setGate(false)} agentName={listing.postedBy?.name ? `${listing.postedBy.name} (landlord)` : 'the landlord'} context={{ rentListingId: listing.id, label: listing.name }}
+          onRevealed={(c) => { setLandlordContact(c); setRevealed(true); }} />
+      )}
       {lightbox !== null && <Lightbox photos={photos} start={lightbox} alt={listing.name} onClose={() => setLightbox(null)} />}
       {playing && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black p-4" role="dialog" aria-modal="true" aria-label="Video" onClick={() => setPlaying(null)}>

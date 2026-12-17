@@ -13,6 +13,7 @@ import { uploadFile } from '../../lib/api/media';
 import { captureFrame, trimVideo } from '../../lib/media/trimVideo';
 import { ApiError } from '../../lib/api/client';
 import { cn } from '../../lib/utils';
+import { useAuthStore } from '../../lib/stores/auth.store';
 import { ReelLinkPicker } from './ReelLinkPicker';
 import { ReelComments } from './ReelComments';
 import { ReelCoach } from './ReelCoach';
@@ -180,6 +181,8 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
   const previewRef = useRef<HTMLVideoElement>(null);
   const [caption, setCaption] = useState('');
   const [link, setLink] = useState('');
+  // Landlords post free, but every reel shows one of their live homes.
+  const landlord = useAuthStore((st) => st.user?.role) === 'LANDLORD';
   const [area, setArea] = useState('');
   const [progress, setProgress] = useState<number | null>(null);
   const [stage, setStage] = useState('');
@@ -307,7 +310,7 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
           <label className="block">
             <span className="mb-1.5 flex items-center gap-1.5 text-[13px] font-medium text-[#5f6368]"><Link2 size={13} /> {tr('Link a listing')}</span>
             <select value={link} onChange={(e) => setLink(e.target.value)} className={input}>
-              <option value="">{tr('No listing, just the video')}</option>
+              {landlord ? <option value="">{tr('Choose your listing')}</option> : <option value="">{tr('No listing, just the video')}</option>}
               {sale.length > 0 && (
                 <optgroup label={tr('For sale')}>{sale.map((l) => <option key={l.id} value={`SALE:${l.id}`}>{tr(l.name)}{where(l)}</option>)}</optgroup>
               )}
@@ -315,7 +318,7 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
                 <optgroup label={tr('For rent')}>{rent.map((l) => <option key={l.id} value={`RENT:${l.id}`}>{tr(l.name)}{where(l)}</option>)}</optgroup>
               )}
             </select>
-            <span className="mt-1 block text-[12px] text-[#80868b]">{tr('Viewers get a button that opens the listing straight from the reel.')}</span>
+            <span className="mt-1 block text-[12px] text-[#80868b]">{landlord && !listings.length ? tr('Put a home live first: reels show one of your live listings.') : tr('Viewers get a button that opens the listing straight from the reel.')}</span>
           </label>
           {duration !== undefined && duration > 45 && (
             <div className="rounded-2xl bg-[#fef7e0] px-4 py-3">
@@ -339,7 +342,7 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
               <p className="mt-1 text-[12.5px] tabular-nums text-[#3c4043]">{tr('Using {trimStart} – {trimStart2}', { trimStart: clock(trimStart), trimStart2: clock(trimStart + 45) })}</p>
             </div>
           )}
-          {!link && (
+          {!link && !landlord && (
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-medium text-[#5f6368]">{tr('Area')}</span>
               <input value={area} onChange={(e) => setArea(e.target.value)} placeholder={tr('e.g. Kilimani')} className={input} />
@@ -355,7 +358,7 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
             </div>
           )}
           <div className="flex gap-2">
-            <button type="button" onClick={publish} disabled={busy || !file} className={btn}>
+            <button type="button" onClick={publish} disabled={busy || !file || (landlord && !link)} className={btn}>
               {busy ? <Loader2 size={15} className="animate-spin" /> : <Clapperboard size={15} />} {tr('Publish reel')}
             </button>
             <button type="button" onClick={() => { abort.current?.abort(); onClose(); }} className={ghost}>{tr('Cancel')}</button>

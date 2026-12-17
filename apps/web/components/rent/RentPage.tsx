@@ -145,7 +145,7 @@ function Feed({ all, loading, searching, heading, category, initialPage, basePat
           <NeedAgentHelp category={category} deal="RENT" label="Ask an agent" className={white} />
         </Bright>
         <Bright tint="#fbeb4f" icon={Clapperboard} title="Have a home to rent out?" body="Post it with photos and reels, and hear from people looking now.">
-          <Link href="/list-agency" className={white}>List your home <ArrowRight size={17} strokeWidth={2.4} /></Link>
+          <Link href="/list-your-home" className={white}>List your home <ArrowRight size={17} strokeWidth={2.4} /></Link>
         </Bright>
       </div>
 

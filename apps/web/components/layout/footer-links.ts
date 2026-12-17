@@ -31,6 +31,7 @@ export const FOOTER_COLUMNS: { heading: string; links: { label: string; href: st
       { label: 'For agents', href: '/for-agents' },
       { label: 'For developers', href: '/for-developers' },
       { label: 'For investors', href: '/for-investors' },
+      { label: 'List your home (landlords)', href: '/list-your-home' },
       { label: 'List your agency', href: '/list-agency' },
       { label: 'List a development', href: '/list-development' },
       { label: 'Production services', href: '/services' },

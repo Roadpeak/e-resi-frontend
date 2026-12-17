@@ -30,7 +30,7 @@ export function GoogleButton({
   className,
   next,
 }: {
-  role: 'INVESTOR' | 'TENANT';
+  role: 'INVESTOR' | 'TENANT' | 'LANDLORD';
   label?: string;
   className?: string;
   /** Internal path to land on after sign-in. */

@@ -12,7 +12,7 @@ import {
 } from '../../../../../components/admin/ui';
 import { FreeAccountCard } from '../../../../../components/admin/FreeAccountCard';
 
-const ROLES = ['BUYER', 'INVESTOR', 'TENANT', 'AGENT', 'DEVELOPER', 'ADMIN'];
+const ROLES = ['BUYER', 'INVESTOR', 'TENANT', 'LANDLORD', 'AGENT', 'DEVELOPER', 'ADMIN'];
 
 export default function AdminUserPage() {
   const { id } = useParams<{ id: string }>();

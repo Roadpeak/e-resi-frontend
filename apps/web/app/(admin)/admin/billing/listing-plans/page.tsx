@@ -7,6 +7,7 @@ import { agentSiteApi } from '../../../../../lib/api/agent-site';
 import { pricingApi } from '../../../../../lib/api/admin';
 import { ApiError } from '../../../../../lib/api/client';
 import { cn } from '../../../../../lib/utils';
+import { LandlordFeeCard } from '../../../../../components/admin/LandlordFeeCard';
 import { Loading, Note, PageHead, Stat, btnQuiet, btnRed } from '../../../../../components/admin/ui';
 
 type Plan = 'MONTHLY' | 'ONE_TIME';
@@ -204,6 +205,8 @@ export default function AdminListingPlans() {
           To put a single development on a different plan, use its menu on the Properties page (Listing plan).
         </p>
       </section>
+
+      <LandlordFeeCard />
 
       {confirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={() => setConfirm(null)}>

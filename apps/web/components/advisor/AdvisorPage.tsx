@@ -124,6 +124,8 @@ export function AdvisorPage() {
   const [active, setActive] = useState<AdvisorChatRef | null | undefined>(undefined);
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  /** Phones: the advisor covers the site's bars while reading or typing, and makes room for them again on the way up. */
+  const [tucked, setTucked] = useState(false);
 
   // This browser's chats, plus the account's when signed in.
   useEffect(() => {
@@ -144,7 +146,7 @@ export function AdvisorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn]);
 
-  const newChat = () => { rememberConversation(null); setActive(null); setDrawer(false); };
+  const newChat = () => { rememberConversation(null); setActive(null); setDrawer(false); setTucked(false); };
   const open = (c: AdvisorChatRef) => { setActive(c); setDrawer(false); };
   const started = (c: { id: string; secret: string }, first: string) => {
     const ref: AdvisorChatRef = { id: c.id, secret: c.secret, title: first.slice(0, 80), at: new Date().toISOString() };
@@ -182,7 +184,7 @@ export function AdvisorPage() {
 
   const side = { chats, active: active?.id ?? null, signedIn, onNew: newChat, onOpen: open, onRename: rename, onDelete: remove };
   return (
-    <div className="advisor-frame flex h-[calc(100dvh-190px)] min-h-[520px] gap-5 pt-3 lg:h-[calc(100dvh-110px)] lg:pt-5">
+    <div className={cn('advisor-frame advisor-mobile flex gap-5 pt-3 lg:h-[calc(100dvh-110px)] lg:min-h-[520px] lg:pt-5', tucked && 'advisor-tucked')}>
       {/* The chat list, lined up with the site's left edge. */}
       <aside aria-label="Your chats" className={cn('hidden shrink-0 flex-col rounded-[24px] bg-[var(--s-tile,#f8f8f8)] transition-[width] duration-300 lg:flex', collapsed ? 'w-[60px] items-center p-2.5' : 'w-[284px] p-3')}>
         {collapsed ? (
@@ -201,7 +203,7 @@ export function AdvisorPage() {
           <button type="button" onClick={newChat} aria-label="New chat" className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--s-red)] text-white"><SquarePen size={15} strokeWidth={2.4} /></button>
         </div>
         {active !== undefined && (
-          <AdvisorChat page onReady={onReady} initial={question} conversation={active} onConversation={started} onNew={newChat} />
+          <AdvisorChat page onReady={onReady} initial={question} conversation={active} onConversation={started} onNew={newChat} onTuck={setTucked} />
         )}
       </section>
 

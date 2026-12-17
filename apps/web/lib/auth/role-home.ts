@@ -18,6 +18,8 @@ export function homePathFor(role?: UserRole | null): string {
       return '/admin';
     case 'AGENT':
       return '/agent';
+    case 'LANDLORD':
+      return '/account/listings';
     default:
       return '/account';
   }

@@ -24,7 +24,7 @@ export type PropertyCategory =
   | 'COMMERCIAL'
   | 'LAND';
 export type UnitStatus = 'available' | 'reserved' | 'sold';
-export type UserRole = 'BUYER' | 'INVESTOR' | 'TENANT' | 'DEVELOPER' | 'AGENT' | 'ADMIN';
+export type UserRole = 'BUYER' | 'INVESTOR' | 'TENANT' | 'DEVELOPER' | 'AGENT' | 'ADMIN' | 'LANDLORD';
 export type MediaType = 'photo' | 'video' | 'drone' | 'three_d' | 'vr' | 'floor_plan';
 
 // ── Production & Billing Tiers ─────────────────
@@ -356,6 +356,8 @@ export interface RentListing {
   postedBy?: { name: string; role: string; imageUrl: string | null; href: string | null; verified?: boolean } | null;
   /** Public contact of whoever runs the letting, for call / WhatsApp buttons. */
   contact?: { phone?: string | null; whatsapp?: string | null; agentId?: string | null };
+  /** Let straight by its owner: tagged "Landlord listing", number behind the contact gate. */
+  landlord?: boolean;
 }
 
 // ── Rent Filters ──────────────────────────────

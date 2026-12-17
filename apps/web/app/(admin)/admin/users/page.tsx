@@ -9,7 +9,7 @@ import { Avatar, Chip, Empty, Loading, PageHead, ago, btnQuiet, card, fullName, 
 import Link from 'next/link';
 
 const ROLES = [
-  { key: '', label: 'Everyone' }, { key: 'BUYER', label: 'Buyers' }, { key: 'INVESTOR', label: 'Investors' }, { key: 'TENANT', label: 'Tenants' },
+  { key: '', label: 'Everyone' }, { key: 'BUYER', label: 'Buyers' }, { key: 'INVESTOR', label: 'Investors' }, { key: 'TENANT', label: 'Tenants' }, { key: 'LANDLORD', label: 'Landlords' },
   { key: 'AGENT', label: 'Agents' }, { key: 'DEVELOPER', label: 'Developers' }, { key: 'ADMIN', label: 'Admins' },
 ];
 const STATUS = [{ key: '', label: 'Any status' }, { key: 'active', label: 'Active' }, { key: 'suspended', label: 'Suspended' }];
