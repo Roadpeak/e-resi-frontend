@@ -14,6 +14,7 @@ import { SocialLinks } from '../layout/SocialLinks';
 import { homeLabelFor, homePathFor } from '../../lib/auth/role-home';
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn } from '../../lib/utils';
+import { AdvisorOrb } from '../advisor/AdvisorOrb';
 
 export type SocialTab = 'home' | 'search' | 'saved' | 'me';
 export type SocialSection = 'rent' | 'buy' | 'agents' | 'developers' | 'areas' | 'advisor' | 'notifications';
@@ -79,7 +80,9 @@ export function SocialShell({
           <nav aria-label="Main" className="hidden h-full items-center gap-3.5 lg:flex min-[1180px]:gap-5 xl:gap-7">
             {[...places.slice(0, 2), { key: 'reels', label: 'Reels', href: links.reels }, ...places.slice(2)].map((k) => (
               <Link key={k.key} href={k.href} aria-current={k.key === section ? 'page' : undefined}
-                className={cn('flex h-full items-center border-b-[3px] pt-[3px] text-[14px] font-bold min-[1180px]:text-[15px] xl:text-[16px] transition-colors', k.key === section ? 'border-black text-black' : 'border-transparent text-[var(--s-faint)] hover:text-black')}>{k.label}</Link>
+                className={cn('flex h-full items-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] text-[14px] font-bold min-[1180px]:text-[15px] xl:text-[16px] transition-colors', k.key === section ? 'border-black text-black' : 'border-transparent text-[var(--s-faint)] hover:text-black')}>
+                {k.key === 'advisor' ? <><AdvisorOrb size={22} />AI Advisor</> : k.label}
+              </Link>
             ))}
           </nav>
 

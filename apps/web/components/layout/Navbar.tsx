@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { gsap } from 'gsap';
 import { cn } from '../../lib/utils';
+import { AdvisorOrb } from '../advisor/AdvisorOrb';
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { Logo } from '../brand/Logo';
 import { homeLabelFor, homePathFor } from '../../lib/auth/role-home';
@@ -115,7 +116,7 @@ export function Navbar() {
                     : pathname === l.href ? 'text-chalk' : 'text-chalk/80 hover:text-chalk',
                 )}
               >
-                {l.label}
+                {l.href === '/advisor' ? <span className="flex items-center gap-1.5"><AdvisorOrb size={20} />AI Advisor</span> : l.label}
               </Link>
             ))}
           </div>
