@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, Clock, MapPin, Search } from 'lucide-react';
 import { ExploreShell } from '../social/ExploreShell';
 import { AdvisorOrb } from '../advisor/AdvisorOrb';
-import { formatPrice, slugify } from '../../lib/utils';
+import { formatPrice } from '../../lib/utils';
 import type { GoneListing } from '../../lib/api/fetch-gone';
 
 /**
@@ -15,8 +15,8 @@ export function ListingGone({ gone: g }: { gone: GoneListing }) {
   const rent = g.kind === 'rental';
   const where = g.area ?? g.city;
   const paused = g.state === 'paused';
-  // The area's own page of homes, or everything when the listing never said where.
-  const browse = g.area ? `/${rent ? 'rent' : 'properties'}/in/${slugify(g.area)}` : rent ? '/rent' : '/properties';
+  // The area's own page of homes, or everything when e-resi has no page for that area.
+  const browse = g.areaHref ?? (rent ? '/rent' : '/properties');
   const ask = `/advisor?q=${encodeURIComponent(`Find homes ${rent ? 'to rent' : 'for sale'} like ${g.name}${where ? ` in ${where}` : ''}`)}`;
   const when = new Date(g.takenDownAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
@@ -47,7 +47,7 @@ export function ListingGone({ gone: g }: { gone: GoneListing }) {
             </p>
             <div className="mt-6 flex flex-wrap gap-2.5">
               <Link href={browse} className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-3 text-[14.5px] font-bold text-white hover:bg-black/85">
-                <Search size={16} /> {where ? `Homes ${rent ? 'to rent' : 'for sale'} in ${where}` : `Browse homes ${rent ? 'to rent' : 'for sale'}`}
+                <Search size={16} /> {g.areaHref && where ? `Homes ${rent ? 'to rent' : 'for sale'} in ${where}` : `Browse homes ${rent ? 'to rent' : 'for sale'}`}
               </Link>
               <Link href={ask} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-3 text-[14.5px] font-bold text-black ring-1 ring-[var(--s-line,#d8d8da)] hover:ring-black/30">
                 <AdvisorOrb size={22} /> Ask the AI Advisor

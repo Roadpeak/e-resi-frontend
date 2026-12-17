@@ -6,6 +6,8 @@ export interface GoneListing {
   state: 'archived' | 'paused';
   slug: string; name: string; area: string | null; city: string | null; imageUrl: string | null;
   takenDownAt: string;
+  /** The area's own page of homes, when e-resi has one. */
+  areaHref?: string | null;
   owner: { name: string; href: string } | null;
   similar: { slug: string; href: string; name: string; area: string | null; imageUrl: string | null; priceFrom: number | null; currency: string; rent: boolean }[];
 }
