@@ -126,6 +126,12 @@ export function AdvisorPage() {
   const [drawer, setDrawer] = useState(false);
   /** Phones: the advisor covers the site's bars while reading or typing, and makes room for them again on the way up. */
   const [tucked, setTucked] = useState(false);
+  // Phones: the page under the advisor stays put, so the bars never half-cover it.
+  useEffect(() => {
+    document.documentElement.classList.add('advisor-page');
+    window.scrollTo(0, 0);
+    return () => document.documentElement.classList.remove('advisor-page');
+  }, []);
 
   // This browser's chats, plus the account's when signed in.
   useEffect(() => {

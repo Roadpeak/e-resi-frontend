@@ -254,3 +254,4 @@ html.in-app { --bar-top: 0px !important; }
   html.in-app .advisor-mobile.advisor-tucked { bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .advisor-mobile { transition: none; } }
+@media (max-width: 1023px) { html.advisor-page, html.advisor-page body { overflow: hidden; overscroll-behavior: none; } }
