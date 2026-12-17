@@ -30,6 +30,8 @@ const NAV: { label: string; href: string; icon: string; group: string }[] = [
   { label: 'Partners', href: '/agent/partners', icon: 'handshake', group: 'Sales' },
   { label: 'Deals', href: '/agent/deals', icon: 'payments', group: 'Sales' },
   { label: 'Reservations', href: '/agent/reservations', icon: 'vpn_key', group: 'Sales' },
+  { label: 'Opportunities', href: '/agent/opportunities', icon: 'storefront', group: 'Sales' },
+  { label: 'Earnings', href: '/agent/earnings', icon: 'account_balance_wallet', group: 'Sales' },
   { label: 'Website', href: '/agent/website', icon: 'language', group: 'Marketing' },
   { label: 'Site content', href: '/agent/website/content', icon: 'article', group: 'Marketing' },
   { label: 'Reels', href: '/agent/reels', icon: 'smart_display', group: 'Marketing' },

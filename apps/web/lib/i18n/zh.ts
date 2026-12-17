@@ -273,6 +273,7 @@ export const zh: Dictionary = {
   'Marking a booking Lost frees its time slot on your site.': '将预约标记为“已流失”会释放您网站上的该时段。',
   'Save': '保存',
   'Mandates': '委托',
+  'Exchange': '合作交易平台',
   'Open your developments to every verified agent at once — the commission you publish is the rate they get, and accepting a request handles the partnership and assignment in one step.': '将您的项目一次性开放给所有认证经纪人 — 您公布的佣金就是他们获得的比例，接受申请即同时完成合作与分配。',
   'Messages': '消息',
   'Live conversations with buyers, investors and tenants — replies land on their screen instantly.': '与买家、投资者和租客的实时对话 — 您的回复会立即显示在对方屏幕上。',

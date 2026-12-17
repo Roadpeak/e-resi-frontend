@@ -1,4 +1,4 @@
-import { CalendarDays, Clapperboard, Film, Heart, House, Inbox, KeyRound, LifeBuoy, MessageCircle, MessagesSquare, Settings, Signpost, UserRound, type LucideIcon } from 'lucide-react';
+import { BriefcaseBusiness, CalendarDays, Clapperboard, Film, Heart, House, Inbox, KeyRound, LifeBuoy, MessageCircle, MessagesSquare, Settings, Signpost, UserRound, type LucideIcon } from 'lucide-react';
 import type { UserRole } from '../../lib/types';
 
 export interface MenuItem { key: string; label: string; href: string; icon: LucideIcon; tint: string }
@@ -15,6 +15,7 @@ const ITEMS: Record<string, MenuItem> = {
   listings: { key: 'listings', label: 'My listings', href: '/account/listings', icon: Signpost, tint: '#c9ecb4' },
   leads: { key: 'leads', label: 'Leads', href: '/account/leads', icon: Inbox, tint: '#bfe3fb' },
   reels: { key: 'reels', label: 'Reels', href: '/account/reels', icon: Film, tint: '#ffc2d1' },
+  partner: { key: 'partner', label: 'Exchange partner', href: '/account/partner', icon: BriefcaseBusiness, tint: '#fdec4f' },
   help: { key: 'help', label: 'Help', href: '/account/support', icon: LifeBuoy, tint: '#e9e9ea' },
   settings: { key: 'settings', label: 'Settings', href: '/account/settings', icon: Settings, tint: '#e9e9ea' },
 };
@@ -28,7 +29,7 @@ const ORDER: Partial<Record<UserRole, string[]>> = {
 const USUAL = ['profile', 'saved', 'viewings', 'messages', 'enquiries', 'reservations', 'homes'];
 
 export function menuFor(role?: UserRole): MenuItem[] {
-  return [...(ORDER[role as UserRole] ?? USUAL), 'production', 'help', 'settings'].map((k) => ITEMS[k]);
+  return [...(ORDER[role as UserRole] ?? USUAL), 'production', 'partner', 'help', 'settings'].map((k) => ITEMS[k]);
 }
 
 export const ROLE_LABEL: Partial<Record<UserRole, string>> = { INVESTOR: 'Investor', TENANT: 'Tenant', BUYER: 'Buyer', LANDLORD: 'Landlord' };

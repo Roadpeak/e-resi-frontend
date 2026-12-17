@@ -24,7 +24,7 @@ const DEVELOPER_PAGE_LABELS: Record<string, string> = {
   deals: 'Agent Deals', mandates: 'Mandates', inquiries: 'Inquiries', leads: 'Leads',
   bookings: 'Bookings', performance: 'Performance', analytics: 'Analytics',
   documents: 'Documents', billing: 'Billing', profile: 'Company Profile',
-  team: 'Team', reels: 'Reels',
+  team: 'Team', reels: 'Reels', exchange: 'Exchange',
 };
 
 /** The agent portal's pages (keys = /agent/<key>). */
@@ -33,7 +33,7 @@ const AGENT_PAGE_LABELS: Record<string, string> = {
   deals: 'Deals', reservations: 'Reservations', leads: 'Leads', inquiries: 'Inquiries',
   bookings: 'Viewings', clients: 'Client Rooms', mandates: 'Mandate Pool', lettings: 'Lettings',
   messages: 'Messages', analytics: 'Analytics', reviews: 'Reviews', website: 'Website',
-  billing: 'Billing', profile: 'Agency Profile', team: 'Team', reels: 'Reels',
+  billing: 'Billing', profile: 'Agency Profile', team: 'Team', reels: 'Reels', opportunities: 'Sales opportunities', earnings: 'Earnings',
 };
 
 // Same page, two portals: labels follow whichever one it is rendered in.

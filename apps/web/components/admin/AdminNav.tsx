@@ -30,6 +30,7 @@ export const ADMIN_NAV: { label: string; href: string; icon: string; group: stri
   { label: 'Agent fees', href: '/admin/billing/agent-fees', page: 'agent-fees', icon: 'badge', group: 'Money' },
   { label: 'Listing plans', href: '/admin/billing/listing-plans', page: 'listing-plans', icon: 'tune', group: 'Money' },
   { label: 'Pricing', href: '/admin/pricing', page: 'pricing', icon: 'sell', group: 'Money' },
+  { label: 'Exchange', href: '/admin/exchange', page: 'exchange', icon: 'swap_horiz', group: 'Money' },
   { label: 'Production', href: '/admin/production', page: 'production', icon: 'movie', group: 'Production' },
   { label: 'Service requests', href: '/admin/services', page: 'services', icon: 'request_quote', group: 'Production' },
   { label: 'Homepage 3D', href: '/admin/homepage', page: 'homepage', icon: 'view_in_ar', group: 'Site' },
