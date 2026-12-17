@@ -150,6 +150,7 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const lastY = useRef(0);
+  const touched = useRef(0);
 
   const convRef = useRef<{ id: string; secret: string } | null>(null);
   convRef.current = conv;
@@ -176,7 +177,8 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId]);
   useEffect(() => { advisorApi.status().then((s) => onReady?.(s.available)).catch(() => onReady?.(false)); }, [onReady]);
-  useEffect(() => { end.current?.scrollIntoView({ block: 'end', behavior: busy ? 'auto' : 'smooth' }); }, [entries, live, status, busy]);
+  // Follow the conversation down; an empty chat stays at its top so the welcome reads first.
+  useEffect(() => { if (entries.length || busy) end.current?.scrollIntoView({ block: 'end', behavior: busy ? 'auto' : 'smooth' }); }, [entries, live, status, busy]);
   useEffect(() => () => stop.current?.abort(), []);
   // A question passed in (from a teaser elsewhere): ask it once, then tidy the address.
   const asked = useRef(false);
@@ -245,8 +247,11 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
     <div className={cn('relative flex min-h-0 flex-1 flex-col', page && 'mx-auto w-full max-w-[760px]')}>
       <div aria-hidden className={cn('advisor-glow pointer-events-none absolute inset-0 -z-0', glow ? 'opacity-100' : 'opacity-0')} />
       <div className={cn('relative min-h-0 flex-1 overflow-y-auto overscroll-contain', page ? 'px-1' : compact ? 'px-4' : 'px-5')} data-lenis-prevent
+        onTouchMove={() => { touched.current = Date.now(); }} onWheel={() => { touched.current = Date.now(); }}
         onScroll={onTuck ? (e) => {
           const y = e.currentTarget.scrollTop; const d = y - lastY.current;
+          // Only the visitor's own scrolling moves the bars, not the chat following a new answer.
+          if (Date.now() - touched.current > 700) { lastY.current = y; return; }
           if (y < 24) onTuck(false); else if (d > 10) onTuck(true); else if (d < -10) onTuck(false);
           if (Math.abs(d) > 10 || y < 24) lastY.current = y;
         } : undefined}>
