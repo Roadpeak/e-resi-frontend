@@ -83,6 +83,8 @@ export const exchangeFor = (who: 'agent' | 'partner') => {
     leads: (campaignId?: string) => apiClient.get<Lead[]>(`${b}/leads${qs({ campaignId })}`),
     wallet: () => apiClient.get<Wallet>(`${b}/wallet`),
     payout: (amount?: number) => apiClient.post(`${b}/payouts`, amount ? { amount } : {}),
+    alerts: () => apiClient.get<{ email: boolean }>(`${b}/alerts`),
+    setAlerts: (email: boolean) => apiClient.patch<{ email: boolean }>(`${b}/alerts`, { email }),
   };
 };
 

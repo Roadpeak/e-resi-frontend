@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BadgeCheck, MapPin, Search } from 'lucide-react';
 import { exchangeFor, type Opportunity } from '../../lib/api/exchange';
 import { cn } from '../../lib/utils';
@@ -17,11 +17,21 @@ export function Opportunities({ who, base }: { who: 'agent' | 'partner'; base: s
   const { data: me } = useQuery({ queryKey: ['x-me', who], queryFn: api.me });
   const { data = [], isLoading } = useQuery({ queryKey: ['x-opps', who, q], queryFn: () => api.opportunities({ area: q || undefined }) });
   const rows = data.filter((o) => kind === 'ALL' || (kind === 'JOINED' ? o.joined : o.kind === kind));
+  const qc = useQueryClient();
+  const { data: alerts } = useQuery({ queryKey: ['x-alerts', who], queryFn: api.alerts });
+  const [stopped, setStopped] = useState(false);
+  // The "turn off" link at the bottom of an opportunity email lands here.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('alerts') !== 'off') return;
+    void api.setAlerts(false).then(() => { setStopped(true); void qc.invalidateQueries({ queryKey: ['x-alerts', who] }); });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggle = async () => { await api.setAlerts(!alerts?.email); setStopped(false); void qc.invalidateQueries({ queryKey: ['x-alerts', who] }); };
   return (
     <div>
       {me && me.status !== 'APPROVED' && (
         <p className={cn(card, 'mb-4 text-[14px]')}>{me.status === 'PENDING' ? 'Your account is waiting for verification. You can look around; joining opens once you are verified.' : `Your partner account is ${me.status.toLowerCase()}. ${me.rejectedReason ?? ''}`}</p>
       )}
+      {stopped && <p className={cn(card, 'mb-4 text-[14px]')}>Done: we won’t email you about new opportunities. You’ll still see them here and in your notifications.</p>}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Tabs value={kind} onChange={setKind} tabs={[{ key: 'ALL', label: 'All' }, { key: 'SALES', label: 'Commission' }, { key: 'LEAD', label: 'Paid leads' }, { key: 'JOINED', label: 'Joined', count: data.filter((o) => o.joined).length }]} />
         <form onSubmit={(e) => { e.preventDefault(); setQ(area.trim()); }} className="relative sm:w-[260px]">
@@ -33,6 +43,11 @@ export function Opportunities({ who, base }: { who: 'agent' | 'partner'; base: s
         {isLoading ? [0, 1, 2].map((i) => <div key={i} className={cn(card, 'h-72 animate-pulse')} />)
           : rows.map((o) => <OppCard key={o.id} o={o} href={`${base}/${o.id}`} />)}
       </div>
+      {alerts && (
+        <label className="mt-5 flex cursor-pointer items-center gap-2.5 text-[14px] text-[var(--s-muted)]">
+          <input type="checkbox" checked={alerts.email} onChange={toggle} className="h-4.5 w-4.5 accent-black" /> Email me when a new opportunity opens
+        </label>
+      )}
       {!isLoading && !rows.length && <Empty title="Nothing here yet" body="When developers open campaigns to partners they appear here, with the commission or price per lead." />}
     </div>
   );
