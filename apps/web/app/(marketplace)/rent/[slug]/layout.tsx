@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
 import { apiGet } from '../../../../lib/seo/server-fetch';
 import { JsonLd, SITE_URL, breadcrumbs } from '../../../../components/seo/JsonLd';
+import { ListingGone } from '../../../../components/property/ListingGone';
+import { fetchGone, goneMetadata } from '../../../../lib/api/fetch-gone';
 
 interface Props { params: Promise<{ slug: string }> }
 
@@ -18,7 +20,10 @@ const fetchListing = (slug: string) => apiGet<any>(`/rent-listings/${slug}`, 120
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const l = await load(slug);
-  if (!l) return { title: 'Rental' };
+  if (!l) {
+    const gone = (await fetchListing(slug)).status === 'missing' ? await fetchGone(slug) : null;
+    return gone ? goneMetadata(gone) : { title: 'Rental' };
+  }
   const where = [l.neighborhood, l.city].filter(Boolean).join(', ');
   const rent = l.priceFrom ? ` from ${l.currency ?? 'KES'} ${Math.round(l.priceFrom).toLocaleString()}/month` : '';
   const title = `${l.name} — to rent${where ? ` in ${where}` : ''}`;
@@ -87,8 +92,12 @@ function listingSchema(l: any, slug: string) {
 export default async function RentListingLayout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const r = await fetchListing(slug);
-  // Removed or never existed: a real 404, not a "Rental" page that says 200.
-  if (r.status === 'missing') notFound();
+  // Taken down: say so and show rentals like it. Never existed: a real 404.
+  if (r.status === 'missing') {
+    const gone = await fetchGone(slug);
+    if (gone) return <ListingGone gone={gone} />;
+    notFound();
+  }
   const l = r.status === 'ok' ? r.data : null;
   if (!l) return children;
 

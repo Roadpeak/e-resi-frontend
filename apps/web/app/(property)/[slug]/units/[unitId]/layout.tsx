@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { ListingGone } from '../../../../../components/property/ListingGone';
+import { fetchGone } from '../../../../../lib/api/fetch-gone';
 import { fetchProperty } from '../../../../../lib/api/fetch-property';
 
 /**
@@ -57,6 +59,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function UnitLayout({ children }: { children: React.ReactNode }) {
+/** A layout or unit of a development that was taken down: the same "no longer available" page as the development. */
+export default async function UnitLayout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string; unitId: string }> }) {
+  const { slug } = await params;
+  const property = await fetchProperty(slug);
+  if (!property || property.status === 'PENDING_PAYMENT' || property.status === 'PAUSED') {
+    const gone = await fetchGone(slug);
+    if (gone) return <ListingGone gone={gone} />;
+  }
   return children;
 }

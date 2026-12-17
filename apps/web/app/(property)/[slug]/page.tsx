@@ -1,4 +1,6 @@
 import { notFound } from 'next/navigation';
+import { ListingGone } from '../../../components/property/ListingGone';
+import { fetchGone, goneMetadata } from '../../../lib/api/fetch-gone';
 import { FloatingChat } from '../../../components/chat/FloatingChat';
 import { ChatAudienceProvider } from '../../../components/chat/ChatWithDeveloper';
 import { fetchProperty, fetchPropertySlugs } from '../../../lib/api/fetch-property';
@@ -39,6 +41,12 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const property = await fetchProperty(slug);
+  const offline = !property || property.status === 'PENDING_PAYMENT' || property.status === 'PAUSED';
+  if (offline) {
+    const gone = await fetchGone(slug);
+    if (gone) return goneMetadata(gone);
+    if (!property) return { title: 'Property Not Found' };
+  }
   if (!property) return { title: 'Property Not Found' };
   const city = property.address?.city;
   const description = property.tagline
@@ -160,7 +168,12 @@ export default async function PropertyPage({ params }: Props) {
 
   const property: Property | null = await fetchProperty(slug);
   // Awaiting its listing fee or paused for non-payment: not on show to buyers.
-  if (!property || property.status === 'PENDING_PAYMENT' || property.status === 'PAUSED') notFound();
+  if (!property || property.status === 'PENDING_PAYMENT' || property.status === 'PAUSED') {
+    // Taken down or offline: say so, and point to homes like it, instead of a dead end.
+    const gone = await fetchGone(slug);
+    if (gone) return <ListingGone gone={gone} />;
+    notFound();
+  }
 
   const rentListings = await fetchRentListings(property.id);
 
