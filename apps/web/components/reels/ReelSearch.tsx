@@ -53,7 +53,6 @@ export function ReelSearch({ value, onClose, onApply }: { value: ReelFilterState
     parsed.deal && (parsed.deal === 'rent' ? 'To rent' : 'For sale'),
     ...parsed.areas,
     (parsed.min !== null || parsed.max !== null) && priceLabel(parsed.min ?? undefined, parsed.max ?? undefined),
-    parsed.bedrooms !== null && (parsed.bedrooms ? `${parsed.bedrooms}+ bedrooms` : 'Studio'),
   ].filter(Boolean) as string[] : [];
   const toggle = (t: string) => setFeatures((f) => (f.includes(t) ? f.filter((x) => x !== t) : [...f, t]));
   const shown = more ? Object.keys(REEL_TAGS) : FIRST;
