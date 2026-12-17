@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import {
   Mail, Lock, Eye, EyeOff, User, Phone, ArrowRight, ArrowLeft,
   Building2, TrendingUp, Home, Check, Upload, X, Camera, Loader2, Handshake,
+  KeyRound,
 } from 'lucide-react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -20,7 +21,7 @@ import { VerificationCodePanel } from './VerificationCodePanel';
 import { ALL_SPECIALTIES, SPECIALTY_LABELS, type AgentSpecialty } from '../../lib/api/agents';
 import { AuthDivider, GoogleButton } from './GoogleButton';
 
-type Role = 'developer' | 'agent' | 'investor' | 'tenant';
+type Role = 'developer' | 'agent' | 'investor' | 'tenant' | 'landlord';
 
 const ROLES: {
   id: Role;
@@ -54,13 +55,20 @@ const ROLES: {
     sublabel: 'Rent a home',
     icon: <Home size={22} />,
   },
+  {
+    id: 'landlord',
+    label: 'Landlord',
+    sublabel: 'Let your own unit or house',
+    icon: <KeyRound size={22} />,
+  },
 ];
 
 // Map frontend role labels to backend Role enum
-function toBackendRole(role: Role): 'DEVELOPER' | 'AGENT' | 'INVESTOR' | 'TENANT' {
+function toBackendRole(role: Role): 'DEVELOPER' | 'AGENT' | 'INVESTOR' | 'TENANT' | 'LANDLORD' {
   if (role === 'developer') return 'DEVELOPER';
   if (role === 'agent') return 'AGENT';
   if (role === 'investor') return 'INVESTOR';
+  if (role === 'landlord') return 'LANDLORD';
   return 'TENANT';
 }
 
@@ -316,12 +324,13 @@ export function RegisterForm() {
                   uploads that a one-click flow cannot collect — an account
                   created that way would look complete but be unable to list.
                 */}
-                {(role === 'investor' || role === 'tenant') && (
+                {(role === 'investor' || role === 'tenant' || role === 'landlord') && (
                   <div className="mx-auto mt-6 max-w-2xl space-y-4">
                     <AuthDivider />
                     <GoogleButton
-                      role={role === 'tenant' ? 'TENANT' : 'INVESTOR'}
-                      label={`Continue with Google as ${role === 'tenant' ? 'a tenant' : 'an investor'}`}
+                      role={role === 'tenant' ? 'TENANT' : role === 'landlord' ? 'LANDLORD' : 'INVESTOR'}
+                      label={`Continue with Google as ${role === 'tenant' ? 'a tenant' : role === 'landlord' ? 'a landlord' : 'an investor'}`}
+                      next={role === 'landlord' ? '/account/listings/new' : undefined}
                     />
                     <p className="text-center text-[13px] text-[#5f6368]">
                       No password to set, and your email is already verified.
@@ -654,6 +663,7 @@ export function RegisterForm() {
                         role === 'developer' ? 'developer dashboard'
                         : role === 'agent' ? 'agent dashboard'
                         : role === 'investor' ? 'investment portfolio'
+                        : role === 'landlord' ? 'listings, and add your first home'
                         : 'rental dashboard'
                       }`,
                     ].map((text, i) => (

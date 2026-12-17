@@ -208,8 +208,12 @@ export function LoginForm() {
                     a one-click flow cannot collect.
                   */}
                   <p className="text-center text-[13px] leading-relaxed text-[#5f6368]">
-                    For investors and tenants only. Developers and agents sign in
+                    For investors, tenants and landlords. Developers and agents sign in
                     with email and password.
+                  </p>
+                  <p className="text-center text-[13px] text-[#5f6368]">
+                    Have a home to rent out?{' '}
+                    <Link href="/list-your-home" className="font-medium text-[#1a73e8] hover:underline">Sign up as a landlord</Link>
                   </p>
                 </div>
               </div>

@@ -13,7 +13,7 @@ export interface RegisterPayload {
   email: string;
   password: string;
   phone?: string;
-  role: 'BUYER' | 'DEVELOPER' | 'AGENT' | 'INVESTOR' | 'TENANT';
+  role: 'BUYER' | 'DEVELOPER' | 'AGENT' | 'INVESTOR' | 'TENANT' | 'LANDLORD';
   companyName?: string;
   /** Agent accounts only — all three are required when role is AGENT. */
   agentKind?: 'COMPANY' | 'INDIVIDUAL';
