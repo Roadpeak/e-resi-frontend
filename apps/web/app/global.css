@@ -237,3 +237,5 @@ html.in-app .advisor-frame { height: calc(100dvh - 2.5rem) !important; min-heigh
   .advisor-orb-ring, .advisor-orb-face, .advisor-rise, .advisor-bar, .advisor-ring, .advisor-radar, .advisor-scan, .advisor-eq, .advisor-shimmer, .advisor-shimmer-light { animation: none; }
   .advisor-shimmer { color: #5c5d63; } .advisor-shimmer-light { color: #cfe0ff; }
 }
+@keyframes advisor-drawer { from { transform: translateX(-100%); } to { transform: none; } }
+.advisor-drawer { animation: advisor-drawer 260ms cubic-bezier(.2,.7,.2,1) both; }

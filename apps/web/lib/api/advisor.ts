@@ -13,7 +13,7 @@ export interface AdvisorCard {
 }
 export type AdvisorLinks = Record<string, { title: string; url: string }>;
 export type AdvisorFactor = 'commute' | 'budget' | 'security' | 'roads' | 'amenities' | 'schools' | 'community' | 'environment' | 'lifestyle' | 'quality';
-export type AdvisorStage = 'journey' | 'area' | 'partner';
+export type AdvisorStage = 'journey' | 'area' | 'partner' | 'listing';
 /** A picture the advisor sends with an answer. */
 export type AdvisorView =
   | {
@@ -22,6 +22,14 @@ export type AdvisorView =
     factors: { key: AdvisorFactor; label: string }[];
     areas: { name: string; fit: number; commute: string | null; scores: Partial<Record<AdvisorFactor, number>>; why: string[]; homes: number; from: string | null; summary: string; refs: string[] }[];
     partner: { ref: string; kind: 'agent' | 'developer'; title: string; verified: boolean; reasons: string[]; area?: string | null } | null;
+  }
+  | {
+    kind: 'listing';
+    ref: string; url: string; name: string; area: string | null; price: string | null; rent: boolean;
+    stage: string | null; completion: string | null; tours: string[]; by: string | null;
+    units: { name: string; price: string | null }[]; features: string[];
+    images: { url: string; thumb: string | null }[];
+    reels: { id: string; video: string; poster: string | null; caption: string | null; start: number | null }[];
   }
   | {
     kind: 'area';
@@ -45,6 +53,19 @@ export function savedConversation(): { id: string; secret: string } | null {
 }
 export function rememberConversation(v: { id: string; secret: string } | null) {
   try { if (v) localStorage.setItem(STORE, JSON.stringify(v)); else localStorage.removeItem(STORE); } catch { /* private mode */ }
+}
+
+/** Chats started in this browser, newest first, so visitors keep a history too. */
+export interface AdvisorChatRef { id: string; secret?: string; title: string; at: string }
+const HISTORY = 'eresi-advisor-history';
+export function chatHistory(): AdvisorChatRef[] {
+  try { const v = JSON.parse(localStorage.getItem(HISTORY) ?? '[]'); return Array.isArray(v) ? v.filter((x) => x?.id) : []; } catch { return []; }
+}
+export function saveChat(c: AdvisorChatRef) {
+  try { localStorage.setItem(HISTORY, JSON.stringify([c, ...chatHistory().filter((x) => x.id !== c.id)].slice(0, 60))); } catch { /* private mode */ }
+}
+export function dropChat(id: string) {
+  try { localStorage.setItem(HISTORY, JSON.stringify(chatHistory().filter((x) => x.id !== id))); } catch { /* private mode */ }
 }
 
 /** Sends one question and calls `on` for each streamed event. */
@@ -84,6 +105,9 @@ export const advisorApi = {
   status: () => apiClient.get<{ available: boolean; answering?: 'ai' | 'basic'; reason?: string }>('/advisor/status', { skipAuth: true }),
   conversation: (id: string, secret?: string) =>
     apiClient.get<{ id: string; title: string | null; transcript: AdvisorEntry[] }>(`/advisor/conversations/${id}${secret ? `?secret=${encodeURIComponent(secret)}` : ''}`),
+  mine: () => apiClient.get<{ id: string; title: string | null; updatedAt: string; turns: number }[]>('/advisor/mine'),
+  rename: (id: string, title: string, secret?: string) => apiClient.patch<{ id: string; title: string }>(`/advisor/conversations/${id}`, { title, ...(secret && { secret }) }),
+  forget: (id: string, secret?: string) => apiClient.post<{ ok: true }>(`/advisor/conversations/${id}/forget`, secret ? { secret } : {}),
 };
 
 // ─── Admin ───────────────────────────────────────────────────────────────────

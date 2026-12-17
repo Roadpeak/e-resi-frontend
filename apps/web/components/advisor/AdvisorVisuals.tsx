@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { BadgeCheck, Car, Check, ChevronDown, Home, Sparkles } from 'lucide-react';
+import { BadgeCheck, Box, Car, Check, ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Home, Images, Play, Sparkles, X } from 'lucide-react';
 import type { AdvisorFactor, AdvisorStage, AdvisorView } from '../../lib/api/advisor';
 import { cn } from '../../lib/utils';
 import { AdvisorOrb } from './AdvisorOrb';
@@ -13,6 +14,7 @@ const STEPS: Record<AdvisorStage, string[]> = {
   journey: ['Reading your brief', 'Mapping commutes', 'Scoring every neighbourhood on ten factors', 'Checking live homes in your budget', 'Finding the right agent'],
   area: ['Opening the area profile', 'Weighing security, roads and amenities', 'Counting live homes'],
   partner: ['Checking verification', 'Comparing experience and reviews', 'Matching listings to your area'],
+  listing: ['Finding the residence', 'Gathering photos and reels', 'Reading units, prices and features'],
 };
 
 /**
@@ -43,7 +45,7 @@ export function AdvisorThinking({ status, stage }: { status: string | null; stag
       <div className="relative flex items-center gap-3">
         <AdvisorOrb size={42} thinking />
         <div className="min-w-0">
-          <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-[#8fb0f7]">{stage === 'journey' ? 'Smart journey' : stage === 'area' ? 'Neighbourhood' : 'Matching'}</p>
+          <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-[#8fb0f7]">{stage === 'journey' ? 'Smart journey' : stage === 'area' ? 'Neighbourhood' : stage === 'listing' ? 'Residence' : 'Matching'}</p>
           <p className="advisor-shimmer-light truncate text-[15px] font-semibold">{status ?? steps[at]}</p>
         </div>
       </div>
@@ -215,6 +217,117 @@ function AreaView({ v }: { v: Extract<AdvisorView, { kind: 'area' }> }) {
   );
 }
 
+// ─── A residence: photos and reels to preview ────────────────────────────────
+
+const same = (url: string) => { try { const u = new URL(url, 'https://e-resi.com'); return /(^|\.)e-resi\.com$/.test(u.hostname) || u.hostname === 'localhost' ? `${u.pathname}${u.search}` : url; } catch { return url; } };
+
+/** Full-screen preview over everything: photos with arrows and keys, or a reel playing. */
+function Lightbox({ items, start, onClose }: { items: { kind: 'photo' | 'reel'; src: string; poster?: string | null; caption?: string | null; begin?: number | null; open?: string }[]; start: number; onClose: () => void }) {
+  const [i, setI] = useState(start);
+  const go = useCallback((d: number) => setI((x) => (x + d + items.length) % items.length), [items.length]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
+    window.addEventListener('keydown', key);
+    const o = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', key); document.body.style.overflow = o; };
+  }, [go, onClose]);
+  const it = items[i];
+  let touchX = 0;
+  return createPortal(
+    <div role="dialog" aria-modal aria-label="Preview" className="fixed inset-0 z-[300] flex items-center justify-center bg-black/92 backdrop-blur-sm" onClick={onClose}
+      onTouchStart={(e) => { touchX = e.touches[0].clientX; }} onTouchEnd={(e) => { const d = e.changedTouches[0].clientX - touchX; if (Math.abs(d) > 50) go(d < 0 ? 1 : -1); }}>
+      <button type="button" aria-label="Close" onClick={onClose} className="absolute right-4 top-4 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/12 text-white hover:bg-white/20"><X size={22} /></button>
+      <p className="absolute left-5 top-6 text-[13px] font-semibold text-white/70">{i + 1} / {items.length}</p>
+      <div className="advisor-rise relative flex max-h-[86vh] max-w-[92vw] items-center justify-center" onClick={(e) => e.stopPropagation()}>
+        {it.kind === 'photo'
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img key={it.src} src={it.src} alt="" className="max-h-[86vh] max-w-[92vw] rounded-2xl object-contain" />
+          : (
+            <div className="flex flex-col items-center gap-3">
+              <video key={it.src} src={it.src} poster={it.poster ?? undefined} autoPlay controls playsInline className="max-h-[78vh] w-auto max-w-[92vw] rounded-2xl bg-black"
+                onLoadedMetadata={(e) => { if (it.begin) e.currentTarget.currentTime = it.begin; }} />
+              <div className="flex items-center gap-3">
+                {it.caption && <p className="max-w-[60vw] truncate text-[13.5px] text-white/80">{it.caption}</p>}
+                {it.open && <Link href={it.open} className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-bold text-black">Open in reels</Link>}
+              </div>
+            </div>
+          )}
+      </div>
+      {items.length > 1 && (
+        <>
+          <button type="button" aria-label="Previous" onClick={(e) => { e.stopPropagation(); go(-1); }} className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/12 text-white hover:bg-white/20"><ChevronLeft size={24} /></button>
+          <button type="button" aria-label="Next" onClick={(e) => { e.stopPropagation(); go(1); }} className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/12 text-white hover:bg-white/20"><ChevronRight size={24} /></button>
+        </>
+      )}
+    </div>,
+    document.body,
+  );
+}
+
+function ListingView({ v }: { v: Extract<AdvisorView, { kind: 'listing' }> }) {
+  const [open, setOpen] = useState<{ list: 'photos' | 'reels'; at: number } | null>(null);
+  const photos = v.images.map((m) => ({ kind: 'photo' as const, src: m.url }));
+  const reels = v.reels.map((r) => ({ kind: 'reel' as const, src: r.video, poster: r.poster, caption: r.caption, begin: r.start, open: `/reels?start=${r.id}` }));
+  const shown = v.images.slice(0, 5);
+  const more = v.images.length - shown.length;
+  return (
+    <div className="advisor-rise mt-3 overflow-hidden rounded-[24px] border border-[var(--s-line)] bg-white">
+      {!!shown.length && (
+        <div className={cn('grid gap-1', shown.length === 1 ? 'grid-cols-1' : 'grid-cols-4 grid-rows-2')} style={{ height: shown.length === 1 ? 240 : 260 }}>
+          {shown.map((m, i) => (
+            <button key={m.url} type="button" onClick={() => setOpen({ list: 'photos', at: i })} aria-label={`Preview photo ${i + 1}`}
+              className={cn('group relative cursor-zoom-in overflow-hidden bg-[var(--s-fill)]', shown.length > 1 && i === 0 && 'col-span-2 row-span-2', shown.length > 1 && i > 0 && shown.length < 5 && i === shown.length - 1 && 'col-span-2')}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={m.thumb ?? m.url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
+              {i === shown.length - 1 && more > 0 && <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-[15px] font-bold text-white">+{more} more</span>}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[18px] font-extrabold text-black">{v.name}</p>
+            <p className="truncate text-[13.5px] text-[var(--s-muted)]">{[v.area, v.by && `by ${v.by}`].filter(Boolean).join(' · ')}</p>
+          </div>
+          {v.price && <p className="shrink-0 rounded-full bg-[var(--s-fill)] px-3 py-1.5 text-[13px] font-bold text-black">{v.price}</p>}
+        </div>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {v.stage && v.stage.length < 20 && <span className="rounded-full bg-[#eef3ff] px-2.5 py-1 text-[12px] font-semibold text-[#2c5bc9]">{v.stage === 'off-plan' ? 'Off-plan' : 'Ready'}{v.completion ? ` · ${v.completion}` : ''}</span>}
+          {v.tours.map((t) => <span key={t} className="flex items-center gap-1 rounded-full bg-[#f2f2f2] px-2.5 py-1 text-[12px] font-semibold text-black"><Box size={12} /> {t}</span>)}
+          {!!v.images.length && <button type="button" onClick={() => setOpen({ list: 'photos', at: 0 })} className="flex cursor-pointer items-center gap-1 rounded-full bg-[#f2f2f2] px-2.5 py-1 text-[12px] font-semibold text-black hover:bg-[#e9e9ea]"><Images size={12} /> {v.images.length} photos</button>}
+        </div>
+        {!!v.units.length && (
+          <div className="mt-3 divide-y divide-[var(--s-hair)] rounded-2xl bg-[var(--s-tile)] px-3">
+            {v.units.map((u) => <div key={u.name} className="flex justify-between gap-3 py-2 text-[13.5px]"><span className="truncate text-black">{u.name}</span><span className="shrink-0 font-semibold text-black">{u.price ?? '–'}</span></div>)}
+          </div>
+        )}
+        {!!v.reels.length && (
+          <>
+            <p className="mt-4 flex items-center gap-1.5 text-[13px] font-bold text-black"><Clapperboard size={15} /> Reels</p>
+            <div className="scrollbar-hide -mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1">
+              {v.reels.map((r, i) => (
+                <button key={r.id} type="button" onClick={() => setOpen({ list: 'reels', at: i })} aria-label={`Play reel ${i + 1}`}
+                  className="group relative h-[168px] w-[96px] shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-black">
+                  {r.poster
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={r.poster} alt="" loading="lazy" className="h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-[1.06]" />
+                    : <video src={`${r.video}#t=${(r.start ?? 0) + 0.5}`} muted playsInline preload="metadata" className="h-full w-full object-cover" />}
+                  <span className="absolute inset-0 flex items-center justify-center"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm"><Play size={18} className="ml-0.5 fill-current" /></span></span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        <Link href={same(v.url)} className="mt-4 flex items-center justify-center rounded-full bg-black px-4 py-2.5 text-[14px] font-bold text-white hover:bg-black/85">
+          {v.tours.length ? 'Take the tour and book a viewing' : v.rent ? 'See the rental and book a viewing' : 'See the residence and book a viewing'}
+        </Link>
+      </div>
+      {open && <Lightbox items={open.list === 'photos' ? photos : reels} start={open.at} onClose={() => setOpen(null)} />}
+    </div>
+  );
+}
+
 export function AdvisorViewCard({ view, hrefOf }: { view: AdvisorView; hrefOf: (ref: string) => string | undefined }) {
-  return view.kind === 'journey' ? <JourneyView v={view} hrefOf={hrefOf} /> : <AreaView v={view} />;
+  return view.kind === 'journey' ? <JourneyView v={view} hrefOf={hrefOf} /> : view.kind === 'listing' ? <ListingView v={view} /> : <AreaView v={view} />;
 }

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { ArrowUp, BadgeCheck, Building2, Home, KeyRound, Loader2, RotateCcw, Square, UserRound } from 'lucide-react';
 import {
   advisorApi, askAdvisor, rememberConversation, savedConversation,
-  type AdvisorCard, type AdvisorEntry, type AdvisorLinks, type AdvisorStage,
+  type AdvisorCard, type AdvisorChatRef, type AdvisorEntry, type AdvisorLinks, type AdvisorStage,
 } from '../../lib/api/advisor';
 import { AdvisorThinking, AdvisorViewCard } from './AdvisorVisuals';
 import { cn } from '../../lib/utils';
@@ -120,7 +120,15 @@ function Cards({ cards }: { cards: AdvisorCard[] }) {
  * homes, agents and developers on e-resi. Picks up the last conversation in
  * this browser.
  */
-export function AdvisorChat({ about, page = false, onReady, initial }: { about?: string; page?: boolean; onReady?: (ok: boolean) => void; /** A question to ask as soon as it opens. */ initial?: string }) {
+export function AdvisorChat({ about, page = false, onReady, initial, conversation, onConversation, onNew }: {
+  about?: string; page?: boolean; onReady?: (ok: boolean) => void; /** A question to ask as soon as it opens. */ initial?: string;
+  /** Set by a page that keeps a history: which chat to show (null for a new one). Left out, the chat picks up the last one itself. */
+  conversation?: AdvisorChatRef | null;
+  /** A new chat was started; its first question is the title. */
+  onConversation?: (c: { id: string; secret: string }, firstMessage: string) => void;
+  onNew?: () => void;
+}) {
+  const controlled = conversation !== undefined;
   const path = usePathname() ?? '/';
   const [entries, setEntries] = useState<AdvisorEntry[]>([]);
   const [conv, setConv] = useState<{ id: string; secret: string } | null>(null);
@@ -135,14 +143,30 @@ export function AdvisorChat({ about, page = false, onReady, initial }: { about?:
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
+  const convRef = useRef<{ id: string; secret: string } | null>(null);
+  convRef.current = conv;
+  const activeId = controlled ? (conversation?.id ?? null) : undefined;
   useEffect(() => {
+    if (controlled) {
+      if (conversation && convRef.current?.id === conversation.id) { setLoading(false); return; } // the chat just started here
+      stop.current?.abort();
+      setError(null); setLive(''); setStatus(null);
+      if (!conversation) { setConv(null); setEntries([]); setLoading(false); return; }
+      setLoading(true); setEntries([]);
+      advisorApi.conversation(conversation.id, conversation.secret)
+        .then((c) => { setConv({ id: c.id, secret: conversation.secret ?? '' }); setEntries(c.transcript); rememberConversation(conversation.secret ? { id: c.id, secret: conversation.secret } : null); })
+        .catch(() => { setConv(null); setEntries([]); setError('That chat isn’t available any more.'); })
+        .finally(() => setLoading(false));
+      return;
+    }
     const saved = savedConversation();
     if (!saved) { setLoading(false); return; }
     advisorApi.conversation(saved.id, saved.secret)
       .then((c) => { setConv(saved); setEntries(c.transcript); })
       .catch(() => rememberConversation(null))
       .finally(() => setLoading(false));
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId]);
   useEffect(() => { advisorApi.status().then((s) => onReady?.(s.available)).catch(() => onReady?.(false)); }, [onReady]);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end', behavior: busy ? 'auto' : 'smooth' }); }, [entries, live, status, busy]);
   useEffect(() => () => stop.current?.abort(), []);
@@ -166,8 +190,12 @@ export function AdvisorChat({ about, page = false, onReady, initial }: { about?:
     let stageAt = 0;
     let answer: AdvisorEntry | null = null;
     try {
-      await askAdvisor({ message, conversationId: current?.id, secret: current?.secret, page: path, about: entries.length ? undefined : about }, (e) => {
-        if (e.type === 'meta') { current = { id: e.conversationId, secret: e.secret }; setConv(current); rememberConversation(current); }
+      await askAdvisor({ message, conversationId: current?.id, secret: current?.secret || undefined, page: path, about: entries.length ? undefined : about }, (e) => {
+        if (e.type === 'meta') {
+          const fresh = current?.id !== e.conversationId;
+          current = { id: e.conversationId, secret: e.secret }; setConv(current); convRef.current = current; rememberConversation(current);
+          if (fresh) onConversation?.(current, message);
+        }
         else if (e.type === 'status') { setStatus(e.text); if (e.stage) { setStage(e.stage); stageAt ||= Date.now(); } }
         else if (e.type === 'text') { setStatus(null); setLive((t) => t + e.text); }
         else if (e.type === 'reset') setLive('');
@@ -194,7 +222,7 @@ export function AdvisorChat({ about, page = false, onReady, initial }: { about?:
     }
   };
 
-  const restart = () => { stop.current?.abort(); rememberConversation(null); setConv(null); setEntries([]); setError(null); setLive(''); };
+  const restart = () => { if (onNew) { onNew(); return; } stop.current?.abort(); rememberConversation(null); setConv(null); setEntries([]); setError(null); setLive(''); };
   // While streaming, links aren't known yet: show names only.
   const streaming = live.replace(/\[\[[^\]]*\]?\]?/g, '').replace(/\[\[?[^\]]*$/, '');
   const empty = !entries.length && !busy;
@@ -227,7 +255,7 @@ export function AdvisorChat({ about, page = false, onReady, initial }: { about?:
               <div key={i} className="text-[15px] leading-[23px] text-[#2b2c31]">
                 <Rich text={m.text} links={m.links} cards={m.cards} />
                 {m.view && <AdvisorViewCard view={m.view} hrefOf={hrefFor(m)} />}
-                <Cards cards={m.cards ?? []} />
+                {m.view?.kind !== 'listing' && <Cards cards={m.cards ?? []} />}
                 {m.mode === 'basic' && <p className="mt-2 text-[11.5px] text-[var(--s-faint)]">Quick answer from e-resi’s guide and listings</p>}
               </div>
             )))}
