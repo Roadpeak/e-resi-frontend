@@ -12,6 +12,8 @@ import { compactCount, reelBackdrop, reelPoster, reelsApi, type FeedParams, type
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn, formatPrice } from '../../lib/utils';
 import { ReelComments } from './ReelComments';
+import { ReelAdvisorPanel } from './ReelAdvisorPanel';
+import { AdvisorOrb } from '../advisor/AdvisorOrb';
 import { ReelFilters, type ReelFilterState } from './ReelFilters';
 import { ReelPlayerBar } from './ReelPlayerBar';
 import { ReelsSideMenu } from './ReelsSideMenu';
@@ -54,6 +56,8 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
   }, []);
   const [active, setActive] = useState(0);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  /** The advisor for the reel on screen; only one panel is open at a time. */
+  const [askOpen, setAskOpen] = useState(false);
   const desktop = useDesktop();
   /** The reel on screen, for the desktop player bar. */
   const [activeVideo, setActiveVideo] = useState<HTMLVideoElement | null>(null);
@@ -69,7 +73,7 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'j') { e.preventDefault(); goTo(activeRef.current + 1); }
-      if (e.key === 'Escape') setCommentsOpen(false);
+      if (e.key === 'Escape') { setCommentsOpen(false); setAskOpen(false); }
       // A focused button or link keeps its own space bar.
       if (e.key === ' ' && !t?.closest('button, a, [role="dialog"]')) {
         e.preventDefault();
@@ -267,11 +271,20 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
     if (activeReel) setOverrides((o) => ({ ...o, [activeReel.id]: { ...o[activeReel.id], commentCount: Math.max(0, activeReel.commentCount + d) } }));
   };
   const sideComments = desktop && commentsOpen && !!activeReel;
+  const sideAsk = desktop && askOpen && !!activeReel;
+  /** Jump the reel on screen to a moment the advisor found. */
+  const seek = (sec: number) => {
+    const v = videos.current.get(active);
+    if (!v) return;
+    v.currentTime = (activeReel?.trimStartSec ?? 0) + sec;
+    void v.play().catch(() => undefined);
+    if (!desktop) setAskOpen(false);
+  };
   const feed = params.agentId || params.developerId ? 'other' as const : params.only ?? params.deal ?? 'all' as const;
 
   return (
     <div className="fixed inset-0 z-[70] bg-black font-google text-white lg:flex">
-      <ReelsSideMenu feed={feed} tight={sideComments} />
+      <ReelsSideMenu feed={feed} tight={sideComments || sideAsk} />
       <div className="relative h-full w-full min-w-0 overflow-hidden lg:my-3 lg:mr-3 lg:h-[calc(100dvh-24px)] lg:w-auto lg:flex-1 lg:rounded-2xl lg:bg-[#161616]">
       {/* Top bar. The side menu and player controls replace it on a computer. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-black/65 to-transparent px-3 pb-8 pt-[max(env(safe-area-inset-top),12px)] sm:px-6 lg:hidden">
@@ -368,13 +381,17 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
 
                 {/* Right rail */}
                 <div className="absolute bottom-28 right-3 flex flex-col items-center gap-5 sm:bottom-24 lg:bottom-[76px] lg:right-5 lg:gap-4">
+                  <button type="button" onClick={() => { setCommentsOpen(false); setAskOpen((o) => !o); }} aria-label="Ask the advisor about this home" aria-expanded={askOpen} className="flex flex-col items-center gap-1">
+                    <span className={cn('flex h-11 w-11 items-center justify-center rounded-full backdrop-blur-sm transition-colors', askOpen ? 'bg-white/30' : 'bg-black/25')}><AdvisorOrb size={30} /></span>
+                    <span className="text-[12.5px] font-medium">Ask</span>
+                  </button>
                   <button type="button" onClick={() => toggleLike(r)} aria-pressed={r.likedByMe} aria-label="Like" className="flex flex-col items-center gap-1">
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/25 backdrop-blur-sm">
                       <Heart size={24} className={cn(r.likedByMe ? 'fill-[#ff3040] text-[#ff3040]' : 'text-white')} />
                     </span>
                     <span className="text-[12.5px] font-medium">{compactCount(r.likeCount)}</span>
                   </button>
-                  <button type="button" onClick={() => setCommentsOpen((o) => !o)} aria-label="Comments" aria-expanded={commentsOpen} className="flex flex-col items-center gap-1">
+                  <button type="button" onClick={() => { setAskOpen(false); setCommentsOpen((o) => !o); }} aria-label="Comments" aria-expanded={commentsOpen} className="flex flex-col items-center gap-1">
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/25 backdrop-blur-sm"><MessageCircle size={23} /></span>
                     <span className="text-[12.5px] font-medium">{compactCount(r.commentCount)}</span>
                   </button>
@@ -464,6 +481,8 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
       {sideComments && (
         <ReelComments key={activeReel.id} reelId={activeReel.id} side onClose={() => setCommentsOpen(false)} onCountChange={onCommentCount} />
       )}
+      {sideAsk && <ReelAdvisorPanel key={activeReel.id} reel={activeReel} side onClose={() => setAskOpen(false)} onSeek={seek} />}
+      {!desktop && askOpen && activeReel && <ReelAdvisorPanel reel={activeReel} onClose={() => setAskOpen(false)} onSeek={seek} />}
       {!desktop && commentsOpen && activeReel && (
         <ReelComments reelId={activeReel.id} onClose={() => setCommentsOpen(false)} onCountChange={onCommentCount} />
       )}

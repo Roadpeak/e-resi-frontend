@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUp, BadgeCheck, Building2, Home, KeyRound, Loader2, RotateCcw, Square, UserRound } from 'lucide-react';
 import {
-  advisorApi, askAdvisor, rememberConversation, savedConversation,
+  advisorApi, askAdvisor, rememberConversation, savedConversation, saveBrief,
   type AdvisorCard, type AdvisorChatRef, type AdvisorEntry, type AdvisorLinks, type AdvisorStage,
 } from '../../lib/api/advisor';
 import { AdvisorThinking, AdvisorViewCard } from './AdvisorVisuals';
@@ -120,13 +120,18 @@ function Cards({ cards }: { cards: AdvisorCard[] }) {
  * homes, agents and developers on e-resi. Picks up the last conversation in
  * this browser.
  */
-export function AdvisorChat({ about, page = false, onReady, initial, conversation, onConversation, onNew }: {
+export function AdvisorChat({ about, page = false, onReady, initial, conversation, onConversation, onNew, starters, intro, compact = false }: {
   about?: string; page?: boolean; onReady?: (ok: boolean) => void; /** A question to ask as soon as it opens. */ initial?: string;
   /** Set by a page that keeps a history: which chat to show (null for a new one). Left out, the chat picks up the last one itself. */
   conversation?: AdvisorChatRef | null;
   /** A new chat was started; its first question is the title. */
   onConversation?: (c: { id: string; secret: string }, firstMessage: string) => void;
   onNew?: () => void;
+  /** Replaces the opening screen: the questions to offer, and what to show above them. */
+  starters?: { label: string; ask: string; compare?: string[] }[];
+  intro?: React.ReactNode;
+  /** Tighter spacing for a sheet or side panel. */
+  compact?: boolean;
 }) {
   const controlled = conversation !== undefined;
   const path = usePathname() ?? '/';
@@ -180,7 +185,7 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, initial]);
 
-  const send = async (text: string) => {
+  const send = async (text: string, compare?: string[]) => {
     const message = text.trim();
     if (!message || busy) return;
     setDraft(''); setError(null); setLive(''); setStatus(null); setStage(null); setBusy(true);
@@ -190,7 +195,7 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
     let stageAt = 0;
     let answer: AdvisorEntry | null = null;
     try {
-      await askAdvisor({ message, conversationId: current?.id, secret: current?.secret || undefined, page: path, about: entries.length ? undefined : about }, (e) => {
+      await askAdvisor({ message, conversationId: current?.id, secret: current?.secret || undefined, page: path, about: entries.length ? undefined : about, ...(compare?.length && { compare }) }, (e) => {
         if (e.type === 'meta') {
           const fresh = current?.id !== e.conversationId;
           current = { id: e.conversationId, secret: e.secret }; setConv(current); convRef.current = current; rememberConversation(current);
@@ -201,6 +206,8 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
         else if (e.type === 'reset') setLive('');
         else if (e.type === 'done') {
           answer = { role: 'assistant', text: e.text, cards: e.cards, links: e.links, at: new Date().toISOString(), mode: e.mode, view: e.view };
+          // A journey's best-fit areas also tune the reels feed.
+          if (e.view?.kind === 'journey') saveBrief(e.view);
         } else if (e.type === 'error') {
           setLive(''); setStatus(null); setError(e.message);
           if (e.code === 'gone') { rememberConversation(null); setConv(null); }
@@ -234,8 +241,18 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
   return (
     <div className={cn('relative flex min-h-0 flex-1 flex-col', page && 'mx-auto w-full max-w-[760px]')}>
       <div aria-hidden className={cn('advisor-glow pointer-events-none absolute inset-0 -z-0', glow ? 'opacity-100' : 'opacity-0')} />
-      <div className={cn('relative min-h-0 flex-1 overflow-y-auto overscroll-contain', page ? 'px-1' : 'px-5')} data-lenis-prevent>
-        {loading ? <div className="flex justify-center pt-10"><Loader2 size={20} className="animate-spin text-[var(--s-faint)]" /></div> : empty ? (
+      <div className={cn('relative min-h-0 flex-1 overflow-y-auto overscroll-contain', page ? 'px-1' : compact ? 'px-4' : 'px-5')} data-lenis-prevent>
+        {loading ? <div className="flex justify-center pt-10"><Loader2 size={20} className="animate-spin text-[var(--s-faint)]" /></div> : empty && starters ? (
+          <div className="pt-1">
+            {intro}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {starters.map((s) => (
+                <button key={s.label} type="button" onClick={() => void send(s.ask, s.compare)}
+                  className="cursor-pointer rounded-full border border-[var(--s-line)] bg-white px-3.5 py-2 text-left text-[13.5px] font-semibold text-black hover:border-black/30 hover:bg-[var(--s-fill)]">{s.label}</button>
+              ))}
+            </div>
+          </div>
+        ) : empty ? (
           <div className={cn(page ? 'pt-6' : 'pt-1')}>
             <AdvisorOrb size={56} />
             <p className={cn('mt-4 font-extrabold leading-[1.15] tracking-[-0.02em]', page ? 'text-[32px]' : 'text-[26px]')}>Ask anything about property in Kenya</p>
@@ -255,7 +272,7 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
               <div key={i} className="text-[15px] leading-[23px] text-[#2b2c31]">
                 <Rich text={m.text} links={m.links} cards={m.cards} />
                 {m.view && <AdvisorViewCard view={m.view} hrefOf={hrefFor(m)} />}
-                {m.view?.kind !== 'listing' && <Cards cards={m.cards ?? []} />}
+                {m.view?.kind !== 'listing' && m.view?.kind !== 'compare' && <Cards cards={m.cards ?? []} />}
                 {m.mode === 'basic' && <p className="mt-2 text-[11.5px] text-[var(--s-faint)]">Quick answer from e-resi’s guide and listings</p>}
               </div>
             )))}
@@ -271,7 +288,7 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
         <div ref={end} />
       </div>
 
-      <div className={cn('shrink-0 pt-2', page ? 'pb-2' : 'border-t border-[var(--s-hair)] px-4 pb-3')}>
+      <div className={cn('shrink-0 pt-2', page ? 'pb-2' : 'border-t border-[var(--s-hair)] px-4 pb-[max(env(safe-area-inset-bottom),12px)]')}>
         <form onSubmit={(e) => { e.preventDefault(); void send(draft); }} className="flex items-end gap-2 rounded-[24px] bg-[var(--s-fill)] p-1.5 pl-4">
           <textarea ref={input} value={draft} onChange={(e) => setDraft(e.target.value.slice(0, 2000))} rows={1} placeholder="Ask about homes, areas, mortgages…" aria-label="Your question"
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(draft); } }}
@@ -281,7 +298,7 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
             : <button type="submit" disabled={!draft.trim()} aria-label="Send" className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--s-red)] text-white disabled:cursor-default disabled:opacity-40"><ArrowUp size={20} strokeWidth={2.6} /></button>}
         </form>
         <div className="mt-1.5 flex items-center justify-between gap-3 px-1">
-          <p className="text-[11.5px] leading-4 text-[var(--s-faint)]">General information, not legal or financial advice. Check important details with a professional.</p>
+          <p className="text-[11.5px] leading-4 text-[var(--s-faint)]">{compact ? 'General information, not advice.' : 'General information, not legal or financial advice. Check important details with a professional.'}</p>
           {!!entries.length && !busy && (
             <button type="button" onClick={restart} className="flex shrink-0 cursor-pointer items-center gap-1 text-[12.5px] font-bold text-[var(--s-muted)] hover:text-black"><RotateCcw size={13} /> New chat</button>
           )}

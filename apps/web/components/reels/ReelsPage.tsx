@@ -1,6 +1,7 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
+import { readBrief } from '../../lib/api/advisor';
 import { useSearchParams } from 'next/navigation';
 import { isFiltered, type Deal, type ReelFilterState } from './ReelFilters';
 import { ReelsViewer } from './ReelsViewer';
@@ -15,6 +16,7 @@ export function reelsHref(f: ReelFilterState, agentId?: string, developerId?: st
   if (f.areas.length) p.set('area', f.areas.join('|'));
   if (f.min !== undefined) p.set('min', String(f.min));
   if (f.max !== undefined) p.set('max', String(f.max));
+  if (f.features?.length) p.set('features', f.features.join('|'));
   if (agentId) p.set('agent', agentId);
   if (developerId) p.set('developer', developerId);
   const s = p.toString();
@@ -30,10 +32,15 @@ function Inner() {
     only: dealOf(sp.get('only')),
     areas: (sp.get('area') ?? '').split('|').map((a) => a.trim()).filter(Boolean),
     min: priceOf(sp.get('min')), max: priceOf(sp.get('max')),
+    features: (sp.get('features') ?? '').split('|').map((a) => a.trim()).filter(Boolean),
   };
+  // A smart journey's best-fit areas and budget gently steer the "For you" feed.
+  const [brief] = useState(() => (typeof window === 'undefined' ? null : readBrief()));
   const params = {
     deal, only: filters.only, agentId, developerId, start: sp.get('start') ?? undefined,
     areas: filters.areas.join('|') || undefined, minPrice: filters.min, maxPrice: filters.max,
+    features: filters.features?.join('|') || undefined,
+    ...(brief && !agentId && !developerId && { preferAreas: brief.areas.join('|'), preferMax: brief.max ?? undefined }),
   };
   const rent = (filters.only ?? deal) === 'RENT';
   return (

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Check, Clapperboard, Eye, EyeOff, Heart, Link2, Loader2, Lock, MessageCircle, Plus, Trash2, Upload, X,
+  Check, Clapperboard, Eye, EyeOff, Heart, Lightbulb, Link2, Loader2, Lock, MessageCircle, Plus, Trash2, Upload, X,
 } from 'lucide-react';
 import { compactCount, reelPoster, reelsApi, type LinkableListing, type Reel, type ReelsState } from '../../lib/api/reels';
 import { billingApi } from '../../lib/api/billing';
@@ -15,6 +15,7 @@ import { ApiError } from '../../lib/api/client';
 import { cn } from '../../lib/utils';
 import { ReelLinkPicker } from './ReelLinkPicker';
 import { ReelComments } from './ReelComments';
+import { ReelCoach } from './ReelCoach';
 import { dateLocale, tr } from '../../lib/i18n';
 
 const card = 'rounded-3xl border border-[#dadce0] bg-white p-5 sm:p-6';
@@ -370,7 +371,8 @@ function ReelRow({ reel: r, onComments }: { reel: Reel; onComments: () => void }
   const [confirmDel, setConfirmDel] = useState(false);
   const [editing, setEditing] = useState(false);
   const [caption, setCaption] = useState(r.caption ?? '');
-  const refresh = () => qc.invalidateQueries({ queryKey: ['reels-mine'] });
+  const [tips, setTips] = useState(false);
+  const refresh = () => { qc.invalidateQueries({ queryKey: ['reels-mine'] }); qc.invalidateQueries({ queryKey: ['reel-coach', r.id] }); };
   const update = useMutation({
     mutationFn: (b: Parameters<typeof reelsApi.update>[1]) => reelsApi.update(r.id, b),
     onSuccess: () => { setEditing(false); refresh(); },
@@ -421,6 +423,12 @@ function ReelRow({ reel: r, onComments }: { reel: Reel; onComments: () => void }
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {r.status !== 'REMOVED' && (
+            <button type="button" onClick={() => setTips((t) => !t)} aria-expanded={tips}
+              className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium', tips ? 'border-[#1a73e8] bg-[#e8f0fe] text-[#1a73e8]' : 'border-[#dadce0] text-[#202124] hover:bg-[#f8f9fa]')}>
+              <Lightbulb size={12} /> {tr('Tips')}
+            </button>
+          )}
+          {r.status !== 'REMOVED' && (
             <button
               type="button"
               onClick={() => update.mutate({ status: r.status === 'PUBLISHED' ? 'HIDDEN' : 'PUBLISHED' })}
@@ -441,6 +449,7 @@ function ReelRow({ reel: r, onComments }: { reel: Reel; onComments: () => void }
             </button>
           )}
         </div>
+        {tips && <ReelCoach reelId={r.id} saving={update.isPending} onUseCaption={(c) => { setCaption(c); update.mutate({ caption: c }); }} />}
       </div>
     </li>
   );

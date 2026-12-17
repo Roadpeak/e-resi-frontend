@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Check, ChevronDown, MapPin, Search, Wallet, X } from 'lucide-react';
+import { ReelSearch } from './ReelSearch';
 import { reelsApi } from '../../lib/api/reels';
 import { cn } from '../../lib/utils';
 
 export type Deal = 'SALE' | 'RENT';
-export interface ReelFilterState { only?: Deal; areas: string[]; min?: number; max?: number }
+export interface ReelFilterState { only?: Deal; areas: string[]; min?: number; max?: number; /** Things the reel must show: pool, gym… */ features?: string[] }
 
-export const isFiltered = (f: ReelFilterState) => f.areas.length > 0 || f.min !== undefined || f.max !== undefined;
+export const isFiltered = (f: ReelFilterState) => f.areas.length > 0 || f.min !== undefined || f.max !== undefined || !!f.features?.length;
 
 const short = (n: number) =>
   n >= 1_000_000 ? `${Number((n / 1_000_000).toFixed(1))}M` : n >= 1_000 ? `${Number((n / 1_000).toFixed(0))}K` : String(n);
@@ -32,19 +33,26 @@ const BANDS: Record<Deal, [number | undefined, number | undefined][]> = {
 export function ReelFilters({ value, agentId, onChange, className }: {
   value: ReelFilterState; agentId?: string; onChange: (next: ReelFilterState) => void; className?: string;
 }) {
-  const [open, setOpen] = useState<'area' | 'price' | null>(null);
+  const [open, setOpen] = useState<'area' | 'price' | 'search' | null>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const show = (which: 'area' | 'price') => (e: React.MouseEvent<HTMLElement>) => { opener.current = e.currentTarget; setOpen(which); };
+  const show = (which: 'area' | 'price' | 'search') => (e: React.MouseEvent<HTMLElement>) => { opener.current = e.currentTarget; setOpen(which); };
   const close = () => { setOpen(null); opener.current?.focus(); };
 
   const pill = (on: boolean) => cn(
-    'flex h-9 max-w-[39vw] min-[360px]:max-w-[42vw] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13.5px] min-[360px]:px-3.5 font-semibold transition-colors lg:max-w-[220px]',
+    'flex h-9 max-w-[33vw] min-[360px]:max-w-[37vw] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13.5px] min-[360px]:px-3.5 font-semibold transition-colors lg:max-w-[220px]',
     on ? 'bg-white text-black' : 'bg-black/45 text-white ring-1 ring-inset ring-white/25 hover:bg-black/65',
   );
   const priced = value.min !== undefined || value.max !== undefined;
   return (
     <>
       <div role="group" aria-label="Narrow down reels" className={cn('flex items-center gap-2', className)}>
+        {/* Search in plain words. Features chosen there light it up instead of adding another pill. */}
+        <button type="button" onClick={show('search')} aria-haspopup="dialog" aria-label={value.features?.length ? `Search reels, ${value.features.length} features chosen` : 'Search reels'}
+          className={cn('relative flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full transition-colors lg:px-3.5',
+            value.features?.length ? 'w-9 bg-white text-black lg:w-auto' : 'w-9 bg-black/45 text-white ring-1 ring-inset ring-white/25 hover:bg-black/65 lg:w-auto')}>
+          <Search size={16} aria-hidden /><span className="hidden text-[13.5px] font-semibold lg:inline">Search</span>
+          {!!value.features?.length && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#f9ab00] px-1 text-[10px] font-bold text-black lg:static lg:ml-0.5">{value.features.length}</span>}
+        </button>
         <button type="button" onClick={show('area')} aria-haspopup="dialog" className={pill(value.areas.length > 0)}>
           <MapPin size={15} className="shrink-0" aria-hidden />
           <span className="truncate">{value.areas.length === 0 ? 'Location' : value.areas.length === 1 ? value.areas[0] : `${value.areas.length} areas`}</span>
@@ -62,7 +70,8 @@ export function ReelFilters({ value, agentId, onChange, className }: {
           </button>
         )}
       </div>
-      {open && createPortal(
+      {open === 'search' && createPortal(<ReelSearch value={value} onClose={close} onApply={(next) => { close(); onChange(next); }} />, document.body)}
+      {(open === 'area' || open === 'price') && createPortal(
         <Panel focus={open} value={value} agentId={agentId} onClose={close} onApply={(next) => { close(); onChange(next); }} />,
         document.body,
       )}
@@ -190,7 +199,7 @@ function Panel({ focus, value, agentId, onClose, onApply }: {
 
         <footer className="flex items-center gap-3 border-t border-white/10 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3.5">
           <button type="button" onClick={() => setDraft({ only: draft.only, areas: [] })} disabled={!isFiltered(draft)} className="h-12 cursor-pointer rounded-full px-4 text-[15px] font-semibold text-white hover:bg-white/10 disabled:cursor-default disabled:opacity-40">Clear</button>
-          <button type="button" onClick={() => onApply({ only: draft.only, areas: draft.areas, ...range })} disabled={n === 0 && !isFetching}
+          <button type="button" onClick={() => onApply({ only: draft.only, areas: draft.areas, ...range, features: draft.features })} disabled={n === 0 && !isFetching}
             className="h-12 flex-1 cursor-pointer rounded-full bg-[#f9ab00] text-[15.5px] font-bold text-[#18181b] hover:bg-[#ffbf2e] disabled:cursor-default disabled:bg-white/15 disabled:text-white/60">
             <span aria-live="polite">{n === undefined ? 'Show reels' : n === 0 ? 'No reels match' : `Show ${n} reel${n === 1 ? '' : 's'}`}</span>
           </button>

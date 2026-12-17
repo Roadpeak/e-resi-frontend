@@ -24,6 +24,15 @@ export type AdvisorView =
     partner: { ref: string; kind: 'agent' | 'developer'; title: string; verified: boolean; reasons: string[]; area?: string | null } | null;
   }
   | {
+    kind: 'compare';
+    items: {
+      ref: string; url: string; name: string; image: string | null; area: string | null; price: string | null; rent: boolean;
+      bedrooms: string | null; stage: string | null; tours: string[]; features: number; verified: boolean | null;
+      scores: Partial<Record<AdvisorFactor, number>>;
+    }[];
+    factors: { key: AdvisorFactor; label: string }[];
+  }
+  | {
     kind: 'listing';
     ref: string; url: string; name: string; area: string | null; price: string | null; rent: boolean;
     stage: string | null; completion: string | null; tours: string[]; by: string | null;
@@ -55,6 +64,18 @@ export function rememberConversation(v: { id: string; secret: string } | null) {
   try { if (v) localStorage.setItem(STORE, JSON.stringify(v)); else localStorage.removeItem(STORE); } catch { /* private mode */ }
 }
 
+/** What a smart journey found (best-fit areas, budget, buy or rent), so the reels feed can lean towards it. */
+export interface AdvisorBrief { areas: string[]; max: number | null; deal: 'buy' | 'rent' | null; at: string }
+const BRIEF = 'eresi-advisor-brief';
+export function readBrief(): AdvisorBrief | null {
+  try { const b = JSON.parse(localStorage.getItem(BRIEF) ?? 'null'); return b?.areas?.length && Date.now() - new Date(b.at).getTime() < 60 * 86_400_000 ? b : null; } catch { return null; }
+}
+export function saveBrief(v: Extract<AdvisorView, { kind: 'journey' }>) {
+  const money = v.brief.budget?.match(/([\d.]+)\s*([MK])?/);
+  const max = money ? Number(money[1]) * (money[2] === 'M' ? 1e6 : money[2] === 'K' ? 1e3 : 1) : null;
+  try { localStorage.setItem(BRIEF, JSON.stringify({ areas: v.areas.map((a) => a.name), max, deal: v.brief.deal, at: new Date().toISOString() })); } catch { /* private mode */ }
+}
+
 /** Chats started in this browser, newest first, so visitors keep a history too. */
 export interface AdvisorChatRef { id: string; secret?: string; title: string; at: string }
 const HISTORY = 'eresi-advisor-history';
@@ -70,7 +91,7 @@ export function dropChat(id: string) {
 
 /** Sends one question and calls `on` for each streamed event. */
 export async function askAdvisor(
-  body: { message: string; conversationId?: string; secret?: string; page?: string; about?: string },
+  body: { message: string; conversationId?: string; secret?: string; page?: string; about?: string; compare?: string[] },
   on: (e: AdvisorEvent) => void,
   signal?: AbortSignal,
 ) {
@@ -105,6 +126,7 @@ export const advisorApi = {
   status: () => apiClient.get<{ available: boolean; answering?: 'ai' | 'basic'; reason?: string }>('/advisor/status', { skipAuth: true }),
   conversation: (id: string, secret?: string) =>
     apiClient.get<{ id: string; title: string | null; transcript: AdvisorEntry[] }>(`/advisor/conversations/${id}${secret ? `?secret=${encodeURIComponent(secret)}` : ''}`),
+  parse: (q: string) => apiClient.get<{ deal: 'buy' | 'rent' | null; areas: string[]; min: number | null; max: number | null; bedrooms: number | null; kind: string | null; features: string[] }>(`/advisor/parse?q=${encodeURIComponent(q)}`, { skipAuth: true }),
   mine: () => apiClient.get<{ id: string; title: string | null; updatedAt: string; turns: number }[]>('/advisor/mine'),
   rename: (id: string, title: string, secret?: string) => apiClient.patch<{ id: string; title: string }>(`/advisor/conversations/${id}`, { title, ...(secret && { secret }) }),
   forget: (id: string, secret?: string) => apiClient.post<{ ok: true }>(`/advisor/conversations/${id}/forget`, secret ? { secret } : {}),

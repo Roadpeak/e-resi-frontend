@@ -30,7 +30,19 @@ export interface Reel {
   likedByMe: boolean;
   link: ReelLink | null;
   owner: { kind: 'AGENT' | 'DEVELOPER'; id: string; name: string; imageUrl: string | null; href: string; verified?: boolean } | null;
+  /** What it shows (pool, gym, view…) and when, for filters and jumping to a moment. */
+  tags?: string[];
+  moments?: { tag: string; sec: number }[];
+  /** One line on why it's in this feed. */
+  reason?: string | null;
 }
+
+export const REEL_TAGS: Record<string, string> = {
+  pool: 'Pool', gym: 'Gym', view: 'City view', sea: 'Sea view', balcony: 'Balcony', garden: 'Garden', rooftop: 'Rooftop',
+  kitchen: 'Open kitchen', furnished: 'Furnished', parking: 'Parking', security: 'Gated and secure', playground: 'Kids’ play area',
+  lift: 'Lift', backup: 'Backup power', solar: 'Solar', ensuite: 'En-suite', study: 'Study', dsq: 'DSQ', fireplace: 'Fireplace',
+};
+export interface ReelCoach { score: number; tips: { level: 'fix' | 'improve' | 'good'; text: string }[]; caption: string | null }
 
 export interface ReelComment {
   id: string;
@@ -40,6 +52,8 @@ export interface ReelComment {
   byOwner: boolean;
   mine: boolean;
   replies?: ReelComment[];
+  /** A quick answer from the listing, until the owner replies. */
+  answer?: string | null;
 }
 
 export interface ReelsState {
@@ -78,7 +92,7 @@ export interface ReelFilterSummary { count: number; areas: { name: string; count
 export interface ReelFilterOptions { all: ReelFilterSummary; SALE: ReelFilterSummary; RENT: ReelFilterSummary }
 
 /** `deal` prefers a kind of listing; `only` shows nothing else. `areas` are separated by |, prices are in shillings. */
-export type FeedParams = { deal?: 'SALE' | 'RENT'; only?: 'SALE' | 'RENT'; agentId?: string; developerId?: string; areas?: string; minPrice?: number; maxPrice?: number; start?: string; offset?: number; limit?: number };
+export type FeedParams = { deal?: 'SALE' | 'RENT'; only?: 'SALE' | 'RENT'; agentId?: string; developerId?: string; areas?: string; minPrice?: number; maxPrice?: number; features?: string; preferAreas?: string; preferMax?: number; start?: string; offset?: number; limit?: number };
 
 export const reelsApi = {
   feed: (p: FeedParams = {}) => {
@@ -100,6 +114,7 @@ export const reelsApi = {
 
   // Owner
   state: () => apiClient.get<ReelsState>('/reels/me/state'),
+  coach: (id: string) => apiClient.get<ReelCoach>(`/reels/me/${id}/coach`),
   unlock: () => apiClient.post<ReelsState>('/reels/me/unlock'),
   linkable: () => apiClient.get<LinkableListing[]>('/reels/me/linkable'),
   mine: () => apiClient.get<Reel[]>('/reels/me'),

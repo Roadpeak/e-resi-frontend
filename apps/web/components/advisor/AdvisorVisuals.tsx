@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { BadgeCheck, Box, Car, Check, ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Home, Images, Play, Sparkles, X } from 'lucide-react';
+import { BadgeCheck, Box, Car, Clapperboard as ReelIcon, Check, ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Home, Images, Play, Sparkles, X } from 'lucide-react';
 import type { AdvisorFactor, AdvisorStage, AdvisorView } from '../../lib/api/advisor';
 import { cn } from '../../lib/utils';
 import { AdvisorOrb } from './AdvisorOrb';
@@ -163,6 +163,9 @@ function JourneyView({ v, hrefOf }: { v: Extract<AdvisorView, { kind: 'journey' 
           {hrefOf(v.partner.ref) && <Link href={hrefOf(v.partner.ref)!} className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[12.5px] font-bold text-[#0b1220]">Profile</Link>}
         </div>
       )}
+      <Link href="/reels" className="advisor-rise mt-3 flex items-center justify-center gap-2 rounded-full bg-white/10 px-4 py-2.5 text-[13.5px] font-bold text-white hover:bg-white/15" style={{ animationDelay: `${260 + v.areas.length * 120}ms` }}>
+        <ReelIcon size={15} /> Watch reels from these areas
+      </Link>
       <p className="mt-3 text-[11px] leading-4 text-white/45">Area scores are e-resi’s general guide; commutes are rough rush-hour estimates; homes are live on e-resi.</p>
     </div>
   );
@@ -328,6 +331,60 @@ function ListingView({ v }: { v: Extract<AdvisorView, { kind: 'listing' }> }) {
   );
 }
 
+// ─── Side by side ────────────────────────────────────────────────────────────
+
+function CompareView({ v }: { v: Extract<AdvisorView, { kind: 'compare' }> }) {
+  const rows: { label: string; cell: (i: (typeof v.items)[number]) => React.ReactNode }[] = [
+    { label: 'Price', cell: (i) => <span className="font-bold text-black">{i.price ?? '–'}</span> },
+    { label: 'Where', cell: (i) => i.area?.split(',')[0] ?? '–' },
+    { label: 'Bedrooms', cell: (i) => i.bedrooms ?? '–' },
+    { label: 'Stage', cell: (i) => i.stage ?? '–' },
+    { label: 'Tours', cell: (i) => (i.tours.length ? i.tours.join(', ') : '–') },
+    { label: 'Features', cell: (i) => (i.features ? `${i.features} listed` : '–') },
+    { label: 'Verified', cell: (i) => (i.verified === null ? '–' : i.verified ? <BadgeCheck size={16} className="fill-[#20d5ec] text-white" aria-label="Verified" /> : 'Not yet') },
+    ...v.factors.map((f) => ({
+      label: f.label,
+      cell: (i: (typeof v.items)[number]) => (i.scores[f.key] === undefined ? '–' : (
+        <span className="flex items-center gap-1.5"><span className="h-1.5 w-12 overflow-hidden rounded-full bg-black/10"><span className="advisor-bar block h-full rounded-full bg-[#3f72e8]" style={{ width: `${(i.scores[f.key]! / 5) * 100}%` }} /></span><span className="tabular-nums">{i.scores[f.key]}</span></span>
+      )),
+    })),
+  ];
+  return (
+    <div className="advisor-rise mt-3 overflow-hidden rounded-[22px] border border-[var(--s-line)] bg-white">
+      <div className="scrollbar-hide overflow-x-auto" data-lenis-prevent>
+        <table className="w-full min-w-[420px] border-collapse text-[13px]">
+          <thead>
+            <tr>
+              <th className="sticky left-0 z-[1] w-[96px] bg-white" />
+              {v.items.map((i) => (
+                <th key={i.ref} className="p-2 text-left align-top font-normal">
+                  <Link href={same(i.url)} className="block">
+                    <span className="block h-[70px] w-full min-w-[110px] overflow-hidden rounded-xl bg-[var(--s-fill)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {i.image && <img src={i.image} alt="" className="h-full w-full object-cover" />}
+                    </span>
+                    <span className="mt-1.5 line-clamp-2 text-[13px] font-bold leading-4 text-black">{i.name}</span>
+                  </Link>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.label} className="border-t border-[var(--s-hair)]">
+                <th scope="row" className="sticky left-0 z-[1] bg-white px-3 py-2 text-left text-[12px] font-semibold text-[var(--s-muted)]">{r.label}</th>
+                {v.items.map((i) => <td key={i.ref} className="px-2 py-2 text-[#2b2c31]">{r.cell(i)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 export function AdvisorViewCard({ view, hrefOf }: { view: AdvisorView; hrefOf: (ref: string) => string | undefined }) {
-  return view.kind === 'journey' ? <JourneyView v={view} hrefOf={hrefOf} /> : view.kind === 'listing' ? <ListingView v={view} /> : <AreaView v={view} />;
+  return view.kind === 'journey' ? <JourneyView v={view} hrefOf={hrefOf} />
+    : view.kind === 'listing' ? <ListingView v={view} />
+      : view.kind === 'compare' ? <CompareView v={view} /> : <AreaView v={view} />;
 }

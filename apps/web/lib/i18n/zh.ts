@@ -2928,4 +2928,9 @@ export const zh: Dictionary = {
   'This is not one of your listings': '这不是您的房源',
   'Only the account that manages it can open it here.': '只有管理该房源的账户才能在此打开。',
   'See my listings': '查看我的房源',
+  'How to get more from this reel': '如何让这条短视频获得更多关注',
+  'A caption to start from': '可参考的文案',
+  'Use this caption': '使用此文案',
+  'Quick answer': '快速解答',
+  'Tips': '建议',
 };

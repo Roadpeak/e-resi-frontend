@@ -8,6 +8,7 @@ import { BadgeCheck, Loader2, Send, Trash2, X } from 'lucide-react';
 import { reelsApi, type ReelComment } from '../../lib/api/reels';
 import { ApiError } from '../../lib/api/client';
 import { useAuthStore } from '../../lib/stores/auth.store';
+import { AdvisorOrb } from '../advisor/AdvisorOrb';
 import { cn } from '../../lib/utils';
 import { cdnImage } from '../../lib/media/cdn';
 import { tr } from '../../lib/i18n';
@@ -83,6 +84,12 @@ export function ReelComments({
           <span className="ml-1.5">{ago(c.createdAt)}</span>
         </p>
         <p className={cn('mt-0.5 whitespace-pre-line break-words text-[14px] leading-snug', t.ink)}>{c.body}</p>
+        {c.answer && (
+          <div className={cn('mt-2 flex gap-2 rounded-xl px-3 py-2 text-[13px] leading-snug', t.fill, t.ink)}>
+            <AdvisorOrb size={18} className="mt-0.5" />
+            <p><span className="font-semibold">{tr('Quick answer')}</span> <span className={t.soft}>· e-resi</span><br />{c.answer}</p>
+          </div>
+        )}
         <div className={cn('mt-1 flex items-center gap-3 text-[12.5px] font-medium', t.soft)}>
           {!reply && canReply && <button type="button" onClick={() => setReplyTo(c)} className={t.hover}>{tr('Reply')}</button>}
           {(c.mine || canReply || admin) && (
