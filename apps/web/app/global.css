@@ -211,4 +211,29 @@ html.in-app .advisor-frame { height: calc(100dvh - 2.5rem) !important; min-heigh
 @keyframes advisor-orb-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 .advisor-orb-ring { animation: advisor-orb-spin 3s linear infinite; }
 .advisor-orb-face { animation: advisor-orb-float 3s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .advisor-orb-ring, .advisor-orb-face { animation: none; } }
+.advisor-orb-thinking .advisor-orb-ring { animation-duration: 0.9s; }
+.advisor-orb-thinking .advisor-orb-face { animation: advisor-orb-float 0.9s ease-in-out infinite; }
+
+/* Advisor results: a deep panel, things rising in, rings and bars filling, a scan while it thinks. */
+.advisor-panel { background: radial-gradient(120% 90% at 0% 0%, rgba(63,114,232,0.35) 0%, rgba(63,114,232,0) 55%), radial-gradient(90% 80% at 100% 100%, rgba(167,139,250,0.22) 0%, rgba(167,139,250,0) 60%), #0b1220; box-shadow: 0 18px 50px rgba(11,18,32,0.25), inset 0 0 0 1px rgba(255,255,255,0.06); }
+@keyframes advisor-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.advisor-rise { animation: advisor-rise 480ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes advisor-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.advisor-bar { transform-origin: left center; animation: advisor-bar 700ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes advisor-ring { from { stroke-dashoffset: var(--ring-from); } }
+.advisor-ring { animation: advisor-ring 1100ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes advisor-radar { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.advisor-radar { animation: advisor-radar 800ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes advisor-scan { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+.advisor-scan { background: linear-gradient(180deg, transparent 0%, rgba(143,176,247,0.10) 45%, rgba(143,176,247,0.22) 50%, transparent 56%); animation: advisor-scan 2.2s linear infinite; }
+@keyframes advisor-eq { 0%, 100% { height: 18%; } 50% { height: 100%; } }
+.advisor-eq { height: 30%; animation: advisor-eq 900ms ease-in-out infinite; }
+@keyframes advisor-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.advisor-shimmer { background: linear-gradient(90deg, #5c5d63 0%, #5c5d63 40%, #000 50%, #5c5d63 60%, #5c5d63 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: advisor-shimmer 1.8s linear infinite; }
+.advisor-shimmer-light { background: linear-gradient(90deg, #cfe0ff 0%, #cfe0ff 40%, #fff 50%, #cfe0ff 60%, #cfe0ff 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: advisor-shimmer 1.8s linear infinite; }
+/* While the advisor works out a journey, the chat takes on its colour. */
+.advisor-glow { background: radial-gradient(70% 55% at 50% 0%, rgba(63,114,232,0.16) 0%, rgba(63,114,232,0) 70%), radial-gradient(50% 45% at 100% 10%, rgba(167,139,250,0.12) 0%, rgba(167,139,250,0) 70%); transition: opacity 600ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .advisor-orb-ring, .advisor-orb-face, .advisor-rise, .advisor-bar, .advisor-ring, .advisor-radar, .advisor-scan, .advisor-eq, .advisor-shimmer, .advisor-shimmer-light { animation: none; }
+  .advisor-shimmer { color: #5c5d63; } .advisor-shimmer-light { color: #cfe0ff; }
+}

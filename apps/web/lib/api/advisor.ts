@@ -12,14 +12,31 @@ export interface AdvisorCard {
   verified?: boolean;
 }
 export type AdvisorLinks = Record<string, { title: string; url: string }>;
-export interface AdvisorEntry { role: 'user' | 'assistant'; text: string; cards?: AdvisorCard[]; links?: AdvisorLinks; at: string; mode?: 'ai' | 'basic' }
+export type AdvisorFactor = 'commute' | 'budget' | 'security' | 'roads' | 'amenities' | 'schools' | 'community' | 'environment' | 'lifestyle' | 'quality';
+export type AdvisorStage = 'journey' | 'area' | 'partner';
+/** A picture the advisor sends with an answer. */
+export type AdvisorView =
+  | {
+    kind: 'journey';
+    brief: { work: string | null; deal: 'buy' | 'rent' | null; budget: string | null; bedrooms: number | null; household: string | null; priorities: string[] };
+    factors: { key: AdvisorFactor; label: string }[];
+    areas: { name: string; fit: number; commute: string | null; scores: Partial<Record<AdvisorFactor, number>>; why: string[]; homes: number; from: string | null; summary: string; refs: string[] }[];
+    partner: { ref: string; kind: 'agent' | 'developer'; title: string; verified: boolean; reasons: string[]; area?: string | null } | null;
+  }
+  | {
+    kind: 'area';
+    name: string; summary: string; climate: string; bestFor: string; watch: string;
+    factors: { key: AdvisorFactor; label: string }[]; scores: Partial<Record<AdvisorFactor, number>>;
+    live: { sale: number; rent: number; saleFrom: string | null; rentFrom: string | null };
+  };
+export interface AdvisorEntry { role: 'user' | 'assistant'; text: string; cards?: AdvisorCard[]; links?: AdvisorLinks; at: string; mode?: 'ai' | 'basic'; view?: AdvisorView }
 
 export type AdvisorEvent =
   | { type: 'meta'; conversationId: string; secret: string }
-  | { type: 'status'; text: string }
+  | { type: 'status'; text: string; stage?: AdvisorStage }
   | { type: 'text'; text: string }
   | { type: 'reset' }
-  | { type: 'done'; text: string; cards: AdvisorCard[]; links: AdvisorLinks; mode?: 'ai' | 'basic' }
+  | { type: 'done'; text: string; cards: AdvisorCard[]; links: AdvisorLinks; mode?: 'ai' | 'basic'; view?: AdvisorView }
   | { type: 'error'; code?: string; message: string };
 
 const STORE = 'eresi-advisor';
