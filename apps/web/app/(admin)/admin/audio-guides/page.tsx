@@ -70,9 +70,10 @@ export default function AdminAudioGuidesPage() {
         <div className={card}>
           <p className="text-[14px] font-semibold">Voice</p>
           <p className="mt-1 text-[13px]">
-            {data.naturalVoice ? <Chip tone="good">Natural voice on</Chip> : <Chip tone="warn">Natural voice not set up</Chip>}{' '}
+            {data.voicePaused ? <Chip tone="warn">Natural voice paused</Chip> : data.naturalVoice ? <Chip tone="good">Natural voice on</Chip> : <Chip tone="warn">Natural voice not set up</Chip>}{' '}
             {data.polish ? <Chip tone="good">AI wording on</Chip> : <Chip>Plain wording</Chip>}
           </p>
+          {data.voicePaused && <p className="mt-1.5 text-[12.5px] text-[var(--s-faint)]">ElevenLabs refused ({data.voicePaused}), so visitors hear their device’s voice. It tries again within 6 hours; top up the ElevenLabs account to get the natural voice back.</p>}
           {!data.naturalVoice && <p className="mt-1.5 text-[12.5px] text-[var(--s-faint)]">Add the ElevenLabs key as ELEVENLABS_API_KEY in the API repo secrets and deploy. Until then visitors hear their device’s voice.</p>}
           <form onSubmit={(e) => { e.preventDefault(); save.mutate({ key: 'audio_guide_voice_id', value: voiceId.trim() || data.defaultVoiceId }); }} className="mt-2 flex items-center gap-2">
             <input value={voiceId} onChange={(e) => setVoiceId(e.target.value)} aria-label="ElevenLabs voice id" className="h-9 min-w-0 flex-1 rounded-lg bg-[var(--s-fill)] px-3 font-mono text-[12.5px] outline-none" />

@@ -32,7 +32,7 @@ export interface GuideOwnerState {
 
 export interface GuideAdminOverview {
   fee: number; charging: boolean; currency: string;
-  naturalVoice: boolean; voiceId: string; defaultVoiceId: string; polish: boolean;
+  naturalVoice: boolean; voicePaused: string | null; voiceId: string; defaultVoiceId: string; polish: boolean;
   guides: { slug: string; name: string; image: string | null; owner: string; unlocked: boolean; unlockedBy: string | null; awaitingPayment: boolean; enabled: boolean; status: string; voice: string | null; error: string | null; plays: number; finishes: number }[];
   freeOwners: { id: string; email: string; role: string; name: string }[];
 }
