@@ -23,6 +23,7 @@ export const ADMIN_NAV: { label: string; href: string; icon: string; group: stri
   { label: 'Run for owners', href: '/admin/listings', page: 'listings', icon: 'add_home_work', group: 'Listings' },
   { label: 'Leads & rentals', href: '/admin/rentals', page: 'rentals', icon: 'forum', group: 'Listings' },
   { label: 'Reels', href: '/admin/reels', page: 'reels', icon: 'smart_display', group: 'Listings' },
+  { label: 'Audio guide', href: '/admin/audio-guides', page: 'audio-guides', icon: 'headphones', group: 'Listings' },
   { label: 'Neighbourhoods', href: '/admin/neighbourhoods', page: 'neighbourhoods', icon: 'map', group: 'Listings' },
   { label: 'Billing', href: '/admin/billing', page: 'billing', icon: 'payments', group: 'Money' },
   { label: 'Invoices', href: '/admin/billing/invoices', page: 'invoices', icon: 'receipt_long', group: 'Money' },

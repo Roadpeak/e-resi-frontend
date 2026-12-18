@@ -1,5 +1,5 @@
 import {
-  BarChart3, Clapperboard, DoorOpen, Globe, Images, LayoutDashboard, MapPin, Palette,
+  BarChart3, Clapperboard, DoorOpen, Globe, Headphones, Images, LayoutDashboard, MapPin, Palette,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -23,6 +23,7 @@ export const PROPERTY_SECTIONS: PropertySection[] = [
   { key: 'nearby', label: 'Nearby places', path: '/nearby', icon: MapPin, blurb: 'Schools, malls and landmarks around it' },
   { key: 'domain', label: 'Domain', path: '/domain', icon: Globe, blurb: 'Your e-resi address and own domain' },
   { key: 'services', label: 'Production services', path: '/services', icon: Clapperboard, blurb: 'Photography, video, 3D and VR' },
+  { key: 'audio-guide', label: 'Audio guide', path: '/audio-guide', icon: Headphones, blurb: 'A spoken tour of your listing' },
   { key: 'customise', label: 'Customise mini-site', path: '/customise', icon: Palette, blurb: 'Colours, layout and wording' },
   { key: 'insights', label: 'Insights', path: '/insights', icon: BarChart3, blurb: 'Visits, leads and shared links' },
 ];

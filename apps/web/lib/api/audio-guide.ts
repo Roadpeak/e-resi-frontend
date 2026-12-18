@@ -1,0 +1,57 @@
+import { apiClient } from './client';
+
+/** One part of a listing's audio guide (see api audio-guides/guide-script.ts). */
+export interface GuideOption { label: string; action: string }
+export interface GuideSegment {
+  id: string;
+  section: string | null;
+  text: string;
+  for?: 'home' | 'invest' | null;
+  options?: GuideOption[];
+  audioUrl?: string | null;
+}
+
+export type PublicGuide = { available: false } | { available: true; voice: 'natural' | 'browser'; segments: GuideSegment[] };
+
+export interface GuideOwnerState {
+  unlocked: boolean;
+  unlockedBy: 'PAID' | 'FREE' | 'ADMIN' | null;
+  price: number;
+  currency: string;
+  free: 'pricing-off' | 'free-account' | 'admin-free' | 'eresi' | null;
+  invoice: { id: string; number: string; total: number; currency: string; status: string } | null;
+  enabled: boolean;
+  status: 'NONE' | 'BUILDING' | 'READY' | 'FAILED';
+  error: string | null;
+  builtAt: string | null;
+  voice: 'natural' | 'browser';
+  stale: boolean;
+  segments: (GuideSegment & { options: GuideOption[] })[];
+  stats: { plays: number; finishes: number; actions: Record<string, number> };
+}
+
+export interface GuideAdminOverview {
+  fee: number; charging: boolean; currency: string;
+  naturalVoice: boolean; voiceId: string; defaultVoiceId: string; polish: boolean;
+  guides: { slug: string; name: string; image: string | null; owner: string; unlocked: boolean; unlockedBy: string | null; awaitingPayment: boolean; enabled: boolean; status: string; voice: string | null; error: string | null; plays: number; finishes: number }[];
+  freeOwners: { id: string; email: string; role: string; name: string }[];
+}
+
+const s = encodeURIComponent;
+
+export const audioGuideApi = {
+  get: (slug: string) => apiClient.get<PublicGuide>(`/audio-guides/${s(slug)}`),
+  event: (slug: string, type: 'play' | 'finish' | 'action', action?: string) =>
+    apiClient.post<{ ok: true }>(`/audio-guides/${s(slug)}/event`, { type, action }).catch(() => undefined),
+  manage: (slug: string) => apiClient.get<GuideOwnerState>(`/audio-guides/${s(slug)}/manage`),
+  unlock: (slug: string) => apiClient.post<GuideOwnerState>(`/audio-guides/${s(slug)}/unlock`, {}),
+  setEnabled: (slug: string, enabled: boolean) => apiClient.patch<GuideOwnerState>(`/audio-guides/${s(slug)}`, { enabled }),
+  rebuild: (slug: string) => apiClient.post<GuideOwnerState>(`/audio-guides/${s(slug)}/rebuild`, {}),
+  admin: {
+    overview: () => apiClient.get<GuideAdminOverview>('/admin/audio-guides'),
+    owners: (q: string) => apiClient.get<{ id: string; email: string; role: string; free: boolean; name: string }[]>(`/admin/audio-guides/owners?q=${s(q)}`),
+    setFree: (userId: string, free: boolean) => apiClient.patch<{ ok: true }>(`/admin/audio-guides/owners/${s(userId)}`, { free }),
+    grant: (slug: string, on: boolean) => apiClient.patch<{ ok: true }>(`/admin/audio-guides/listings/${s(slug)}`, { on }),
+    rebuild: (slug: string) => apiClient.post<{ ok: true }>(`/admin/audio-guides/listings/${s(slug)}/rebuild`, {}),
+  },
+};

@@ -5,6 +5,7 @@ import { FloatingChat } from '../../../components/chat/FloatingChat';
 import { ChatAudienceProvider } from '../../../components/chat/ChatWithDeveloper';
 import { fetchProperty, fetchPropertySlugs } from '../../../lib/api/fetch-property';
 import { BackToBrowse } from '../../../components/property/BackToBrowse';
+import { AudioGuide } from '../../../components/audio-guide/AudioGuide';
 import { TrackPageView } from '../../../components/property/TrackPageView';
 import { GoogleOneTap } from '../../../components/auth/GoogleOneTap';
 import { AgentReferralBar } from '../../../components/property/AgentReferralBar';
@@ -212,6 +213,7 @@ export default async function PropertyPage({ params }: Props) {
         <GoogleOneTap propertyId={property.id} />
         <AgentReferralBar propertySlug={property.slug} />
         <FloatingChat propertySlug={property.slug} />
+        <AudioGuide slug={property.slug} name={property.name} />
       <BackToBrowse />
         <PhotoAltProvider name={property.name}>
         {Rendered ? (
@@ -254,6 +256,7 @@ export default async function PropertyPage({ params }: Props) {
         <GoogleOneTap propertyId={property.id} />
         <AgentReferralBar propertySlug={property.slug} />
         <FloatingChat propertySlug={property.slug} phoneBar />
+        <AudioGuide slug={property.slug} name={property.name} />
         <ClassicTemplate property={property} branding={forClassic(branding)} rentListings={rentListings} />
       </main>
     </ChatAudienceProvider>
