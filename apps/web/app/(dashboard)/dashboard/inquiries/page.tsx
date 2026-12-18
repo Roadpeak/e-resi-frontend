@@ -34,7 +34,8 @@ export default function DashboardInquiries() {
 
   async function handleReply() {
     if (!selected || !replyText.trim()) return;
-    await replyMutation.mutateAsync({ id: selected.id, reply: replyText });
+    // A failed send keeps the text and shows why under the button.
+    try { await replyMutation.mutateAsync({ id: selected.id, reply: replyText.trim() }); } catch { return; }
     setReplyText('');
     // A reply to someone with an account opens a chat thread, so send the
     // developer there rather than closing onto nothing. Guests have no
@@ -219,6 +220,7 @@ export default function DashboardInquiries() {
                     >
                       {tr('Send Reply')}
                     </Button>
+                    {replyMutation.isError && <p role="alert" className="text-[13.5px] text-[#d93025]">{replyMutation.error instanceof Error ? replyMutation.error.message : tr('Could not send. Try again.')}</p>}
                   </div>
                 </div>
               )}

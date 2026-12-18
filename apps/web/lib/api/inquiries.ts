@@ -63,8 +63,9 @@ export const inquiriesApi = {
   sendReply: (id: string, message: string) =>
     apiClient.post<{ id: string }>(`/inquiries/${id}/reply`, { message }),
 
+  /** Same contract as sendReply; kept for the developer dashboard's hook. */
   reply: (id: string, reply: string) =>
-    apiClient.patch<Inquiry>(`/inquiries/${id}/reply`, { reply }),
+    apiClient.post<{ id: string }>(`/inquiries/${id}/reply`, { message: reply }),
 
   updateStatus: (id: string, status: string) =>
     apiClient.patch<Inquiry>(`/inquiries/${id}/status`, { status }),
