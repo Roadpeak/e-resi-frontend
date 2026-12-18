@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Headphones, Pause, Play, SkipForward, X } from 'lucide-react';
+import { Pause, Play, SkipForward, X } from 'lucide-react';
+import { GuideOrb } from './GuideOrb';
 import { audioGuideApi, type GuideOption, type GuideSegment } from '../../lib/api/audio-guide';
 import { cn } from '../../lib/utils';
 
@@ -255,9 +256,12 @@ export function AudioGuide({ slug, name }: { slug: string; name: string }) {
   if (!open) {
     return (
       <button type="button" onClick={() => (resumeAt ? start(nextIndex(resumeAt.i) >= 0 ? nextIndex(resumeAt.i) : 0, resumeAt.persona) : start())}
-        className={cn(pos, 'flex items-center gap-2.5 rounded-full bg-[#141414] py-2.5 pl-2.5 pr-4 text-[14.5px] font-semibold text-white shadow-[0_10px_30px_rgb(0_0_0/0.25)] transition-transform hover:scale-[1.03]')}>
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15"><Headphones size={17} aria-hidden /></span>
-        {resumeAt ? 'Continue the guided tour' : <><span className="sm:hidden">Audio guide</span><span className="hidden sm:inline">Listen to a guided tour</span></>}
+        className={cn(pos, 'flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-left text-[#141414] shadow-[0_10px_30px_rgb(0_0_0/0.22)] ring-1 ring-black/5 transition-transform hover:scale-[1.03]')}>
+        <GuideOrb size={38} />
+        <span className="leading-tight">
+          <span className="block text-[14.5px] font-bold">Smart audio guide</span>
+          <span className="block text-[12.5px] text-black/55">{resumeAt ? 'Tap to carry on' : 'Tap to listen'}</span>
+        </span>
       </button>
     );
   }
@@ -266,15 +270,16 @@ export function AudioGuide({ slug, name }: { slug: string; name: string }) {
   const total = segs.filter(fits).length;
 
   return (
-    <div role="region" aria-label="Audio guide" className={cn(pos, 'w-[min(420px,calc(100vw-24px))] overflow-hidden rounded-[22px] bg-white text-[#141414] shadow-[0_18px_50px_rgb(0_0_0/0.22)] ring-1 ring-black/5')}>
+    <div role="region" aria-label="Smart audio guide" className={cn(pos, 'w-[min(420px,calc(100vw-24px))] overflow-hidden rounded-[22px] bg-white text-[#141414] shadow-[0_18px_50px_rgb(0_0_0/0.22)] ring-1 ring-black/5')}>
       <div className="h-[3px] bg-black/5"><div className="h-full bg-[#141414] transition-[width] duration-500" style={{ width: `${Math.min(100, (heardCount / Math.max(1, total)) * 100)}%` }} /></div>
       <div className="p-4">
         <div className="flex items-center gap-2.5">
-          <span aria-hidden className="flex h-5 items-end gap-[3px]">
-            {[0, 1, 2, 3].map((b) => <span key={b} className={cn('w-[3px] origin-bottom rounded-full bg-[#141414]', playing ? 'animate-[guidebar_0.9s_ease-in-out_infinite]' : 'h-1.5')} style={playing ? { animationDelay: `${b * 0.15}s`, height: '100%' } : undefined} />)}
-          </span>
-          <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-black/55">Audio guide · {LABEL[s?.section ?? ''] ?? name}</p>
-          <button type="button" onClick={close} aria-label="Close the audio guide" className="-mr-1 rounded-full p-1.5 text-black/55 hover:bg-black/5"><X size={18} /></button>
+          <GuideOrb size={34} speaking={playing} />
+          <p className="min-w-0 flex-1 leading-tight">
+            <span className="block text-[14px] font-bold">Smart audio guide</span>
+            <span className="block truncate text-[12.5px] text-black/55">{playing ? 'Talking' : choosing ? 'Your choice' : paused ? 'Paused' : 'Listening'} · {LABEL[s?.section ?? ''] ?? name}</span>
+          </p>
+          <button type="button" onClick={close} aria-label="Close the smart audio guide" className="-mr-1 rounded-full p-1.5 text-black/55 hover:bg-black/5"><X size={18} /></button>
         </div>
 
         <p aria-live="polite" className="mt-2 max-h-[7.2rem] overflow-y-auto text-[15px] leading-[1.5]">{s?.text ?? 'That’s the end of the tour.'}</p>
@@ -306,7 +311,6 @@ export function AudioGuide({ slug, name }: { slug: string; name: string }) {
           </div>
         </div>
       </div>
-      <style>{'@keyframes guidebar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}'}</style>
     </div>
   );
 }

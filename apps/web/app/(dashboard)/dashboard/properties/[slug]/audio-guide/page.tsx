@@ -8,7 +8,7 @@ import { tr } from '../../../../../../lib/i18n';
 export default function PropertyAudioGuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   return (
-    <PropertySubpage slug={slug} title={tr('Audio guide')} description={tr('A spoken guide that walks visitors through your listing.')}>
+    <PropertySubpage slug={slug} title={tr('Smart audio guide')} description={tr('A spoken guide that walks visitors through your listing.')}>
       {(p) => <AudioGuideManager slug={p.slug} />}
     </PropertySubpage>
   );

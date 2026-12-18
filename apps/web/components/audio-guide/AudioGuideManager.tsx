@@ -4,16 +4,17 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Compass, Headphones, Loader2, MessageCircleQuestion, MousePointerClick, Pause, Play, RefreshCw, ScrollText } from 'lucide-react';
+import { GuideOrb } from './GuideOrb';
 import { audioGuideApi, type GuideOwnerState } from '../../lib/api/audio-guide';
 import { InvoicePay } from '../exchange/InvoicePay';
 import { btn, card, errorOf, ghost, money } from '../exchange/ui';
 import { cn } from '../../lib/utils';
 
 const FREE_WHY: Record<string, string> = {
-  'pricing-off': 'The audio guide is free on every listing right now.',
-  'free-account': 'Your account is free, so the audio guide costs you nothing.',
-  'admin-free': 'e-resi made the audio guide free for your account.',
-  eresi: 'This listing is run by e-resi, so the audio guide is free.',
+  'pricing-off': 'The smart audio guide is free on every listing right now.',
+  'free-account': 'Your account is free, so the smart audio guide costs you nothing.',
+  'admin-free': 'e-resi made the smart audio guide free for your account.',
+  eresi: 'This listing is run by e-resi, so the smart audio guide is free.',
 };
 
 const ACTION_LABEL: Record<string, string> = {
@@ -45,17 +46,17 @@ export function AudioGuideManager({ slug }: { slug: string }) {
   const rebuild = useMutation({ mutationFn: () => audioGuideApi.rebuild(slug), onSuccess: set, onError: (e) => setNote(errorOf(e)) });
 
   if (isLoading) return <div className={card}><Loader2 className="animate-spin" size={18} /></div>;
-  if (error || !g) return <div className={card}><p className="text-[14.5px]">{errorOf(error, 'Could not load the audio guide.')}</p></div>;
+  if (error || !g) return <div className={card}><p className="text-[14.5px]">{errorOf(error, 'Could not load the smart audio guide.')}</p></div>;
 
   return (
     <div className="space-y-4">
       {!g.unlocked ? (
         <section className={card}>
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black text-white"><Headphones size={20} /></span>
+            <GuideOrb size={44} />
             <div className="min-w-0">
               <h2 className="text-[19px] font-extrabold">Smart audio guide</h2>
-              <p className="mt-1 text-[14.5px] leading-relaxed text-[var(--s-muted,#5c5d63)]">Visitors tap “Listen to a guided tour” on your listing and a guide talks them through it, like an agent showing them round.</p>
+              <p className="mt-1 text-[14.5px] leading-relaxed text-[var(--s-muted,#5c5d63)]">Visitors tap “Smart audio guide” on your listing and a guide talks them through it, like an agent showing them round.</p>
             </div>
           </div>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -76,7 +77,7 @@ export function AudioGuideManager({ slug }: { slug: string }) {
               <div className="flex flex-wrap items-center gap-3">
                 <button type="button" disabled={unlock.isPending} onClick={() => unlock.mutate()} className={btn}>
                   {unlock.isPending ? <Loader2 size={16} className="animate-spin" /> : <Headphones size={16} />}
-                  {g.price === 0 ? 'Turn on the audio guide' : `Turn on for ${money(g.price, g.currency)}`}
+                  {g.price === 0 ? 'Turn on the smart audio guide' : `Turn on for ${money(g.price, g.currency)}`}
                 </button>
                 <p className="text-[13.5px] text-[var(--s-muted,#5c5d63)]">{g.free ? FREE_WHY[g.free] : 'One-time, for this listing. It keeps itself up to date when you change the listing.'}</p>
               </div>
@@ -87,7 +88,7 @@ export function AudioGuideManager({ slug }: { slug: string }) {
         <>
           <section className={card}>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black text-white"><Headphones size={20} /></span>
+              <GuideOrb size={44} />
               <div className="min-w-0 flex-1">
                 <h2 className="text-[19px] font-extrabold">Smart audio guide</h2>
                 <p className="text-[14px] text-[var(--s-muted,#5c5d63)]">

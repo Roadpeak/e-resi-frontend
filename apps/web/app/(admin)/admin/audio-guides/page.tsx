@@ -25,7 +25,7 @@ export default function AdminAudioGuidesPage() {
     mutationFn: ({ key, value }: { key: string; value: string }) => pricingApi.updateSetting(key, value),
     onSuccess: () => { flash('Saved'); refresh(); }, onError: fail,
   });
-  const grant = useMutation({ mutationFn: ({ slug, on }: { slug: string; on: boolean }) => audioGuideApi.admin.grant(slug, on), onSuccess: (_x, v) => { flash(v.on ? 'Audio guide turned on, recording now' : 'Audio guide turned off'); refresh(); }, onError: fail });
+  const grant = useMutation({ mutationFn: ({ slug, on }: { slug: string; on: boolean }) => audioGuideApi.admin.grant(slug, on), onSuccess: (_x, v) => { flash(v.on ? 'Smart audio guide turned on, recording now' : 'Smart audio guide turned off'); refresh(); }, onError: fail });
   const rebuild = useMutation({ mutationFn: (slug: string) => audioGuideApi.admin.rebuild(slug), onSuccess: () => { flash('Written and recorded again'); refresh(); }, onError: fail });
   const setFree = useMutation({ mutationFn: ({ id, free }: { id: string; free: boolean }) => audioGuideApi.admin.setFree(id, free), onSuccess: (_x, v) => { flash(v.free ? 'Free for that account; they were told' : 'They pay again from now on'); refresh(); qc.invalidateQueries({ queryKey: ['audio-guide-owners'] }); }, onError: fail });
 
@@ -39,7 +39,7 @@ export default function AdminAudioGuidesPage() {
 
   return (
     <div>
-      <PageHead title="Audio guide" sub="A spoken guide visitors turn on from a listing. Owners unlock it per listing. Set the price, switch charging off, or make it free for one account." />
+      <PageHead title="Smart audio guide" sub="A spoken guide visitors turn on from a listing. Owners unlock it per listing. Set the price, switch charging off, or make it free for one account." />
       <Note note={toast} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -125,7 +125,7 @@ export default function AdminAudioGuidesPage() {
 
       <div className={`${card} mt-4`}>
         <p className="text-[15px] font-bold">Listings</p>
-        {data.guides.length === 0 ? <Empty>No listing has an audio guide yet.</Empty> : (
+        {data.guides.length === 0 ? <Empty>No listing has a smart audio guide yet.</Empty> : (
           <ul className="mt-2 divide-y divide-[var(--s-line)]">
             {data.guides.map((g) => (
               <li key={g.slug} className="flex flex-wrap items-center gap-3 py-3">

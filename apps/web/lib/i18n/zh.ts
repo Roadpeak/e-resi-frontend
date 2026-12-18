@@ -2936,7 +2936,7 @@ export const zh: Dictionary = {
   'Tips': '建议',
   'Choose your listing': '选择您的房源',
   'Put a home live first: reels show one of your live listings.': '请先上线一套房源：短视频需关联您已上线的房源。',
-  'Audio guide': '语音导览',
+  'Smart audio guide': '智能语音导览',
   'A spoken guide that walks visitors through your listing.': '用语音带访客浏览您的房源。',
   'A spoken tour of your listing': '房源语音导览',
 };
