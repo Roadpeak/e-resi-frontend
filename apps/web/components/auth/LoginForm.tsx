@@ -215,12 +215,17 @@ export function LoginForm() {
                     Have a home to rent out?{' '}
                     <Link href="/list-your-home" className="font-medium text-[#1a73e8] hover:underline">Sign up as a landlord</Link>
                   </p>
+                  <p className="text-center text-[13px] text-[#5f6368]">
+                    Run a property portal or bring in buyers?{' '}
+                    <Link href="/for-property-platforms/apply" className="font-medium text-[#1a73e8] hover:underline">Apply as a partner</Link>
+                  </p>
                 </div>
               </div>
 
               <div className="mt-8 flex items-center justify-between">
                 <Link
-                  href="/register"
+                  // Someone sent here from the partner area signs up through the partner application.
+                  href={searchParams.get('redirect')?.startsWith('/account/partner') ? '/for-property-platforms/apply' : '/register'}
                   className="rounded-full px-3 py-2 text-[15px] font-medium text-[#1a73e8] hover:bg-[#f0f4f9] transition-colors -ml-3"
                 >
                   Create account

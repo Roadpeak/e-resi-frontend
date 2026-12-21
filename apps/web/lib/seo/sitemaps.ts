@@ -22,7 +22,7 @@ const STATIC_PATHS = [
   '', '/why-e-resi', '/apartments', '/villas', '/commercial',
   '/rent', '/rent/apartments', '/rent/villas', '/rent/commercial',
   '/developers', '/agents', '/neighbourhoods', '/map/locations',
-  '/for-developers', '/for-agents', '/for-investors', '/for-property-platforms', '/list-agency', '/list-development', '/services', '/3d-demo',
+  '/for-developers', '/for-agents', '/for-investors', '/for-property-platforms', '/for-property-platforms/apply', '/list-agency', '/list-development', '/services', '/3d-demo',
   '/about', '/pricing', '/faq', '/contact', '/careers', '/guides',
   ...GUIDES.map((g) => `/guides/${g.slug}`),
   '/privacy', '/terms',

@@ -318,6 +318,11 @@ export function RegisterForm() {
                   })}
                 </div>
 
+                <p className="mx-auto mt-5 max-w-2xl text-[14px] text-[#5f6368]">
+                  Run a property portal, listing app or marketing business?{' '}
+                  <Link href="/for-property-platforms/apply" className="font-medium text-[#1a73e8] hover:underline">Apply as a partner</Link>
+                </p>
+
                 {/*
                   Google is offered only to investors and tenants. Developer and
                   agent accounts need KYB/KYC, company details and document

@@ -32,6 +32,7 @@ export const FOOTER_COLUMNS: { heading: string; links: { label: string; href: st
       { label: 'For developers', href: '/for-developers' },
       { label: 'For investors', href: '/for-investors' },
       { label: 'For property platforms (API)', href: '/for-property-platforms' },
+      { label: 'Become a partner', href: '/for-property-platforms/apply' },
       { label: 'List your home (landlords)', href: '/list-your-home' },
       { label: 'List your agency', href: '/list-agency' },
       { label: 'List a development', href: '/list-development' },

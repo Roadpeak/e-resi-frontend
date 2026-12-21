@@ -1,29 +1,35 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { Copy } from 'lucide-react';
 import { exchangePartner } from '../../lib/api/exchange';
 import { cn } from '../../lib/utils';
 import { Earnings } from './Earnings';
 import { Opportunities } from './Opportunities';
-import { btn, card, day, errorOf, ghost, Head, input, label, money, Status, Tabs } from './ui';
+import { btn, card, day, errorOf, ghost, Head, input, money, Status, Tabs } from './ui';
 
 type Tab = 'opportunities' | 'leads' | 'earnings' | 'api';
 
-/** e-resi Exchange for portals, agencies and marketers: apply, join, send leads, get paid, connect by API. */
+/** e-resi Exchange for portals, agencies and marketers: join campaigns, send leads, get paid, connect by API. */
 export function PartnerPortal() {
   const sp = useSearchParams();
-  const { data: me, isLoading, refetch } = useQuery({ queryKey: ['x-me', 'partner'], queryFn: exchangePartner.me });
+  const router = useRouter();
+  const { data: me, isFetching, isError, refetch } = useQuery({ queryKey: ['x-me', 'partner'], queryFn: exchangePartner.me });
   const [tab, setTab] = useState<Tab>((sp.get('tab') as Tab) || 'opportunities');
-  if (isLoading) return <div className={cn(card, 'h-40 animate-pulse')} />;
-  if (!me) return <Apply onDone={() => void refetch()} />;
+  // Not a partner yet: the application has its own page, open to everyone.
+  const apply = !isFetching && !isError && !me;
+  useEffect(() => { if (apply) router.replace('/for-property-platforms/apply'); }, [apply, router]);
+  if (isError) return <div className={card}><p className="text-[14px]">We couldn’t load your partner page.</p><button type="button" className={cn(ghost, 'mt-3')} onClick={() => void refetch()}>Try again</button></div>;
+  if (!me) return <div className={cn(card, 'h-40 animate-pulse')} />;
   return (
     <div>
       <Head title="Exchange partner" sub={`${me.name} · ${me.kind.charAt(0) + me.kind.slice(1).toLowerCase()}`} action={<Status s={me.status} />} />
-      {me.status === 'PENDING' && <p className={cn(card, 'mb-4 text-[14px]')}>Thanks for applying. e-resi checks every partner before they can join campaigns; you’ll get a notification once you’re approved.</p>}
+      {me.status === 'PENDING' && <p className={cn(card, 'mb-4 text-[14px]')}>Thanks for applying. e-resi checks every partner before they can join campaigns; we’ll email you once you’re approved.</p>}
+      {me.status === 'REJECTED' && <div className={cn(card, 'mb-4 text-[14px]')}><p>Your application wasn’t approved{me.rejectedReason ? `: ${me.rejectedReason}` : '.'}</p><Link href="/for-property-platforms/apply" className={cn(btn, 'mt-3')}>Correct and apply again</Link></div>}
+      {me.status === 'SUSPENDED' && <p className={cn(card, 'mb-4 text-[14px]')}>Your partner account is suspended{me.rejectedReason ? `: ${me.rejectedReason}` : '.'} <Link href="/contact" className="font-semibold underline">Contact e-resi</Link></p>}
       <Tabs value={tab} onChange={setTab} tabs={[{ key: 'opportunities', label: 'Campaigns' }, { key: 'leads', label: 'Leads' }, { key: 'earnings', label: 'Earnings' }, { key: 'api', label: 'API & webhooks' }]} />
       <div className="mt-4">
         {tab === 'opportunities' && <Opportunities who="partner" base="/account/partner/campaigns" />}
@@ -31,33 +37,6 @@ export function PartnerPortal() {
         {tab === 'earnings' && <Earnings who="partner" />}
         {tab === 'api' && <Api webhookUrl={me.webhookUrl} secret={me.webhookSecret ?? null} onChange={() => void refetch()} approved={me.status === 'APPROVED'} />}
       </div>
-    </div>
-  );
-}
-
-function Apply({ onDone }: { onDone: () => void }) {
-  const [f, setF] = useState({ kind: 'PORTAL', name: '', website: '', contactEmail: '', phone: '', description: '' });
-  const [err, setErr] = useState('');
-  return (
-    <div className="max-w-[640px]">
-      <Head title="Become an Exchange partner" sub="Property portals, agencies and marketers earn by sending verified buyers to developers on e-resi: a set amount per accepted lead, or a commission per sale." />
-      <section className={cn(card, 'space-y-3')}>
-        <label className="block"><span className={label}>You are</span>
-          <select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })} className={input}>
-            <option value="PORTAL">A property portal or listing site</option><option value="AGENCY">An agency</option><option value="MARKETER">A marketer or lead generator</option><option value="AGENT">An independent agent</option>
-          </select>
-        </label>
-        <label className="block"><span className={label}>Business name</span><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={input} /></label>
-        <label className="block"><span className={label}>Website</span><input value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} placeholder="https://" className={input} /></label>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label><span className={label}>Contact email</span><input type="email" value={f.contactEmail} onChange={(e) => setF({ ...f, contactEmail: e.target.value })} className={input} /></label>
-          <label><span className={label}>Phone</span><input type="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} className={input} /></label>
-        </div>
-        <label className="block"><span className={label}>How you find buyers</span><textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} rows={3} className={cn(input, 'h-auto py-2.5')} /></label>
-        {err && <p className="text-[13.5px] text-[#b3261e]">{err}</p>}
-        <button type="button" disabled={f.name.trim().length < 2} className={btn} onClick={async () => { setErr(''); try { await exchangePartner.apply({ ...f, website: f.website || undefined, contactEmail: f.contactEmail || undefined, phone: f.phone || undefined }); onDone(); } catch (e) { setErr(errorOf(e)); } }}>Apply</button>
-        <p className="text-[12.5px] text-[var(--s-faint)]">e-resi agents already take part from their dashboard under Sales opportunities.</p>
-      </section>
     </div>
   );
 }

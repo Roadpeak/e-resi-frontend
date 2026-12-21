@@ -20,17 +20,20 @@ export function VerificationCodePanel({
    *  unverified account, where the person did not ask for this step and
    *  should not have to press an extra button to get moving. */
   autoSend = false,
+  /** Signing up already emailed a code, so the button offers another one. */
+  alreadySent = false,
   onVerified,
   title = 'KYC status:',
 }: {
   email: string;
   autoSend?: boolean;
+  alreadySent?: boolean;
   onVerified?: () => void;
   title?: string;
 }) {
   const [code, setCode] = useState('');
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState(alreadySent);
   const [verifying, setVerifying] = useState(false);
   const [verified, setVerified] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { exchangeAdmin } from '../../lib/api/exchange';
 import { cn } from '../../lib/utils';
@@ -12,6 +12,11 @@ type Tab = 'review' | 'payouts' | 'partners' | 'campaigns' | 'settings';
 export function AdminExchange() {
   const { data: o, refetch } = useQuery({ queryKey: ['x-admin'], queryFn: exchangeAdmin.overview });
   const [tab, setTab] = useState<Tab>('review');
+  // Emails and notifications open a tab directly, e.g. ?tab=partners.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    if (t && ['review', 'payouts', 'partners', 'campaigns', 'settings'].includes(t)) setTab(t as Tab);
+  }, []);
   const pending = o?.partners.find((p) => p.status === 'PENDING')?._count._all ?? 0;
   const live = o?.campaigns.filter((c) => c.status === 'ACTIVE').reduce((n, c) => n + c._count._all, 0) ?? 0;
   return (

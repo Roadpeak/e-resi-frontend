@@ -47,9 +47,10 @@ export function PlatformPartners() {
             Property portals, listing apps, agencies and marketers connect to e-resi once and get live developments with photos, prices and available units. Developers pay for each verified buyer enquiry, or a commission for each sale, and you keep the partner share.
           </p>
           <div className="mt-7 flex flex-wrap gap-2.5">
-            <Link href="/account/partner" className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-3 text-[15px] font-bold text-white hover:bg-black/85">Apply to partner <ArrowRight size={16} /></Link>
+            <Link href="/for-property-platforms/apply" className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-3 text-[15px] font-bold text-white hover:bg-black/85">Apply to partner <ArrowRight size={16} /></Link>
             <a href="#api" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[15px] font-bold text-black ring-1 ring-[var(--s-line,#d8d8da)] hover:ring-black/30"><Code2 size={16} /> Read the API guide</a>
           </div>
+          <p className="mt-4 text-[14px] text-[var(--s-muted,#5c5d63)]">Already a partner? <Link href="/login?redirect=/account/partner" className="font-semibold text-black underline">Sign in</Link></p>
         </section>
 
         {/* What you get */}
@@ -273,7 +274,7 @@ function fromEresi(rawBody, header, secret) {
           <h2 className="text-[26px] font-extrabold tracking-[-0.02em] sm:text-[32px]">Ready to connect?</h2>
           <p className="mt-2 max-w-xl text-[16px] text-white/75">Apply in two minutes. Once approved you can create keys, join campaigns and start sending buyers the same day.</p>
           <div className="mt-6 flex flex-wrap gap-2.5">
-            <Link href="/account/partner" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[15px] font-bold text-black hover:bg-white/90">Apply to partner <ArrowRight size={16} /></Link>
+            <Link href="/for-property-platforms/apply" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[15px] font-bold text-black hover:bg-white/90">Apply to partner <ArrowRight size={16} /></Link>
             <Link href="/contact" className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-[15px] font-bold text-white ring-1 ring-white/30 hover:ring-white/60">Talk to us</Link>
           </div>
           <p className="mt-6 text-[13px] text-white/55">Agents and agencies already on e-resi don’t need to apply: open Sales opportunities in your dashboard.</p>
