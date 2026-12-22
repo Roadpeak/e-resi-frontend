@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Spot } from './Spot';
+import { GuidePath } from './GuidePath';
+import { along, findPath, measureRoom, pathLength } from '../../lib/tour/path';
 import type { TwinTag } from '../../lib/api/twins';
 import type { Placed } from '../../lib/tour/model';
 import { EYE, heading, type Stop } from '../../lib/tour/stops';
@@ -22,6 +24,8 @@ export interface SceneHandle {
   pose: () => { pos: THREE.Vector3; look: THREE.Vector3; hit: THREE.Vector3 | null } | null;
   /** A picture of what is on screen. */
   snapshot: () => Promise<Blob | null>;
+  /** Rough wall-to-wall size of the room at a stop, in metres. Null in open space. */
+  measure: (stop: Stop) => { w: number; l: number } | null;
 }
 
 interface Props {
@@ -45,6 +49,14 @@ interface Props {
   /** True for a moment while the camera jumps somewhere a person could not walk straight to. */
   onBlink?: (dark: boolean) => void;
   onLost?: () => void;
+  /** Going to a stop walks there along the floor, as the guide does, rather than gliding or fading. */
+  stroll?: boolean;
+  /** Standing at the stop after going to it (walked, glided or faded). */
+  onArrive?: (id: string) => void;
+  /** A stop to lead the visitor to: steps on the floor and a beacon, while they walk. */
+  lead?: Stop | null;
+  /** The stop whose room the visitor is standing in, as they walk about. */
+  onNear?: (id: string | null) => void;
   handle?: MutableRefObject<SceneHandle | null>;
   className?: string;
   children?: React.ReactNode;
@@ -69,8 +81,8 @@ function index(root: THREE.Object3D) {
   });
 }
 
-function Rig({ model, mode, stop, visit, stops, cut, measuring, stick, onStop, onWander, onLand, onBlink, onPoint, handle }:
-  Pick<Props, 'model' | 'mode' | 'stop' | 'visit' | 'stops' | 'cut' | 'measuring' | 'stick' | 'onStop' | 'onWander' | 'onLand' | 'onBlink' | 'handle'>
+function Rig({ model, mode, stop, visit, stops, cut, measuring, stick, onStop, onWander, onLand, onBlink, onPoint, handle, stroll, onArrive, onNear }:
+  Pick<Props, 'model' | 'mode' | 'stop' | 'visit' | 'stops' | 'cut' | 'measuring' | 'stick' | 'onStop' | 'onWander' | 'onLand' | 'onBlink' | 'handle' | 'stroll' | 'onArrive' | 'onNear'>
   & { onPoint: (p: THREE.Vector3) => void }) {
   const { gl, scene, camera: anyCamera, size } = useThree();
   const camera = anyCamera as THREE.PerspectiveCamera;
@@ -91,12 +103,15 @@ function Rig({ model, mode, stop, visit, stops, cut, measuring, stick, onStop, o
     now: { yaw: 0, pitch: 0, fov: FOV.walk, oYaw: 0.7, oPitch: model.interior ? 0.95 : 0.35, oDist: 1, at: new THREE.Vector3(0, mid * 0.9, 0), pos: new THREE.Vector3(), px: 0, pz: 0, pDist: 1 },
     from: { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: FOV.walk, t: 1, time: 1 },
     goal: null as THREE.Vector3 | null,
+    /** A walk along the floor to a stop, then a turn to face what it faces. */
+    route: null as null | { pts: THREE.Vector3[]; d: number; total: number; id: string; yaw: number; pitch: number; v: number },
+    near: { id: null as string | null, t: 0 },
   }).current;
 
   const keys = useRef(new Set<string>());
   const ray = useMemo(() => { const r = new THREE.Raycaster(); (r as { firstHitOnly?: boolean }).firstHitOnly = true; return r; }, []);
-  const live = useRef({ mode, cut, measuring, stops, onStop, onWander, onLand, onPoint, onBlink });
-  live.current = { mode, cut, measuring, stops, onStop, onWander, onLand, onPoint, onBlink };
+  const live = useRef({ mode, cut, measuring, stops, onStop, onWander, onLand, onPoint, onBlink, stroll, onArrive, onNear });
+  live.current = { mode, cut, measuring, stops, onStop, onWander, onLand, onPoint, onBlink, stroll, onArrive, onNear };
 
   const cast = useCallback((from: THREE.Vector3, dir: THREE.Vector3, reach: number) => {
     ray.set(from, dir);
@@ -182,23 +197,35 @@ function Rig({ model, mode, stop, visit, stops, cut, measuring, stick, onStop, o
     if (!stop) return undefined;
     const pos = new THREE.Vector3(...stop.pos);
     const { yaw, pitch } = heading(stop.pos, stop.look);
+    s.route = null;
+    const arrive = (ms: number) => { const t = setTimeout(() => live.current.onArrive?.(stop.id), ms); return () => clearTimeout(t); };
     if (live.current.mode !== 'walk' || !started.current) {
       started.current = true;
       standAt(pos, yaw, pitch);
       if (live.current.mode !== 'walk') { s.orbit.at.set(pos.x, clamp(pos.y - 1, 0, model.size.y), pos.z); s.orbit.dist = Math.min(s.orbit.dist, model.interior ? 0.62 : 0.8); }
-      return undefined;
+      return arrive(250);
+    }
+    if (live.current.stroll && s.walk.pos.distanceTo(pos) > 0.4) {
+      // Walk there like a person: round the furniture and through the door.
+      const pts = findPath(cast, s.walk.pos.clone(), pos);
+      if (pts && pts.length > 1) {
+        s.goal = null;
+        s.from.t = 1;
+        s.route = { pts, d: 0, total: pathLength(pts), id: stop.id, yaw, pitch, v: 0 };
+        return undefined;
+      }
     }
     const way = pos.clone().sub(s.walk.pos);
     const reach = way.length();
     if (reach > 0.1 && (reach > 14 || cast(s.walk.pos.clone(), way.normalize(), reach))) {
       // There is a wall between here and there. Blink rather than fly through it.
       live.current.onBlink?.(true);
-      const t = setTimeout(() => { standAt(pos, yaw, pitch); s.from.t = 1; live.current.onBlink?.(false); }, 190);
+      const t = setTimeout(() => { standAt(pos, yaw, pitch); s.from.t = 1; live.current.onBlink?.(false); live.current.onArrive?.(stop.id); }, 190);
       return () => clearTimeout(t);
     }
     glide(reach > 0.1 ? 1.3 : 0.8);
     standAt(pos, yaw, pitch);
-    return undefined;
+    return arrive(reach > 0.1 ? 1350 : 850);
   }, [stop, visit, cast, glide, standAt, s, model]);
 
   const before = useRef(mode);
@@ -234,6 +261,7 @@ function Rig({ model, mode, stop, visit, stops, cut, measuring, stick, onStop, o
         const dir = camera.getWorldDirection(new THREE.Vector3());
         return { pos: camera.position.clone(), look: camera.position.clone().addScaledVector(dir, 2.5), hit: cast(camera.position, dir, 60)?.point.clone() ?? null };
       },
+      measure: (st: Stop) => measureRoom(cast, new THREE.Vector3(...st.pos), heading(st.pos, st.look).yaw),
       snapshot: () => {
         // Drawn and read in one go: the browser clears the canvas as soon as it has shown it.
         gl.render(scene, camera);
@@ -284,6 +312,7 @@ function Rig({ model, mode, stop, visit, stops, cut, measuring, stick, onStop, o
       if (near && go) return go(near.id);
       // Only floors are walked to; tapping a wall or a table does nothing.
       if (up > 0.7 && Math.abs(hit.point.y - s.walk.ground) < 0.45) {
+        s.route = null;
         s.goal = new THREE.Vector3(hit.point.x, 0, hit.point.z);
         off?.();
       }
@@ -331,6 +360,8 @@ function Rig({ model, mode, stop, visit, stops, cut, measuring, stick, onStop, o
       const m = live.current.mode;
       if (m === 'plan' || e.shiftKey || (e.buttons & 6)) return pan(dx, dy);
       if (m === 'walk') {
+        // Looking round while being walked somewhere takes over from the guide.
+        if (s.route) { s.route = null; live.current.onWander?.(); }
         const k = (camera.fov / FOV.walk) * (e.pointerType === 'touch' ? 0.005 : 0.0036);
         // The picture follows the finger.
         s.walk.yaw += dx * k;
@@ -420,6 +451,33 @@ function Rig({ model, mode, stop, visit, stops, cut, measuring, stick, onStop, o
 
   const q = useMemo(() => ({ quat: new THREE.Quaternion(), euler: new THREE.Euler(0, 0, 0, 'YXZ'), pos: new THREE.Vector3(), look: new THREE.Matrix4() }), []);
 
+  /** Turn the head towards a heading at a natural speed. True once facing it. */
+  const turnTo = useCallback((yaw: number, pitch: number, dt: number, speed: number) => {
+    const w = s.walk;
+    let d = yaw - w.yaw;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    const step = speed * dt;
+    w.yaw += Math.abs(d) < step ? d : Math.sign(d) * step;
+    const dp = pitch - w.pitch;
+    w.pitch += Math.abs(dp) < step * 0.6 ? dp : Math.sign(dp) * step * 0.6;
+    return Math.abs(d) < 0.02 && Math.abs(dp) < 0.02;
+  }, [s]);
+
+  /** Which stop's room the visitor is in: the nearest one they can see, close by. */
+  const nearest = useCallback(() => {
+    const here = s.walk.pos;
+    let best: { id: string; d: number } | null = null;
+    for (const w of live.current.stops) {
+      const d = Math.hypot(w.pos[0] - here.x, w.pos[2] - here.z);
+      if (d > 2.4 || Math.abs(w.pos[1] - here.y) > 0.7 || (best && d >= best.d)) continue;
+      const to = new THREE.Vector3(...w.pos).sub(here);
+      const far = to.length();
+      if (far > 0.2 && cast(here.clone(), to.normalize(), far - 0.1)) continue;
+      best = { id: w.id, d };
+    }
+    return best?.id ?? null;
+  }, [s, cast]);
+
   useFrame((_, frame) => {
     const dt = Math.min(frame, 0.05);
     const k = 1 - Math.exp(-dt * 14);
@@ -433,9 +491,26 @@ function Rig({ model, mode, stop, visit, stops, cut, measuring, stick, onStop, o
       const push = Math.min(1, Math.hypot(ahead, side));
       if (push > 0.05) {
         if (s.goal) s.goal = null;
+        s.route = null;
         const dir = new THREE.Vector3(side, 0, -ahead).applyAxisAngle(new THREE.Vector3(0, 1, 0), s.walk.yaw).normalize();
         walker(dir, push * WALK * (on.has('ShiftLeft') || on.has('ShiftRight') ? 2.2 : 1) * dt);
         live.current.onWander?.();
+      } else if (s.route) {
+        const r = s.route;
+        if (r.d < r.total) {
+          // Ease in and out, at an unhurried walking pace.
+          const left = r.total - r.d;
+          r.v = Math.min(r.v + dt * 1.6, 1.15, Math.max(0.35, left * 1.4));
+          r.d = Math.min(r.total, r.d + r.v * dt);
+          const p = along(r.pts, r.d);
+          s.walk.pos.copy(p);
+          s.walk.ground = p.y - EYE;
+          const ahead = along(r.pts, Math.min(r.total, r.d + 1.4)).sub(p);
+          if (ahead.lengthSq() > 0.04) turnTo(Math.atan2(-ahead.x, -ahead.z), -0.05, dt, 1.9);
+        } else if (turnTo(r.yaw, r.pitch, dt, 1.5)) {
+          s.route = null;
+          live.current.onArrive?.(r.id);
+        }
       } else if (s.goal) {
         const way = new THREE.Vector3(s.goal.x - s.walk.pos.x, 0, s.goal.z - s.walk.pos.z);
         const left = way.length();
@@ -464,6 +539,15 @@ function Rig({ model, mode, stop, visit, stops, cut, measuring, stick, onStop, o
       now.fov += (FOV.plan - now.fov) * k;
       q.pos.set(now.px, far.plan * now.pDist, now.pz);
       q.quat.setFromEuler(q.euler.set(-Math.PI / 2, 0, 0, 'YXZ'));
+    }
+
+    if (mode === 'walk' && live.current.onNear) {
+      s.near.t += dt;
+      if (s.near.t > 0.6) {
+        s.near.t = 0;
+        const id = s.route ? s.near.id : nearest();
+        if (id !== s.near.id) { s.near.id = id; live.current.onNear(id); }
+      }
     }
 
     let fov = now.fov;
@@ -611,6 +695,7 @@ export default function BuildingScene({ className, children, onLost, tags = [], 
       {p.mode !== 'plan' && tags.map((t) => <Tag key={t.id} tag={t} model={p.model} open={openTag === t.id} onOpen={() => setOpenTag((o) => (o === t.id ? null : t.id))} />)}
       <Measure points={points} />
       <Rig {...p} onPoint={mark} />
+      {p.lead && p.mode === 'walk' && <GuidePath object={p.model.object} target={p.lead} onArrive={p.onArrive} />}
       {children}
     </Canvas>
   );

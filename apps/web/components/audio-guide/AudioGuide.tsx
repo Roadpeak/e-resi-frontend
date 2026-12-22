@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pause, Play, SkipForward, X } from 'lucide-react';
 import { GuideOrb } from './GuideOrb';
+import { bestVoice, sentencesOf } from './speech';
 import { audioGuideApi, type GuideOption, type GuideSegment } from '../../lib/api/audio-guide';
 import { cn } from '../../lib/utils';
 
@@ -25,18 +26,6 @@ const LABEL: Record<string, string> = {
 };
 
 const resumeKey = (slug: string) => `eresi-guide:${slug}`;
-
-/** The most human-sounding voice this browser has, for guides without a recording. */
-function bestVoice(): SpeechSynthesisVoice | null {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
-  const voices = window.speechSynthesis.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang));
-  const score = (v: SpeechSynthesisVoice) => (/natural|neural|premium|enhanced/i.test(v.name) ? 6 : 0)
-    + (/google uk english female|google us english|samantha|serena|daniel|karen|moira|sonia|libby/i.test(v.name) ? 4 : 0)
-    + (/en-gb|en-ke|en-za/i.test(v.lang) ? 1 : 0) + (v.localService ? 0 : 1);
-  return voices.sort((a, b) => score(b) - score(a))[0] ?? null;
-}
-
-const sentencesOf = (t: string) => t.match(/[^.!?]+[.!?]+|\S[^.!?]*$/g)?.map((s) => s.trim()).filter(Boolean) ?? [t];
 
 export function AudioGuide({ slug, name }: { slug: string; name: string }) {
   const [segs, setSegs] = useState<GuideSegment[] | null>(null);

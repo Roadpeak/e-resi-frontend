@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Headset, Loader2, Minus, Plus, Smartphone } from 'lucide-react';
 import BuildingScene, { type SceneHandle } from './BuildingScene';
-import HeadsetScene, { headset } from './HeadsetScene';
+import HeadsetScene, { headset, type HeadsetGuide } from './HeadsetScene';
+import { TourGuide, type TourGuideHandle } from './TourGuide';
 import PanoramaScene, { askToTilt, type PanoramaHandle, type PanoramaStop } from './PanoramaScene';
 import { StopChip } from './Tour3D';
 import { FloatButton, ModelStatus, TourFrame, TourMessage } from './TourFrame';
@@ -100,6 +101,10 @@ function Inside({ tour, model, places, current, onPick }: {
   const pano = useRef<PanoramaHandle | null>(null);
   const scene = useRef<SceneHandle | null>(null);
   const go = useCallback((i: number) => { setAt(i); setVisit((n) => n + 1); }, []);
+  const guide = useRef<TourGuideHandle | null>(null);
+  const [leadId, setLeadId] = useState<string | null>(null);
+  const [said, setSaid] = useState<{ line: string; choices: string[] }>({ line: '', choices: [] });
+  const lead = asPhotos ? null : stops.find((s) => s.id === leadId) ?? null;
   const goTo = useCallback((id: string) => { const i = list.findIndex((s) => s.id === id); if (i >= 0) go(i); }, [list, go]);
 
   useEffect(() => setPhone(window.matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in window), []);
@@ -120,6 +125,19 @@ function Inside({ tour, model, places, current, onPick }: {
     }
   }
 
+  // Standing at a stop by any means (tapping it, a headset button, "take me there") counts as getting there.
+  useEffect(() => {
+    const id = list[at]?.id;
+    if (!id || !visit) return undefined;
+    const t = setTimeout(() => guide.current?.arrived(id), asPhotos ? 700 : 400);
+    return () => clearTimeout(t);
+  }, [at, visit]); // eslint-disable-line react-hooks/exhaustive-deps
+  const inHeadset: HeadsetGuide = {
+    lead, line: said.line, choices: said.choices,
+    onArrive: (id) => guide.current?.arrived(id),
+    onPick: (i) => guide.current?.pick(i),
+  };
+
   const ready = model ? !!worn : photos.length > 0;
   const part = state.progress.total ? Math.round((state.progress.loaded / state.progress.total) * 100) : 0;
   const here = list[at];
@@ -129,13 +147,18 @@ function Inside({ tour, model, places, current, onPick }: {
       {asPhotos && photos[at] ? (
         <PanoramaScene stop={photos[at]!} others={photos} onStop={goTo} onState={setPicture} tilt={tilt} handle={pano} className="!absolute inset-0" />
       ) : placed ? (
-        <BuildingScene model={placed} mode="walk" stops={stops} stop={stops[at] ?? null} visit={visit} cut={null} onStop={goTo} onBlink={setDark} handle={scene} tags={model?.tags} className="!absolute inset-0" />
+        <BuildingScene model={placed} mode="walk" stops={stops} stop={stops[at] ?? null} visit={visit} cut={null} onStop={goTo} onBlink={setDark} handle={scene} tags={model?.tags} className="!absolute inset-0"
+          lead={lead} onArrive={(id) => guide.current?.arrived(id)} onNear={(id) => guide.current?.near(id)} />
       ) : null}
       <div aria-hidden className={cn('pointer-events-none absolute inset-0 z-10 bg-black transition-opacity duration-200', dark ? 'opacity-100' : 'opacity-0')} />
       {model && !asPhotos && <ModelStatus state={state} cover={model.posterUrl || tour.cover} name={tour.name} />}
       {asPhotos && picture === 'loading' && <p role="status" className="absolute left-1/2 top-[76px] z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black shadow-md"><Loader2 size={15} className="animate-spin" aria-hidden /> Loading</p>}
       {asPhotos && picture === 'failed' && <p role="alert" className="absolute left-1/2 top-[76px] z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-black shadow-md">This view didn’t load. Try another one.</p>}
-      {support === 'yes' && <HeadsetScene model={worn} stops={stops} photos={model ? [] : photos} at={at} onAt={go} />}
+      {support === 'yes' && <HeadsetScene model={worn} stops={stops} photos={model ? [] : photos} at={at} onAt={go} guide={inHeadset} />}
+      <TourGuide ref={guide} slug={tour.slug} name={tour.name} twinId={model?.id ?? null} twinLabel={model?.label ?? '360° photos'}
+        stops={list.map((s) => ({ id: s.id, label: s.label, caption: (s as Stop).caption ?? null }))} how={asPhotos ? 'jump' : 'follow'}
+        measure={model?.scaleVerified && !asPhotos ? (id) => { const st = stops.find((x) => x.id === id); return st ? scene.current?.measure(st) ?? null : null; } : undefined}
+        onGo={(id) => goTo(id)} onLead={setLeadId} onChoices={(line, choices) => setSaid({ line, choices })} />
 
       <div className="absolute right-3 top-[72px] z-20 hidden flex-col sm:flex gap-2 sm:right-4 sm:top-[84px]">
         <FloatButton label="Zoom in" onClick={() => (asPhotos ? pano.current?.zoom(0.8) : scene.current?.zoom(0.8))}><Plus size={20} /></FloatButton>

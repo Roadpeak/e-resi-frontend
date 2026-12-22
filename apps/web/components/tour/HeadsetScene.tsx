@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Ball, usePanorama, type PanoramaStop } from './PanoramaScene';
+import { GuidePath } from './GuidePath';
+import { VrGuidePanel } from './VrGuidePanel';
 import type { Placed } from '../../lib/tour/model';
 import { EYE, heading, type Stop } from '../../lib/tour/stops';
 
@@ -86,7 +88,10 @@ function Sign({ text }: { text: string }) {
   return <sprite ref={ref} renderOrder={20} scale={[1.5, 0.293, 1]}><spriteMaterial map={map} transparent depthTest={false} /></sprite>;
 }
 
-function Building({ model, stops, at, onAt }: { model: Placed; stops: Stop[]; at: number; onAt: (i: number) => void }) {
+/** The smart audio guide's part in a headset: where to lead, and what it says with its choices. */
+export interface HeadsetGuide { lead: Stop | null; line: string; choices: string[]; onArrive: (id: string) => void; onPick: (i: number) => void }
+
+function Building({ model, stops, at, onAt, guide }: { model: Placed; stops: Stop[]; at: number; onAt: (i: number) => void; guide?: HeadsetGuide }) {
   const { gl, scene } = useThree();
   const camera = useThree((s) => s.camera);
   const rig = useRef<THREE.Group>(null);
@@ -173,12 +178,14 @@ function Building({ model, stops, at, onAt }: { model: Placed; stops: Stop[]; at
       <directionalLight position={[6, 12, 8]} intensity={1.2} />
       <primitive object={model.object} />
       <XROrigin ref={rig} />
-      {session && stops[at] && <Sign text={stops[at]!.label} />}
+      {session && stops[at] && !guide?.line && <Sign text={stops[at]!.label} />}
+      {session && guide?.lead && <GuidePath object={model.object} target={guide.lead} onArrive={guide.onArrive} />}
+      {session && guide?.line && <VrGuidePanel line={guide.line} choices={guide.choices} onPick={guide.onPick} />}
     </>
   );
 }
 
-function Photos({ stops, at, onAt }: { stops: PanoramaStop[]; at: number; onAt: (i: number) => void }) {
+function Photos({ stops, at, onAt, guide }: { stops: PanoramaStop[]; at: number; onAt: (i: number) => void; guide?: HeadsetGuide }) {
   const camera = useThree((s) => s.camera);
   const session = useXR((s) => s.session);
   const n = stops.length;
@@ -194,7 +201,8 @@ function Photos({ stops, at, onAt }: { stops: PanoramaStop[]; at: number; onAt: 
     <>
       <XROrigin rotation={[0, face, 0]} />
       <group ref={ball}>{shown && <Ball map={shown.map} fromModel={shown.stop.fromModel} />}</group>
-      {session && stop && n > 1 && <Sign text={stop.label} />}
+      {session && stop && n > 1 && !guide?.line && <Sign text={stop.label} />}
+      {session && guide?.line && <VrGuidePanel line={guide.line} choices={guide.choices} onPick={guide.onPick} />}
     </>
   );
 }
@@ -206,8 +214,8 @@ function Photos({ stops, at, onAt }: { stops: PanoramaStop[]; at: number; onAt: 
  * the tap itself and onto a canvas that already exists, so there is no time to
  * make one then.
  */
-export default function HeadsetScene({ model, stops, photos, at, onAt }: {
-  model: Placed | null; stops: Stop[]; photos: PanoramaStop[]; at: number; onAt: (i: number) => void;
+export default function HeadsetScene({ model, stops, photos, at, onAt, guide }: {
+  model: Placed | null; stops: Stop[]; photos: PanoramaStop[]; at: number; onAt: (i: number) => void; guide?: HeadsetGuide;
 }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -216,7 +224,7 @@ export default function HeadsetScene({ model, stops, photos, at, onAt }: {
       <Canvas camera={{ fov: 70, near: 0.05, far: 1000 }} gl={{ antialias: true, powerPreference: 'high-performance' }} frameloop="demand">
         {ready && (
           <XR store={headset}>
-            {model ? <Building model={model} stops={stops} at={at} onAt={onAt} /> : photos.length ? <Photos stops={photos} at={at} onAt={onAt} /> : null}
+            {model ? <Building model={model} stops={stops} at={at} onAt={onAt} guide={guide} /> : photos.length ? <Photos stops={photos} at={at} onAt={onAt} guide={guide} /> : null}
           </XR>
         )}
       </Canvas>

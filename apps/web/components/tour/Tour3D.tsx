@@ -6,6 +6,7 @@ import { Box, ChevronDown, Footprints, Headset, LayoutPanelTop, Minus, Pause, Pl
 import BuildingScene, { type Mode, type SceneHandle } from './BuildingScene';
 import PanoramaScene, { type PanoramaHandle, type PanoramaStop } from './PanoramaScene';
 import { FloatButton, ModelStatus, TourFrame, TourMessage } from './TourFrame';
+import { TourGuide, type TourGuideHandle } from './TourGuide';
 import { twinsApi, type DigitalTwin } from '../../lib/api/twins';
 import type { TourData } from '../../lib/tour/data';
 import { canDraw3D, place, useModel } from '../../lib/tour/model';
@@ -78,6 +79,9 @@ function Building({ tour, model, models, onPick }: { tour: TourData; model: Digi
   const pano = useRef<PanoramaHandle | null>(null);
   const [panoState, setPanoState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const stop = stops[Math.min(at, stops.length - 1)] ?? null;
+  const guide = useRef<TourGuideHandle | null>(null);
+  /** Once the guide has walked someone, going to a stop walks there rather than fading. */
+  const [stroll, setStroll] = useState(false);
 
   useEffect(() => setTouch(window.matchMedia('(pointer: coarse)').matches), []);
   useEffect(() => { const t = setTimeout(() => setHint(false), 9000); return () => clearTimeout(t); }, [view]);
@@ -134,11 +138,19 @@ function Building({ tour, model, models, onPick }: { tour: TourData; model: Digi
       ) : placed && !isLost ? (
         <BuildingScene key={lost} model={placed} mode={mode} stops={stops} stop={stop} visit={visit} tags={model.tags} cut={mode === 'walk' || height >= tall ? null : height}
           measuring={measuring} stick={stick} handle={scene} className="!absolute inset-0"
-          onStop={(id) => { go(id); if (view !== 'walk') change('walk'); }} onWander={() => { setWandered(true); setPlaying(false); setHint(false); }}
+          stroll={stroll} onArrive={(id) => guide.current?.arrived(id)} onNear={(id) => guide.current?.near(id)}
+          onStop={(id) => { go(id); if (view !== 'walk') change('walk'); }} onWander={() => { setWandered(true); setPlaying(false); setHint(false); guide.current?.wandered(); }}
           onLand={() => { setWandered(true); setPlaying(false); change('walk'); }} onBlink={setDark} onLost={() => setIsLost(true)} />
       ) : null}
 
       <div aria-hidden className={cn('pointer-events-none absolute inset-0 z-10 bg-black transition-opacity duration-200', dark ? 'opacity-100' : 'opacity-0')} />
+      {!isLost && (
+        <TourGuide ref={guide} slug={tour.slug} name={tour.name} twinId={model.id} twinLabel={model.label} stops={stops} how="walk"
+          hide={view === 'overview' || view === 'plan'}
+          measure={model.scaleVerified ? (id) => { const st = stops.find((x) => x.id === id); return st ? scene.current?.measure(st) ?? null : null; } : undefined}
+          onBegin={() => { setPlaying(false); setStroll(true); if (view !== 'walk') change('walk'); }}
+          onGo={(id, how) => { setPlaying(false); setStroll(how === 'walk'); if (view !== 'walk') change('walk'); go(id); }} />
+      )}
       {view !== 'inside' && <ModelStatus state={state} cover={model.posterUrl || tour.cover} name={tour.name} />}
       {isLost && (
         <TourMessage title="The 3D view stopped">
