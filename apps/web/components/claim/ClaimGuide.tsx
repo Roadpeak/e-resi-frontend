@@ -58,7 +58,7 @@ const sentencesOf = (t: string) => t.match(/[^.!?。！？]+[.!?。！？]+|\S[^
 export interface GuideState {
   started: boolean;
   playing: boolean;
-  line: Line | null;
+  line: GuideLine | null;
   /** The line being said, in the visitor's language. */
   caption: string;
   start: () => void;
@@ -73,6 +73,21 @@ interface Message { who: 'me' | 'guide'; text: string }
  * the first tap (the intro's button) is what starts it.
  */
 export function useClaimGuide(code: string, v: ClaimView, lines: Line[]) {
+  return useSpeakingGuide({
+    storageKey: resumeKey(code), lines,
+    ask: async (question, lang, history) => (await claimsApi.ask(code, { question, lang, history })).answer,
+    fallback: (q) => answerFromList(v, q),
+  });
+}
+
+export interface GuideLine { section: string; text: string; slide?: number }
+
+/** The speaking guide for any personal page: its lines, how it answers, and its written answers when the AI is off. */
+export function useSpeakingGuide({ storageKey, lines, ask: askServer, fallback }: {
+  storageKey: string; lines: GuideLine[];
+  ask: (question: string, lang: SiteLanguage, history: { q: string; a: string }[]) => Promise<string | null>;
+  fallback: (question: string) => string;
+}) {
   const [lang] = useState<SiteLanguage>(() => (typeof window === 'undefined' ? 'en' : readSiteLanguage()));
   const translate = useTranslator(lang);
   const [said, setSaid] = useState<string[]>(lines.map((l) => l.text));
@@ -93,12 +108,12 @@ export function useClaimGuide(code: string, v: ClaimView, lines: Line[]) {
   useEffect(() => { void translate(lines.map((l) => l.text)).then(setSaid); }, [lines, translate]);
   useEffect(() => {
     try {
-      const r = JSON.parse(sessionStorage.getItem(resumeKey(code)) ?? 'null') as { i: number } | null;
-      if (r) { setResume(r.i); setStarted(true); sessionStorage.removeItem(resumeKey(code)); }
+      const r = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null') as { i: number } | null;
+      if (r) { setResume(r.i); setStarted(true); sessionStorage.removeItem(storageKey); }
     } catch { /* nothing saved */ }
     // Voices arrive late in some browsers.
     if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
-  }, [code]);
+  }, [storageKey]);
 
   // Scrolling by hand takes over: the guide keeps talking but stops moving the page.
   useEffect(() => {
@@ -173,7 +188,7 @@ export function useClaimGuide(code: string, v: ClaimView, lines: Line[]) {
 
   const switchTo = (to: SiteLanguage) => {
     silence();
-    try { sessionStorage.setItem(resumeKey(code), JSON.stringify({ i: Math.max(0, idxRef.current) })); } catch { /* private mode */ }
+    try { sessionStorage.setItem(storageKey, JSON.stringify({ i: Math.max(0, idxRef.current) })); } catch { /* private mode */ }
     chooseSiteLanguage(to);
   };
 
@@ -186,8 +201,8 @@ export function useClaimGuide(code: string, v: ClaimView, lines: Line[]) {
     setMessages((m) => [...m, { who: 'me' as const, text: q }].slice(-6));
     setBusy(true);
     let text: string | null = null;
-    try { text = (await claimsApi.ask(code, { question: q, lang, history: history.current })).answer; } catch { /* list below */ }
-    if (!text) text = (await translate([answerFromList(v, q)]))[0];
+    try { text = await askServer(q, lang, history.current); } catch { /* list below */ }
+    if (!text) text = (await translate([fallback(q)]))[0];
     history.current = [...history.current, { q, a: text }].slice(-4);
     setBusy(false);
     setMessages((m) => [...m, { who: 'guide' as const, text: text! }].slice(-6));
@@ -201,13 +216,15 @@ export function useClaimGuide(code: string, v: ClaimView, lines: Line[]) {
   return { state, panel: { ...state, lang, busy, messages, resume, noVoice, toggle, replay, ask, switchTo } };
 }
 
-type Panel = ReturnType<typeof useClaimGuide>['panel'];
+type Panel = ReturnType<typeof useSpeakingGuide>['panel'];
 
 /* ── The panel ──────────────────────────────────────────────────── */
 
+export { GuidePanel as ClaimGuidePanel };
+
 type Recognition = { lang: string; interimResults: boolean; maxAlternatives: number; start: () => void; stop: () => void; onresult: ((e: { results: { 0: { transcript: string } }[] }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
 
-export function ClaimGuidePanel({ g }: { g: Panel }) {
+export function GuidePanel({ g }: { g: Panel }) {
   const [open, setOpen] = useState(true);
   const [text, setText] = useState('');
   const [listening, setListening] = useState(false);

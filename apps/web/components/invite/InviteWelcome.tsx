@@ -14,6 +14,7 @@ import { ALL_SPECIALTIES, SPECIALTY_LABELS, type AgentSpecialty } from '../../li
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { cn } from '../../lib/utils';
 import { BuildingSite } from './BuildingSite';
+import { AgentInviteExperience } from './AgentInviteExperience';
 import { cdnImage } from '../../lib/media/cdn';
 
 /**
@@ -91,6 +92,24 @@ export function InviteWelcome({ code }: { code: string }) {
   }
 
   const isAgent = inv.kind === 'AGENT';
+  const done = (r: { accessToken: string; user: import('../../lib/types').User; siteUrl: string | null; next: string; kind: 'AGENT' | 'DEVELOPER' }) => {
+    setUser(r.user, r.accessToken);
+    setResult({ siteUrl: r.siteUrl, next: r.next, kind: r.kind });
+    setStage('building');
+  };
+
+  // Agents get the guided page, with the invite's own form inside it.
+  if (isAgent && !inv.signedUp) {
+    return (
+      <>
+        <AnimatePresence>
+          {stage === 'building' && result && <BuildingSite kind={result.kind} siteUrl={result.siteUrl} onDone={() => router.replace(result.next)} />}
+        </AnimatePresence>
+        <AgentInviteExperience code={code} inv={inv} form={<SignupForm inv={inv} code={code} inline onBack={() => undefined} onDone={done} />} />
+      </>
+    );
+  }
+
   const contact = inv.contactName?.trim();
   const first = contact && contact.toLowerCase() !== inv.name.trim().toLowerCase() ? contact.split(' ')[0] : undefined;
 
@@ -194,11 +213,7 @@ export function InviteWelcome({ code }: { code: string }) {
               inv={inv}
               code={code}
               onBack={() => setStage('welcome')}
-              onDone={(r) => {
-                setUser(r.user, r.accessToken);
-                setResult({ siteUrl: r.siteUrl, next: r.next, kind: r.kind });
-                setStage('building');
-              }}
+              onDone={done}
             />
           </motion.div>
         ) : null}
@@ -228,9 +243,11 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 // ─── Signup ───────────────────────────────────────────────────────────────
 
-function SignupForm({ inv, code, onBack, onDone }: {
+function SignupForm({ inv, code, onBack, onDone, inline = false }: {
   inv: Invite;
   code: string;
+  /** Inside the agent's guided page: the form alone, no side panel. */
+  inline?: boolean;
   onBack: () => void;
   onDone: (r: { accessToken: string; user: import('../../lib/types').User; siteUrl: string | null; next: string; kind: 'AGENT' | 'DEVELOPER' }) => void;
 }) {
@@ -275,31 +292,7 @@ function SignupForm({ inv, code, onBack, onDone }: {
     }
   }
 
-  return (
-    <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[1fr_1.3fr]">
-      <aside className="lg:pt-2">
-        <div className="flex items-center gap-4">
-          <Avatar inv={inv} size={56} />
-          <div>
-            <p className="text-[15px] font-medium">{inv.name}</p>
-            <p className="text-[13px] text-[#5f6368]">{isAgent ? 'Agent account' : 'Developer account'} · invited by {inv.referrer}</p>
-          </div>
-        </div>
-        <ul className="mt-8 space-y-3 text-[14px] text-[#3c4043]">
-          {[
-            'Verified automatically — no documents to upload',
-            isAgent ? 'Your website address goes live the moment you finish' : 'Your developer workspace is ready the moment you finish',
-            'No commissions, free to start',
-          ].map((t) => (
-            <li key={t} className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e6f4ea] text-[#188038]"><Check size={12} strokeWidth={3} /></span>
-              {t}
-            </li>
-          ))}
-        </ul>
-        <button type="button" onClick={onBack} className="mt-8 text-[13.5px] text-[#5f6368] hover:text-[#202124]">← Back to your invitation</button>
-      </aside>
-
+  const formEl = (
       <form onSubmit={submit} className="space-y-4 rounded-3xl border border-[#dadce0] bg-white p-6 sm:p-8">
         <h1 className="text-[24px] font-normal leading-snug">Create your account</h1>
         <p className="-mt-2 text-[14px] text-[#5f6368]">Check the details we prefilled and set a password.</p>
@@ -372,6 +365,34 @@ function SignupForm({ inv, code, onBack, onDone }: {
           {!loading && <ArrowRight size={16} />}
         </button>
       </form>
+  );
+  if (inline) return formEl;
+  return (
+    <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[1fr_1.3fr]">
+      <aside className="lg:pt-2">
+        <div className="flex items-center gap-4">
+          <Avatar inv={inv} size={56} />
+          <div>
+            <p className="text-[15px] font-medium">{inv.name}</p>
+            <p className="text-[13px] text-[#5f6368]">{isAgent ? 'Agent account' : 'Developer account'} · invited by {inv.referrer}</p>
+          </div>
+        </div>
+        <ul className="mt-8 space-y-3 text-[14px] text-[#3c4043]">
+          {[
+            'Verified automatically — no documents to upload',
+            isAgent ? 'Your website address goes live the moment you finish' : 'Your developer workspace is ready the moment you finish',
+            'No commissions, free to start',
+          ].map((t) => (
+            <li key={t} className="flex items-start gap-2.5">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e6f4ea] text-[#188038]"><Check size={12} strokeWidth={3} /></span>
+              {t}
+            </li>
+          ))}
+        </ul>
+        <button type="button" onClick={onBack} className="mt-8 text-[13.5px] text-[#5f6368] hover:text-[#202124]">← Back to your invitation</button>
+      </aside>
+
+      {formEl}
     </div>
   );
 }

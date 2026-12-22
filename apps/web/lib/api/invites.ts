@@ -65,6 +65,21 @@ export interface InviteWelcome {
   agentKind: 'COMPANY' | 'INDIVIDUAL' | null;
   referrer: string;
   signedUp: boolean;
+  /** Agent invites: the market waiting for them. */
+  showcase?: AgentShowcase | null;
+  /** Agent invites: the website address their invited name would get. */
+  siteAddress?: string | null;
+}
+
+export interface AgentShowcase {
+  liveDevelopments: number;
+  liveRentals: number;
+  openOpportunities: number;
+  developersOffering: number;
+  marketViews: number;
+  advisorChats: number;
+  verifiedAgents: number;
+  developments: { name: string; slug: string; place: string | null; heroImageUrl: string | null; opportunity: boolean }[];
 }
 
 export interface AcceptInviteInput {
@@ -107,4 +122,7 @@ export const invitesApi = {
   open: (code: string) => apiClient.get<InviteWelcome>(`/invites/${encodeURIComponent(code)}`, { skipAuth: true }),
   accept: (code: string, body: AcceptInviteInput) =>
     apiClient.post<AcceptInviteResponse>(`/invites/${encodeURIComponent(code)}/accept`, body, { skipAuth: true }),
+  /** The agent invite guide's answer; null means answer from the page's own list. */
+  ask: (code: string, body: { question: string; lang: string; history: { q: string; a: string }[] }) =>
+    apiClient.post<{ answer: string | null }>(`/invites/${encodeURIComponent(code)}/ask`, body, { skipAuth: true }),
 };
