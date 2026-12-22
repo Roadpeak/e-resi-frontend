@@ -6,13 +6,14 @@ import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '../../lib/api/client';
 import { claimsApi, type ClaimView } from '../../lib/api/managed-listings';
-import { cdnImage } from '../../lib/media/cdn';
 import { useAuthStore } from '../../lib/stores/auth.store';
 import { Logo } from '../brand/Logo';
+import { ClaimExperience } from './ClaimExperience';
 
 /**
- * Where the owner of a listing e-resi runs for them lands from our emails:
- * their property, what it has done so far, and one form to take it over.
+ * Where the owner of a listing e-resi runs for them lands from our emails.
+ * Loading, used-link and stop-emails states live here; the page itself
+ * (opening, sections, Advisor) is ClaimExperience, with the form below.
  */
 
 const field = 'w-full rounded-xl border border-[#dadce0] bg-white px-4 py-2.5 text-[16px] text-[#202124] outline-none placeholder:text-[#80868b] focus:border-[#1a73e8] focus:ring-2 focus:ring-[#1a73e8]/20';
@@ -52,40 +53,7 @@ export function ClaimListing({ code, stop }: { code: string; stop: boolean }) {
   }
   if (stop) return <Shell><StopEmails code={code} v={v} /></Shell>;
 
-  return (
-    <Shell>
-      <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[1.1fr_1fr]">
-        <div>
-          {v.heroImageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={cdnImage(v.heroImageUrl, 1120, 700)} alt={v.name} className="aspect-[8/5] w-full rounded-3xl object-cover" />
-          )}
-          <h1 className="mt-6 text-[28px] font-normal leading-tight text-[#202124] sm:text-[34px]">{v.name} is on e-resi</h1>
-          <p className="mt-2 text-[16px] leading-relaxed text-[#5f6368]">
-            {v.owner?.contactName ? `Hi ${v.owner.contactName.split(' ')[0]}. ` : ''}
-            We listed it for you and look after it today. Sign up to manage it yourself and {v.type === 'RENT' ? 'find a tenant' : 'sell it'} faster.
-          </p>
-          {v.stats && v.stats.views > 0 && (
-            <dl className="mt-6 grid grid-cols-3 gap-3">
-              {[['Views', v.stats.views], ['Enquiries', v.stats.enquiries], ['Viewing requests', v.stats.viewings]].map(([l, n]) => (
-                <div key={l} className="rounded-2xl bg-[#f8f9fa] p-4">
-                  <dt className="text-[13px] text-[#5f6368]">{l}</dt>
-                  <dd className="mt-1 text-[24px] text-[#202124]">{n.toLocaleString()}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <ul className="mt-6 space-y-2.5 text-[15px] text-[#3c4043]">
-            <li>See who asked about it and reply to them directly.</li>
-            <li>Change the {v.type === 'RENT' ? 'rent' : 'prices, units'}, photos and details whenever you like.</li>
-            <li>Confirm viewings and follow how many people look at it.</li>
-          </ul>
-          {v.live && <a href={v.publicUrl} target="_blank" rel="noreferrer" className="mt-5 inline-block text-[15px] font-medium text-[#1a73e8] hover:text-[#1765cc]">See the live listing</a>}
-        </div>
-        <TakeOver code={code} v={v} />
-      </div>
-    </Shell>
-  );
+  return <ClaimExperience code={code} v={v} form={<TakeOver code={code} v={v} />} />;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {

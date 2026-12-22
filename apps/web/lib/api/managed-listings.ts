@@ -65,8 +65,21 @@ export interface ClaimView {
   live: boolean;
   owner: { ownerName: string; contactName: string | null; email: string | null; phone: string | null; logoUrl: string | null } | null;
   stats: ListingNumbers | null;
+  showcase?: ClaimShowcase | null;
   fee: { amount: number; plan: 'MONTHLY' | 'ONE_TIME'; currency: string; graceDays: number } | null;
   unsubscribed: boolean;
+}
+
+/** What the claim page shows beyond the name: the listing's facts and what is waiting for the owner. */
+export interface ClaimShowcase {
+  place: string | null;
+  priceFrom: number | null; priceTo: number | null; currency: string;
+  homeTypes: number; unitsAvailable: number; photos: number; floorPlans: number; reels: number;
+  tours: { film: boolean; model: boolean; vr: boolean };
+  lastEnquiryAt: string | null;
+  areaViews: number;
+  verifiedAgents: number;
+  partnerSites: number;
 }
 
 interface ManagedPage {
@@ -100,4 +113,7 @@ export const claimsApi = {
     apiClient.post<{ accessToken: string; user: User; next: string }>(`${claim(code)}/signup`, body, { skipAuth: true }),
   accept: (code: string) => apiClient.post<{ next: string; name: string }>(`${claim(code)}/accept`, {}),
   unsubscribe: (code: string) => apiClient.post<{ message: string }>(`${claim(code)}/unsubscribe`, {}, { skipAuth: true }),
+  /** The guide's answer; null means answer from the page's own list. */
+  ask: (code: string, body: { question: string; lang: string; history: { q: string; a: string }[] }) =>
+    apiClient.post<{ answer: string | null }>(`${claim(code)}/ask`, body, { skipAuth: true }),
 };
