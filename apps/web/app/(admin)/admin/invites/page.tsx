@@ -54,7 +54,7 @@ async function copy(text: string) {
 
 // ─── Create form ──────────────────────────────────────────────────────────
 
-const EMPTY: CreateInviteInput = { kind: 'AGENT', agentKind: 'COMPANY', name: '', contactName: '', email: '', phone: '', logoUrl: '', message: '', referrer: '', notes: '' };
+const EMPTY: CreateInviteInput = { kind: 'AGENT', agentKind: 'COMPANY', name: '', contactName: '', email: '', phone: '', logoUrl: '', message: '', referrer: '', notes: '', autoEmails: true };
 
 function CreateInvite({ onCreated, lastReferrer }: { onCreated: (inv: PartnerInvite) => void; lastReferrer: string }) {
   const [form, setForm] = useState<CreateInviteInput>({ ...EMPTY, referrer: lastReferrer });
@@ -92,6 +92,7 @@ function CreateInvite({ onCreated, lastReferrer }: { onCreated: (inv: PartnerInv
       phone: form.phone || undefined,
       logoUrl: form.logoUrl || undefined,
       notes: form.notes || undefined,
+      autoEmails: !!form.email && form.autoEmails,
       agentKind: form.kind === 'AGENT' ? form.agentKind : undefined,
     }),
     onSuccess: (inv) => {
@@ -195,6 +196,13 @@ function CreateInvite({ onCreated, lastReferrer }: { onCreated: (inv: PartnerInv
         </div>
       </div>
 
+      <label className={cn('mt-5 flex items-start gap-3 rounded-xl bg-[var(--s-fill)] px-4 py-3', form.email ? 'cursor-pointer' : 'opacity-60')}>
+        <input type="checkbox" className="mt-1 h-4 w-4" disabled={!form.email} checked={!!form.email && !!form.autoEmails} onChange={(e) => set('autoEmails', e.target.checked)} />
+        <span className="text-[14px] text-[var(--s-ink)]">Email the invitation and reminders automatically
+          <span className="block text-[12.5px] text-[var(--s-muted)]">{form.email ? 'The invitation, then a short tour of what e-resi does for them and what they’re missing, days apart, until they join or ask us to stop. Sent only while automatic emails are on (Admin → Emails → Automatic).' : 'Needs an email address.'}</span>
+        </span>
+      </label>
+
       {err && <p className="mt-4 text-[13px] text-[#c5221f]">{err}</p>}
 
       <div className="mt-6 flex items-center justify-end gap-3 border-t border-[#f1f3f4] pt-5">
@@ -218,6 +226,10 @@ function Row({ inv }: { inv: PartnerInvite }) {
     mutationFn: () => invitesAdminApi.update(inv.id, { status: inv.status === 'REVOKED' ? 'ACTIVE' : 'REVOKED' }),
     onSuccess: refresh, onError: (e) => setErr(e instanceof ApiError ? e.message : 'Failed'),
   });
+  const emails = useMutation({
+    mutationFn: () => invitesAdminApi.update(inv.id, { autoEmails: !inv.autoEmails }),
+    onSuccess: refresh, onError: (e) => setErr(e instanceof ApiError ? e.message : 'Failed'),
+  });
   const remove = useMutation({
     mutationFn: () => invitesAdminApi.remove(inv.id),
     onSuccess: refresh, onError: (e) => setErr(e instanceof ApiError ? e.message : 'Failed'),
@@ -231,7 +243,14 @@ function Row({ inv }: { inv: PartnerInvite }) {
       <Avatar name={inv.name} src={inv.logoUrl} size={44} square={inv.kind === 'DEVELOPER' || inv.agentKind === 'COMPANY'} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-semibold text-[var(--s-ink)]">{inv.name}</p>
-        <p className="truncate text-[13px] text-[var(--s-muted)]">{inv.kind === 'AGENT' ? (inv.agentKind === 'COMPANY' ? 'Agency' : 'Independent agent') : 'Developer'}{inv.contactName && ` · ${inv.contactName}`} · sent by {inv.referrer}</p>
+        <p className="truncate text-[13px] text-[var(--s-muted)]">{inv.kind === 'AGENT' ? (inv.agentKind === 'COMPANY' ? 'Agency' : 'Independent agent') : 'Developer'}{inv.contactName && ` · ${inv.contactName}`}{inv.email && ` · ${inv.email}`} · sent by {inv.referrer}</p>
+        {!inv.signedUpAt && (inv.autoEmails || inv.emailsSent > 0 || inv.stoppedAt) && (
+          <p className="truncate text-[12.5px] text-[var(--s-faint)]">
+            <MaterialIcon name="mail" size={13} className="mr-1 inline align-[-2px]" />
+            {inv.stoppedAt ? 'Asked us to stop emailing' : inv.emailsSent ? `${inv.emailsSent} email${inv.emailsSent === 1 ? '' : 's'} sent, last ${fmtDate(inv.lastEmail?.createdAt ?? null)}` : 'Invitation email waiting'}
+            {!inv.autoEmails && !inv.stoppedAt ? ' · automatic emails off' : ''}
+          </p>
+        )}
         {err && <p className="text-[12.5px] text-[var(--s-red-text)]">{err}</p>}
       </div>
       <div className="flex items-center gap-2 text-[12.5px] text-[var(--s-muted)]">
@@ -246,6 +265,7 @@ function Row({ inv }: { inv: PartnerInvite }) {
         <MoreMenu items={[
           { label: 'Open their page', icon: 'open_in_new', onClick: () => window.open(inv.url, '_blank') },
           !inv.signedUpAt && { label: inv.status === 'REVOKED' ? 'Start again' : 'Stop this link', icon: inv.status === 'REVOKED' ? 'restart_alt' : 'block', onClick: () => revoke.mutate() },
+          !inv.signedUpAt && !!inv.email && !inv.stoppedAt && { label: inv.autoEmails ? 'Stop automatic emails' : 'Send emails automatically', icon: inv.autoEmails ? 'unsubscribe' : 'forward_to_inbox', onClick: () => emails.mutate() },
           !inv.signedUpAt && { label: 'Delete', icon: 'delete', danger: true, onClick: () => { if (confirm(`Delete the invite for ${inv.name}?`)) remove.mutate(); } },
         ]} />
       </div>
@@ -265,6 +285,8 @@ export default function AdminInvitesPage() {
   const [referrer, setReferrer] = useState('');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
+  // Arriving from an email in Admin → Emails: show that invite.
+  useEffect(() => { const v = new URLSearchParams(window.location.search).get('q'); if (v) setQ(v); }, []);
 
   const { data: stats } = useQuery({ queryKey: ['admin-invites-stats'], queryFn: invitesAdminApi.stats });
   const { data, isLoading } = useQuery({

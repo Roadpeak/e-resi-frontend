@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { InviteWelcome } from '../../../components/invite/InviteWelcome';
+import { InviteStop } from '../../../components/invite/InviteStop';
 import { fetchInvitePreview, inviteBlurb, inviteHeadline } from '../../../lib/api/fetch-invite-preview';
 
 /**
@@ -22,7 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
   };
 }
 
-export default async function InvitePage({ params }: { params: Promise<{ code: string }> }) {
-  const { code } = await params;
+export default async function InvitePage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ stop?: string }> }) {
+  const [{ code }, { stop }] = await Promise.all([params, searchParams]);
+  if (stop === '1') return <InviteStop code={code} />;
   return <InviteWelcome code={code} />;
 }

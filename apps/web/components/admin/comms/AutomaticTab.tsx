@@ -14,6 +14,10 @@ const ICON: Record<string, string> = {
   'pro-weekly-wins': 'trending_up', 'pro-post-more': 'add_business', 'pro-reels': 'movie', 'pro-refresh-listing': 'auto_awesome',
   'pro-feature-team': 'groups', 'pro-feature-website': 'language', 'pro-feature-open-to-agents': 'handshake', 'pro-feature-own-address': 'public', 'pro-feature-developments': 'apartment',
   'owner-claim-reminder': 'key', 'owner-claim-unfinished': 'how_to_reg',
+  'invite-intro-agent': 'forward_to_inbox', 'invite-intro-developer': 'forward_to_inbox', 'invite-unfinished-agent': 'how_to_reg', 'invite-unfinished-developer': 'how_to_reg',
+  'invite-reminder-agent': 'notifications_active', 'invite-reminder-developer': 'notifications_active', 'invite-tour-agent-site': 'language', 'invite-tour-website': 'language',
+  'invite-tour-earn': 'payments', 'invite-tour-agents': 'handshake', 'invite-tour-leads': 'mark_chat_unread', 'invite-tour-partners': 'share', 'invite-tour-results': 'ads_click',
+  'invite-tour-team': 'groups', 'invite-tour-reels': 'movie',
   'seeker-saved-news': 'construction', 'seeker-new-homes': 'new_releases', 'seeker-saved-follow-up': 'favorite', 'seeker-come-back': 'replay', 'seeker-getting-started': 'explore',
 };
 const ROLE: Record<string, string> = { AGENT: 'Agents', DEVELOPER: 'Developers', BUYER: 'Buyers', INVESTOR: 'Investors', TENANT: 'Tenants' };
@@ -56,11 +60,12 @@ export function AutomaticTab() {
   const s = data.settings;
   const sentAll = data.rules.reduce((n, r) => n + r.sent, 0);
   const openedAll = data.rules.reduce((n, r) => n + r.opened, 0);
-  const week = [...data.rules, ...(data.owners ?? [])].reduce((n, r) => n + r.week, 0);
+  const week = [...data.rules, ...(data.owners ?? []), ...(data.invites ?? [])].reduce((n, r) => n + r.week, 0);
   const groups = [
     { title: 'Agents and developers', sub: 'Keeps them listing, replying and posting.', rules: data.rules.filter((r) => r.group === 'PRO') },
     { title: 'Buyers, investors and tenants', sub: 'Brings them back to homes worth seeing.', rules: data.rules.filter((r) => r.group === 'SEEKER') },
     { title: 'Owners we list for', sub: `Gets them to claim the listing e-resi runs for them.${data.ownersClaimed ? ` ${data.ownersClaimed} claimed after a reminder.` : ''}`, rules: data.owners ?? [] },
+    { title: 'Agents, agencies and developers we invited', sub: `Only invites with automatic emails on. ${(data.invitesToday ?? 0).toLocaleString()} of ${s.invitesPerDay.toLocaleString()} sent today.${data.invitesJoined ? ` ${data.invitesJoined} joined after an email.` : ''}`, rules: data.invites ?? [] },
   ];
 
   return (
@@ -120,7 +125,7 @@ export function AutomaticTab() {
                   </span>
                   <span className="block text-[13.5px] leading-5 text-[var(--s-muted)]">{r.when}</span>
                   <span className="mt-0.5 block text-[12.5px] text-[var(--s-faint)]">
-                    {r.group === 'OWNER' ? 'Owners not on e-resi yet' : r.roles.map((x) => ROLE[x] ?? x).join(', ')} · {r.sent ? (r.group === 'OWNER' ? `${r.sent.toLocaleString()} sent` : `${r.sent.toLocaleString()} sent, ${pct(r.opened, r.sent)} opened, ${pct(r.clicked, r.sent)} clicked`) : 'Not sent yet'}{r.lastSentAt ? ` · last ${ago(r.lastSentAt)}` : ''}
+                    {r.group === 'OWNER' ? 'Owners not on e-resi yet' : r.group === 'INVITE' ? 'Invited, not on e-resi yet' : r.roles.map((x) => ROLE[x] ?? x).join(', ')} · {r.sent ? (r.group === 'OWNER' || r.group === 'INVITE' ? `${r.sent.toLocaleString()} sent` : `${r.sent.toLocaleString()} sent, ${pct(r.opened, r.sent)} opened, ${pct(r.clicked, r.sent)} clicked`) : 'Not sent yet'}{r.lastSentAt ? ` · last ${ago(r.lastSentAt)}` : ''}
                   </span>
                 </button>
                 <button type="button" onClick={() => setEditing(r)} aria-label={`Edit ${r.name}`} className="hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--s-muted)] hover:bg-[var(--s-fill)] sm:flex"><MaterialIcon name="edit" size={19} /></button>
@@ -131,7 +136,7 @@ export function AutomaticTab() {
         </section>
       ))}
 
-      <Recent rules={[...data.rules, ...(data.owners ?? [])]} />
+      <Recent rules={[...data.rules, ...(data.owners ?? []), ...(data.invites ?? [])]} />
 
       <Modal open={confirmOn} title="Turn on automatic emails?" onClose={() => setConfirmOn(false)}>
         <p className="text-[14.5px] leading-6 text-[var(--s-ink)]">e-resi will start writing to people who fit one of the {data.rules.filter((r) => r.enabled).length} emails that are on, using their own numbers.</p>
@@ -169,6 +174,7 @@ function PaceModal({ settings, onClose, onSave }: { settings: AutoSettings; onCl
           <label className="block"><span className={label}>Stop at</span><select value={v.endHour} onChange={num('endHour')} className={input}>{hours.slice(1).map((h) => <option key={h} value={h}>{h === 24 ? 'Midnight' : hour(h)}</option>)}</select></label>
         </div>
         <label className="block"><span className={label}>Days between two automatic emails to the same person</span><input type="number" min={1} max={60} value={v.restDays} onChange={num('restDays')} className={input} /></label>
+        <label className="block"><span className={label}>Most emails a day to people we invited</span><input type="number" min={0} max={1000} value={v.invitesPerDay} onChange={num('invitesPerDay')} className={input} /><span className="mt-1 block text-[12px] text-[var(--s-faint)]">They don’t know e-resi yet. Starting low (about 40) and raising it slowly keeps e-resi out of spam folders. 0 stops them.</span></label>
         <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-[var(--s-fill)] px-3 py-2.5">
           <span className="text-[14px] text-[var(--s-ink)]">Only people who confirmed their email<span className="block text-[12.5px] text-[var(--s-faint)]">Keeps bounces low, which keeps e-resi out of spam folders.</span></span>
           <Switch on={v.verifiedOnly} label="Only confirmed emails" onChange={(x) => setV({ ...v, verifiedOnly: x })} />
@@ -177,7 +183,7 @@ function PaceModal({ settings, onClose, onSave }: { settings: AutoSettings; onCl
       </div>
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" onClick={onClose} className={btnInCard}>Cancel</button>
-        <button type="button" onClick={() => onSave({ gapSeconds: v.gapSeconds, dailyLimit: v.dailyLimit, startHour: v.startHour, endHour: v.endHour, restDays: v.restDays, verifiedOnly: v.verifiedOnly })} disabled={v.endHour <= v.startHour} className={btnRed}>Save</button>
+        <button type="button" onClick={() => onSave({ gapSeconds: v.gapSeconds, dailyLimit: v.dailyLimit, startHour: v.startHour, endHour: v.endHour, restDays: v.restDays, verifiedOnly: v.verifiedOnly, invitesPerDay: v.invitesPerDay })} disabled={v.endHour <= v.startHour} className={btnRed}>Save</button>
       </div>
     </Modal>
   );
@@ -216,7 +222,8 @@ function Editor({ rule, onClose, onSaved }: { rule: AutoRule; onClose: () => voi
   };
   const p = preview.data;
   const vars = [{ name: 'firstName', about: 'their first name' }, ...rule.variables].filter((v, i, all) => all.findIndex((x) => x.name === v.name) === i);
-  const owner = rule.group === 'OWNER';
+  const owner = rule.group === 'OWNER' || rule.group === 'INVITE';
+  const invite = rule.group === 'INVITE';
 
   return (
     <Modal open wide title={rule.name} onClose={onClose}>
@@ -238,14 +245,16 @@ function Editor({ rule, onClose, onSaved }: { rule: AutoRule; onClose: () => voi
               ))}
             </div>
           </div>
-          {owner ? (
+          {invite ? (
+            <label className="block"><span className={label}>Button</span><input value={copy.ctaLabel} onChange={(e) => set('ctaLabel', e.target.value)} maxLength={60} className={input} /><span className="mt-1 block text-[12px] text-[var(--s-faint)]">It opens their personal invitation, where they sign up already verified. Each email also has a link to stop these emails. Paragraphs are plain text.</span></label>
+          ) : owner ? (
             <p className="rounded-xl bg-[var(--s-fill)] px-3 py-2.5 text-[12.5px] text-[var(--s-muted)]">Each email shows the listing’s photo and numbers, a <b>Sign up and manage it</b> button with the owner’s claim link, and a link to stop these emails. Paragraphs are plain text.</p>
           ) : (
             <label className="block"><span className={label}>Button</span><input value={copy.ctaLabel} onChange={(e) => set('ctaLabel', e.target.value)} maxLength={60} className={input} /><span className="mt-1 block text-[12px] text-[var(--s-faint)]">It links to the right page for each person: their enquiries, their listing, the homes listed.</span></label>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <label className="block"><span className={label}>{owner ? 'Days between reminders' : 'Send again after (days)'}</span><input type="number" min={1} max={365} value={copy.cooldownDays} onChange={(e) => set('cooldownDays', Number(e.target.value))} className={input} /></label>
-            <label className="block"><span className={label}>{owner ? 'Most reminders per listing' : 'Most times per person'}</span><input type="number" min={1} max={50} placeholder="No limit" value={copy.maxPerPerson ?? ''} onChange={(e) => set('maxPerPerson', e.target.value ? Number(e.target.value) : null)} className={input} /></label>
+            <label className="block"><span className={label}>{invite ? 'Days before it can go again' : owner ? 'Days between reminders' : 'Send again after (days)'}</span><input type="number" min={1} max={365} value={copy.cooldownDays} onChange={(e) => set('cooldownDays', Number(e.target.value))} className={input} /></label>
+            <label className="block"><span className={label}>{invite ? 'Most times per invite' : owner ? 'Most reminders per listing' : 'Most times per person'}</span><input type="number" min={1} max={50} placeholder="No limit" value={copy.maxPerPerson ?? ''} onChange={(e) => set('maxPerPerson', e.target.value ? Number(e.target.value) : null)} className={input} /></label>
           </div>
         </div>
         <div className="lg:sticky lg:top-0 lg:self-start">
@@ -286,7 +295,7 @@ function Editor({ rule, onClose, onSaved }: { rule: AutoRule; onClose: () => voi
 }
 
 /** The email exactly as it went out (or rebuilt, for ones sent before copies were kept). */
-function SentEmailModal({ sent, onClose }: { sent: { id: string; owner: boolean } | null; onClose: () => void }) {
+function SentEmailModal({ sent, onClose }: { sent: { id: string; owner: boolean | 'invite' } | null; onClose: () => void }) {
   const { data, isLoading, error } = useQuery<SentEmail>({ queryKey: ['comms', 'sent-email', sent?.id], queryFn: () => autoApi.view(sent!.id, sent!.owner), enabled: !!sent });
   return (
     <Modal open={!!sent} title={data?.subject ?? 'Email'} onClose={onClose} wide>
@@ -313,8 +322,8 @@ function Recent({ rules }: { rules: AutoRule[] }) {
   // Owner reminders live in their own log; they belong in this list too, or
   // "Sent today" counts emails the list doesn't show.
   const ownerKey = (k: string) => (k === 'UNFINISHED' ? 'owner-claim-unfinished' : 'owner-claim-reminder');
-  const [open, setOpen] = useState<{ id: string; owner: boolean } | null>(null);
-  type Row = { id: string; owner?: boolean; at: string; key: string; who: string; href: string; line: string; error: string | null; chip: ReactNode };
+  const [open, setOpen] = useState<{ id: string; owner: boolean | 'invite' } | null>(null);
+  type Row = { id: string; owner?: boolean | 'invite'; at: string; key: string; who: string; href: string; line: string; error: string | null; chip: ReactNode };
   const list: Row[] = [
     ...(data?.rows ?? []).map((r) => ({
       id: r.id, at: r.sentAt, key: r.key, who: r.name || r.email, href: `/admin/users/${r.userId}`, line: r.summary ?? r.subject, error: r.error,
@@ -325,6 +334,12 @@ function Recent({ rules }: { rules: AutoRule[] }) {
       .map((o) => ({
         id: o.id, owner: true, at: o.at, key: ownerKey(o.kind), who: o.owner || o.name, href: `/admin/listings/${o.listingId}`, line: `${o.name} · ${o.subject}`, error: null,
         chip: o.claimed ? <Chip tone="good">Claimed</Chip> : !o.ok ? <Chip tone="bad">Failed</Chip> : <Chip tone="quiet">Delivered</Chip>,
+      })),
+    ...(page === 1 ? (data?.invites ?? []) : [])
+      .filter((o) => !key || o.key === key)
+      .map((o) => ({
+        id: o.id, owner: 'invite' as const, at: o.createdAt, key: o.key ?? '', who: o.name, href: `/admin/invites?q=${encodeURIComponent(o.sentTo)}`, line: `${o.sentTo} · ${o.subject}`, error: null,
+        chip: !o.ok ? <Chip tone="bad">Failed</Chip> : <Chip tone="quiet">Delivered</Chip>,
       })),
   ].sort((a, b) => +new Date(b.at) - +new Date(a.at));
   return (
@@ -341,7 +356,7 @@ function Recent({ rules }: { rules: AutoRule[] }) {
           <>
             <ul className="divide-y divide-[var(--s-hair)]">
               {list.map((r) => (
-                <li key={r.id} onClick={(e) => { if (!(e.target as HTMLElement).closest('a')) setOpen({ id: r.id, owner: !!r.owner }); }}
+                <li key={r.id} onClick={(e) => { if (!(e.target as HTMLElement).closest('a')) setOpen({ id: r.id, owner: r.owner ?? false }); }}
                   title="See the email" className="-mx-2 flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2.5 hover:bg-[var(--s-fill)]">
                   <MaterialIcon name={ICON[r.key] ?? 'mail'} size={19} className="mt-0.5 shrink-0 text-[var(--s-faint)]" />
                   <div className="min-w-0 flex-1">

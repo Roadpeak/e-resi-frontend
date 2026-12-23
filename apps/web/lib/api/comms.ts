@@ -57,14 +57,15 @@ export const SOURCE_LABEL: Record<string, string> = { USER: 'On e-resi', CONTACT
 
 // ─── Automatic emails ──────────────────────────────────────────────────────
 
-export interface AutoSettings { enabled: boolean; gapSeconds: number; dailyLimit: number; startHour: number; endHour: number; restDays: number; verifiedOnly: boolean }
+export interface AutoSettings { enabled: boolean; gapSeconds: number; dailyLimit: number; startHour: number; endHour: number; restDays: number; verifiedOnly: boolean; invitesPerDay: number }
 export interface AutoCopy { subject: string; preheader: string; heading: string; body: string; ctaLabel: string; cooldownDays: number; maxPerPerson: number | null }
 export interface AutoRule extends AutoCopy {
-  key: string; id: string; name: string; group: 'PRO' | 'SEEKER' | 'OWNER'; when: string; roles: string[]; priority: number; urgent: boolean;
+  key: string; id: string; name: string; group: 'PRO' | 'SEEKER' | 'OWNER' | 'INVITE'; when: string; roles: string[]; priority: number; urgent: boolean;
   variables: { name: string; about: string }[];
   enabled: boolean; edited: boolean; sent: number; opened: number; clicked: number; week: number; lastSentAt: string | null; waiting: number;
 }
-export interface AutoOverview { settings: AutoSettings; state: string; sentToday: number; waiting: number; nextAt: string | null; rules: AutoRule[]; owners: AutoRule[]; ownersClaimed: number }
+export interface AutoOverview { settings: AutoSettings; state: string; sentToday: number; waiting: number; nextAt: string | null; rules: AutoRule[]; owners: AutoRule[]; ownersClaimed: number; invites?: AutoRule[]; invitesJoined?: number; invitesToday?: number }
+export interface InviteSend { id: string; kind: string; key: string | null; subject: string; sentTo: string; ok: boolean; createdAt: string; inviteId: string; name: string; inviteKind: 'AGENT' | 'DEVELOPER' }
 export interface OwnerSend { id: string; kind: 'REMINDER' | 'UNFINISHED'; subject: string; ok: boolean; at: string; listingId: string; name: string; owner: string; claimed: boolean }
 export interface AutoSend { id: string; userId: string; email: string; name: string | null; subject: string; status: string; error: string | null; sentAt: string; openedAt: string | null; clickedAt: string | null; key: string; summary: string | null }
 export interface SentEmail { subject: string; to: string; at: string; html: string | null; rebuilt: boolean }
@@ -78,6 +79,6 @@ export const autoApi = {
   preview: (key: string, body: Partial<AutoCopy> & { email?: string }) => apiClient.post<AutoPreview>(`/admin/comms/automations/${key}/preview`, body),
   test: (key: string, body: Partial<AutoCopy> & { to: string }) => apiClient.post<{ ok: true; name: string }>(`/admin/comms/automations/${key}/test`, body),
   /** One sent email as the person got it; `rebuilt` when it predates kept copies. */
-  view: (id: string, owner = false) => apiClient.get<SentEmail>(`/admin/comms/automations/${owner ? 'owner-sends' : 'sends'}/${id}`),
-  sends: (key?: string, page = 1) => apiClient.get<{ total: number; rows: AutoSend[]; next: { userId: string; key: string; name: string; role: string | null }[]; owners: OwnerSend[]; ownersNext: { listingId: string; kind: string; name: string; owner: string }[] }>(`/admin/comms/automations/sends?page=${page}${key ? `&key=${key}` : ''}`),
+  view: (id: string, from: boolean | 'invite' = false) => apiClient.get<SentEmail>(`/admin/comms/automations/${from === 'invite' ? 'invite-sends' : from ? 'owner-sends' : 'sends'}/${id}`),
+  sends: (key?: string, page = 1) => apiClient.get<{ total: number; rows: AutoSend[]; next: { userId: string; key: string; name: string; role: string | null }[]; owners: OwnerSend[]; invites?: InviteSend[]; ownersNext: { listingId: string; kind: string; name: string; owner: string }[] }>(`/admin/comms/automations/sends?page=${page}${key ? `&key=${key}` : ''}`),
 };
