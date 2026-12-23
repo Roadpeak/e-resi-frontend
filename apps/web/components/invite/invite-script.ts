@@ -14,6 +14,9 @@ export const firstNameOfInvite = (inv: InviteWelcome) => {
   return contact && contact.toLowerCase() !== inv.name.trim().toLowerCase() ? contact.split(' ')[0] : '';
 };
 
+/** Invites credited to the team itself ("e-resi team"), not a named person. */
+export const byTeam = (inv: Pick<InviteWelcome, 'referrer'>) => /e-?resi/i.test(inv.referrer);
+
 export function agentFeatures(inv: InviteWelcome): Feature[] {
   const agency = inv.agentKind !== 'INDIVIDUAL';
   const list: Feature[] = [
@@ -36,7 +39,9 @@ export function agentScript(inv: InviteWelcome): GuideLine[] {
   const add = (section: string, text: string, slide?: number) => out.push({ section, text, slide });
 
   add('i-welcome', first ? L('Hi {name}, welcome.', { name: first }) : 'Welcome.');
-  add('i-welcome', L('{referrer} from the e-resi team invited {agency} personally, so you are already verified. No documents and no waiting.', { referrer: inv.referrer, agency: inv.name }));
+  add('i-welcome', byTeam(inv)
+    ? L('The e-resi team invited {agency} personally, so you are already verified. No documents and no waiting.', { agency: inv.name })
+    : L('{referrer} from the e-resi team invited {agency} personally, so you are already verified. No documents and no waiting.', { referrer: inv.referrer, agency: inv.name }));
 
   add('i-site', inv.siteAddress
     ? L('First, your own website. {address} is ready for you, with every home you sell or let, your logo, your colours and your reels. It is free.', { address: inv.siteAddress })
@@ -85,7 +90,9 @@ const TOPICS: { words: RegExp; answer: (inv: InviteWelcome) => string }[] = [
   { words: /\b(safe|trust|legit|real|scam|genuine|salama|kweli|sûr|seguro|sicher)\b|安全|信頼|آمن|безопас/i,
     answer: () => 'e-resi is a Kenyan property platform. You sign up with your own email and password, we never ask for payment to create the account, and buyers always pay owners directly.' },
   { words: /\b(help|human|person|call|phone|contact|msaada|aide|ayuda|ajuda|hilfe)\b|帮助|ヘルプ|مساعدة|помощь/i,
-    answer: (inv) => L('{referrer} from the e-resi team invited you and is happy to help. You can also reach the team on e-resi.com.', { referrer: inv.referrer }) },
+    answer: (inv) => (byTeam(inv)
+      ? 'The e-resi team invited you and is happy to help. You can reach the team on e-resi.com.'
+      : L('{referrer} from the e-resi team invited you and is happy to help. You can also reach the team on e-resi.com.', { referrer: inv.referrer })) },
 ];
 
 export function agentAnswer(inv: InviteWelcome, question: string): string {

@@ -156,7 +156,7 @@ export function InviteWelcome({ code }: { code: string }) {
 
               <blockquote className="mt-8 whitespace-pre-line rounded-3xl border border-[#dadce0] bg-white p-6 text-[16px] leading-relaxed text-[#3c4043] sm:p-8">
                 {inv.message}
-                <footer className="mt-5 text-[14px] text-[#5f6368]">— {inv.referrer}, e-resi team</footer>
+                <footer className="mt-5 text-[14px] text-[#5f6368]">— {/e-?resi/i.test(inv.referrer) ? 'The e-resi team' : `${inv.referrer}, e-resi team`}</footer>
               </blockquote>
             </section>
 

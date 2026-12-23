@@ -11,7 +11,7 @@ import { Logo } from '../brand/Logo';
 import { GuidePanel, useSpeakingGuide } from '../claim/ClaimGuide';
 import { L } from '../claim/claim-script';
 import { Count, Eyebrow, FeaturesSection, Intro, Reveal, SHOWCASE_CSS, StickyCta } from '../claim/showcase-ui';
-import { agentAnswer, agentFeatures, agentScript, firstNameOfInvite } from './invite-script';
+import { agentAnswer, agentFeatures, agentScript, byTeam, firstNameOfInvite } from './invite-script';
 
 /**
  * An agent's personal invitation, as a guided page: a short opening, the
@@ -100,7 +100,7 @@ function WelcomeSection({ inv }: { inv: InviteWelcome }) {
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
         <Reveal>
           <Eyebrow>A personal invitation</Eyebrow>
-          <div className="mt-5 flex items-center gap-4"><Mark inv={inv} /><p className="text-[15px] text-[#5f6368]">{L('Invited by {referrer}, e-resi team', { referrer: inv.referrer })}</p></div>
+          <div className="mt-5 flex items-center gap-4"><Mark inv={inv} /><p className="text-[15px] text-[#5f6368]">{byTeam(inv) ? 'Invited by the e-resi team' : L('Invited by {referrer}, e-resi team', { referrer: inv.referrer })}</p></div>
           <h1 className="mt-6 text-[clamp(34px,5vw,60px)] font-light leading-[1.04] tracking-[-0.03em]">{L('{agency}, you’re invited to e-resi', { agency: inv.name })}</h1>
           <p className="mt-4 flex items-center gap-2 text-[16px] text-[#3c4043]"><ShieldCheck size={18} className="text-[#1e8e3e]" />Already verified. No documents and no waiting.</p>
         </Reveal>
