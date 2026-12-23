@@ -5,11 +5,40 @@ const BLUE = '#4A80F5';
 const BLUE_DEEP = '#3457E0';
 const BLUE_LIGHT = '#6E9AF8';
 
+/** Santa hat season: 1 December to 6 January. */
+function festive(d = new Date()) {
+  const m = d.getMonth();
+  return m === 11 || (m === 0 && d.getDate() <= 6);
+}
+
+/** A small Santa hat tipped over the tile's top-right corner. */
+function SantaHat() {
+  return (
+    <g transform="translate(44 6) rotate(18)">
+      <path
+        d="M-15 -1 C -13 -20 0 -33 14 -31 C 20 -30 24 -25 23 -19 C 15 -22 9 -14 15 -1 Z"
+        fill="#D62839"
+      />
+      <path d="M-15 -1 C -13 -20 0 -33 14 -31 C 3 -27 -6 -16 -9 -1 Z" fill="#B11E2E" opacity="0.5" />
+      <rect x="-18" y="-4.5" width="36" height="9" rx="4.5" fill="#fff" stroke="#D5DAE3" strokeWidth="1" />
+      <circle cx="23" cy="-19" r="5" fill="#fff" stroke="#D5DAE3" strokeWidth="1" />
+    </g>
+  );
+}
+
 /** App-tile mark: an "e" living under a roof, on a blue gradient tile. */
 export function LogoMark({ size = 30, className }: { size?: number; className?: string }) {
   const gradientId = useId();
+  const hat = festive();
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" className={className} aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      className={className}
+      style={hat ? { overflow: 'visible' } : undefined}
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={BLUE} />
@@ -36,6 +65,7 @@ export function LogoMark({ size = 30, className }: { size?: number; className?: 
       >
         e
       </text>
+      {hat && <SantaHat />}
     </svg>
   );
 }
