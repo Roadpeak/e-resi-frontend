@@ -156,7 +156,7 @@ function MyReelsPlayer({ reels, start, base, onClose }: { reels: Reel[]; start: 
             <PlayerVideo reel={r} playing={active === r.id} muted={muted} />
             <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/75 to-transparent" />
 
-            <div className="absolute bottom-0 right-2 flex flex-col items-center gap-5 pb-[max(env(safe-area-inset-bottom),28px)] sm:right-6">
+            <div className="absolute bottom-0 right-2 z-10 flex flex-col items-center gap-5 pb-[max(env(safe-area-inset-bottom),28px)] sm:right-6">
               <Stat icon={<Eye size={26} aria-hidden />} n={r.viewCount} label={tr('views')} />
               <Stat icon={<Heart size={26} aria-hidden />} n={r.likeCount} label={tr('likes')} />
               <button type="button" onClick={() => setComments(r.id)} className="cursor-pointer">
@@ -164,7 +164,8 @@ function MyReelsPlayer({ reels, start, base, onClose }: { reels: Reel[]; start: 
               </button>
             </div>
 
-            <div className="absolute inset-x-0 bottom-0 pb-[max(env(safe-area-inset-bottom),22px)] pl-4 pr-20 sm:pl-6">
+            {/* Stops short of the side numbers, and lets taps through, so a long caption never covers the comments button. */}
+            <div className="pointer-events-none absolute bottom-0 left-0 right-20 pb-[max(env(safe-area-inset-bottom),22px)] pl-4 sm:right-24 sm:pl-6">
               <p className="text-[12.5px] text-white/70">
                 {new Date(r.createdAt).toLocaleDateString(dateLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' })}
                 {r.status !== 'PUBLISHED' && ` · ${r.status === 'HIDDEN' ? tr('Hidden') : tr('Removed by e-resi')}`}
@@ -177,7 +178,7 @@ function MyReelsPlayer({ reels, start, base, onClose }: { reels: Reel[]; start: 
                 </p>
               )}
               {r.link && (
-                <Link href={r.link.href} className="mt-2.5 inline-flex max-w-full items-center gap-1.5 rounded-md bg-white/15 px-2.5 py-1.5 text-[13px] font-semibold backdrop-blur">
+                <Link href={r.link.href} className="pointer-events-auto mt-2.5 inline-flex max-w-full items-center gap-1.5 rounded-md bg-white/15 px-2.5 py-1.5 text-[13px] font-semibold backdrop-blur">
                   <span className="truncate">{r.link.name}</span><ArrowUpRight size={14} className="shrink-0" aria-hidden />
                 </Link>
               )}
