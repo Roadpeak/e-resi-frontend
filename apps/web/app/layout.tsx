@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { ROOT_FONT_VARIABLES } from '../lib/fonts';
 import './global.css';
 import { Providers } from './providers';
+import { NewYearFireworks } from '../components/brand/NewYearFireworks';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://e-resi.com';
 
@@ -142,6 +143,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body suppressHydrationWarning>
         <Providers>{children}</Providers>
+        <NewYearFireworks />
       </body>
     </html>
   );

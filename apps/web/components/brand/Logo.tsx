@@ -5,40 +5,18 @@ const BLUE = '#4A80F5';
 const BLUE_DEEP = '#3457E0';
 const BLUE_LIGHT = '#6E9AF8';
 
-/** Santa hat season: 1 December to 6 January. */
-function festive(d = new Date()) {
-  const m = d.getMonth();
-  return m === 11 || (m === 0 && d.getDate() <= 6);
-}
-
-/** A small Santa hat tipped over the tile's top-right corner. */
-function SantaHat() {
-  return (
-    <g transform="translate(44 6) rotate(18)">
-      <path
-        d="M-15 -1 C -13 -20 0 -33 14 -31 C 20 -30 24 -25 23 -19 C 15 -22 9 -14 15 -1 Z"
-        fill="#D62839"
-      />
-      <path d="M-15 -1 C -13 -20 0 -33 14 -31 C 3 -27 -6 -16 -9 -1 Z" fill="#B11E2E" opacity="0.5" />
-      <rect x="-18" y="-4.5" width="36" height="9" rx="4.5" fill="#fff" stroke="#D5DAE3" strokeWidth="1" />
-      <circle cx="23" cy="-19" r="5" fill="#fff" stroke="#D5DAE3" strokeWidth="1" />
-    </g>
-  );
-}
-
-/** App-tile mark: an "e" living under a roof, on a blue gradient tile. */
-export function LogoMark({ size = 30, className }: { size?: number; className?: string }) {
+/**
+ * App-tile mark: an "e" living under a roof, on a blue gradient tile.
+ *
+ * Every few seconds the tile flips over to the Property Advisor's face, a small
+ * hand pops up over its top edge and waves, then it flips back. Pure CSS, so it
+ * works in server components; people who ask for less motion see the still tile.
+ * Pass still for places that must not move.
+ */
+export function LogoMark({ size = 30, className, still = false }: { size?: number; className?: string; still?: boolean }) {
   const gradientId = useId();
-  const hat = festive();
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      className={className}
-      style={hat ? { overflow: 'visible' } : undefined}
-      aria-hidden="true"
-    >
+  const tile = (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className={still ? className : 'logo-side'}>
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={BLUE} />
@@ -65,8 +43,46 @@ export function LogoMark({ size = 30, className }: { size?: number; className?: 
       >
         e
       </text>
-      {hat && <SantaHat />}
     </svg>
+  );
+  if (still) return tile;
+
+  return (
+    <span aria-hidden="true" className={cn('logo-mark', className)} style={{ width: size, height: size }}>
+      <span className="logo-flip">
+        {tile}
+        {/* The Advisor's face: a black head inside a turning rainbow ring. */}
+        <span className="logo-side logo-back">
+          <span className="logo-ring" style={{ filter: `blur(${Math.max(1, size * 0.05)}px)` }} />
+          <svg width={size * 0.88} height={size * 0.88} viewBox="0 0 64 64" className="relative">
+            <circle cx="32" cy="32" r="31" fill="#0a0a0a" />
+            <g className="logo-eyes">
+              <rect x="19" y="20.5" width="7.4" height="7.4" rx="3.7" fill="#fff" />
+              <rect x="37.6" y="20.5" width="7.4" height="7.4" rx="3.7" fill="#fff" />
+            </g>
+            <path d="M24 37.5 Q32 45 40 37.5" fill="none" stroke="#fff" strokeWidth="4.2" strokeLinecap="round" />
+          </svg>
+        </span>
+      </span>
+      {/* A small waving hand over the top edge, outside the flip so it never shows mirrored. */}
+      <svg className="logo-hand" viewBox="0 0 24 24" style={{ width: size * 0.5, height: size * 0.5, top: -size * 0.34, right: -size * 0.16 }}>
+        <g fill="#FFC83D">
+          <rect x="6" y="9.5" width="11.5" height="11" rx="4.6" />
+          <rect x="6.1" y="3.6" width="2.7" height="10" rx="1.35" />
+          <rect x="9.1" y="1.8" width="2.7" height="11" rx="1.35" />
+          <rect x="12.1" y="2.6" width="2.7" height="10" rx="1.35" />
+          <rect x="15" y="5" width="2.5" height="8.5" rx="1.25" />
+          <rect x="2.6" y="10.6" width="2.7" height="7.6" rx="1.35" transform="rotate(-38 3.95 14.4)" />
+        </g>
+        <g fill="none" stroke="#E2A100" strokeWidth="0.7" strokeLinecap="round" opacity="0.55">
+          <path d="M8.8 12.6 V9.8 M11.8 12.4 V9.2 M14.8 12.4 V9.6" />
+        </g>
+        <g className="logo-hand-lines" fill="none" stroke="#FFC83D" strokeWidth="1.3" strokeLinecap="round">
+          <path d="M3.2 6.2 Q2 4.2 2.6 2.2" />
+          <path d="M20.6 6 Q22.1 7.6 22 9.8" />
+        </g>
+      </svg>
+    </span>
   );
 }
 
