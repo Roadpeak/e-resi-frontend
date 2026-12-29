@@ -76,12 +76,32 @@ export async function uploadFile(
   folder: UploadFolder = 'properties',
   options: UploadOptions = {},
 ): Promise<UploadedFile> {
-  const presigned = await presign(file, folder);
-  if (presigned?.direct && presigned.fields) {
-    return uploadDirectToCloudinary(file, presigned, options);
+  // Sign-in lasts fifteen minutes: someone who spent longer writing would
+  // otherwise be refused here and handed back a file with no address.
+  await freshSignIn();
+  let presigned = await presign(file, folder);
+  if (presigned === 'signed-out' && await useAuthStore.getState().refreshToken()) presigned = await presign(file, folder);
+  const signed = presigned === 'signed-out' ? null : presigned;
+  const up = signed?.direct && signed.fields
+    ? await uploadDirectToCloudinary(file, signed, options)
+    : signed?.partBytes
+      ? await uploadInParts(file, folder, signed.partBytes, options)
+      : await uploadViaApi(file, folder, options);
+  if (!up || typeof up.url !== 'string' || !/^https?:\/\//.test(up.url)) {
+    throw new Error('The file was sent but no address came back for it. Please try again.');
   }
-  if (presigned?.partBytes) return uploadInParts(file, folder, presigned.partBytes, options);
-  return uploadViaApi(file, folder, options);
+  return up;
+}
+
+/** Renew the sign-in if it has run out or is about to. */
+async function freshSignIn() {
+  const token = useAuthStore.getState().accessToken;
+  if (!token) return;
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { exp } = JSON.parse(atob(part)) as { exp?: number };
+    if (exp && exp * 1000 - Date.now() < 60_000) await useAuthStore.getState().refreshToken();
+  } catch { /* Not a token we can read: carry on and let the server decide. */ }
 }
 
 const TRIES = 6;
@@ -167,8 +187,8 @@ function sendPart(body: Blob, ticket: string, part: number, signal: AbortSignal 
   });
 }
 
-/** Ask the API to sign a direct upload. Returns null on any failure. */
-async function presign(file: File, folder: UploadFolder): Promise<PresignResponse | null> {
+/** Ask the API to sign a direct upload. Returns null on any failure, 'signed-out' on 401. */
+async function presign(file: File, folder: UploadFolder): Promise<PresignResponse | 'signed-out' | null> {
   const token = useAuthStore.getState().accessToken;
   try {
     const res = await fetch(`${BASE_URL}/media/presign`, {
@@ -185,6 +205,7 @@ async function presign(file: File, folder: UploadFolder): Promise<PresignRespons
         folder,
       }),
     });
+    if (res.status === 401) return 'signed-out';
     if (!res.ok) return null;
     const json = await res.json();
     return (json?.data ?? json) as PresignResponse;
@@ -224,8 +245,13 @@ async function uploadDirectToCloudinary(
     ? await sendChunked(file, presigned, options)
     : await sendWhole(file, presigned, options);
 
+  // Cloudinary stored it under the name we signed, so its address is known even
+  // when the browser hands back an empty reply (seen on some phones).
+  const fallback = presigned.fileUrl
+    ? `${presigned.fileUrl}${presigned.resourceType === 'video' ? '.mp4' : presigned.resourceType === 'image' ? '.jpg' : ''}`
+    : '';
   return {
-    url: result.secure_url!,
+    url: result.secure_url || fallback,
     key: `${presigned.resourceType}:${result.public_id ?? presigned.key}`,
     sizeBytes: result.bytes ?? file.size,
   };
