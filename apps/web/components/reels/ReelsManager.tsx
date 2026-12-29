@@ -10,7 +10,7 @@ import {
 import { compactCount, reelPoster, reelsApi, type LinkableListing, type Reel, type ReelsState } from '../../lib/api/reels';
 import { billingApi } from '../../lib/api/billing';
 import { uploadFile } from '../../lib/api/media';
-import { captureFrame, trimVideo } from '../../lib/media/trimVideo';
+import { captureFrame, stillsFor, trimVideo } from '../../lib/media/trimVideo';
 import { ApiError } from '../../lib/api/client';
 import { cn } from '../../lib/utils';
 import { useAuthStore } from '../../lib/stores/auth.store';
@@ -180,6 +180,10 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
   const [trimStart, setTrimStart] = useState(0);
   const previewRef = useRef<HTMLVideoElement>(null);
   const [caption, setCaption] = useState('');
+  const [title, setTitle] = useState('');
+  const [tagsText, setTagsText] = useState('');
+  const [suggesting, setSuggesting] = useState(false);
+  const [tips, setTips] = useState<string[]>([]);
   const [link, setLink] = useState('');
   // Landlords post free, but every reel shows one of their live homes.
   const landlord = useAuthStore((st) => st.user?.role) === 'LANDLORD';
@@ -200,6 +204,32 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
     setFile(f);
     if (preview) URL.revokeObjectURL(preview);
     setPreview(URL.createObjectURL(f));
+  }
+
+  /** Fills the title, caption and hashtags from the linked listing and a few stills of the video. */
+  async function suggest() {
+    setSuggesting(true);
+    setErr('');
+    try {
+      const from = duration !== undefined && duration > 45 ? trimStart : 0;
+      const length = Math.min(duration ?? 20, 45);
+      const frames = preview ? await stillsFor(preview, [0.15, 0.4, 0.65, 0.9].map((f) => from + length * f)) : [];
+      const chosen = listings.find((l) => `${l.deal}:${l.id}` === link);
+      const s = await reelsApi.suggest({
+        ...(chosen?.deal === 'SALE' && { propertyId: chosen.id }),
+        ...(chosen?.deal === 'RENT' && { rentListingId: chosen.id }),
+        area: !chosen && area.trim() ? area.trim() : undefined,
+        draft: caption.trim() || undefined, title: title.trim() || undefined, frames: frames.slice(0, 4),
+      });
+      setTitle(s.title);
+      setCaption(s.caption);
+      setTagsText(s.hashtags.map((h) => `#${h}`).join(' '));
+      setTips(s.tips);
+    } catch (e) {
+      setErr(e instanceof ApiError ? tr(e.message) : tr('Could not write suggestions. Try again.'));
+    } finally {
+      setSuggesting(false);
+    }
   }
 
   async function publish() {
@@ -233,7 +263,9 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
       await reelsApi.create({
         videoUrl: up.url,
         thumbnailUrl,
+        title: title.trim() || undefined,
         caption: caption.trim() || undefined,
+        hashtags: hashtagsFrom(tagsText),
         durationSec: duration !== undefined ? Math.min(duration, 45) : undefined,
         // Only when the browser could not trim: the player then plays this window.
         trimStartSec: long && !trimmedHere ? trimStart : undefined,
@@ -296,6 +328,16 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
           )}
         </div>
         <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#f8f9fa] px-4 py-3">
+            <p className="min-w-0 flex-1 text-[13px] text-[#3c4043]">{tr('Choose the video and the listing, then let us suggest a title, caption and hashtags from what the video shows.')}</p>
+            <button type="button" onClick={() => void suggest()} disabled={suggesting || busy || (!file && !link)} className={ghost}>
+              {suggesting ? <Loader2 size={15} className="animate-spin" /> : <Lightbulb size={15} />} {suggesting ? tr('Watching the video…') : tr('Suggest')}
+            </button>
+          </div>
+          <label className="block">
+            <span className="mb-1.5 block text-[13px] font-medium text-[#5f6368]">{tr('Title')}</span>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={90} placeholder={tr('3 bed duplex with a rooftop terrace, Kilimani')} className={input} />
+          </label>
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium text-[#5f6368]">{tr('Caption')}</span>
             <textarea
@@ -307,6 +349,16 @@ function CreateReel({ onClose, onCreated }: { onClose: () => void; onCreated: ()
               className={input}
             />
           </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[13px] font-medium text-[#5f6368]">{tr('Hashtags')}</span>
+            <input value={tagsText} onChange={(e) => setTagsText(e.target.value)} maxLength={400} placeholder="#kilimani #nairobirealestate #duplex" className={input} />
+            <span className="mt-1 block text-[12px] text-[#80868b]">{tr('Up to 10. People find reels by these, and the advisor reads them.')}</span>
+          </label>
+          {tips.length > 0 && (
+            <ul className="space-y-1 text-[12.5px] text-[#3c4043]">
+              {tips.map((t) => <li key={t} className="flex gap-1.5"><Lightbulb size={13} className="mt-0.5 shrink-0 text-[#5f6368]" />{t}</li>)}
+            </ul>
+          )}
           <label className="block">
             <span className="mb-1.5 flex items-center gap-1.5 text-[13px] font-medium text-[#5f6368]"><Link2 size={13} /> {tr('Link a listing')}</span>
             <select value={link} onChange={(e) => setLink(e.target.value)} className={input}>
@@ -374,6 +426,8 @@ function ReelRow({ reel: r, onComments }: { reel: Reel; onComments: () => void }
   const [confirmDel, setConfirmDel] = useState(false);
   const [editing, setEditing] = useState(false);
   const [caption, setCaption] = useState(r.caption ?? '');
+  const [title, setTitle] = useState(r.title ?? '');
+  const [tagsText, setTagsText] = useState((r.hashtags ?? []).map((h) => `#${h}`).join(' '));
   const [tips, setTips] = useState(false);
   const refresh = () => { qc.invalidateQueries({ queryKey: ['reels-mine'] }); qc.invalidateQueries({ queryKey: ['reel-coach', r.id] }); };
   const update = useMutation({
@@ -403,15 +457,19 @@ function ReelRow({ reel: r, onComments }: { reel: Reel; onComments: () => void }
         </div>
         {editing ? (
           <div className="mt-2 space-y-2">
-            <textarea value={caption} onChange={(e) => setCaption(e.target.value)} rows={3} maxLength={600} className={cn(input, 'text-[14px]')} />
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={90} placeholder={tr('Title')} aria-label={tr('Title')} className={cn(input, 'text-[14px]')} />
+            <textarea value={caption} onChange={(e) => setCaption(e.target.value)} rows={3} maxLength={600} aria-label={tr('Caption')} className={cn(input, 'text-[14px]')} />
+            <input value={tagsText} onChange={(e) => setTagsText(e.target.value)} maxLength={400} placeholder="#kilimani #nairobirealestate" aria-label={tr('Hashtags')} className={cn(input, 'text-[14px]')} />
             <div className="flex gap-2">
-              <button type="button" onClick={() => update.mutate({ caption })} className="rounded-full bg-[#1a73e8] px-3 py-1 text-[12.5px] font-medium text-white">{tr('Save')}</button>
+              <button type="button" onClick={() => update.mutate({ caption, title, hashtags: hashtagsFrom(tagsText) })} className="rounded-full bg-[#1a73e8] px-3 py-1 text-[12.5px] font-medium text-white">{tr('Save')}</button>
               <button type="button" onClick={() => setEditing(false)} className="rounded-full px-3 py-1 text-[12.5px] font-medium text-[#5f6368] hover:bg-[#f1f3f4]">{tr('Cancel')}</button>
             </div>
           </div>
         ) : (
-          <button type="button" onClick={() => setEditing(true)} className="mt-2 line-clamp-3 text-left text-[14px] text-[#202124] hover:text-[#1a73e8]">
-            {r.caption || <span className="text-[#80868b]">{tr('Add a caption')}</span>}
+          <button type="button" onClick={() => setEditing(true)} className="mt-2 text-left text-[14px] text-[#202124] hover:text-[#1a73e8]">
+            {r.title && <span className="block truncate font-medium">{r.title}</span>}
+            <span className="line-clamp-3">{r.caption || <span className="text-[#80868b]">{tr('Add a caption')}</span>}</span>
+            {!!r.hashtags?.length && <span className="mt-0.5 block truncate text-[12.5px] text-[#1a73e8]">{r.hashtags.map((h) => `#${h}`).join(' ')}</span>}
           </button>
         )}
         {r.link && <p className="mt-1 truncate text-[12.5px] text-[#5f6368]">{r.link.deal === 'RENT' ? tr('Rent') : tr('Sale')} · {r.link.name}</p>}
@@ -456,6 +514,12 @@ function ReelRow({ reel: r, onComments }: { reel: Reel; onComments: () => void }
       </div>
     </li>
   );
+}
+
+/** "#Kilimani, nairobi homes" → ['kilimani', 'nairobihomes']-style tags, as the API stores them. */
+function hashtagsFrom(text: string) {
+  const out = text.split(/[\s,]+/).map((t) => t.replace(/^#+/, '').toLowerCase().replace(/[^a-z0-9]/g, '')).filter((t) => t.length >= 2);
+  return [...new Set(out)].slice(0, 10);
 }
 
 /** 75 → "1:15" */

@@ -13,6 +13,8 @@ export interface AppNotification {
   body: string;
   read: boolean;
   resourceId?: string | null;
+  /** A small preview, on notifications about a reel (views, likes, comments). */
+  reel?: { id: string; thumbnailUrl: string | null; title: string | null; views: number; likes: number; comments: number; live: boolean };
   /** Page this opens for the signed-in reader, resolved by the API for their portal. */
   link?: string | null;
   resourceType?: string | null;

@@ -28,13 +28,17 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 export function ReelAdvisorPanel({ reel, side = false, onClose, onSeek }: { reel: Reel; side?: boolean; onClose: () => void; onSeek: (sec: number) => void }) {
   const { slugs } = useSavedHomes();
   const link = reel.link;
+  // The listing as a compare ref; the chat itself is about the whole reel.
   const ref = link ? `${link.deal === 'RENT' ? 'rental' : 'home'}:${link.slug}` : undefined;
   const area = reel.neighborhood ?? reel.city;
   const others = slugs.filter((s) => s !== link?.slug).slice(0, 3);
   const price = link?.priceFrom ? `${link.deal === 'RENT' ? '' : 'from '}${formatPrice(link.priceFrom, link.currency)}${link.deal === 'RENT' ? ' a month' : ''}` : null;
 
+  const by = reel.owner && reel.owner.kind !== 'LANDLORD' ? reel.owner : null;
   const starters = [
+    { label: 'What’s in this reel?', ask: 'What does this reel show, and what should I know about it?' },
     ...(link ? [{ label: 'Price and units', ask: `Tell me about ${link.name}: prices, unit types and what’s included.` }] : []),
+    ...(by ? [{ label: `About ${by.name}`, ask: `Who is ${by.name}? Are they verified, what do reviews say, and what else do they have listed?` }] : []),
     ...(area ? [{ label: `What’s ${area} like?`, ask: `What is ${area} like to live in?` }] : []),
     ...(link && area ? [{ label: 'Similar homes', ask: `Find homes ${link.deal === 'RENT' ? 'to rent' : 'for sale'} in ${area}${link.priceFrom ? ` around ${formatPrice(link.priceFrom, link.currency)}` : ''}` }] : []),
     ...(link && link.deal === 'SALE' && others.length ? [{ label: `Compare with ${others.length === 1 ? 'my saved home' : 'my saved homes'}`, ask: `Compare ${link.name} with my saved homes`, compare: [ref!, ...others.map((s) => `home:${s}`)] }] : []),
@@ -75,7 +79,7 @@ export function ReelAdvisorPanel({ reel, side = false, onClose, onSeek }: { reel
       <header className="flex shrink-0 items-center gap-3 border-b border-[var(--s-hair)] px-4 py-3">
         <AdvisorOrb size={32} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-bold text-black">{link ? link.name : 'Ask the advisor'}</p>
+          <p className="truncate text-[15px] font-bold text-black">{link ? link.name : reel.title ?? 'Ask about this reel'}</p>
           <p className="truncate text-[12.5px] text-[var(--s-muted)]">{[price, area].filter(Boolean).join(' · ') || 'About this reel and homes like it'}</p>
         </div>
         {link && (
@@ -86,7 +90,7 @@ export function ReelAdvisorPanel({ reel, side = false, onClose, onSeek }: { reel
         <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--s-muted)] hover:bg-[var(--s-fill)] hover:text-black"><X size={19} /></button>
       </header>
       <div className="flex min-h-0 flex-1 flex-col pt-3">
-        <AdvisorChat key={reel.id} conversation={null} about={ref} starters={starters} intro={intro} compact />
+        <AdvisorChat key={reel.id} conversation={null} about={`reel:${reel.id}`} starters={starters} intro={intro} compact />
       </div>
     </>
   );

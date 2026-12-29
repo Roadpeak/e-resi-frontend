@@ -19,14 +19,19 @@ export function useCanOpen() {
   return (page: string) => !user?.isStaff || (user.staffPages ?? []).includes(page);
 }
 
-/** Overview | Analytics, the two halves of the home screen. */
+/** Overview | Reels | Analytics, the parts of the home screen. */
 export function StudioTabs({ base }: { base: '/agent' | '/dashboard' }) {
   const pathname = usePathname();
   const can = useCanOpen();
-  if (!can('analytics')) return null;
+  const tabs = [
+    { href: base, label: tr('Overview') },
+    ...(can('reels') ? [{ href: `${base}/reels/grid`, label: tr('Reels') }] : []),
+    ...(can('analytics') ? [{ href: `${base}/analytics`, label: tr('Analytics') }] : []),
+  ];
+  if (tabs.length < 2) return null;
   return (
-    <nav aria-label={tr('Overview and analytics')} className="-mx-3 flex border-b border-[var(--s-line)] px-2 sm:mx-0 sm:px-0">
-      {[{ href: base, label: tr('Overview') }, { href: `${base}/analytics`, label: tr('Analytics') }].map((t) => {
+    <nav aria-label={tr('Overview, reels and analytics')} className="-mx-3 flex border-b border-[var(--s-line)] px-2 sm:mx-0 sm:px-0">
+      {tabs.map((t) => {
         const active = pathname === t.href;
         return (
           <Link

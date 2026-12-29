@@ -91,7 +91,7 @@ export function dropChat(id: string) {
 
 /** Sends one question and calls `on` for each streamed event. */
 export async function askAdvisor(
-  body: { message: string; conversationId?: string; secret?: string; page?: string; about?: string; compare?: string[] },
+  body: { message: string; conversationId?: string; secret?: string; page?: string; about?: string; visitorId?: string; compare?: string[] },
   on: (e: AdvisorEvent) => void,
   signal?: AbortSignal,
 ) {

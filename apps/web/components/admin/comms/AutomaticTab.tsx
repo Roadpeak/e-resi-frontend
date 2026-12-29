@@ -18,7 +18,7 @@ const ICON: Record<string, string> = {
   'invite-reminder-agent': 'notifications_active', 'invite-reminder-developer': 'notifications_active', 'invite-tour-agent-site': 'language', 'invite-tour-website': 'language',
   'invite-tour-earn': 'payments', 'invite-tour-agents': 'handshake', 'invite-tour-leads': 'mark_chat_unread', 'invite-tour-partners': 'share', 'invite-tour-results': 'ads_click',
   'invite-tour-team': 'groups', 'invite-tour-reels': 'movie',
-  'seeker-saved-news': 'construction', 'seeker-new-homes': 'new_releases', 'seeker-saved-follow-up': 'favorite', 'seeker-come-back': 'replay', 'seeker-getting-started': 'explore',
+  'seeker-saved-news': 'construction', 'seeker-new-homes': 'new_releases', 'seeker-reel-asked': 'smart_display', 'seeker-saved-follow-up': 'favorite', 'seeker-come-back': 'replay', 'seeker-getting-started': 'explore',
 };
 const ROLE: Record<string, string> = { AGENT: 'Agents', DEVELOPER: 'Developers', BUYER: 'Buyers', INVESTOR: 'Investors', TENANT: 'Tenants' };
 const pct = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : '–');

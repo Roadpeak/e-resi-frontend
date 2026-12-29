@@ -141,3 +141,39 @@ export async function captureFrame(src: string, atSec: number): Promise<Blob | n
     v.onerror = () => done(null);
   });
 }
+
+/**
+ * Small JPEG stills (data URLs) at the given seconds, for the reel writing
+ * assistant to look at. Skips any it can't take; gives up after 20 seconds.
+ */
+export async function stillsFor(src: string, secs: number[], maxSide = 512): Promise<string[]> {
+  return new Promise((resolve) => {
+    const v = document.createElement('video');
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.src = src;
+    const out: string[] = [];
+    let i = 0;
+    const finish = () => { window.clearTimeout(timer); v.removeAttribute('src'); v.load(); resolve(out); };
+    const timer = window.setTimeout(finish, 20_000);
+    const next = () => {
+      if (i >= secs.length) { finish(); return; }
+      v.currentTime = Math.min(Math.max(0, secs[i]), Math.max(0, v.duration - 0.1));
+    };
+    v.onloadeddata = next;
+    v.onseeked = () => {
+      try {
+        const scale = Math.min(1, maxSide / Math.max(v.videoWidth, v.videoHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(v.videoWidth * scale);
+        c.height = Math.round(v.videoHeight * scale);
+        c.getContext('2d')!.drawImage(v, 0, 0, c.width, c.height);
+        out.push(c.toDataURL('image/jpeg', 0.62));
+      } catch { /* a frame we can't read: skip it */ }
+      i += 1;
+      next();
+    };
+    v.onerror = finish;
+  });
+}

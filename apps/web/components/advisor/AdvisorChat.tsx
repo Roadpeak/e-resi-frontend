@@ -1,5 +1,6 @@
 'use client';
 
+import { reelVisitorId } from '../../lib/api/reels';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -200,7 +201,10 @@ export function AdvisorChat({ about, page = false, onReady, initial, conversatio
     let stageAt = 0;
     let answer: AdvisorEntry | null = null;
     try {
-      await askAdvisor({ message, conversationId: current?.id, secret: current?.secret || undefined, page: path, about: entries.length ? undefined : about, ...(compare?.length && { compare }) }, (e) => {
+      await askAdvisor({ message, conversationId: current?.id, secret: current?.secret || undefined, page: path, // A reel stays the subject of every question; a listing only of the first.
+        about: entries.length && !about?.startsWith('reel:') ? undefined : about,
+        ...(about?.startsWith('reel:') && { visitorId: reelVisitorId() || undefined }),
+        ...(compare?.length && { compare }) }, (e) => {
         if (e.type === 'meta') {
           const fresh = current?.id !== e.conversationId;
           current = { id: e.conversationId, secret: e.secret }; setConv(current); convRef.current = current; rememberConversation(current);

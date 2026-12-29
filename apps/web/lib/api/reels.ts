@@ -15,7 +15,9 @@ export interface Reel {
   /** Adaptive HLS stream (several qualities) when the reel is on Cloudinary. */
   hlsUrl?: string | null;
   thumbnailUrl: string | null;
+  title?: string | null;
   caption: string | null;
+  hashtags?: string[];
   durationSec: number | null;
   /** Set when the upload could not be trimmed: play from here for 45 seconds. */
   trimStartSec?: number | null;
@@ -29,7 +31,7 @@ export interface Reel {
   createdAt: string;
   likedByMe: boolean;
   link: ReelLink | null;
-  owner: { kind: 'AGENT' | 'DEVELOPER'; id: string; name: string; imageUrl: string | null; href: string; verified?: boolean } | null;
+  owner: { kind: 'AGENT' | 'DEVELOPER' | 'LANDLORD'; id: string; name: string; imageUrl: string | null; href: string; verified?: boolean } | null;
   /** What it shows (pool, gym, view…) and when, for filters and jumping to a moment. */
   tags?: string[];
   moments?: { tag: string; sec: number }[];
@@ -42,6 +44,8 @@ export const REEL_TAGS: Record<string, string> = {
   kitchen: 'Open kitchen', furnished: 'Furnished', parking: 'Parking', security: 'Gated and secure', playground: 'Kids’ play area',
   lift: 'Lift', backup: 'Backup power', solar: 'Solar', ensuite: 'En-suite', study: 'Study', dsq: 'DSQ', fireplace: 'Fireplace',
 };
+export interface ReelSuggestion { title: string; caption: string; hashtags: string[]; tags: string[]; summary: string | null; tips: string[]; ai: boolean }
+
 export interface ReelCoach { score: number; tips: { level: 'fix' | 'improve' | 'good'; text: string }[]; caption: string | null }
 
 export interface ReelComment {
@@ -118,9 +122,12 @@ export const reelsApi = {
   unlock: () => apiClient.post<ReelsState>('/reels/me/unlock'),
   linkable: () => apiClient.get<LinkableListing[]>('/reels/me/linkable'),
   mine: () => apiClient.get<Reel[]>('/reels/me'),
-  create: (body: { videoUrl: string; thumbnailUrl?: string; caption?: string; durationSec?: number; trimStartSec?: number; propertyId?: string; rentListingId?: string; city?: string; neighborhood?: string }) =>
+  /** A title, caption and hashtags for a reel about to be posted, from its listing and stills of the video. */
+  suggest: (body: { propertyId?: string; rentListingId?: string; area?: string; draft?: string; title?: string; frames?: string[] }) =>
+    apiClient.post<ReelSuggestion>('/reels/me/suggest', body),
+  create: (body: { videoUrl: string; thumbnailUrl?: string; title?: string; hashtags?: string[]; caption?: string; durationSec?: number; trimStartSec?: number; propertyId?: string; rentListingId?: string; city?: string; neighborhood?: string }) =>
     apiClient.post<{ id: string }>('/reels', body),
-  update: (id: string, body: { caption?: string; propertyId?: string; rentListingId?: string; status?: 'PUBLISHED' | 'HIDDEN' }) =>
+  update: (id: string, body: { title?: string; hashtags?: string[]; caption?: string; propertyId?: string; rentListingId?: string; status?: 'PUBLISHED' | 'HIDDEN' }) =>
     apiClient.patch<unknown>(`/reels/${id}`, body),
   remove: (id: string) => apiClient.delete<{ ok: true }>(`/reels/${id}`),
 

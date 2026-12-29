@@ -260,7 +260,7 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
   async function share(r: Reel) {
     const url = `${window.location.origin}/reels?start=${r.id}`;
     try {
-      if (navigator.share) { await navigator.share({ title: r.caption ?? 'Property reel on e-resi', url }); return; }
+      if (navigator.share) { await navigator.share({ title: r.title ?? r.caption ?? 'Property reel on e-resi', url }); return; }
       await navigator.clipboard.writeText(url);
       flash('Link copied');
     } catch { /* dismissed */ }
@@ -414,7 +414,13 @@ export function ReelsViewer({ params, filters, filtered, onFilters, hrefFor, bac
                       <span className="text-[14.5px] font-semibold">{r.owner.name}</span>{r.owner.verified && <VerifiedBadge size={15} />}
                     </Link>
                   )}
-                  {r.caption && <p className="line-clamp-3 whitespace-pre-line text-[14px] leading-snug text-white/95">{r.caption}</p>}
+                  {r.title && <p className="mb-0.5 line-clamp-2 text-[15px] font-semibold leading-snug">{r.title}</p>}
+                  {(r.caption || !!r.hashtags?.length) && (
+                    <p className="line-clamp-3 whitespace-pre-line text-[14px] leading-snug text-white/95">
+                      {r.caption}{r.caption && r.hashtags?.length ? ' ' : ''}
+                      {r.hashtags?.map((h) => <span key={h} className="font-semibold">#{h} </span>)}
+                    </p>
+                  )}
                   {(r.neighborhood || r.city) && (
                     <p className="mt-1.5 flex items-center gap-1 text-[13px] text-white/80"><MapPin size={13} className="text-[#f9ab00]" /> {[r.neighborhood, r.city].filter(Boolean).join(', ')}</p>
                   )}

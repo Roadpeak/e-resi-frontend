@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  BadgeCheck, Bell, CalendarDays, CheckCheck, FileText, Handshake, House, KeyRound, Loader2, Megaphone, MessageCircle, ReceiptText, X, type LucideIcon,
+  BadgeCheck, Bell, CalendarDays, CheckCheck, Eye, FileText, Handshake, Heart, House, KeyRound, Loader2, Megaphone, MessageCircle, Play, ReceiptText, X, type LucideIcon,
 } from 'lucide-react';
 import { notificationsApi, type AppNotification } from '../../lib/api/notifications';
 import { currentLanguage, tr } from '../../lib/i18n';
@@ -25,6 +25,13 @@ function look(type: string): [LucideIcon, string] {
   if (type === 'DEAL_UPDATED' || type === 'MANDATE_UPDATED') return [Handshake, '#82e0e5'];
   if (type === 'SYSTEM_ANNOUNCEMENT') return [Megaphone, '#fbeb4f'];
   return [Bell, '#e3e3e6'];
+}
+
+/** Reel notifications: views, likes or a comment, told apart by their title. */
+function reelLook(title: string): [LucideIcon, string] {
+  if (/views?\b/i.test(title)) return [Eye, '#bfe3fb'];
+  if (/lik(ed|es?)\b/i.test(title)) return [Heart, '#ffc2cf'];
+  return [MessageCircle, '#82e0e5'];
 }
 
 function ago(iso: string): string {
@@ -117,9 +124,10 @@ function Row({ n, onChange }: { n: AppNotification; onChange: () => void }) {
   const [gone, setGone] = useState(false);
   const [read, setRead] = useState(n.read);
   useEffect(() => setRead(n.read), [n.read]);
-  const [Icon, tint] = look(n.type);
-  // Some point back at the list they are already on.
-  const to = n.link && !/\/notifications\/?$/.test(n.link) ? n.link : null;
+  const [Icon, tint] = n.reel ? reelLook(n.title) : look(n.type);
+  // Some point back at the list they are already on. The owner's reel ones open that reel in their reels grid.
+  const own = n.reel && n.link?.match(/^\/(agent|dashboard)\/reels\/?$/);
+  const to = own ? `/${own[1]}/reels/grid?open=${n.reel!.id}` : n.link && !/\/notifications\/?$/.test(n.link) ? n.link : null;
   function seen() {
     if (read) return;
     setRead(true);
@@ -138,6 +146,17 @@ function Row({ n, onChange }: { n: AppNotification; onChange: () => void }) {
         <span className="mt-0.5 block text-[15px] leading-[21px] text-[var(--s-muted)] [overflow-wrap:anywhere]">{tr(n.body)}</span>
         <span className="mt-1 block text-[13.5px] text-[var(--s-faint)]">{ago(n.createdAt)}</span>
       </span>
+      {n.reel && (
+        <span className="relative h-[60px] w-[45px] shrink-0 self-center overflow-hidden rounded-md bg-[var(--s-fill)]">
+          {n.reel.thumbnailUrl
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={n.reel.thumbnailUrl} alt="" loading="lazy" className={cn('h-full w-full object-cover', !n.reel.live && 'opacity-50')} />
+            : <Play size={16} className="absolute inset-0 m-auto text-[var(--s-faint)]" aria-hidden />}
+          <span className="absolute inset-x-0 bottom-0 flex items-center gap-0.5 bg-gradient-to-t from-black/70 to-transparent px-1 pb-0.5 pt-2 text-[10.5px] font-semibold leading-none text-white">
+            <Play size={9} className="fill-current" aria-hidden />{n.reel.views >= 1000 ? `${Number((n.reel.views / 1000).toFixed(1))}K` : n.reel.views}
+          </span>
+        </span>
+      )}
     </>
   );
   const row = '-mx-3 flex min-w-0 flex-1 gap-3.5 rounded-2xl p-3 pr-14 text-left transition-colors hover:bg-[var(--s-fill)]';
