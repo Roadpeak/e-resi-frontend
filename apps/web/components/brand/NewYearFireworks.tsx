@@ -17,7 +17,8 @@ export function NewYearFireworks() {
   const [on, setOn] = useState(false);
 
   useEffect(() => {
-    if (Date.now() >= UNTIL || window.self !== window.top) return;
+    // The phone app shows its own once per launch; its web pages would otherwise replay it on every tab.
+    if (Date.now() >= UNTIL || window.self !== window.top || /eresi-app/i.test(navigator.userAgent)) return;
     try {
       if (sessionStorage.getItem(SEEN)) return;
       sessionStorage.setItem(SEEN, '1');

@@ -118,7 +118,11 @@ function Sidebar({ chats, active, signedIn, onNew, onOpen, onRename, onDelete, o
 export function AdvisorPage() {
   const [ready, setReady] = useState<boolean | null>(null);
   const onReady = useCallback((ok: boolean) => setReady(ok), []);
-  const question = useSearchParams()?.get('q')?.slice(0, 300) ?? undefined;
+  const params = useSearchParams();
+  const question = params?.get('q')?.slice(0, 300) ?? undefined;
+  // The phone app opens the Advisor from a reel: keep the chat tied to that reel.
+  const aboutParam = params?.get('about') ?? '';
+  const about = question && /^reel:[a-z0-9]{10,40}$/i.test(aboutParam) ? aboutParam : undefined;
   const signedIn = useAuthStore((s) => s.isAuthenticated);
   const [chats, setChats] = useState<AdvisorChatRef[]>([]);
   const [active, setActive] = useState<AdvisorChatRef | null | undefined>(undefined);
@@ -209,7 +213,7 @@ export function AdvisorPage() {
           <button type="button" onClick={newChat} aria-label="New chat" className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--s-red)] text-white"><SquarePen size={15} strokeWidth={2.4} /></button>
         </div>
         {active !== undefined && (
-          <AdvisorChat page onReady={onReady} initial={question} conversation={active} onConversation={started} onNew={newChat} onTuck={setTucked} />
+          <AdvisorChat page about={about} onReady={onReady} initial={question} conversation={active} onConversation={started} onNew={newChat} onTuck={setTucked} />
         )}
       </section>
 
