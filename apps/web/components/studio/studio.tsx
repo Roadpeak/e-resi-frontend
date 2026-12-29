@@ -49,7 +49,7 @@ export function StudioTabs({ base }: { base: '/agent' | '/dashboard' }) {
   const can = useCanOpen();
   const tabs = [
     { href: base, label: tr('Overview') },
-    ...(can('reels') ? [{ href: `${base}/reels/grid`, label: tr('Reels') }] : []),
+    ...(can('reels') ? [{ href: `${base}/reels/grid`, label: tr('My reels') }] : []),
     ...(can('analytics') ? [{ href: `${base}/analytics`, label: tr('Analytics') }] : []),
   ];
   if (tabs.length < 2) return null;

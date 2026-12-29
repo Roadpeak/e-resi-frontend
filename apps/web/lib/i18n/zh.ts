@@ -2959,4 +2959,5 @@ export const zh: Dictionary = {
   'Public listings': '公开房源',
   'Developers': '开发商',
   'Public pages': '公开页面',
+  'My reels': '我的短视频',
 };
