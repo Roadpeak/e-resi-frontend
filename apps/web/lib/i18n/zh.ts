@@ -2956,7 +2956,7 @@ export const zh: Dictionary = {
   'Turn sound on': '打开声音',
   'Turn sound off': '关闭声音',
   'Overview, reels and analytics': '概览、短视频和分析',
-  'Buy': '购房',
+  'Public listings': '公开房源',
   'Developers': '开发商',
   'Public pages': '公开页面',
 };

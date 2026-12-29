@@ -23,7 +23,7 @@ export function useCanOpen() {
 /** Shortcuts to the public pages buyers see: homes for sale, agents, developers and reels. */
 export function StudioExplore() {
   const links = [
-    { href: '/properties', label: tr('Buy'), icon: Home },
+    { href: '/properties', label: tr('Public listings'), icon: Home },
     { href: '/agents', label: tr('Agents'), icon: Users },
     { href: '/developers', label: tr('Developers'), icon: Building2 },
     { href: '/reels', label: tr('Reels'), icon: Play },
@@ -34,7 +34,7 @@ export function StudioExplore() {
         <Link
           key={href}
           href={href}
-          className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-[var(--s-line)] bg-white py-3 text-[13px] font-semibold text-[var(--s-ink)] transition-colors hover:bg-[#f6f7f8]"
+          className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-[var(--s-line)] bg-white px-1 py-3 text-center text-[13px] font-semibold leading-tight text-[var(--s-ink)] transition-colors hover:bg-[#f6f7f8]"
         >
           <Icon size={20} strokeWidth={1.75} aria-hidden />
           {label}
