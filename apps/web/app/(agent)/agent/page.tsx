@@ -18,7 +18,7 @@ import {
   ListingsCard, NoticeCard, PersonRow, PromoCard, ReelsCard, SetUpCard, ToolGrid, ToolTiles, type Step, type Tool,
 } from '../../../components/studio/pieces';
 import {
-  METRICS, StudioHeading, StudioMetric, StudioMore, StudioPills, StudioTabs, studioCard, useCanOpen, useStudioNumbers,
+  METRICS, StudioHeading, StudioMetric, StudioMore, StudioPills, StudioExplore, StudioTabs, studioCard, useCanOpen, useStudioNumbers,
 } from '../../../components/studio/studio';
 import { WelcomeTemplateModal } from '../../../components/agent/WelcomeTemplateModal';
 import { WhatsAppPrompt } from '../../../components/agent/WhatsAppPrompt';
@@ -164,6 +164,7 @@ export default function AgentOverview() {
       </header>
 
       <StudioTabs base="/agent" />
+      <StudioExplore />
 
       <div className="mt-3 flex flex-col gap-2 sm:gap-3 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
         {/* On phones the two columns dissolve and `order` sets the sequence. */}

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronRight } from 'lucide-react';
+import { Building2, ChevronRight, Home, Play, Users } from 'lucide-react';
 import { useDeveloperEngagement } from '../../lib/api/queries';
 import { compactCount } from '../../lib/api/reels';
 import { useAuthStore } from '../../lib/stores/auth.store';
@@ -20,6 +20,30 @@ export function useCanOpen() {
 }
 
 /** Overview | Reels | Analytics, the parts of the home screen. */
+/** Shortcuts to the public pages buyers see: homes for sale, agents, developers and reels. */
+export function StudioExplore() {
+  const links = [
+    { href: '/properties', label: tr('Buy'), icon: Home },
+    { href: '/agents', label: tr('Agents'), icon: Users },
+    { href: '/developers', label: tr('Developers'), icon: Building2 },
+    { href: '/reels', label: tr('Reels'), icon: Play },
+  ];
+  return (
+    <nav aria-label={tr('Public pages')} className="mt-3 grid grid-cols-4 gap-2">
+      {links.map(({ href, label, icon: Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-[var(--s-line)] bg-white py-3 text-[13px] font-semibold text-[var(--s-ink)] transition-colors hover:bg-[#f6f7f8]"
+        >
+          <Icon size={20} strokeWidth={1.75} aria-hidden />
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export function StudioTabs({ base }: { base: '/agent' | '/dashboard' }) {
   const pathname = usePathname();
   const can = useCanOpen();
